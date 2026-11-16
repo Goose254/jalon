@@ -1,0 +1,117 @@
+import { expect, test } from '@playwright/test'
+
+import { mockAccountApi, type AccountApi } from '@tests/e2e/support/accountApi'
+
+const PAGE: string = '/compte/securite'
+
+test.describe('sécurité du compte, compte à mot de passe', () => {
+  test('change le mot de passe', async ({ page }) => {
+    const api: AccountApi = await mockAccountApi(page)
+    await page.goto(PAGE)
+
+    await page.getByRole('button', { name: 'Modifier le mot de passe' }).click()
+    await page.getByLabel('Mot de passe actuel').fill('mot-de-passe-actuel')
+    await page.getByLabel('Nouveau mot de passe').fill('printemps-bleu-pale')
+    await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow', '3')
+    await page.getByRole('button', { name: 'Enregistrer' }).click()
+
+    await expect(
+      page.getByText('Mot de passe modifié. Vos autres sessions ont été fermées.'),
+    ).toBeVisible()
+    expect(api.sent['POST /account/password']).toEqual([
+      { currentPassword: 'mot-de-passe-actuel', newPassword: 'printemps-bleu-pale' },
+    ])
+    await expect(page.getByRole('row', { name: /Safari, iPhone/ })).toHaveCount(0)
+  })
+
+  test("remplace l'application d'authentification", async ({ page }) => {
+    const api: AccountApi = await mockAccountApi(page)
+    await page.goto(PAGE)
+
+    await page.getByRole('button', { name: 'Remplacer' }).click()
+    const dialog = page.getByRole('dialog', { name: "Remplacer l'application d'authentification" })
+    await dialog.getByLabel('Mot de passe actuel').fill('mot-de-passe-actuel')
+    await dialog.getByRole('button', { name: 'Continuer' }).click()
+
+    await expect(dialog.getByRole('img', { name: /Code QR/ })).toBeVisible()
+    await expect(dialog.getByText('JBSW Y3DP EHPK 3PXP')).toBeVisible()
+    await page.keyboard.type('123456')
+
+    await expect(page.getByText("Application d'authentification remplacée.")).toBeVisible()
+    expect(api.sent['POST /account/totp/confirm']).toEqual([
+      { currentPassword: 'mot-de-passe-actuel', code: '123456' },
+    ])
+  })
+
+  test('régénère les codes de récupération', async ({ page }) => {
+    await mockAccountApi(page)
+    await page.goto(PAGE)
+
+    await page.getByRole('button', { name: 'Régénérer les codes' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Régénérer les codes de récupération' })
+    await dialog.getByLabel('Mot de passe actuel').fill('mot-de-passe-actuel')
+    await dialog.getByRole('button', { name: 'Régénérer' }).click()
+
+    await expect(
+      page.getByRole('list', { name: 'Codes de récupération' }).getByRole('listitem'),
+    ).toHaveCount(10)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+
+  test("supprime une clé d'accès", async ({ page }) => {
+    await mockAccountApi(page)
+    await page.goto(PAGE)
+
+    await page.getByRole('button', { name: "Supprimer la clé d'accès Clé de sécurité" }).click()
+    await page
+      .getByRole('alertdialog', { name: "Supprimer cette clé d'accès ?" })
+      .getByRole('button', { name: 'Supprimer' })
+      .click()
+
+    await expect(page.getByText("Clé d'accès supprimée.")).toBeVisible()
+    await expect(page.getByText('Clé de sécurité', { exact: true })).toHaveCount(0)
+  })
+
+  test('refus du dernier second facteur : le serveur dit 409', async ({ page }) => {
+    await mockAccountApi(page, { removePasskeyStatus: 409 })
+    await page.goto(PAGE)
+
+    await page.getByRole('button', { name: "Supprimer la clé d'accès Clé de sécurité" }).click()
+    const dialog = page.getByRole('alertdialog', { name: "Supprimer cette clé d'accès ?" })
+    await dialog.getByRole('button', { name: 'Supprimer' }).click()
+
+    await expect(dialog.getByRole('alert')).toHaveText(
+      "C'est votre seule seconde vérification : elle ne peut pas être supprimée.",
+    )
+  })
+
+  test('révoque une session, puis toutes les autres', async ({ page }) => {
+    const api: AccountApi = await mockAccountApi(page)
+    await page.goto(PAGE)
+
+    await expect(page.getByText('Session actuelle')).toBeVisible()
+    await page.getByRole('button', { name: 'Révoquer la session Safari, iPhone' }).click()
+    await expect(page.getByRole('row', { name: /Safari, iPhone/ })).toHaveCount(0)
+    expect(api.sessions).toEqual(['r1', 'r3'])
+
+    await page.getByRole('button', { name: 'Se déconnecter des autres sessions' }).click()
+    await expect(page.getByText('1 autre session a été fermée.')).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Se déconnecter des autres sessions' }),
+    ).toBeDisabled()
+  })
+})
+
+test.describe('sécurité du compte, compte GitLab', () => {
+  test('une carte explicative et les sessions seulement', async ({ page }) => {
+    await mockAccountApi(page, { signInMethod: 'gitlab' })
+    await page.goto(PAGE)
+
+    await expect(page.getByRole('heading', { name: 'Compte protégé par GitLab' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Sessions actives' })).toBeVisible()
+    for (const name of ['Mot de passe', "Clés d'accès", 'Codes de récupération']) {
+      await expect(page.getByRole('heading', { name })).toHaveCount(0)
+    }
+  })
+})

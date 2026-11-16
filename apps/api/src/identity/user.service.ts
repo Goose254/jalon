@@ -1,0 +1,48 @@
+// -- Imports bibliothèques --
+import { Injectable } from '@nestjs/common'
+
+// -- Imports internes --
+import { UserRepo } from './user.repo.js'
+import type { UserRecord, UserStatus } from './user.types.js'
+import { SessionService } from '../session/session.service.js'
+
+@Injectable()
+export class UserService {
+  constructor(
+    private readonly users: UserRepo,
+    private readonly sessions: SessionService,
+  ) {}
+
+  findById(id: string): Promise<UserRecord | null> {
+    return this.users.findById(id)
+  }
+
+  /** Les adresses sont stockées en minuscules : la recherche l'est aussi. */
+  findByEmail(email: string): Promise<UserRecord | null> {
+    return this.users.findByEmail(email.trim().toLowerCase())
+  }
+
+  /** Identité d'affichage des comptes donnés ; un compte supprimé n'y figure pas. */
+  findByIds(ids: readonly string[]): Promise<{ id: string; displayName: string; email: string }[]> {
+    return this.users.findByIds(ids)
+  }
+
+  hasActiveInstanceAdmin(): Promise<boolean> {
+    return this.users.hasActiveInstanceAdmin()
+  }
+
+  /** Note la date de la dernière connexion réussie. */
+  touchLastSignIn(id: string, at: Date = new Date()): Promise<void> {
+    return this.users.touchLastSignIn(id, at)
+  }
+
+  /** Change le statut ; une désactivation révoque aussitôt toutes les sessions du compte. */
+  async setStatus(id: string, status: UserStatus): Promise<UserRecord | null> {
+    const user = await this.users.updateStatus(id, status)
+    if (user !== null && status === 'deactivated') {
+      await this.sessions.destroyAll(id)
+    }
+
+    return user
+  }
+}

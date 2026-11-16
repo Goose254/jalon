@@ -1,0 +1,103 @@
+/* ==== Fond des panneaux et boîtes ==== */
+
+.overlay {
+  background: var(--jl-scrim);
+  backdrop-filter: none;
+  animation: jl-fade var(--jl-dur) var(--jl-ease);
+}
+
+/* ==== Panneau latéral ==== */
+
+.panel {
+  display: flex;
+  flex: 0 0 min(var(--jl-panel-w), 94%);
+  flex-direction: column;
+  height: 100%;
+  background: var(--jl-bg);
+  border-left: 1px solid var(--jl-border);
+  box-shadow: var(--jl-shadow);
+  animation: jl-slide-in var(--jl-dur) var(--jl-ease);
+}
+
+.panelHeader {
+  display: flex;
+  gap: 1.125rem;
+  align-items: flex-start;
+  padding: var(--jl-s6);
+  background: transparent;
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.panelTitle {
+  flex: 1;
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h2);
+  font-weight: 700;
+}
+
+.panelHeaderContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.panelBody {
+  display: grid;
+  flex: 1;
+  gap: var(--jl-s6);
+  align-content: start;
+  padding: var(--jl-s6) var(--jl-s6) var(--jl-s7);
+  overflow: auto;
+}
+
+.close {
+  width: var(--jl-btn-h-sm);
+  height: var(--jl-btn-h-sm);
+  color: var(--jl-muted);
+  background: transparent;
+  border-radius: var(--jl-radius);
+}
+
+.close:hover {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+/* ==== Boîte de dialogue ==== */
+
+.dialog {
+  flex: 0 0 var(--jl-dialog-w);
+  max-width: 92%;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius-xl);
+  box-shadow: var(--jl-shadow);
+  animation: jl-pop var(--jl-dur) var(--jl-ease);
+}
+
+.dialogHeader {
+  padding: 1.75rem var(--jl-s6) 0;
+  background: transparent;
+}
+
+.dialogTitle {
+  flex: 1;
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h2);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.dialogBody {
+  display: grid;
+  gap: var(--jl-s5);
+  padding: 1.25rem var(--jl-s6) var(--jl-s2);
+}
+
+.dialogFooter {
+  display: flex;
+  gap: var(--jl-s3);
+  justify-content: flex-end;
+  padding: var(--jl-s5) var(--jl-s6) 1.75rem;
+}

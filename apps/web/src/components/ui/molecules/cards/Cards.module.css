@@ -1,0 +1,90 @@
+/* ==== Carte ==== */
+
+/* Carte : fond relevé, bordure fine, rayon de 16 px. */
+.card {
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius-lg);
+  box-shadow: var(--jl-shadow-sm);
+}
+
+.head {
+  display: flex;
+  gap: var(--jl-s5);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--jl-s5) var(--jl-card-pad) 1.25rem;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--jl-fs-card);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.description {
+  margin: var(--jl-s1) 0 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.body {
+  padding: 0 var(--jl-card-pad) var(--jl-s5);
+}
+
+/* Ligne séparée par un filet : libellé à gauche, action à droite. */
+.row {
+  display: flex;
+  gap: var(--jl-s4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--jl-s4) var(--jl-card-pad);
+  border-top: 1px solid var(--jl-border);
+}
+
+.rowLabel {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.rowIcon {
+  color: var(--jl-muted);
+}
+
+.rowSub {
+  font-size: var(--jl-fs-hint);
+  color: var(--jl-muted);
+}
+
+/* ==== En-tête de page ==== */
+
+.pageHead {
+  display: flex;
+  gap: var(--jl-s5);
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--jl-s6);
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: var(--jl-fs-page);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.pageSubtitle {
+  max-width: 35rem;
+  margin: 0.625rem 0 0;
+  color: var(--jl-muted);
+}
+
+.pageActions {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+}

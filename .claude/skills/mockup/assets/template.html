@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup - TOPIC</title>
+<!--
+  Mockup: TOPIC. Date: YYYY-MM-DD.
+  Answers: the questions listed in each scene below.
+  Tokens copied from: PATH/TO/THE/APP/STYLESHEET
+  Opens by double-click: no build step, no network requests.
+-->
+<style>
+  /* -- App tokens: copied from the app's stylesheet named above, never invented -- */
+  .app[data-theme="light"] {
+    --bg: #ffffff; --surface: #f5f5f5; --border: #dddddd; --text: #1a1a1a; --muted: #666666;
+    --accent: #2f6fde; --radius: 6px; --font: system-ui, sans-serif;
+  }
+  .app[data-theme="dark"] {
+    --bg: #1b1b1b; --surface: #252525; --border: #3a3a3a; --text: #eeeeee; --muted: #999999;
+    --accent: #6b9cff; --radius: 6px; --font: system-ui, sans-serif;
+  }
+
+  /* -- Mockup chrome: outside the app frame, never part of the product -- */
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #e9e9ec; color: #222; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; background: #2b2d33; color: #fff; }
+  .bar h1 { font-size: 15px; margin: 0 16px 0 0; }
+  .bar button { border: 1px solid #555; background: #3a3d44; color: #fff; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+  .bar button[aria-pressed="true"] { background: #fff; color: #222; }
+  .bar .spacer { flex: 1; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; padding: 16px; }
+  .rail { background: #fff; border-radius: 6px; padding: 12px 16px; align-self: start; }
+  .rail h2 { font-size: 14px; margin: 0 0 4px; }
+  .rail .question { color: #555; margin: 0 0 12px; }
+  .rail ol { padding-left: 20px; margin: 0; }
+  .rail li { margin-bottom: 8px; }
+  .legend { display: flex; gap: 12px; font-size: 12px; margin-top: 12px; color: #555; }
+  .legend .new { outline: 2px dashed #e0457b; padding: 0 4px; }
+  .simulated { font-style: italic; color: #8a5a00; }
+
+  /* -- The app frame: only what a user would see -- */
+  .app { width: 1280px; max-width: 100%; height: 800px; background: var(--bg); color: var(--text); font-family: var(--font);
+         border: 1px solid #bbb; border-radius: 8px; overflow: hidden; display: grid; grid-template-rows: 36px 1fr; }
+  .app .menubar { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 12px; gap: 16px; }
+  .app .body { display: grid; grid-template-columns: 220px 1fr; min-height: 0; }
+  .app .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 12px; }
+  .app .main { padding: 16px; overflow: auto; }
+  .is-new { outline: 2px dashed #e0457b; outline-offset: 2px; }
+  [data-scene], [data-state] { display: none; }
+  [data-scene].on, [data-state].on { display: block; }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <h1>TOPIC</h1>
+  <span>Scene:</span><span id="scenes"></span>
+  <span>State:</span><span id="states"></span>
+  <span class="spacer"></span>
+  <button id="theme" type="button">Theme: light</button>
+</div>
+
+<div class="layout">
+  <div class="app" data-theme="light">
+    <div class="menubar">File Edit View</div>
+    <div class="body">
+      <div class="sidebar">Existing sidebar</div>
+      <div class="main">
+
+        <section data-scene="scene-1">
+          <div data-state="empty">
+            <p>Existing content, drawn as it is today.</p>
+            <div class="is-new">Proposed component, empty state.</div>
+          </div>
+          <div data-state="filled">
+            <p>Existing content, drawn as it is today.</p>
+            <div class="is-new">Proposed component, filled state.</div>
+          </div>
+        </section>
+
+        <section data-scene="scene-2">
+          <div data-state="default">
+            <div class="is-new">Second flow.</div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <aside class="rail">
+    <h2 id="scene-title"></h2>
+    <p class="question" id="scene-question"></p>
+    <ol id="scene-notes"></ol>
+    <div class="legend"><span class="new">new</span><span>everything else exists today</span></div>
+  </aside>
+</div>
+
+<script>
+  // One entry per scene: the question it answers, its states, and the numbered annotations.
+  const SCENES = [
+    {
+      id: 'scene-1',
+      title: 'Scene 1 - FLOW NAME',
+      question: 'Which question does this scene settle?',
+      states: [{ id: 'empty', label: 'Empty' }, { id: 'filled', label: 'Filled' }],
+      notes: ['What the reviewer should look at first.', '<span class="simulated">Simulated:</span> anything faked here.'],
+    },
+    {
+      id: 'scene-2',
+      title: 'Scene 2 - FLOW NAME',
+      question: 'Which question does this scene settle?',
+      states: [{ id: 'default', label: 'Default' }],
+      notes: ['Annotation.'],
+    },
+  ];
+
+  const app = document.querySelector('.app');
+  let scene = SCENES[0];
+  let state = scene.states[0].id;
+
+  function button(label, pressed, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', String(pressed));
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function render() {
+    document.getElementById('scenes').replaceChildren(
+      ...SCENES.map((s) => button(s.title.split(' - ')[0], s === scene, () => { scene = s; state = s.states[0].id; render(); }))
+    );
+    document.getElementById('states').replaceChildren(
+      ...scene.states.map((s) => button(s.label, s.id === state, () => { state = s.id; render(); }))
+    );
+    document.querySelectorAll('[data-scene]').forEach((el) => el.classList.toggle('on', el.dataset.scene === scene.id));
+    document.querySelectorAll(`[data-scene="${scene.id}"] [data-state]`).forEach((el) => el.classList.toggle('on', el.dataset.state === state));
+    document.getElementById('scene-title').textContent = scene.title;
+    document.getElementById('scene-question').textContent = scene.question;
+    document.getElementById('scene-notes').innerHTML = scene.notes.map((n) => `<li>${n}</li>`).join('');
+  }
+
+  document.getElementById('theme').addEventListener('click', (e) => {
+    const next = app.dataset.theme === 'light' ? 'dark' : 'light';
+    app.dataset.theme = next;
+    e.target.textContent = `Theme: ${next}`;
+  });
+
+  render();
+</script>
+</body>
+</html>

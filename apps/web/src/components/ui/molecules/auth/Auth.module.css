@@ -1,0 +1,79 @@
+/* ==== Liens de bas de formulaire ==== */
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s3);
+  align-items: flex-start;
+  margin-top: 1.75rem;
+  font-size: 14.5px;
+}
+
+.link {
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--jl-link);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ==== Séparateur ==== */
+
+.divider {
+  display: flex;
+  gap: var(--jl-s4);
+  align-items: center;
+  margin: 1.75rem 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-faint);
+}
+
+.dividerCompact {
+  margin: 0;
+}
+
+.divider::before,
+.divider::after {
+  flex: 1;
+  height: 1px;
+  content: '';
+  background: var(--jl-border);
+}
+
+/* ==== Attente d'une clé d'accès ==== */
+
+.waiting {
+  display: grid;
+  gap: var(--jl-s3);
+  justify-items: center;
+  padding: var(--jl-s5) 0 var(--jl-s2);
+  text-align: center;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  color: var(--jl-ink);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: 50%;
+}
+
+.ring svg {
+  width: 2.125rem;
+  height: 2.125rem;
+}
+
+.waitingText {
+  color: var(--jl-muted);
+}

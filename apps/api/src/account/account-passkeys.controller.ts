@@ -1,0 +1,136 @@
+// -- Imports bibliothèques --
+import {
+  BadRequestException,
+  Body,
+  ConflictException,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  Req,
+  UnauthorizedException,
+} from '@nestjs/common'
+import type { PublicKeyCredentialCreationOptionsJSON } from '@simplewebauthn/server'
+import type { Request } from 'express'
+import { z } from 'zod'
+
+// -- Imports internes --
+import { AuditService } from '../audit/audit.service.js'
+import { originOf, parseBody } from '../auth/request-context.js'
+import { APP_CONFIG } from '../config/config.module.js'
+import type { Env } from '../config/env.js'
+import { registrationBody } from '../credentials/passkey.schemas.js'
+import { PasskeyService } from '../credentials/passkey.service.js'
+import type { PasskeyView } from '../credentials/passkey.types.js'
+import { UserService } from '../identity/user.service.js'
+import { CurrentPrincipal } from '../security/principal.js'
+import type { Principal } from '../security/principal.js'
+import { Authenticated } from '../security/route-markers.js'
+
+const idSchema = z.uuid()
+
+/** Clés d'accès du compte connecté : liste, ajout, retrait. Chaque requête ne touche que les clés de l'appelant. */
+@Controller('account/passkeys')
+export class AccountPasskeysController {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: Env,
+    private readonly passkeys: PasskeyService,
+    private readonly users: UserService,
+    private readonly audit: AuditService,
+  ) {}
+
+  @Authenticated()
+  @Get()
+  list(@CurrentPrincipal() principal: Principal): Promise<PasskeyView[]> {
+    return this.passkeys.list(principal.userId)
+  }
+
+  @Authenticated()
+  @Post('options')
+  @HttpCode(200)
+  async options(
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<PublicKeyCredentialCreationOptionsJSON> {
+    const user = await this.users.findById(principal.userId)
+    if (user === null) {
+      throw new UnauthorizedException()
+    }
+
+    return this.passkeys.beginRegistration('account', principal.sessionId, user)
+  }
+
+  @Authenticated()
+  @Post('verify')
+  @HttpCode(201)
+  async verify(
+    @CurrentPrincipal() principal: Principal,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ): Promise<PasskeyView> {
+    const { response, name } = parseBody(registrationBody, body)
+    const result = await this.passkeys.finishRegistration(
+      'account',
+      principal.sessionId,
+      principal.userId,
+      response,
+      name,
+    )
+    if (!result.ok) {
+      await this.audit.record({
+        actorId: principal.userId,
+        action: 'account.passkey.failure',
+        targetType: 'user',
+        targetId: principal.userId,
+        data: { reason: result.reason },
+        ip: originOf(request, this.config).ip,
+      })
+      if (result.reason === 'duplicate') {
+        throw new ConflictException('Clé déjà enregistrée.')
+      }
+      throw new BadRequestException({ statusCode: 400, message: 'Clé refusée.' })
+    }
+    await this.audit.record({
+      actorId: principal.userId,
+      action: 'account.passkey.added',
+      targetType: 'passkey',
+      targetId: result.passkey.id,
+      ip: originOf(request, this.config).ip,
+    })
+
+    return result.passkey
+  }
+
+  @Authenticated()
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(
+    @CurrentPrincipal() principal: Principal,
+    @Param('id') id: string,
+    @Req() request: Request,
+  ): Promise<void> {
+    if (!idSchema.safeParse(id).success) {
+      throw new NotFoundException()
+    }
+    const outcome = await this.passkeys.remove(principal.userId, id)
+    if (outcome === 'not_found') {
+      throw new NotFoundException()
+    }
+    if (outcome === 'last_factor') {
+      throw new ConflictException({
+        statusCode: 409,
+        message: 'Le dernier second facteur ne peut pas être retiré.',
+      })
+    }
+    await this.audit.record({
+      actorId: principal.userId,
+      action: 'account.passkey.removed',
+      targetType: 'passkey',
+      targetId: id,
+      ip: originOf(request, this.config).ip,
+    })
+  }
+}

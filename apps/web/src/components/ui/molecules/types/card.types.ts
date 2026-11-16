@@ -1,0 +1,45 @@
+// -- Imports bibliothèques --
+import type { ReactNode } from 'react'
+
+// -- Imports internes --
+import type { IconName } from '@/components/ui/atoms/types/icon.types'
+
+/** Propriétés d'une carte */
+export type CardProps = {
+  /** Titre de la carte */
+  title?: string
+  /** Phrase d'explication sous le titre */
+  description?: string
+  /** Action alignée à droite de l'en-tête */
+  action?: ReactNode
+  /** Contenu de la carte, sous l'en-tête */
+  children?: ReactNode
+}
+
+/** Propriétés d'une ligne de carte */
+export type CardRowProps = {
+  /** Icône avant le libellé */
+  icon?: IconName
+  /** Libellé de la ligne */
+  label: string
+  /** Précision sous le libellé */
+  sublabel?: string
+  /** Action alignée à droite */
+  action?: ReactNode
+}
+
+/** Propriétés de l'en-tête de page */
+export type PageHeaderProps = {
+  /** Titre de la page, titre de niveau 1 */
+  title: string
+  /** Phrase d'explication sous la règle rayée */
+  subtitle?: string
+  /** Actions alignées à droite du titre */
+  actions?: ReactNode
+}
+
+/** Propriétés de la zone de contenu d'une carte */
+export type CardBodyProps = {
+  /** Contenu de la zone */
+  children: ReactNode
+}

@@ -1,0 +1,15 @@
+// -- Imports bibliothèques --
+import type { PermissionKey } from '@jalon/shared'
+
+// -- Imports internes --
+import type { UsePermissionsReturnValue } from '@/hooks/types'
+import { useAuthStore } from '@/store/useAuthStore'
+import type { AuthState, AuthUser } from '@/types/auth/auth.types'
+
+export const usePermissions = (): UsePermissionsReturnValue => {
+  const user: AuthUser | null = useAuthStore((state: AuthState): AuthUser | null => state.user)
+
+  const can = (key: PermissionKey): boolean => user?.instancePermissions.includes(key) ?? false
+
+  return { can }
+}

@@ -1,0 +1,124 @@
+/* ==== Boutons ==== */
+
+/* Base commune : 44 px de haut, 36 px en petit, bordure fine, police de l'interface. */
+.root {
+  height: var(--jl-btn-h);
+  padding: 0 var(--jl-btn-px);
+  font-family: var(--jl-font-text);
+  font-size: var(--jl-fs-body);
+  font-weight: 600;
+  color: var(--jl-text);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border-strong);
+  border-radius: var(--jl-radius);
+  box-shadow: var(--jl-shadow-sm);
+  transition:
+    background-color var(--jl-dur-fast) var(--jl-ease),
+    border-color var(--jl-dur-fast) var(--jl-ease),
+    color var(--jl-dur-fast) var(--jl-ease),
+    box-shadow var(--jl-dur-fast) var(--jl-ease),
+    transform var(--jl-dur-fast) var(--jl-ease);
+}
+
+.root[data-size='sm'] {
+  height: var(--jl-btn-h-sm);
+  padding: 0 var(--jl-btn-px-sm);
+  font-size: var(--jl-fs-small);
+}
+
+.root:active:not(:disabled, [data-disabled]) {
+  transform: translateY(1px) scale(0.99);
+}
+
+.root:disabled,
+.root[data-disabled] {
+  color: var(--jl-text);
+  cursor: not-allowed;
+  background: var(--jl-raised);
+  border-color: var(--jl-border-strong);
+  opacity: 0.5;
+}
+
+.label {
+  gap: var(--jl-s2);
+}
+
+/* Défaut : fond relevé, bordure marquée. */
+.default:hover:not(:disabled, [data-disabled]) {
+  background: var(--jl-hover);
+}
+
+/* Principal : marine en clair, bleu pâle en sombre. */
+.primary {
+  color: var(--jl-on-primary);
+  background: var(--jl-primary);
+  border-color: var(--jl-primary);
+}
+
+.primary:hover:not(:disabled, [data-disabled]) {
+  background: var(--jl-primary-hover);
+  border-color: var(--jl-primary-hover);
+}
+
+.primary:disabled,
+.primary[data-disabled] {
+  color: var(--jl-on-primary);
+  background: var(--jl-primary);
+  border-color: var(--jl-primary);
+}
+
+/* Discret : sans fond ni bordure, couleur de lien. */
+.subtle {
+  color: var(--jl-link);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.subtle:hover:not(:disabled, [data-disabled]) {
+  background: var(--jl-hover);
+}
+
+.subtle:disabled,
+.subtle[data-disabled] {
+  color: var(--jl-link);
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Danger : cramoisi, jamais le vermillon de la signature. */
+.danger {
+  color: var(--jl-danger-text);
+  background: transparent;
+  border-color: var(--jl-danger-text);
+  box-shadow: none;
+}
+
+.danger:hover:not(:disabled, [data-disabled]) {
+  background: var(--jl-danger-bg);
+}
+
+.danger:disabled,
+.danger[data-disabled] {
+  color: var(--jl-danger-text);
+  background: transparent;
+  border-color: var(--jl-danger-text);
+}
+
+.dangerSolid {
+  color: var(--jl-on-danger-solid);
+  background: var(--jl-danger-solid);
+  border-color: var(--jl-danger-solid);
+}
+
+.dangerSolid:hover:not(:disabled, [data-disabled]) {
+  background: var(--jl-danger-solid-hover);
+  border-color: var(--jl-danger-solid-hover);
+}
+
+.dangerSolid:disabled,
+.dangerSolid[data-disabled] {
+  color: var(--jl-on-danger-solid);
+  background: var(--jl-danger-solid);
+  border-color: var(--jl-danger-solid);
+}

@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+.ai
+.claude
+playwright-report
+test-results
+apps/api/src/database/generated
+apps/api/prisma/migrations
+README.md
+
+# Cache pnpm de la CI
+.pnpm-store

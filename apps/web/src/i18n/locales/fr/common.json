@@ -1,0 +1,77 @@
+{
+  "errors": {
+    "unknown": "Une erreur est survenue. Veuillez réessayer.",
+    "unauthorized": "Votre session a expiré. Veuillez vous reconnecter.",
+    "forbidden": "Vous n'avez pas accès à cette ressource.",
+    "notFound": "La ressource demandée est introuvable."
+  },
+  "ui": {
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "soon": "Bientôt",
+    "soonTitle": "Bientôt disponible",
+    "loading": "Chargement en cours",
+    "skipToContent": "Aller au contenu",
+    "field": {
+      "togglePassword": "Afficher ou masquer le mot de passe",
+      "codeDigit": "Chiffre"
+    },
+    "copy": {
+      "action": "Copier",
+      "done": "Copié"
+    }
+  },
+  "authLayout": {
+    "headline": "Chaque projet avance de jalon en jalon.",
+    "tagline": "L'espace de travail de l'équipe, pour suivre les projets et garder les documents au même endroit.",
+    "footer": "L'accès à Jalon se fait sur invitation d'un administrateur."
+  },
+  "session": {
+    "loading": "Chargement de votre session",
+    "failed": "Impossible de joindre le serveur. Veuillez réessayer.",
+    "retry": "Réessayer"
+  },
+  "shell": {
+    "nav": {
+      "label": "Navigation principale",
+      "workspace": "Espace de travail",
+      "projects": "Projets",
+      "boards": "Tableaux",
+      "documents": "Documents",
+      "administration": "Administration",
+      "users": "Utilisateurs",
+      "audit": "Journal d'audit"
+    },
+    "topbar": {
+      "search": "Rechercher (bientôt disponible)",
+      "searchLabel": "Recherche",
+      "notifications": "Notifications : bientôt disponible"
+    },
+    "crumbs": {
+      "label": "Fil d'Ariane",
+      "home": "Accueil",
+      "administration": "Administration",
+      "users": "Utilisateurs",
+      "audit": "Journal d'audit",
+      "account": "Mon compte",
+      "security": "Sécurité"
+    },
+    "userMenu": {
+      "profile": "Profil",
+      "security": "Sécurité",
+      "signOut": "Se déconnecter",
+      "theme": "Thème",
+      "themeLight": "Clair",
+      "themeDark": "Sombre",
+      "themeAuto": "Système"
+    }
+  },
+  "home": {
+    "title": "Projets",
+    "emptyTitle": "Aucun projet pour l'instant",
+    "emptyText": "La gestion des projets, des tableaux et des documents n'est pas encore disponible dans Jalon.",
+    "emptyTextAdmin": "La gestion des projets, des tableaux et des documents n'est pas encore disponible dans Jalon. En attendant, vous pouvez inviter vos collègues.",
+    "invite": "Inviter des collègues",
+    "createProject": "Créer un projet"
+  }
+}

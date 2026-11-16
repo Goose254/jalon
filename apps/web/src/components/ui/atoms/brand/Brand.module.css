@@ -1,0 +1,95 @@
+/* ==== Marque ==== */
+
+/* Marque seule : couleurs des bandes et du trait de sol, selon la variante. */
+.mark {
+  display: block;
+  flex: none;
+}
+
+.markColor {
+  --mark-a: var(--jl-accent);
+  --mark-b: var(--jl-ink);
+  --mark-ground: var(--jl-ink);
+}
+
+/* Monochrome : le piquet prend la couleur du texte, ses bandes sombres se détachent par un contour. */
+.markMono {
+  --mark-a: currentcolor;
+  --mark-b: transparent;
+  --mark-ground: currentcolor;
+  --mark-stroke: currentcolor;
+}
+
+.markOnDark {
+  --mark-a: var(--jl-side-accent);
+  --mark-b: var(--jl-side-text);
+  --mark-ground: var(--jl-side-text);
+}
+
+/* ==== Logotype ==== */
+
+/* Minuscules, graisse 700, chasse serrée. */
+.wordmark {
+  position: relative;
+  display: inline-block;
+  font-family: var(--jl-font-display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--jl-ink);
+}
+
+.wordmarkColor {
+  --wordmark-dot: var(--jl-accent);
+}
+
+.wordmarkMono {
+  --wordmark-dot: currentcolor;
+}
+
+.wordmarkOnDark {
+  --wordmark-dot: var(--jl-side-accent);
+
+  color: var(--jl-side-text);
+}
+
+/* Le point du j est un repère incliné, comme le piquet. */
+.initial {
+  position: relative;
+  display: inline-block;
+}
+
+.initial::after {
+  content: '';
+  position: absolute;
+  top: 0.07em;
+  left: 0.075em;
+  width: 0.17em;
+  height: 0.17em;
+  background: var(--wordmark-dot);
+  border-radius: 0.04em;
+  transform: rotate(14deg);
+}
+
+/* Marque et logotype côte à côte. */
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32em;
+}
+
+/* ==== Chemin de repères ==== */
+
+/* Illustration décorative : repères le long d'un chemin pointillé. */
+.path {
+  display: block;
+  --path: var(--jl-path);
+}
+
+.pathOnDark {
+  --path: var(--jl-side-path);
+}
+
+.pathSubtle {
+  --path: var(--jl-border-strong);
+}

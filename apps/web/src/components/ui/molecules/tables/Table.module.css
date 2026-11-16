@@ -1,0 +1,102 @@
+/* ==== Tableau de données ==== */
+
+/* Cadre : bordure fine, rayon de 16 px, coins coupés. */
+.wrap {
+  overflow: hidden;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius-lg);
+  box-shadow: var(--jl-shadow-sm);
+}
+
+/* Tableau posé dans une carte : la carte fournit le cadre, un filet le sépare de l'en-tête. */
+.embedded {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--jl-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.table {
+  width: 100%;
+  font-size: var(--jl-fs-table);
+  color: var(--jl-text);
+  border-collapse: collapse;
+}
+
+/* En-tête : étiquettes de 12 px en capitales, sur la surface de navigation. */
+.th {
+  height: var(--jl-row-h-head);
+  padding: 0 1.25rem;
+  font-size: var(--jl-fs-label);
+  font-weight: 600;
+  color: var(--jl-muted);
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--jl-surface);
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.td {
+  height: var(--jl-row-h);
+  padding: 0 1.25rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.row:last-child .td {
+  border-bottom: 0;
+}
+
+.th[data-align='right'],
+.td[data-align='right'] {
+  text-align: right;
+}
+
+.td[data-nowrap] {
+  white-space: nowrap;
+}
+
+.td[data-muted] {
+  color: var(--jl-muted);
+}
+
+/* Densités : le journal d'audit tient en 56 px, les tableaux imbriqués aussi. */
+.audit .td {
+  height: var(--jl-row-h-audit);
+  padding: 0 0.875rem;
+  font-size: var(--jl-fs-small);
+}
+
+.audit .th {
+  padding: 0 0.875rem;
+}
+
+.compact .td {
+  height: var(--jl-row-h-audit);
+}
+
+/* Ligne cliquable : survol sur toute la ligne, focus visible au clavier. */
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover .td {
+  background: var(--jl-hover);
+}
+
+.clickable:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: -2px;
+}
+
+.off .td {
+  color: var(--jl-muted);
+}
+
+.empty {
+  padding: var(--jl-s5) var(--jl-s4) var(--jl-s7);
+}

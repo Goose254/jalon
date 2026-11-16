@@ -1,0 +1,160 @@
+{
+  "page": {
+    "title": "Sécurité du compte",
+    "subtitle": "Gérez votre mot de passe, votre seconde vérification et vos sessions."
+  },
+  "state": {
+    "loading": "Chargement en cours",
+    "failedTitle": "Impossible de charger cette section.",
+    "failedText": "Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer"
+  },
+  "errors": {
+    "wrongPassword": "Mot de passe actuel incorrect.",
+    "throttled": "Trop de tentatives, réessayez plus tard.",
+    "unknown": "Une erreur est survenue. Veuillez réessayer."
+  },
+  "currentPassword": {
+    "label": "Mot de passe actuel",
+    "required": "Saisissez votre mot de passe actuel.",
+    "continue": "Continuer"
+  },
+  "external": {
+    "title": "Compte protégé par GitLab",
+    "description": "Vous vous connectez à Jalon avec votre compte GitLab.",
+    "label": "Authentification gérée par GitLab",
+    "sublabel": "Mot de passe, seconde vérification et codes de récupération : il n'y a rien à gérer ici."
+  },
+  "password": {
+    "title": "Mot de passe",
+    "description": "Utilisé avec votre adresse e-mail pour vous connecter.",
+    "change": "Modifier le mot de passe",
+    "new": "Nouveau mot de passe",
+    "hint": "12 caractères minimum.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "done": "Mot de passe modifié. Vos autres sessions ont été fermées.",
+    "strength": {
+      "meter": "Force du mot de passe",
+      "0": "Force : aucune",
+      "1": "Force : faible",
+      "2": "Force : correcte",
+      "3": "Force : bonne",
+      "4": "Force : excellente"
+    },
+    "problems": {
+      "tooShort": "Le mot de passe doit contenir au moins 12 caractères.",
+      "too_short": "Le mot de passe doit contenir au moins 12 caractères.",
+      "too_long": "Ce mot de passe est trop long.",
+      "common": "Ce mot de passe est trop courant. Choisissez-en un autre."
+    }
+  },
+  "totp": {
+    "title": "Application d'authentification",
+    "description": "Code à six chiffres demandé à chaque connexion.",
+    "on": "Configurée",
+    "off": "Non configurée",
+    "rowLabel": "Application d'authentification",
+    "rowActive": "Active sur votre compte",
+    "rowInactive": "Aucune application configurée",
+    "replace": "Remplacer",
+    "setup": "Configurer",
+    "remove": "Retirer",
+    "lastFactor": "C'est votre seule seconde vérification : ajoutez d'abord une clé d'accès pour pouvoir la retirer.",
+    "replaceDialog": {
+      "title": "Remplacer l'application d'authentification",
+      "setupTitle": "Configurer l'application d'authentification",
+      "passwordLead": "Pour votre sécurité, confirmez votre mot de passe. L'application actuelle reste valable jusqu'à la confirmation du nouveau code.",
+      "scanLead": "Scannez ce code avec votre application, puis saisissez le code à six chiffres affiché.",
+      "qr": "Code QR à scanner avec votre application d'authentification",
+      "manual": "Impossible de scanner ? Saisissez cette clé :",
+      "copyKey": "Copier la clé",
+      "keyCopied": "Clé copiée",
+      "code": "Code à six chiffres",
+      "confirm": "Vérifier et remplacer",
+      "incomplete": "Saisissez les six chiffres du code.",
+      "invalid": "Code incorrect. Vérifiez votre application et réessayez.",
+      "done": "Application d'authentification remplacée."
+    },
+    "removeDialog": {
+      "title": "Retirer l'application d'authentification ?",
+      "lead": "Votre compte ne demandera plus de code à six chiffres. Confirmez votre mot de passe pour continuer.",
+      "confirm": "Retirer",
+      "lastFactor": "C'est votre seule seconde vérification : elle ne peut pas être retirée.",
+      "done": "Application d'authentification retirée."
+    }
+  },
+  "passkeys": {
+    "title": "Clés d'accès",
+    "description": "Empreinte, code PIN ou clé de sécurité physique.",
+    "add": "Ajouter une clé d'accès",
+    "empty": "Aucune clé d'accès enregistrée.",
+    "list": "Clés d'accès enregistrées",
+    "remove": "Supprimer",
+    "removeLabel": "Supprimer la clé d'accès {{name}}",
+    "added": "Ajoutée le {{date}}",
+    "neverUsed": "jamais utilisée",
+    "usedRelative": "utilisée {{when}}",
+    "usedOn": "utilisée le {{date}}",
+    "lastFactor": "C'est votre seule seconde vérification : ajoutez d'abord une application d'authentification pour pouvoir la supprimer.",
+    "addFailed": "L'ajout de la clé d'accès n'a pas abouti. Réessayez.",
+    "duplicate": "Cette clé d'accès est déjà enregistrée. Utilisez-en une autre.",
+    "addDone": "Clé d'accès ajoutée.",
+    "removeDialog": {
+      "title": "Supprimer cette clé d'accès ?",
+      "lead": "La clé « {{name}} » ne pourra plus servir à vous connecter.",
+      "confirm": "Supprimer",
+      "lastFactor": "C'est votre seule seconde vérification : elle ne peut pas être supprimée.",
+      "done": "Clé d'accès supprimée."
+    }
+  },
+  "recovery": {
+    "title": "Codes de récupération",
+    "left_one": "{{count}} code sur 10 restant. Chaque code ne sert qu'une fois.",
+    "left_other": "{{count}} codes sur 10 restants. Chaque code ne sert qu'une fois.",
+    "warning": "La régénération invalide les anciens codes. Les nouveaux ne sont affichés qu'une seule fois.",
+    "regenerate": "Régénérer les codes",
+    "dialog": {
+      "title": "Régénérer les codes de récupération",
+      "lead": "Confirmez votre mot de passe pour générer dix nouveaux codes.",
+      "oldStop": "Les anciens codes cesseront de fonctionner dès la confirmation.",
+      "confirm": "Régénérer",
+      "newTitle": "Nouveaux codes de récupération",
+      "newLead": "Voici vos dix nouveaux codes. Ils ne seront plus jamais affichés : enregistrez-les dans un endroit sûr.",
+      "oldStopped": "Les anciens codes ne fonctionnent plus.",
+      "list": "Codes de récupération",
+      "copy": "Copier",
+      "copied": "Copié",
+      "download": "Télécharger",
+      "fileName": "jalon-codes-de-recuperation.txt",
+      "fileHeader": "Codes de récupération Jalon",
+      "close": "Fermer"
+    }
+  },
+  "sessions": {
+    "title": "Sessions actives",
+    "description": "Appareils connectés à votre compte.",
+    "revokeOthers": "Se déconnecter des autres sessions",
+    "noOthers": "Aucune autre session ouverte.",
+    "caption": "Sessions ouvertes sur votre compte",
+    "device": "Appareil",
+    "ip": "Adresse IP",
+    "seen": "Dernière activité",
+    "now": "maintenant",
+    "current": "Session actuelle",
+    "deviceName": "{{browser}}, {{system}}",
+    "unknownDevice": "Appareil inconnu",
+    "unknownIp": "Inconnue",
+    "revoke": "Révoquer",
+    "revokeLabel": "Révoquer la session {{device}}",
+    "signOut": "Se déconnecter",
+    "revoked_one": "{{count}} autre session a été fermée.",
+    "revoked_other": "{{count}} autres sessions ont été fermées.",
+    "failed": "La session n'a pas pu être fermée. Veuillez réessayer.",
+    "signOutDialog": {
+      "title": "Fermer cette session ?",
+      "lead": "Vous serez déconnecté(e) de Jalon sur cet appareil.",
+      "confirm": "Se déconnecter"
+    }
+  }
+}

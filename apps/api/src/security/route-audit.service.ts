@@ -1,0 +1,124 @@
+// -- Imports bibliothèques --
+import { Injectable, Logger, RequestMethod } from '@nestjs/common'
+import type { OnModuleInit } from '@nestjs/common'
+import { PATH_METADATA, METHOD_METADATA } from '@nestjs/common/constants.js'
+import { ApplicationConfig, DiscoveryService, MetadataScanner } from '@nestjs/core'
+
+// -- Imports internes --
+import { isRouteMarker, readRawMarkers } from './route-markers.js'
+import type { RouteMarker } from './route-markers.js'
+
+export type RouteManifestEntry = {
+  method: string
+  path: string
+  handler: string
+  /** Marqueur unique et valide, sinon `null` (la route est alors une anomalie). */
+  marker: RouteMarker | null
+  markerCount: number
+}
+
+const joinPath = (...parts: string[]): string =>
+  `/${parts
+    .flatMap((part) => part.split('/'))
+    .filter((segment) => segment !== '')
+    .join('/')}`
+
+const asList = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value.filter((item): item is string => typeof item === 'string')
+  }
+
+  return typeof value === 'string' ? [value] : ['']
+}
+
+/**
+ * Parcourt tous les gestionnaires de route au démarrage et refuse de démarrer si l'un n'a pas
+ * exactement un marqueur valide. Expose aussi le manifeste des routes aux tests.
+ */
+@Injectable()
+export class RouteAuditService implements OnModuleInit {
+  private readonly logger = new Logger(RouteAuditService.name)
+  private entries: RouteManifestEntry[] = []
+
+  constructor(
+    private readonly discovery: DiscoveryService,
+    private readonly scanner: MetadataScanner,
+    private readonly config: ApplicationConfig,
+  ) {}
+
+  onModuleInit(): void {
+    this.entries = this.scan()
+    const faulty = this.entries.filter((entry) => entry.marker === null)
+    if (faulty.length > 0) {
+      const lines = faulty.map(
+        (entry) =>
+          `${entry.method} ${entry.path} (${entry.handler}) : ${entry.markerCount} marqueur(s)`,
+      )
+      throw new Error(
+        `Démarrage refusé : chaque route porte exactement un marqueur valide.\n${lines.join('\n')}`,
+      )
+    }
+    this.logger.log(`${this.entries.length} route(s) auditée(s)`)
+  }
+
+  /** Routes découvertes au démarrage, préfixe global compris. */
+  manifest(): readonly RouteManifestEntry[] {
+    return this.entries
+  }
+
+  private scan(): RouteManifestEntry[] {
+    const entries: RouteManifestEntry[] = []
+
+    for (const wrapper of this.discovery.getControllers()) {
+      const prototype = wrapper.metatype?.prototype as object | undefined
+      if (prototype === undefined) {
+        continue
+      }
+      const controllerPaths = asList(Reflect.getMetadata(PATH_METADATA, wrapper.metatype as object))
+
+      for (const name of this.scanner.getAllMethodNames(prototype)) {
+        const handler = (prototype as Record<string, unknown>)[name]
+        if (typeof handler !== 'function') {
+          continue
+        }
+        const requestMethod: unknown = Reflect.getMetadata(METHOD_METADATA, handler)
+        if (typeof requestMethod !== 'number') {
+          continue
+        }
+
+        const raw = readRawMarkers(handler)
+        const [only] = raw
+        const marker = raw.length === 1 && isRouteMarker(only) ? only : null
+        for (const controllerPath of controllerPaths) {
+          for (const handlerPath of asList(Reflect.getMetadata(PATH_METADATA, handler))) {
+            entries.push({
+              method: RequestMethod[requestMethod] ?? String(requestMethod),
+              path: this.withPrefix(joinPath(controllerPath, handlerPath), requestMethod),
+              handler: `${wrapper.name}.${name}`,
+              marker,
+              markerCount: raw.length,
+            })
+          }
+        }
+      }
+    }
+
+    return entries
+  }
+
+  /** Ajoute le préfixe global, sauf pour les routes qu'il exclut (comparaison sur le chemin exact). */
+  private withPrefix(path: string, requestMethod: number): string {
+    const prefix = this.config.getGlobalPrefix()
+    if (prefix === '') {
+      return path
+    }
+    const excluded = (this.config.getGlobalPrefixOptions().exclude ?? []).some(
+      (route) =>
+        joinPath(route.path) === path &&
+        (route.requestMethod === RequestMethod.ALL ||
+          Number(route.requestMethod) === requestMethod),
+    )
+
+    return excluded ? path : joinPath(prefix, path)
+  }
+}

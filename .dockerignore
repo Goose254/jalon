@@ -1,0 +1,15 @@
+.git
+.ai
+.claude
+node_modules
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+.env
+.env.*
+!.env.exemple
+playwright-report
+test-results
+var
+apps/api/src/database/generated

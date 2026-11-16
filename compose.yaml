@@ -1,0 +1,36 @@
+name: jalon
+
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jalon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jalon}
+      POSTGRES_DB: ${POSTGRES_DB:-jalon}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    volumes:
+      - database_data:/var/lib/postgresql/data
+      # Exécuté une seule fois, à l'initialisation d'un volume vide.
+      - ./docker/postgres/create-test-database.sql:/docker-entrypoint-initdb.d/10-create-test-database.sql:ro
+
+  valkey:
+    image: valkey/valkey:9-alpine
+    # AOF activé : les sessions et les files survivent à un redémarrage.
+    command: ['valkey-server', '--appendonly', 'yes']
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    volumes:
+      - valkey_data:/data
+
+volumes:
+  database_data:
+  valkey_data:

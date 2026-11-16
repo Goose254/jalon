@@ -1,0 +1,164 @@
+import type { Page, Route } from '@playwright/test'
+
+/** Réglages de l'API simulée du compte. */
+export type AccountApiOptions = {
+  /** Mode de connexion du compte */
+  signInMethod?: 'local' | 'gitlab'
+  /** Statut de DELETE /account/passkeys/:id : 204 par défaut */
+  removePasskeyStatus?: number
+}
+
+/** Ce que l'API simulée a reçu et l'état qu'elle tient. */
+export type AccountApi = {
+  /** Corps JSON reçus, par `MÉTHODE /chemin` */
+  sent: Record<string, unknown[]>
+  /** Références des sessions encore ouvertes */
+  sessions: string[]
+  /** Identifiants des clés d'accès restantes */
+  passkeys: string[]
+}
+
+const ME = {
+  id: 'u1',
+  email: 'camille.laurent@example.com',
+  displayName: 'Camille Laurent',
+  isInstanceAdmin: false,
+}
+
+const FIREFOX: string =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0'
+const SAFARI: string =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1'
+const CHROME: string =
+  'Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
+
+const SESSIONS = {
+  r1: {
+    userAgent: FIREFOX,
+    ip: '203.0.113.24',
+    lastSeenAt: new Date().toISOString(),
+    current: true,
+  },
+  r2: {
+    userAgent: SAFARI,
+    ip: '198.51.100.7',
+    lastSeenAt: '2026-11-12T18:12:00.000Z',
+    current: false,
+  },
+  r3: {
+    userAgent: CHROME,
+    ip: '203.0.113.88',
+    lastSeenAt: '2026-11-10T09:30:00.000Z',
+    current: false,
+  },
+}
+
+const PASSKEYS = {
+  k1: {
+    name: 'Ordinateur portable',
+    createdAt: '2026-05-12T09:00:00.000Z',
+    lastUsedAt: '2026-11-15T18:00:00.000Z',
+  },
+  k2: { name: 'Clé de sécurité', createdAt: '2026-05-12T09:00:00.000Z', lastUsedAt: null },
+}
+
+const json = (route: Route, status: number, body: unknown = {}): Promise<void> =>
+  route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+
+/** Simule l'API du compte par interception de /api : aucune base ni aucun serveur. */
+export const mockAccountApi = async (
+  page: Page,
+  options: AccountApiOptions = {},
+): Promise<AccountApi> => {
+  const state: AccountApi = { sent: {}, sessions: ['r1', 'r2', 'r3'], passkeys: ['k1', 'k2'] }
+  const method = options.signInMethod ?? 'local'
+
+  await page.route(
+    (url: URL): boolean => url.pathname.startsWith('/api/'),
+    async (route: Route): Promise<void> => {
+      const request = route.request()
+      const path: string = new URL(request.url()).pathname.replace('/api', '')
+      const key: string = `${request.method()} ${path}`
+      const body: string | null = request.postData()
+      if (body !== null) {
+        ;(state.sent[key] ??= []).push(JSON.parse(body))
+      }
+
+      if (key === 'GET /auth/me') {
+        return json(route, 200, ME)
+      }
+      if (key === 'GET /account/security') {
+        return json(route, 200, {
+          signInMethod: method,
+          passwordSet: method === 'local',
+          totpEnrolled: method === 'local',
+          passkeyCount: state.passkeys.length,
+          recoveryCodesLeft: method === 'local' ? 7 : 0,
+        })
+      }
+      if (key === 'GET /account/passkeys') {
+        return json(
+          route,
+          200,
+          state.passkeys.map((id: string) => ({
+            id,
+            transports: [],
+            ...PASSKEYS[id as keyof typeof PASSKEYS],
+          })),
+        )
+      }
+      if (key === 'GET /account/sessions') {
+        return json(route, 200, {
+          sessions: state.sessions.map((ref: string) => ({
+            ref,
+            method,
+            createdAt: '2026-11-01T08:00:00.000Z',
+            ...SESSIONS[ref as keyof typeof SESSIONS],
+          })),
+        })
+      }
+      if (key === 'POST /account/password') {
+        state.sessions = ['r1']
+
+        return route.fulfill({ status: 204 })
+      }
+      if (key === 'POST /account/totp/start') {
+        return json(route, 200, {
+          secret: 'JBSWY3DPEHPK3PXP',
+          otpauthUri: 'otpauth://totp/Jalon:camille.laurent@example.com?secret=JBSWY3DPEHPK3PXP',
+        })
+      }
+      if (key === 'POST /account/totp/confirm') {
+        return route.fulfill({ status: 204 })
+      }
+      if (key === 'POST /account/recovery-codes/regenerate') {
+        return json(route, 200, {
+          recoveryCodes: Array.from({ length: 10 }, (_: unknown, i: number) => `neuf${i}-abcde`),
+        })
+      }
+      if (key.startsWith('DELETE /account/passkeys/')) {
+        const status: number = options.removePasskeyStatus ?? 204
+        if (status === 204) {
+          state.passkeys = state.passkeys.filter((id: string) => id !== key.split('/').pop())
+        }
+
+        return route.fulfill({ status })
+      }
+      if (key.startsWith('DELETE /account/sessions/')) {
+        state.sessions = state.sessions.filter((ref: string) => ref !== key.split('/').pop())
+
+        return route.fulfill({ status: 204 })
+      }
+      if (key === 'POST /account/sessions/revoke-others') {
+        const revoked: number = state.sessions.length - 1
+        state.sessions = ['r1']
+
+        return json(route, 200, { revoked })
+      }
+
+      return json(route, 404)
+    },
+  )
+
+  return state
+}

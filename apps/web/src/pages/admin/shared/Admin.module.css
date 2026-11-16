@@ -1,0 +1,110 @@
+/* ==== Barre d'outils : filtres à gauche, recherche ou période à droite ==== */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s4);
+  align-items: center;
+  margin: var(--jl-s5) 0 1.25rem;
+}
+
+.grow {
+  flex: 1;
+}
+
+.search {
+  width: 17.5rem;
+  max-width: 100%;
+}
+
+/* Pied de tableau : une phrase de compte ou d'aide. */
+.foot {
+  margin: var(--jl-s4) 0 0;
+  font-size: var(--jl-fs-hint);
+  color: var(--jl-muted);
+}
+
+/* ==== Chargement : des lignes de la hauteur du tableau, pour que la page ne saute pas ==== */
+
+.skeleton {
+  overflow: hidden;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius-lg);
+  box-shadow: var(--jl-shadow-sm);
+}
+
+.skeletonHead {
+  height: var(--jl-row-h-head);
+  background: var(--jl-surface);
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.skeletonRow {
+  display: flex;
+  gap: var(--jl-s4);
+  align-items: center;
+  height: var(--jl-row-h);
+  padding: 0 1.25rem;
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.skeletonRow:last-child {
+  border-bottom: 0;
+}
+
+.skeletonDot {
+  flex: none;
+  width: var(--jl-avatar-h);
+  height: var(--jl-avatar-h);
+  background: var(--jl-surface);
+  border-radius: 50%;
+}
+
+.skeletonBar {
+  height: 0.75rem;
+  background: var(--jl-surface);
+  border-radius: var(--jl-s1);
+}
+
+/* Le tableau garde sa place pendant le rechargement d'un filtre. */
+.busy {
+  opacity: 0.6;
+  transition: opacity var(--jl-dur-fast) var(--jl-ease);
+}
+
+.failure {
+  display: grid;
+  gap: var(--jl-s4);
+  justify-items: start;
+  margin-top: var(--jl-s5);
+}
+
+/* ==== Identité d'une personne : avatar, nom, adresse ==== */
+
+.person {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.who {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-weight: 600;
+}
+
+.mail {
+  overflow: hidden;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,154 @@
+/* ==== Méthodes de connexion ==== */
+
+.methods {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+  color: var(--jl-muted);
+}
+
+.method {
+  display: inline-flex;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.chevron {
+  display: inline-flex;
+  color: var(--jl-faint);
+}
+
+/* ==== En-tête du panneau ==== */
+
+.headBody {
+  display: flex;
+  gap: 1.125rem;
+  align-items: flex-start;
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+
+.headName {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h2);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.headMail {
+  color: var(--jl-muted);
+  overflow-wrap: anywhere;
+}
+
+.headBadges {
+  display: flex;
+  gap: var(--jl-s2);
+  margin-top: 0.625rem;
+}
+
+/* ==== Sections du panneau ==== */
+
+.section {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h3);
+  font-weight: 650;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 10.5rem 1fr;
+  gap: 0.625rem var(--jl-s4);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--jl-muted);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.actionBlock {
+  display: grid;
+  gap: var(--jl-s2);
+  justify-items: start;
+}
+
+.linkBlock {
+  display: grid;
+  gap: var(--jl-s3);
+  width: 100%;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.muted {
+  margin: 0;
+  color: var(--jl-muted);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* ==== Boîte de dialogue ==== */
+
+.consequences {
+  display: grid;
+  gap: var(--jl-s2);
+  padding-left: 1.25rem;
+  margin: 0;
+  color: var(--jl-muted);
+}
+
+.lead {
+  margin: 0;
+}
+
+/* ==== Demandes d'accès ==== */
+
+.intro {
+  max-width: 40rem;
+  margin: 0 0 1.25rem;
+  color: var(--jl-muted);
+}
+
+.decision {
+  display: flex;
+  gap: var(--jl-s3);
+  justify-content: flex-end;
+}
+
+.sectionGap {
+  display: grid;
+  gap: var(--jl-s4);
+  margin-top: var(--jl-s6);
+}
+
+.decideAlert {
+  margin-bottom: var(--jl-s4);
+}

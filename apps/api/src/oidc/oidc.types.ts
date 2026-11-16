@@ -1,0 +1,43 @@
+/** Ce que le départ de la connexion confie au serveur pour reconnaître le retour. */
+export type OidcTransaction = {
+  state: string
+  nonce: string
+  codeVerifier: string
+  /** Jeton d'invitation à accepter avec le fournisseur, sinon `null`. */
+  invitationToken: string | null
+  createdAt: number
+}
+
+export type NewOidcTransaction = Omit<OidcTransaction, 'createdAt'>
+
+/** Identité vérifiée lue dans le jeton d'identité ; le reste de la réponse du fournisseur est jeté. */
+export type OidcProfile = {
+  subject: string
+  /** Adresse confirmée par le fournisseur, en minuscules. */
+  email: string
+  name: string
+  username: string
+}
+
+/** Paramètres du départ : tout ce que l'URL d'autorisation embarque. */
+export type AuthorizationParams = {
+  state: string
+  nonce: string
+  codeChallenge: string
+}
+
+/** Motif d'un refus : il ne va qu'au journal d'audit, jamais au navigateur. */
+export type OidcFailureReason =
+  | 'provider_unavailable'
+  | 'provider_error'
+  | 'no_transaction'
+  | 'transaction_expired'
+  | 'state_mismatch'
+  | 'token_error'
+  | 'id_token_invalid'
+  | 'email_missing'
+  | 'email_unverified'
+  | 'account_deactivated'
+  | 'account_not_admitted'
+  | 'access_request_refused'
+  | 'internal_error'

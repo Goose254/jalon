@@ -1,0 +1,119 @@
+/* ==== Mise en page de connexion ==== */
+
+/* Deux panneaux : identité à gauche (5 parts), formulaire à droite (7 parts). */
+.auth {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  min-height: 100dvh;
+}
+
+/* ==== Panneau d'identité ==== */
+
+.side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 2.5rem var(--jl-s7);
+  overflow: hidden;
+  color: var(--jl-side-text);
+  background: var(--jl-side-bg);
+}
+
+.headline {
+  max-width: 23.75rem;
+  margin: var(--jl-s7) 0 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-auth);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.headlineCompact {
+  margin-top: 2.5rem;
+  font-size: var(--jl-fs-empty);
+}
+
+.tagline {
+  max-width: 20rem;
+  margin: var(--jl-s3) 0 0;
+  color: var(--jl-side-muted);
+}
+
+.art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 52%;
+}
+
+/* ==== Panneau du formulaire ==== */
+
+.formPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 3.5rem;
+  overflow: auto;
+  background: var(--jl-bg);
+}
+
+.inner {
+  width: 100%;
+  max-width: var(--jl-form-max);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--jl-fs-auth);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: var(--jl-s3) 0 var(--jl-s6);
+  color: var(--jl-muted);
+}
+
+.footer {
+  position: absolute;
+  right: 0;
+  bottom: var(--jl-s5);
+  left: 0;
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  text-align: center;
+}
+
+/* ==== Petits écrans ==== */
+
+/* Le panneau d'identité passe au-dessus du formulaire, sans illustration. */
+@media (width <= 56rem) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    padding: var(--jl-s5);
+  }
+
+  .headline {
+    margin-top: var(--jl-s5);
+    font-size: var(--jl-fs-h2);
+  }
+
+  .art {
+    display: none;
+  }
+
+  .formPanel {
+    justify-content: flex-start;
+    padding: var(--jl-s6) var(--jl-s5) var(--jl-s8);
+  }
+}

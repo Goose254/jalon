@@ -1,0 +1,139 @@
+/* ==== Mouvement ====
+   Durées de 150 à 420 ms, une seule courbe, opacité et petits déplacements seulement. Rien ne boucle. */
+
+/* ==== Images clés ==== */
+
+@keyframes jl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes jl-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes jl-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes jl-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes jl-plant {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes jl-fill-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes jl-draw {
+  from {
+    stroke-dashoffset: 30;
+  }
+}
+
+@keyframes jl-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ==== Utilitaires d'apparition ==== */
+
+/* Contenu qui monte à l'affichage. */
+.jl-rise {
+  animation: jl-rise var(--jl-dur) var(--jl-ease) backwards;
+}
+
+/* Apparition en fondu. */
+.jl-fade {
+  animation: jl-fade var(--jl-dur) var(--jl-ease) backwards;
+}
+
+/* Révélation en cascade : chaque élément pose son rang dans --jl-i. */
+.jl-stagger {
+  animation: jl-rise var(--jl-dur) var(--jl-ease) backwards;
+  animation-delay: calc(var(--jl-i, 0) * 28ms + 80ms);
+}
+
+/* Panneau latéral qui glisse depuis la droite. */
+.jl-slide-in {
+  animation: jl-slide-in var(--jl-dur) var(--jl-ease);
+}
+
+/* Boîte de dialogue qui apparaît. */
+.jl-pop {
+  animation: jl-pop var(--jl-dur) var(--jl-ease);
+}
+
+/* Menu déroulant qui descend de quelques pixels. */
+.jl-drop-in {
+  animation: jl-drop-in var(--jl-dur-fast) var(--jl-ease);
+}
+
+/* Piquet planté une fois. */
+.jl-plant {
+  animation: jl-plant var(--jl-dur-slow) var(--jl-ease) 80ms backwards;
+}
+
+/* Ligne de progression qui se remplit vers le bas. */
+.jl-fill-y {
+  transform-origin: top;
+  animation: jl-fill-y 360ms var(--jl-ease) backwards;
+}
+
+/* Coche qui se dessine : à poser sur un svg dont le tracé porte la coche. */
+.jl-draw path {
+  stroke-dasharray: 30;
+  animation: jl-draw var(--jl-dur-slow) var(--jl-ease) 120ms backwards;
+}
+
+/* ==== Interaction ==== */
+
+/* Transition de survol et de focus des éléments interactifs. */
+.jl-interactive {
+  transition:
+    background-color var(--jl-dur-fast) var(--jl-ease),
+    border-color var(--jl-dur-fast) var(--jl-ease),
+    color var(--jl-dur-fast) var(--jl-ease),
+    box-shadow var(--jl-dur-fast) var(--jl-ease),
+    transform var(--jl-dur-fast) var(--jl-ease);
+}
+
+/* État pressé. */
+.jl-press:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+
+/* ==== Préférence de mouvement réduit ==== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

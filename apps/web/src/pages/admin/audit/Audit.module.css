@@ -1,0 +1,36 @@
+.rawAction {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-label);
+  color: var(--jl-muted);
+}
+
+.target {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.targetId {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-label);
+  color: var(--jl-muted);
+}
+
+.system {
+  color: var(--jl-muted);
+}
+
+.more {
+  display: flex;
+  gap: var(--jl-s4);
+  align-items: center;
+  margin-top: var(--jl-s4);
+}
+
+.moreNote {
+  flex: 1;
+  margin: 0;
+  font-size: var(--jl-fs-hint);
+  color: var(--jl-muted);
+}

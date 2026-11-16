@@ -1,0 +1,102 @@
+// -- Imports bibliothèques --
+import { Controller, Get, Inject, NotFoundException, Query, Req, Res } from '@nestjs/common'
+import type { Request, Response } from 'express'
+
+// -- Imports internes --
+import { AuthThrottleService } from './auth-throttle.service.js'
+import { OidcLoginService } from './oidc-login.service.js'
+import type { OidcOutcome } from './oidc-login.service.js'
+import { originOf } from './request-context.js'
+import { APP_CONFIG } from '../config/config.module.js'
+import type { Env } from '../config/env.js'
+import { isToken } from '../crypto/token.js'
+import { OidcProviderService } from '../oidc/oidc-provider.service.js'
+import { clearPendingCookie, readPendingId, setPendingCookie } from '../pending/pending-cookie.js'
+import { Public } from '../security/route-markers.js'
+
+export type AuthMethodsResponse = {
+  password: true
+  gitlab: boolean
+}
+
+/** Chemins de l'application où le retour aboutit : fixes, jamais fournis par la requête. */
+const DESTINATIONS: Record<OidcOutcome, string> = {
+  success: '/',
+  request: '/connexion?sso=demande',
+  refused: '/connexion?sso=refuse',
+}
+
+/** Connexion par le fournisseur d'identité OpenID Connect ; sans configuration, ces routes répondent 404. */
+@Controller('auth')
+export class OidcController {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: Env,
+    private readonly provider: OidcProviderService,
+    private readonly login: OidcLoginService,
+    private readonly throttle: AuthThrottleService,
+  ) {}
+
+  /** Méthodes de connexion offertes, pour que la page de connexion sache quoi proposer. */
+  @Public('EXP-05')
+  @Get('methods')
+  methods(): AuthMethodsResponse {
+    return { password: true, gitlab: this.provider.enabled }
+  }
+
+  /** Départ : pose la transaction puis envoie le navigateur vers la page d'autorisation du fournisseur. */
+  @Public('EXP-05')
+  @Get('oidc/start')
+  async start(
+    @Query('invitation') invitation: unknown,
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<void> {
+    this.requireEnabled()
+    const origin = originOf(request, this.config)
+    await this.throttle.oidcRoute(origin.ip)
+
+    const started = await this.login.start(isToken(invitation) ? invitation : null, origin)
+    if (started === null) {
+      response.redirect(302, this.destination('refused'))
+
+      return
+    }
+    setPendingCookie(response, this.config, started.transactionId)
+    response.redirect(302, started.url.href)
+  }
+
+  /** Retour du fournisseur (navigation de premier niveau, donc GET) : décide puis redirige. */
+  @Public('EXP-05')
+  @Get('oidc/callback')
+  async callback(@Req() request: Request, @Res() response: Response): Promise<void> {
+    this.requireEnabled()
+    const origin = originOf(request, this.config)
+    const transactionId = readPendingId(request, this.config)
+    let outcome: OidcOutcome = 'refused'
+    try {
+      await this.throttle.oidcRoute(origin.ip)
+      outcome = await this.login.finish(
+        response,
+        new URL(request.originalUrl, this.config.APP_ORIGIN).searchParams,
+        transactionId,
+        origin,
+      )
+    } catch {
+      // Limite atteinte ou Valkey indisponible : même issue que tout autre refus.
+    }
+    if (outcome !== 'success') {
+      clearPendingCookie(response, this.config)
+    }
+    response.redirect(302, this.destination(outcome))
+  }
+
+  private requireEnabled(): void {
+    if (!this.provider.enabled) {
+      throw new NotFoundException()
+    }
+  }
+
+  private destination(outcome: OidcOutcome): string {
+    return `${this.config.APP_ORIGIN}${DESTINATIONS[outcome]}`
+  }
+}

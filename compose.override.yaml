@@ -1,0 +1,18 @@
+services:
+  database:
+    ports:
+      - '${DB_PORT:-5440}:5432'
+
+  valkey:
+    ports:
+      - '${VALKEY_PORT:-6390}:6379'
+
+  mailer:
+    image: axllent/mailpit
+    ports:
+      - '${MAILPIT_UI_PORT:-8028}:8025'
+      # SMTP pour l'API qui tourne sur l'hôte (depuis le réseau Docker : mailer:1025).
+      - '${MAILPIT_SMTP_PORT:-1025}:1025'
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1

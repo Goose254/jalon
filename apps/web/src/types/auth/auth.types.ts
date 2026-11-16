@@ -1,0 +1,26 @@
+// -- Imports bibliothèques --
+import type { PermissionKey } from '@jalon/shared'
+
+/** Personne connectée */
+export type AuthUser = {
+  /** Identifiant du compte */
+  id: string
+  /** Adresse e-mail du compte */
+  email: string
+  /** Nom affiché dans l'interface */
+  displayName: string
+  /** Détermine si la personne administre l'instance */
+  isInstanceAdmin: boolean
+  /** Permissions accordées à l'échelle de l'instance */
+  instancePermissions: readonly PermissionKey[]
+}
+
+/** État d'authentification de l'interface */
+export type AuthState = {
+  /** Personne connectée, ou null sans session */
+  user: AuthUser | null
+  /** Enregistre la personne connectée */
+  setUser: (user: AuthUser) => void
+  /** Oublie la session côté interface */
+  clear: () => void
+}

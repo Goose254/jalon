@@ -1,0 +1,96 @@
+/* ==== Page de sécurité du compte ==== */
+
+/* Une colonne de cartes, espacées de 28 px. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--jl-s5) + var(--jl-s1));
+}
+
+/* Formulaire en ligne dans une carte. */
+.form {
+  display: grid;
+  max-width: var(--jl-form-max);
+  gap: var(--jl-s4);
+}
+
+.formActions {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+/* Phrase d'explication sous l'en-tête d'une carte. */
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.status {
+  display: grid;
+  gap: var(--jl-s3);
+  justify-items: start;
+}
+
+.notice {
+  margin: 0 var(--jl-card-pad) var(--jl-s5);
+}
+
+/* Appareil d'une session : icône, nom et pastille de la session actuelle. */
+.device {
+  display: inline-flex;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.deviceIcon {
+  color: var(--jl-muted);
+}
+
+.deviceBadge {
+  margin-left: var(--jl-s2);
+}
+
+/* Boîte de dialogue : texte, champ, puis codes ou clé. */
+.dialog {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.dialogLead {
+  margin: 0;
+  color: var(--jl-muted);
+}
+
+.manual {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--jl-s3);
+  min-width: 0;
+}
+
+.scan {
+  display: flex;
+  gap: var(--jl-s5);
+  align-items: flex-start;
+}
+
+.codeGroup {
+  display: grid;
+  gap: var(--jl-s2);
+}
+
+.codeLabel {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+}
+
+/* Liste de clés d'accès : les lignes de carte, sans puces. */
+.list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}

@@ -1,0 +1,251 @@
+{
+  "common": {
+    "retry": "Réessayer",
+    "loading": "Chargement en cours",
+    "error": {
+      "title": "Impossible de charger les données",
+      "text": "Une erreur est survenue. Vérifiez votre connexion puis réessayez.",
+      "forbiddenTitle": "Accès refusé",
+      "forbiddenText": "Vous n'avez plus les droits d'administration nécessaires pour consulter cette page."
+    },
+    "never": "Jamais",
+    "unknown": "Inconnu",
+    "invalidResponse": "Réponse inattendue du serveur. Veuillez réessayer."
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "subtitle": "Gérez les comptes, les invitations et les accès.",
+    "invite": "Inviter",
+    "tabs": {
+      "users": "Utilisateurs",
+      "requests": "Demandes d'accès"
+    },
+    "filter": {
+      "label": "Filtrer par statut",
+      "all": "Tous",
+      "active": "Actifs",
+      "invited": "Invités",
+      "deactivated": "Désactivés"
+    },
+    "search": {
+      "label": "Rechercher un utilisateur",
+      "placeholder": "Nom ou adresse e-mail"
+    },
+    "table": {
+      "caption": "Utilisateurs de l'instance",
+      "user": "Utilisateur",
+      "method": "Connexion",
+      "status": "Statut",
+      "lastSignIn": "Dernière connexion",
+      "open": "Ouvrir le détail",
+      "hint": "Cliquez sur une ligne pour ouvrir le détail de l'utilisateur.",
+      "neverSignedIn": "Jamais"
+    },
+    "empty": {
+      "title": "Aucun utilisateur",
+      "text": "Aucun compte ne correspond à cette recherche.",
+      "none": "Aucun compte n'existe encore. Invitez la première personne."
+    },
+    "status": {
+      "active": "Actif",
+      "invited": "Invité",
+      "deactivated": "Désactivé"
+    },
+    "admin": "Administrateur",
+    "method": {
+      "local": "Mot de passe",
+      "gitlab": "GitLab",
+      "none": "Aucune"
+    }
+  },
+  "invite": {
+    "title": "Inviter un utilisateur",
+    "email": "Adresse e-mail",
+    "emailPlaceholder": "prenom.nom@example.com",
+    "admin": "Administrateur",
+    "adminHint": "Peut inviter, désactiver et consulter le journal d'audit.",
+    "submit": "Créer l'invitation",
+    "close": "Fermer",
+    "created": "Invitation créée. Le lien est valable 72 heures et ne peut servir qu'une fois. Un e-mail est envoyé si l'envoi est configuré.",
+    "mailFailed": "L'e-mail n'a pas pu être envoyé. Transmettez ce lien vous-même à la personne invitée.",
+    "link": "Lien d'invitation",
+    "errors": {
+      "invalid": "Cette adresse e-mail n'est pas valide.",
+      "exists": "Un compte existe déjà pour cette adresse.",
+      "generic": "L'invitation n'a pas pu être créée. Veuillez réessayer."
+    }
+  },
+  "detail": {
+    "label": "Détail de l'utilisateur",
+    "loadFailed": "Impossible de charger le détail de ce compte.",
+    "account": {
+      "title": "Compte",
+      "signIn": "Connexion",
+      "role": "Rôle",
+      "roleAdmin": "Administrateur",
+      "roleMember": "Membre",
+      "created": "Créé le",
+      "lastSignIn": "Dernière connexion",
+      "recovery": "Codes de récupération",
+      "recoveryLeft_one": "{{count}} code restant",
+      "recoveryLeft_other": "{{count}} codes restants",
+      "invitation": "Invitation",
+      "invitationExpires": "Valable jusqu'au {{date}}",
+      "none": "Aucun facteur configuré"
+    },
+    "factors": {
+      "password": "Mot de passe",
+      "totp": "application d'authentification",
+      "passkey_one": "{{count}} clé d'accès",
+      "passkey_other": "{{count}} clés d'accès",
+      "gitlab": "GitLab"
+    },
+    "sessions": {
+      "caption": "Sessions ouvertes de ce compte",
+      "device": "Appareil",
+      "ip": "Adresse IP",
+      "seen": "Vue",
+      "revoke": "Révoquer",
+      "revokeLabel": "Révoquer la session de {{device}}",
+      "empty": "Aucune session ouverte.",
+      "unknownDevice": "Appareil inconnu",
+      "deviceName": "{{browser}}, {{system}}",
+      "title": "Sessions actives ({{count}})"
+    },
+    "actions": {
+      "title": "Actions",
+      "resetLink": "Générer un lien de réinitialisation",
+      "resetLinkLabel": "Lien valable 24 heures, à usage unique",
+      "resetLinkHint": "La génération révoque toutes les sessions de l'utilisateur.",
+      "revokeAll": "Révoquer toutes les sessions",
+      "grantAdmin": "Nommer administrateur",
+      "removeAdmin": "Retirer le rôle d'administrateur",
+      "deactivate": "Désactiver le compte",
+      "reactivate": "Réactiver le compte",
+      "renewInvitation": "Renouveler l'invitation",
+      "revokeInvitation": "Révoquer l'invitation",
+      "renewedLabel": "Nouveau lien d'invitation, valable 72 heures",
+      "mailFailed": "L'e-mail n'a pas pu être envoyé. Transmettez ce lien vous-même.",
+      "selfDeactivate": "Vous ne pouvez pas désactiver votre propre compte.",
+      "selfDemote": "Vous ne pouvez pas retirer votre propre rôle d'administrateur.",
+      "conflict": "Action impossible dans l'état actuel du compte. Il est peut-être le dernier administrateur actif, ou son état a changé : actualisez puis réessayez.",
+      "forbidden": "Vous n'avez plus les droits d'administration nécessaires pour cette action.",
+      "generic": "L'action n'a pas abouti. Veuillez réessayer.",
+      "noInvitation": "Aucune invitation n'est ouverte pour cette adresse. Invitez-la de nouveau pour envoyer un nouveau lien."
+    }
+  },
+  "deactivate": {
+    "title": "Désactiver le compte de {{name}} ?",
+    "lead": "{{name}} ne pourra plus se connecter, par aucune méthode.",
+    "sessions_one": "Sa session active est révoquée immédiatement.",
+    "sessions_other": "Ses {{count}} sessions actives sont révoquées immédiatement.",
+    "data": "Ses données sont conservées.",
+    "reactivate": "Vous pourrez réactiver le compte à tout moment.",
+    "confirm": "Désactiver"
+  },
+  "revokeInvitation": {
+    "title": "Révoquer l'invitation de {{name}} ?",
+    "text": "Le lien envoyé cessera de fonctionner. Vous pourrez inviter de nouveau cette adresse plus tard.",
+    "confirm": "Révoquer"
+  },
+  "requests": {
+    "intro": "Ces personnes se sont connectées avec GitLab sans invitation. Aucun accès ne leur est donné tant qu'un administrateur n'a pas approuvé la demande.",
+    "pendingTitle": "En attente",
+    "decidedTitle": "Décidées",
+    "caption": "Demandes d'accès en attente",
+    "decidedCaption": "Demandes d'accès déjà décidées",
+    "requester": "Demandeur",
+    "account": "Compte GitLab",
+    "requested": "Demandé",
+    "decision": "Décision",
+    "decided": "Décidée",
+    "approve": "Approuver",
+    "refuse": "Refuser",
+    "approveLabel": "Approuver la demande de {{name}}",
+    "refuseLabel": "Refuser la demande de {{name}}",
+    "approved": "Approuvée",
+    "refused": "Refusée",
+    "decidedBy": "{{date}}, par {{name}}",
+    "emptyTitle": "Aucune demande en attente",
+    "emptyText": "Les personnes qui se connectent avec GitLab sans invitation apparaîtront ici.",
+    "decideFailed": "La décision n'a pas pu être enregistrée. Veuillez réessayer.",
+    "conflict": "Cette demande a déjà été traitée. La liste est actualisée."
+  },
+  "audit": {
+    "title": "Journal d'audit",
+    "subtitle": "Historique en lecture seule des événements d'identité. Il ne peut être ni modifié ni supprimé.",
+    "category": {
+      "label": "Type d'action",
+      "all": "Tous",
+      "auth": "Connexions",
+      "invitation": "Invitations",
+      "user": "Comptes",
+      "account": "Sécurité",
+      "access_request": "Demandes"
+    },
+    "period": {
+      "label": "Période",
+      "1": "24 h",
+      "7": "7 jours",
+      "30": "30 jours"
+    },
+    "table": {
+      "caption": "Événements du journal d'audit, du plus récent au plus ancien",
+      "date": "Date",
+      "actor": "Acteur",
+      "action": "Action",
+      "target": "Cible",
+      "ip": "Adresse IP"
+    },
+    "system": "Système",
+    "count_one": "{{count}} événement affiché.",
+    "count_other": "{{count}} événements affichés.",
+    "loadMore": "Charger plus",
+    "loadMoreFailed": "Impossible de charger la suite du journal.",
+    "emptyTitle": "Aucun événement",
+    "emptyText": "Aucun événement ne correspond à ces filtres.",
+    "target": {
+      "user": "Compte",
+      "invitation": "Invitation",
+      "access_request": "Demande d'accès",
+      "passkey": "Clé d'accès",
+      "session": "Session"
+    },
+    "actions": {
+      "auth_password_success": "Connexion réussie",
+      "auth_password_failure": "Échec de connexion",
+      "auth_oidc_success": "Connexion GitLab réussie",
+      "auth_oidc_failure": "Échec de connexion GitLab",
+      "auth_oidc_access_request": "Demande d'accès reçue",
+      "auth_logout": "Déconnexion",
+      "invitation_create": "Invitation envoyée",
+      "invitation_renew": "Invitation renouvelée",
+      "invitation_revoke": "Invitation révoquée",
+      "invitation_password_set": "Invitation acceptée",
+      "invitation_reset_create": "Lien de réinitialisation généré",
+      "user_deactivate": "Compte désactivé",
+      "user_reactivate": "Compte réactivé",
+      "user_admin_change": "Rôle d'administrateur modifié",
+      "user_session_revoked": "Session révoquée",
+      "user_sessions_revoked": "Sessions toutes révoquées",
+      "access_request_approve": "Demande d'accès approuvée",
+      "access_request_refuse": "Demande d'accès refusée",
+      "account_activated": "Compte activé",
+      "account_reset_completed": "Mot de passe réinitialisé",
+      "account_password_changed": "Mot de passe modifié",
+      "account_password_failure": "Échec de changement de mot de passe",
+      "account_totp_replaced": "Application d'authentification remplacée",
+      "account_totp_removed": "Application d'authentification retirée",
+      "account_recovery_regenerated": "Codes de récupération régénérés",
+      "account_passkey_added": "Clé d'accès ajoutée",
+      "account_passkey_removed": "Clé d'accès retirée",
+      "account_passkey_failure": "Échec d'ajout de clé d'accès",
+      "account_session_revoked": "Session révoquée par son titulaire",
+      "account_sessions_revoked_others": "Autres sessions révoquées",
+      "enrollment_totp_confirmed": "Application d'authentification confirmée",
+      "enrollment_totp_failure": "Échec de confirmation de l'application",
+      "enrollment_passkey_confirmed": "Clé d'accès confirmée",
+      "enrollment_passkey_failure": "Échec de confirmation de la clé d'accès"
+    }
+  }
+}

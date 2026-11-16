@@ -1,0 +1,110 @@
+// -- Imports bibliothèques --
+import { z } from 'zod'
+
+/** Origine exacte du site (schéma, hôte, port éventuel), sans chemin ni barre finale. */
+const originSchema = z
+  .url({ protocol: /^https?$/ })
+  .refine((value) => new URL(value).origin === value)
+
+const HOST_COOKIE_PREFIX = '__Host-'
+
+/** Clé AES-256 : 32 octets en base64 standard, soit 43 caractères et un `=`. */
+const encryptionKeySchema = z.string().regex(/^[A-Za-z0-9+/]{43}=$/)
+
+const cookieNameSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)
+
+/** Une variable laissée vide (compose la transmet ainsi) vaut une variable absente. */
+const emptyToUndefined = (value: unknown): unknown => (value === '' ? undefined : value)
+
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    API_PORT: z.coerce.number().int().min(1).max(65535),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    VALKEY_URL: z.url({ protocol: /^rediss?$/ }),
+    APP_ORIGIN: originSchema,
+    SESSION_COOKIE_NAME: cookieNameSchema.default('jalon_sid'),
+    PENDING_COOKIE_NAME: cookieNameSchema.default('jalon_pending'),
+    SESSION_COOKIE_SECURE: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
+    APP_ENCRYPTION_KEY: z.preprocess(emptyToUndefined, encryptionKeySchema.optional()),
+    SMTP_URL: z.preprocess(emptyToUndefined, z.url({ protocol: /^smtps?$/ }).optional()),
+    MAIL_FROM: z.preprocess(
+      emptyToUndefined,
+      z.string().min(3).max(200).default('Jalon <jalon@localhost>'),
+    ),
+    // Connexion unique : les trois variables vont ensemble, ou aucune (la connexion est alors désactivée).
+    OIDC_ISSUER: z.preprocess(emptyToUndefined, z.url({ protocol: /^https?$/ }).optional()),
+    OIDC_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().min(1).max(500).optional()),
+    OIDC_CLIENT_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).max(500).optional()),
+    TRUSTED_PROXY_HOPS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(0).max(10).default(0),
+    ),
+  })
+  .superRefine((env, context) => {
+    // Les deux cookies doivent rester distincts : le cookie d'étape ne doit jamais valoir session.
+    if (env.PENDING_COOKIE_NAME === env.SESSION_COOKIE_NAME) {
+      context.addIssue({
+        code: 'custom',
+        path: ['PENDING_COOKIE_NAME'],
+        message: 'nom distinct requis',
+      })
+    }
+    const oidc = [env.OIDC_ISSUER, env.OIDC_CLIENT_ID, env.OIDC_CLIENT_SECRET]
+    if (oidc.some((value) => value === undefined) && oidc.some((value) => value !== undefined)) {
+      for (const name of ['OIDC_ISSUER', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET'] as const) {
+        if (env[name] === undefined) {
+          context.addIssue({ code: 'custom', path: [name], message: 'groupe incomplet' })
+        }
+      }
+    }
+    // En production les cookies sont liés à l'hôte et chiffrés en transit, sans exception.
+    if (env.NODE_ENV !== 'production') {
+      return
+    }
+    if (!env.SESSION_COOKIE_NAME.startsWith(HOST_COOKIE_PREFIX)) {
+      context.addIssue({ code: 'custom', path: ['SESSION_COOKIE_NAME'], message: 'préfixe requis' })
+    }
+    if (!env.PENDING_COOKIE_NAME.startsWith(HOST_COOKIE_PREFIX)) {
+      context.addIssue({ code: 'custom', path: ['PENDING_COOKIE_NAME'], message: 'préfixe requis' })
+    }
+    if (env.APP_ENCRYPTION_KEY === undefined) {
+      context.addIssue({ code: 'custom', path: ['APP_ENCRYPTION_KEY'], message: 'clé requise' })
+    }
+    if (!env.SESSION_COOKIE_SECURE) {
+      context.addIssue({ code: 'custom', path: ['SESSION_COOKIE_SECURE'], message: 'true requis' })
+    }
+    if (env.OIDC_ISSUER !== undefined && !env.OIDC_ISSUER.startsWith('https://')) {
+      context.addIssue({ code: 'custom', path: ['OIDC_ISSUER'], message: 'https requis' })
+    }
+  })
+
+export type Env = z.infer<typeof envSchema>
+
+/** Erreur levée au démarrage quand une variable d'environnement manque ou est mal formée. */
+export class EnvError extends Error {
+  constructor(readonly problems: readonly string[]) {
+    super(`Environnement invalide :\n${problems.map((problem) => `  - ${problem}`).join('\n')}`)
+    this.name = 'EnvError'
+  }
+}
+
+/** Valide l'environnement et le renvoie typé ; lève une EnvError qui liste chaque variable fautive. */
+export const parseEnv = (source: Record<string, string | undefined>): Env => {
+  const result = envSchema.safeParse(source)
+  if (result.success) {
+    return result.data
+  }
+
+  throw new EnvError(
+    result.error.issues.map((issue) => {
+      const name = issue.path.join('.')
+      return source[name] === undefined || source[name] === ''
+        ? `${name} : variable manquante`
+        : `${name} : valeur invalide`
+    }),
+  )
+}

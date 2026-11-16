@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# bin/dev/check-neutral : refuse tout terme interdit dans les fichiers suivis ou à suivre (hors fichiers ignorés).
+#
+# Les motifs viennent de la variable NEUTRAL_FORBIDDEN (expression régulière étendue, séparée par `|`) ou, à défaut,
+# du fichier local non suivi .neutral-forbidden (un motif par ligne ; les lignes vides et celles qui commencent par `#`
+# sont ignorées). Sans l'un ni l'autre, le contrôle le dit et sort en 0. La casse est ignorée.
+# Code de sortie : 1 si un terme est trouvé (fichier:ligne:texte), 0 sinon.
+set -uo pipefail
+
+cd "$(git rev-parse --show-toplevel)" || exit 2
+
+if [ -n "${NEUTRAL_FORBIDDEN:-}" ]; then
+  pattern="$NEUTRAL_FORBIDDEN"
+elif [ -f .neutral-forbidden ]; then
+  pattern=$(grep -vE '^[[:space:]]*(#|$)' .neutral-forbidden | paste -sd'|' -)
+else
+  echo 'check-neutral : aucun motif (NEUTRAL_FORBIDDEN absent, .neutral-forbidden absent) ; contrôle ignoré.'
+  exit 0
+fi
+if [ -z "$pattern" ]; then
+  echo 'check-neutral : liste de motifs vide ; contrôle ignoré.'
+  exit 0
+fi
+
+hits=$(
+  git ls-files --cached --others --exclude-standard -z |
+    while IFS= read -r -d '' file; do
+      case "$file" in
+        apps/api/data/common-passwords.txt | pnpm-lock.yaml | package-lock.json | yarn.lock | */pnpm-lock.yaml) continue ;;
+      esac
+      [ -f "$file" ] && printf '%s\0' "$file"
+    done |
+    xargs -0 -r grep -nIiE -H -e "$pattern" -- 2>/dev/null
+)
+
+if [ -n "$hits" ]; then
+  echo "$hits"
+  echo "check-neutral : $(echo "$hits" | wc -l) occurrence(s) interdite(s)." >&2
+  exit 1
+fi
+echo 'check-neutral : aucun terme interdit.'

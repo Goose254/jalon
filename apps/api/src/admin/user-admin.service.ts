@@ -1,0 +1,156 @@
+// -- Imports bibliothèques --
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+
+// -- Imports internes --
+import { AuditService } from '../audit/audit.service.js'
+import { CredentialSummaryService } from '../credentials/credential-summary.service.js'
+import type { CredentialSummary } from '../credentials/credential.types.js'
+import { InvitationError, InvitationService } from '../identity/invitation.service.js'
+import type { IssuedInvitation } from '../identity/invitation.types.js'
+import { UserRepo } from '../identity/user.repo.js'
+import type {
+  StatusCounts,
+  UserChange,
+  UserFilter,
+  UserListItem,
+  UserRecord,
+} from '../identity/user.types.js'
+import { SessionService } from '../session/session.service.js'
+import type { SessionSummary } from '../session/session.types.js'
+
+export type UserDetail = {
+  user: UserListItem
+  factors: CredentialSummary
+  sessions: SessionSummary[]
+}
+
+/** Refus d'un changement incompatible avec l'état du compte ; le corps ne dit rien de plus. */
+export const stateConflict = (): ConflictException =>
+  new ConflictException({ statusCode: 409, message: 'Action impossible dans cet état.' })
+
+/**
+ * Actions d'un administrateur sur les comptes. Chaque règle de protection (soi-même, dernier
+ * administrateur actif, état du compte) est appliquée ici ou dans la transaction du dépôt, jamais
+ * seulement par l'interface.
+ */
+@Injectable()
+export class UserAdminService {
+  constructor(
+    private readonly users: UserRepo,
+    private readonly sessions: SessionService,
+    private readonly invitations: InvitationService,
+    private readonly summaries: CredentialSummaryService,
+    private readonly audit: AuditService,
+  ) {}
+
+  async list(filter: UserFilter): Promise<{ users: UserListItem[]; counts: StatusCounts }> {
+    const [users, counts] = await Promise.all([this.users.list(filter), this.users.countByStatus()])
+
+    return { users, counts }
+  }
+
+  async detail(id: string): Promise<UserDetail> {
+    const user = await this.users.findListItem(id)
+    if (user === null) {
+      throw new NotFoundException()
+    }
+    const [factors, sessions] = await Promise.all([this.summaries.of(id), this.sessions.list(id)])
+
+    return { user, factors, sessions }
+  }
+
+  async deactivate(id: string, actorId: string): Promise<UserRecord> {
+    if (id === actorId) {
+      throw stateConflict()
+    }
+    const user = await this.change(id, { status: 'deactivated' })
+    const revokedSessions = await this.sessions.destroyAll(id)
+    await this.record(actorId, 'user.deactivate', id, { revokedSessions })
+
+    return user
+  }
+
+  async reactivate(id: string, actorId: string): Promise<UserRecord> {
+    const user = await this.change(id, { status: 'active' })
+    await this.record(actorId, 'user.reactivate', id)
+
+    return user
+  }
+
+  async setInstanceAdmin(
+    id: string,
+    isInstanceAdmin: boolean,
+    actorId: string,
+  ): Promise<UserRecord> {
+    if (id === actorId && !isInstanceAdmin) {
+      throw stateConflict()
+    }
+    const user = await this.change(id, { isInstanceAdmin })
+    await this.record(actorId, 'user.admin_change', id, { isInstanceAdmin })
+
+    return user
+  }
+
+  /** Lien de réinitialisation d'un compte actif ; un compte invité ou désactivé n'en reçoit pas. */
+  async resetLink(id: string, actorId: string): Promise<IssuedInvitation> {
+    const user = await this.users.findById(id)
+    if (user === null) {
+      throw new NotFoundException()
+    }
+    if (user.status !== 'active') {
+      throw stateConflict()
+    }
+    try {
+      return await this.invitations.createReset({ email: user.email, requestedById: actorId })
+    } catch (error) {
+      if (error instanceof InvitationError) {
+        throw stateConflict()
+      }
+      throw error
+    }
+  }
+
+  async revokeAllSessions(id: string, actorId: string): Promise<number> {
+    await this.requireUser(id)
+    const revoked = await this.sessions.destroyAll(id)
+    await this.record(actorId, 'user.sessions_revoked', id, { revoked })
+
+    return revoked
+  }
+
+  /** Révoque une session de ce compte, désignée par sa référence ; une référence d'un autre compte est inconnue. */
+  async revokeSession(id: string, ref: string, actorId: string): Promise<void> {
+    await this.requireUser(id)
+    if (!(await this.sessions.destroyByRef(id, ref))) {
+      throw new NotFoundException()
+    }
+    await this.record(actorId, 'user.session_revoked', id)
+  }
+
+  private async requireUser(id: string): Promise<void> {
+    if ((await this.users.findById(id)) === null) {
+      throw new NotFoundException()
+    }
+  }
+
+  private async change(id: string, change: UserChange): Promise<UserRecord> {
+    const result = await this.users.changeAccess(id, change)
+    if (result.kind === 'not_found') {
+      throw new NotFoundException()
+    }
+    if (result.kind !== 'changed') {
+      throw stateConflict()
+    }
+
+    return result.user
+  }
+
+  private record(
+    actorId: string,
+    action: string,
+    targetId: string,
+    data?: Record<string, number | boolean>,
+  ): Promise<void> {
+    return this.audit.record({ actorId, action, targetType: 'user', targetId, data })
+  }
+}

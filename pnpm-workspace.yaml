@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Scripts d'installation autorisés (binaires natifs).
+allowBuilds:
+  '@prisma/engines': true
+  '@swc/core': true
+  prisma: true
+
+# Versions publiées depuis moins d'un jour au moment de l'épinglage ; à retirer une fois le délai de pnpm passé.
+minimumReleaseAgeExclude:
+  - i18next@27.1.3
+  - react-i18next@18.0.2
+  - '@testing-library/user-event@14.6.12'

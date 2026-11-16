@@ -1,0 +1,185 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/database/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  invited
+  active
+  deactivated
+
+  @@map("user_status")
+}
+
+enum ExternalProvider {
+  gitlab
+
+  @@map("external_provider")
+}
+
+enum InvitationPurpose {
+  invite
+  reset
+
+  @@map("invitation_purpose")
+}
+
+enum AccessRequestStatus {
+  pending
+  approved
+  refused
+
+  @@map("access_request_status")
+}
+
+model User {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  email           String     @unique
+  displayName     String     @map("display_name")
+  status          UserStatus @default(invited)
+  isInstanceAdmin Boolean    @default(false) @map("is_instance_admin")
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  lastSignInAt    DateTime?  @map("last_sign_in_at") @db.Timestamptz(3)
+
+  passwordCredential    PasswordCredential?
+  totpCredential        TotpCredential?
+  recoveryCodes         RecoveryCode[]
+  webauthnCredentials   WebauthnCredential[]
+  externalIdentities    ExternalIdentity[]
+  invitations           Invitation[]         @relation("InvitationUser")
+  invitationsSent       Invitation[]         @relation("InvitationInviter")
+  accessRequestsDecided AccessRequest[]
+
+  @@map("user")
+}
+
+model PasswordCredential {
+  userId    String   @id @map("user_id") @db.Uuid
+  hash      String
+  changedAt DateTime @default(now()) @map("changed_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_credential")
+}
+
+model TotpCredential {
+  userId           String    @id @map("user_id") @db.Uuid
+  /// Secret chiffré (AES-256-GCM), jamais en clair.
+  secretEncrypted  String    @map("secret_encrypted")
+  confirmedAt      DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  /// Dernier pas de temps accepté : un code ne peut pas être rejoué.
+  lastAcceptedStep Int?      @map("last_accepted_step")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("totp_credential")
+}
+
+model RecoveryCode {
+  id     String    @id @default(uuid(7)) @db.Uuid
+  userId String    @map("user_id") @db.Uuid
+  hash   String
+  usedAt DateTime? @map("used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("recovery_code")
+}
+
+model WebauthnCredential {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  credentialId String    @unique @map("credential_id")
+  publicKey    Bytes     @map("public_key")
+  counter      BigInt    @default(0)
+  transports   String[]
+  name         String
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt   DateTime? @map("last_used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("webauthn_credential")
+}
+
+model ExternalIdentity {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  provider  ExternalProvider
+  subject   String
+  username  String
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@index([userId])
+  @@map("external_identity")
+}
+
+model Invitation {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  userId      String            @map("user_id") @db.Uuid
+  email       String
+  tokenHash   String            @unique @map("token_hash")
+  purpose     InvitationPurpose
+  grantsAdmin Boolean           @default(false) @map("grants_admin")
+  invitedById String?           @map("invited_by_id") @db.Uuid
+  expiresAt   DateTime          @map("expires_at") @db.Timestamptz(3)
+  acceptedAt  DateTime?         @map("accepted_at") @db.Timestamptz(3)
+  revokedAt   DateTime?         @map("revoked_at") @db.Timestamptz(3)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User  @relation("InvitationUser", fields: [userId], references: [id], onDelete: Cascade)
+  invitedBy User? @relation("InvitationInviter", fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@map("invitation")
+}
+
+model AccessRequest {
+  id          String              @id @default(uuid(7)) @db.Uuid
+  provider    ExternalProvider
+  subject     String
+  email       String
+  name        String
+  /// Identifiant du fournisseur (nom d'utilisateur GitLab) ; repris dans l'identité créée à l'approbation.
+  username    String?
+  status      AccessRequestStatus @default(pending)
+  decidedById String?             @map("decided_by_id") @db.Uuid
+  decidedAt   DateTime?           @map("decided_at") @db.Timestamptz(3)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  decidedBy User? @relation(fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([provider, subject])
+  @@index([status])
+  @@map("access_request")
+}
+
+/// Journal en ajout seul : un déclencheur refuse UPDATE et DELETE. Pas de clé étrangère, pour que
+/// l'historique ne dépende jamais d'une ligne modifiable.
+model AuditEvent {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String
+  targetType String?  @map("target_type")
+  targetId   String?  @map("target_id")
+  data       Json?
+  ip         String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("audit_event")
+}

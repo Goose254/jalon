@@ -1,0 +1,13 @@
+/* ==== Icônes ==== */
+
+/* Icône au trait, de la couleur du texte qui l'entoure. */
+.icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

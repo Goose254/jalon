@@ -1,0 +1,150 @@
+/* ==== Règle rayée ==== */
+
+/* Courte : quatre bandes vermillon et encre sous un titre. */
+.rule {
+  display: block;
+  width: 4.5rem;
+  height: 0.3125rem;
+  margin-top: 0.875rem;
+  background: linear-gradient(
+    90deg,
+    var(--jl-accent) 0 25%,
+    var(--jl-ink) 25% 50%,
+    var(--jl-accent) 50% 75%,
+    var(--jl-ink) 75%
+  );
+  border-radius: 3px;
+}
+
+/* Longue : filet pleine largeur de bandes alternées. */
+.ruleLong {
+  width: 100%;
+  height: 3px;
+  margin: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--jl-accent) 0 1.75rem,
+    var(--jl-ink) 1.75rem 3.5rem
+  );
+  opacity: 0.9;
+}
+
+/* ==== Pastilles ==== */
+
+.badge {
+  height: var(--jl-badge-h);
+  padding: 0 0.625rem;
+  font-size: var(--jl-fs-badge);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  border: 0;
+  border-radius: calc(var(--jl-badge-h) / 2);
+}
+
+.badge[data-tone='ok'] {
+  color: var(--jl-ok-text);
+  background: var(--jl-ok-bg);
+}
+
+.badge[data-tone='warn'] {
+  color: var(--jl-warn-text);
+  background: var(--jl-warn-bg);
+}
+
+.badge[data-tone='danger'] {
+  color: var(--jl-danger-text);
+  background: var(--jl-danger-bg);
+}
+
+.badge[data-tone='neutral'] {
+  color: var(--jl-neutral-text);
+  background: var(--jl-neutral-bg);
+}
+
+.badge[data-tone='info'] {
+  color: var(--jl-info-text);
+  background: var(--jl-info-bg);
+}
+
+.badge[data-tone='outline'] {
+  height: 1.375rem;
+  color: var(--jl-muted);
+  background: transparent;
+  border: 1px solid var(--jl-border-strong);
+}
+
+/* ==== Alertes ==== */
+
+.alert {
+  padding: 0.875rem var(--jl-s4);
+  font-size: var(--jl-fs-small);
+  border: 0;
+  border-radius: var(--jl-radius);
+}
+
+.alert[data-tone='ok'] {
+  color: var(--jl-ok-text);
+  background: var(--jl-ok-bg);
+}
+
+.alert[data-tone='warn'] {
+  color: var(--jl-warn-text);
+  background: var(--jl-warn-bg);
+}
+
+.alert[data-tone='danger'] {
+  color: var(--jl-danger-text);
+  background: var(--jl-danger-bg);
+}
+
+.alert[data-tone='info'] {
+  color: var(--jl-info-text);
+  background: var(--jl-info-bg);
+}
+
+.alertWrapper {
+  gap: var(--jl-s3);
+}
+
+.alertIcon {
+  width: auto;
+  height: auto;
+  margin: 2px 0 0;
+}
+
+.alertBody {
+  color: inherit;
+}
+
+.alertMessage {
+  font-size: var(--jl-fs-small);
+  line-height: 1.5;
+  color: inherit;
+}
+
+/* ==== Avatar ==== */
+
+.avatar {
+  width: var(--jl-avatar-h);
+  height: var(--jl-avatar-h);
+  font-size: var(--jl-fs-badge);
+  font-weight: 700;
+  color: var(--jl-info-text);
+  background: var(--jl-info-bg);
+  border-radius: 50%;
+}
+
+.avatar[data-avatar-size='lg'] {
+  width: var(--jl-avatar-lg);
+  height: var(--jl-avatar-lg);
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-card);
+}
+
+.avatarPlaceholder {
+  font-size: inherit;
+  color: inherit;
+  background: transparent;
+}

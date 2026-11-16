@@ -1,0 +1,220 @@
+/* ==== Jauge de force ==== */
+
+.meterWrap {
+  display: grid;
+  gap: var(--jl-s2);
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.bar {
+  height: 5px;
+  background: var(--jl-border);
+  border-radius: 3px;
+  transition: background-color var(--jl-dur) var(--jl-ease);
+}
+
+.meter[data-level='1'] .bar:nth-child(-n + 1) {
+  background: var(--jl-danger-text);
+}
+
+.meter[data-level='2'] .bar:nth-child(-n + 2) {
+  background: var(--jl-accent);
+}
+
+.meter[data-level='3'] .bar:nth-child(-n + 3),
+.meter[data-level='4'] .bar:nth-child(-n + 4) {
+  background: var(--jl-ok-text);
+}
+
+.meterLabel {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+/* ==== Carte de choix ==== */
+
+/* La carte est une étiquette autour d'un bouton radio natif : flèches et espace fonctionnent sans code. */
+.choice {
+  position: relative;
+  display: flex;
+  gap: var(--jl-s4);
+  align-items: flex-start;
+  width: 100%;
+  padding: 1.125rem;
+  color: inherit;
+  cursor: pointer;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border-strong);
+  border-radius: var(--jl-radius);
+  transition:
+    background-color var(--jl-dur-fast) var(--jl-ease),
+    border-color var(--jl-dur-fast) var(--jl-ease),
+    box-shadow var(--jl-dur-fast) var(--jl-ease),
+    transform var(--jl-dur-fast) var(--jl-ease);
+}
+
+.choice:hover {
+  background: var(--jl-hover);
+}
+
+.choice:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.choice:has(.choiceInput:checked) {
+  border-color: var(--jl-primary);
+  box-shadow: 0 0 0 1px var(--jl-primary);
+}
+
+.choice:has(.choiceInput:focus-visible) {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 2px;
+}
+
+.choiceInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.choiceIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  color: var(--jl-ink);
+  background: var(--jl-surface);
+  border-radius: var(--jl-radius);
+}
+
+.choiceBody {
+  display: grid;
+  gap: var(--jl-s1);
+}
+
+.choiceTitle {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.choiceText {
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+/* ==== Code QR ==== */
+
+/* Un code QR se lit en sombre sur clair dans les deux thèmes : le fond ne suit pas le thème. */
+.qr {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 11.75rem;
+  height: 11.75rem;
+  padding: 0.875rem;
+  color: black;
+  background: white;
+  border: 1px solid var(--jl-border-strong);
+  border-radius: var(--jl-radius);
+}
+
+.qrSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==== Codes de secours ==== */
+
+.recovery {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.codes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem var(--jl-s5);
+  padding: 1.25rem;
+  margin: 0;
+  list-style: none;
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.code {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-table);
+  letter-spacing: 0.04em;
+}
+
+.codeRank {
+  margin-right: 0.625rem;
+  font-size: var(--jl-fs-label);
+  color: var(--jl-faint);
+}
+
+.actions {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+/* ==== Clé à saisir à la main ==== */
+
+.secretKey {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.keyBox {
+  max-width: 100%;
+  padding: 0.625rem var(--jl-s3);
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-small);
+  letter-spacing: 0.06em;
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+/* ==== Liste de règles ==== */
+
+.rules {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  font-size: var(--jl-fs-hint);
+  color: var(--jl-muted);
+  list-style: none;
+}
+
+.rule {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.rule[data-met='true'] {
+  color: var(--jl-ok-text);
+}
+
+/* La coche garde sa place tant que la règle n'est pas remplie : le texte ne bouge pas. */
+.rule[data-met='false'] svg {
+  visibility: hidden;
+}

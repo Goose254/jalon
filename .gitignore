@@ -1,0 +1,29 @@
+
+# Agentic toolkit knowledge base
+.ai/
+
+# Dépendances et sorties de build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environnement local
+.env
+.env.*
+!.env.exemple
+
+# Termes interdits par le contrôle de neutralité (liste locale)
+.neutral-forbidden
+
+# Journaux et rapports
+*.log
+var/
+playwright-report/
+test-results/
+
+# Prisma
+apps/api/src/database/generated/
+
+# Cache pnpm de la CI
+.pnpm-store/

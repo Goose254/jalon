@@ -1,0 +1,10 @@
+/* ==== Chargement pleine page ==== */
+
+/* La marque n'apparaît qu'après un court délai : un chargement rapide ne laisse rien voir. */
+.loader {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  background: var(--jl-bg);
+  animation: jl-fade var(--jl-dur) var(--jl-ease) 300ms backwards;
+}

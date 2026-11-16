@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# bin/dev/gates : exécute des gates EN SÉQUENCE, au premier plan, puis affiche un tableau de résultats.
+#
+# Usage : bin/dev/gates [--fail-fast] "nom::commande" ["nom::commande" ...]
+# La liste vient de la cible `make qa`. Chaque sortie complète va dans $GATES_LOG_DIR/<nom>.log
+# (défaut var/gates, ignoré par git) ; seule la fin du journal d'un gate en échec est affichée.
+# Code de sortie : nombre de gates en échec (99 au plus).
+set -uo pipefail
+
+FAIL_FAST=0
+if [ "${1:-}" = "--fail-fast" ]; then FAIL_FAST=1; shift; fi
+if [ "$#" -eq 0 ]; then echo 'usage : bin/dev/gates [--fail-fast] "nom::commande" ...' >&2; exit 2; fi
+
+LOG_DIR="${GATES_LOG_DIR:-var/gates}"
+mkdir -p "$LOG_DIR"
+TAIL_LINES="${GATES_TAIL:-25}"
+
+# Extrait du journal la ligne de résultat la plus parlante ; pour Vitest, le total de tests de tous les paquets.
+metric() {
+  local log="$1" line total
+  total=$(grep -aE 'Tests +[0-9]+ passed' "$log" 2>/dev/null | sed -E 's/.*Tests +([0-9]+) passed.*/\1/' | awk '{ n += $1 } END { if (NR) print n }')
+  if [ -n "$total" ]; then printf '%s tests réussis' "$total"; return; fi
+  line=$(grep -aE 'problems?|All matched files use Prettier|Code style issues found|error TS[0-9]+|built in |Lockfile is up to date|Done in ' "$log" 2>/dev/null | tail -n 1)
+  [ -z "$line" ] && line=$(grep -av '^[[:space:]]*$' "$log" 2>/dev/null | tail -n 1)
+  line="${line//$'\r'/}"
+  printf '%s' "${line:0:70}"
+}
+
+names=(); statuses=(); durations=(); details=(); failed=0; start_all=$(date +%s)
+for spec in "$@"; do
+  name="${spec%%::*}"; cmd="${spec#*::}"
+  log="$LOG_DIR/$name.log"
+  printf '> %-10s %s\n' "$name" "$cmd"
+  t0=$(date +%s)
+  bash -c "$cmd" >"$log" 2>&1
+  rc=$?
+  dt=$(( $(date +%s) - t0 ))
+  names+=("$name"); durations+=("${dt}s"); details+=("$(metric "$log")")
+  if [ "$rc" -eq 0 ]; then
+    statuses+=("OK")
+  else
+    statuses+=("KO (rc=$rc)"); failed=$((failed + 1))
+    echo "  -- fin de $log --"
+    tail -n "$TAIL_LINES" "$log" | sed 's/^/  | /'
+    if [ "$FAIL_FAST" -eq 1 ]; then break; fi
+  fi
+done
+
+total=$(( $(date +%s) - start_all ))
+echo
+echo "| Gate       | Statut     |  Durée | Détail"
+echo "|------------|------------|--------|-------------------------------------------------------------"
+for i in "${!names[@]}"; do
+  printf '| %-10s | %-10s | %6s | %s\n' "${names[$i]}" "${statuses[$i]}" "${durations[$i]}" "${details[$i]}"
+done
+skipped=$(( $# - ${#names[@]} ))
+echo
+echo "Gates : $(( ${#names[@]} - failed )) OK, $failed en échec, $skipped non lancé(s) ; durée totale ${total}s ; journaux : $LOG_DIR/"
+[ "$failed" -gt 99 ] && failed=99
+exit "$failed"
