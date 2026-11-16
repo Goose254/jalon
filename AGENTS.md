@@ -54,6 +54,11 @@ Les migrations Prisma se créent avec `pnpm --filter @jalon/api db:migrate` (bas
   elle-même le filtre de visibilité.
 - **Permissions.** Les clés vivent dans `packages/shared/src/permissions.ts`, chacune avec ses portées (`instance`,
   `project`, `space`). Le serveur et l'interface lisent ce catalogue, jamais une copie.
+- **Migrations en avant seulement et additives** au sein d'une ligne de versions : ajouter des tables et des colonnes ;
+  supprimer ou renommer attend une version ultérieure, pour que la version précédente comprenne encore le nouveau
+  schéma. Jamais de migration publiée modifiée. L'API refuse de démarrer quand les migrations de la base diffèrent de
+  celles de son image (`apps/api/src/database/schema-check.ts`) ; `jalon update` restaure la sauvegarde si une
+  migration échoue.
 - **Aucun secret en clair** dans le dépôt : `.env` est ignoré, `.env.exemple` documente les variables.
 - **Aucun texte d'interface en dur** dans un composant : tout passe par i18next. ESLint refuse un texte littéral en JSX.
 - **ASCII dans le code et les commentaires** : pas de tiret cadratin, flèche, point de suspension typographique,

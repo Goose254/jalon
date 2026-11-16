@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. If this is a security problem, do not open an issue: follow the [security policy](https://github.com/Goose254/jalon/security/policy).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sign in as ...
+        2. Open ...
+        3. Click ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Jalon version
+      description: Output of `jalon version`, or the commit if you run from source.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How Jalon is installed
+      options:
+        - Release install (install.sh)
+        - Built from source (--from-source)
+        - Behind my own reverse proxy
+        - Development setup (make dev)
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: Firefox 130 on Fedora 41
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant output of `jalon logs api` or the browser console. Remove secrets, addresses and personal data first.
+      render: shell

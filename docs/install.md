@@ -7,7 +7,7 @@ Jalon runs as a Docker Compose stack: a reverse proxy (Caddy), the web applicati
 - A Linux server (or any machine) with Docker Engine and the Docker Compose plugin (`docker compose version` must work), and permission to use Docker.
 - About 4 GB of free disk space when building from source, 1.5 GB when pulling release images.
 - For a public site: a host name pointing to the server, and ports 80 and 443 reachable from the internet. Certificates are obtained and renewed automatically.
-- For release installs: [`cosign`](https://docs.sigstore.dev/cosign/system_config/installation/), which the installer uses to verify what it downloads.
+- For release installs and updates: [`cosign`](https://docs.sigstore.dev/cosign/system_config/installation/), which is used to verify what is downloaded.
 
 ## Quick install
 
@@ -24,12 +24,12 @@ The installer asks for the host name (for example `jalon.example.com`) and the f
 1. checks Docker, the free ports and the disk space;
 2. builds the `jalon-api` and `jalon-web` images from the checkout (or, without `--from-source`, pulls them and verifies their signatures);
 3. writes `.env` with freshly generated secrets, readable by its owner only;
-4. applies the database migrations and starts the stack;
+4. applies the database migrations and starts the stack (the control script `jalon` and its `lib/` directory are installed beside `compose.yaml`);
 5. creates the first administrator's invitation and prints its link.
 
 Open the link, choose a password and set up a second factor. The invitation is valid for three days; `jalon admin-invite` creates another while no administrator exists yet.
 
-The default directory is `/opt/jalon`. The installer needs no special rights beyond those required to use Docker and to write to that directory. Running it again on the same directory keeps the existing `.env`, never regenerates a secret, applies pending migrations and starts the stack.
+The default directory is `/opt/jalon`. The installer needs no special rights beyond those required to use Docker and to write to that directory. Running it again on the same directory repairs the installation: it keeps the existing `.env`, never regenerates a secret, applies pending migrations and starts the stack. It refuses when the checkout or the requested `--version` differs from the installed version, and points to `jalon update`, which is the only way to change version.
 
 ## Options
 
@@ -87,19 +87,67 @@ It applies the migrations through the `migrate` service before the API starts, l
 
 The installer leaves a control script in the installation directory:
 
-| Command                      | Effect                                                                                 |
-| ---------------------------- | -------------------------------------------------------------------------------------- |
-| `jalon start`                | Applies pending migrations, then starts the stack                                      |
-| `jalon stop`                 | Stops it; data is kept                                                                 |
-| `jalon restart`              | Stops, then starts                                                                     |
-| `jalon status`               | Shows every service and its health                                                     |
-| `jalon logs [service]`       | Follows the logs of all services or one (`proxy`, `web`, `api`, `postgres`, `valkey`)  |
-| `jalon admin-invite <email>` | Creates the first administrator's invitation (refused once one exists)                 |
-| `jalon admin-reset <email>`  | Creates a password-reset invitation for an administrator                               |
-| `jalon backup`               | Writes `backups/<timestamp>/` with `database.dump` and `attachments.tar.gz` (mode 700) |
-| `jalon version`              | Prints the installed version                                                           |
+| Command                      | Effect                                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------- |
+| `jalon start`                | Applies pending migrations, then starts the stack                                     |
+| `jalon stop`                 | Stops it; data is kept                                                                |
+| `jalon restart`              | Stops, then starts                                                                    |
+| `jalon status`               | Shows every service and its health                                                    |
+| `jalon logs [service]`       | Follows the logs of all services or one (`proxy`, `web`, `api`, `postgres`, `valkey`) |
+| `jalon admin-invite <email>` | Creates the first administrator's invitation (refused once one exists)                |
+| `jalon admin-reset <email>`  | Creates a password-reset invitation for an administrator                              |
+| `jalon backup`               | Writes `backups/<timestamp>/` with the database dump, the attachments and the version |
+| `jalon restore <directory>`  | Replaces the database and the attachments with a backup                               |
+| `jalon update [version]`     | Updates to a signed release; `--from-source <checkout>` for a source installation     |
+| `jalon version`              | Prints the installed version                                                          |
 
-Restore a database dump into an empty database with `pg_restore` (`docker compose exec -T postgres pg_restore -U jalon -d jalon --clean --if-exists < database.dump`). Keep `.env` with your backups: without `APP_ENCRYPTION_KEY` the stored second-factor secrets are unreadable.
+The control script is made of `jalon` and the files in `lib/` next to it; keep them together.
+
+## Update
+
+```bash
+/opt/jalon/jalon update              # the latest release
+/opt/jalon/jalon update 0.2.0        # a given release
+/opt/jalon/jalon update --from-source ~/jalon   # installation made from source, from a newer checkout
+/opt/jalon/jalon update --bundle ~/jalon-0.2.0.tar.gz   # a release bundle already on disk
+```
+
+An update runs these steps, and stops at the first one that fails:
+
+1. Resolves the target. For a release it downloads the archive and verifies its signature with `cosign` against the repository's release workflow; without `cosign`, or when verification fails, it stops before touching anything and tells you what to install. A version older than the installed one is refused.
+2. Checks the upgrade path. Every release declares the oldest version it can be installed over (`minUpgradeFrom`). When yours is older, the updater goes through the required intermediate releases one by one, each with its own backup and rollback.
+3. Verifies each image by digest and pulls it, or builds it from the checkout, before anything running is touched.
+4. Backs up the database and the attachments into `backups/<timestamp>-pre-update/`.
+5. Stops `web` and `api` (not the database, not the proxy). The proxy answers `503` with a short maintenance page and a `Retry-After` header meanwhile.
+6. Runs the database migrations with the new image.
+7. Starts the new version and waits for its health check (up to 180 seconds; set `JALON_WAIT_TIMEOUT` in the shell to change it).
+8. On a failure of step 6 or 7, rolls back (see below).
+
+On success the new version is recorded in `.env`, and only the five most recent `*-pre-update` backups are kept. Downtime is the time of steps 5 to 7. An interruption before step 5 changes nothing; after step 5 the command ignores interrupts until it has finished or rolled back. A lock prevents two updates, or an update and a restore, from running at once.
+
+`--bundle` updates a release installation from a bundle you already have. Its `jalon-<version>.tar.gz.sigstore.json` must sit beside it, and the bundle is verified with `cosign` exactly like a downloaded one (the expected identity comes from the version in its `release.json`); the images are still pulled by digest and verified. A version given with it must match the bundle's.
+
+`--from-source` is the only unsigned path and works only for an installation that was itself made from source (`JALON_INSTALL_KIND=source` in `.env`); a release installation cannot use it, and a source installation cannot take a release.
+
+The API checks its database before it starts listening: it refuses to start, with a log line naming the migrations in question, when the database holds a migration its image does not know, or lacks one its image carries. Migrations are applied only by the `migrate` step of install, start and update.
+
+## Backup and restore
+
+`jalon backup` writes `backups/<timestamp>/` (mode 700) holding `database.dump` (a PostgreSQL custom-format dump), `attachments.tar.gz` and `version`. `.env` is not copied, because it holds the secrets: keep it somewhere safe with your backups, since without `APP_ENCRYPTION_KEY` the stored second-factor secrets are unreadable. Copy backups off the machine; the ones on the same disk do not survive its loss.
+
+```bash
+/opt/jalon/jalon restore /opt/jalon/backups/20260101T120000Z
+```
+
+It asks for confirmation (`--yes` skips the question), stops the application, keeps a safety copy of the current state in `backups/<timestamp>-pre-restore/`, loads the dump into a fresh database and swaps it in, restores the attachments, starts the application and waits for its health check. A backup whose recorded version differs from the running one is refused, because the application would refuse to start on that schema; `--force` overrides this. Sessions and queues live in Valkey and are not part of a backup.
+
+## If an update fails
+
+From step 5 on, a failed step 6 (migrations) or 7 (health check) rolls back automatically: the previous stack files and `.env` values are put back, the database and attachments are restored from the backup of step 4, the previous version is started and checked, and the command exits non-zero after printing what happened. Your data is exactly as it was before the update; read the output above the report for the cause (the migration error, or the last lines of the API log).
+
+If the rollback itself fails, the command says so, exits with status 2 and names the backup. The data is safe in that backup; to finish by hand, set `JALON_VERSION`, `JALON_API_IMAGE` and `JALON_WEB_IMAGE` in `.env` back to the previous values, put the previous `compose.yaml` back (kept in `.update-previous/`) and run `jalon restore <backup> --force`.
+
+A failure before step 5 (a signature that does not verify, an image that cannot be pulled, a failed backup) leaves everything untouched. To go back to an older version after a successful update, restore the `-pre-update` backup taken for it with `jalon restore --force` and set the version values in `.env` back; downgrading through `update` is refused.
 
 ## First sign-in
 

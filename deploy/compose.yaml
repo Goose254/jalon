@@ -2,7 +2,8 @@
 #
 # Services: proxy (the only one that publishes ports), web (static files), api, migrate (one-shot database
 # migrations), postgres, valkey. Configuration comes from the .env file next to this file (see env.example and
-# docs/configuration.md). The images are pinned by JALON_VERSION.
+# docs/configuration.md). The images are the ones named by JALON_API_IMAGE and JALON_WEB_IMAGE (digests for a
+# release, local tags for a build from source).
 #
 # Networks:
 #   public  - the proxy only: the route to the outside world for the published ports.
@@ -76,7 +77,7 @@ services:
       - edge
 
   web:
-    image: ${JALON_IMAGE_PREFIX-ghcr.io/goose254/}jalon-web:${JALON_VERSION:?JALON_VERSION is required}
+    image: ${JALON_WEB_IMAGE:?JALON_WEB_IMAGE is required}
     restart: unless-stopped
     read_only: true
     # nginx writes its temporary files and its pid in /tmp.
@@ -96,7 +97,7 @@ services:
       - edge
 
   api:
-    image: ${JALON_IMAGE_PREFIX-ghcr.io/goose254/}jalon-api:${JALON_VERSION:?JALON_VERSION is required}
+    image: ${JALON_API_IMAGE:?JALON_API_IMAGE is required}
     command: ['api']
     restart: unless-stopped
     depends_on:
@@ -146,7 +147,7 @@ services:
 
   # Applies pending database migrations, then exits. The api starts only after it succeeds.
   migrate:
-    image: ${JALON_IMAGE_PREFIX-ghcr.io/goose254/}jalon-api:${JALON_VERSION:?JALON_VERSION is required}
+    image: ${JALON_API_IMAGE:?JALON_API_IMAGE is required}
     command: ['migrate']
     restart: 'no'
     depends_on:

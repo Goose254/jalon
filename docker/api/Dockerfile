@@ -26,10 +26,13 @@ RUN pnpm --filter @jalon/api exec prisma generate \
     && pnpm --filter @jalon/shared build \
     && pnpm --filter @jalon/api build
 
-# Dépôt de production : dépendances de production de l'API et paquet partagé compilé, sans les sources.
+# Dépôt de production : dépendances de production de l'API et paquet partagé compilé, sans les sources. Les
+# migrations y figurent aussi : l'API compare celles de la base à celles de l'image avant d'écouter.
 RUN pnpm --filter @jalon/api --prod deploy --legacy /out \
     && cp -r apps/api/dist /out/dist \
-    && cp -r apps/api/data /out/data
+    && cp -r apps/api/data /out/data \
+    && mkdir -p /out/prisma \
+    && cp -r apps/api/prisma/migrations /out/prisma/migrations
 
 # Outil de migration à part : la CLI Prisma (devDependency de l'espace de travail) à la même version, avec le schéma
 # et la configuration. Un dossier de migrations vide est valide.

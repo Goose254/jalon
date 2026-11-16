@@ -45,6 +45,10 @@ The project rules are in [`AGENTS.md`](AGENTS.md) (in French, like the code comm
 - **Identifiers in English; comments and interface text in French.** User documentation (this file, the README, `docs/install.md`, `docs/configuration.md`) is in English.
 - **No organisation, host or person named in the repository.** Examples use `example.com`.
 
+## Database migrations
+
+Migrations are forward-only and additive within a release line: add tables and columns, never drop or rename them in the same line, so the previous release still understands the new schema. Removing or renaming something waits for a later release that no longer needs it. Write each migration to run once, and never edit one that has been released. The API refuses to start on a database whose applied migrations differ from the ones its image carries, and `jalon update` restores the pre-update backup when a migration fails.
+
 ## Commits
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), in English: `feat(identity): add passkey naming`, `fix(install): refuse a port already in use`.

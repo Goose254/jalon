@@ -2,7 +2,7 @@
 # Use it instead of compose.yaml; the .env file and the images are the same (see env.example).
 #
 # Traefik must provide the external network traefik-public, an entry point named websecure and a certificate
-# resolver named letsencrypt. Variables read by this file: JALON_VERSION, JALON_IMAGE_PREFIX, JALON_HOST,
+# resolver named letsencrypt. Variables read by this file: JALON_API_IMAGE, JALON_WEB_IMAGE, JALON_HOST,
 # POSTGRES_PASSWORD, APP_ENCRYPTION_KEY, SMTP_URL, MAIL_FROM, OIDC_*, JALON_ATTACHMENTS_PATH. The public origin, the
 # cookie settings and the proxy hop count are fixed below for HTTPS behind exactly one proxy.
 #
@@ -12,7 +12,7 @@ name: ${COMPOSE_PROJECT_NAME:-jalon}
 
 services:
   web:
-    image: ${JALON_IMAGE_PREFIX-ghcr.io/goose254/}jalon-web:${JALON_VERSION:?JALON_VERSION is required}
+    image: ${JALON_WEB_IMAGE:?JALON_WEB_IMAGE is required}
     restart: unless-stopped
     read_only: true
     # nginx writes its temporary files and its pid in /tmp.
@@ -46,7 +46,7 @@ services:
       - 'traefik.http.services.jalon-web.loadbalancer.server.port=8080'
 
   api:
-    image: ${JALON_IMAGE_PREFIX-ghcr.io/goose254/}jalon-api:${JALON_VERSION:?JALON_VERSION is required}
+    image: ${JALON_API_IMAGE:?JALON_API_IMAGE is required}
     command: ['api']
     restart: unless-stopped
     depends_on:
@@ -113,7 +113,7 @@ services:
 
   # Applies pending database migrations, then exits. The api starts only after it succeeds.
   migrate:
-    image: ${JALON_IMAGE_PREFIX-ghcr.io/goose254/}jalon-api:${JALON_VERSION:?JALON_VERSION is required}
+    image: ${JALON_API_IMAGE:?JALON_API_IMAGE is required}
     command: ['migrate']
     restart: 'no'
     depends_on:

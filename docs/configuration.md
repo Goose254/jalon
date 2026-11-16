@@ -4,12 +4,14 @@ All settings live in the `.env` file of the installation directory. The installe
 
 ## Stack
 
-| Variable                 | Default                      | Meaning                                                                                  |
-| ------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------- |
-| `COMPOSE_PROJECT_NAME`   | `jalon`                      | Docker Compose project name; prefixes container, network and volume names                |
-| `JALON_VERSION`          | set by the installer         | Version of the `jalon-api` and `jalon-web` images                                        |
-| `JALON_IMAGE_PREFIX`     | `ghcr.io/goose254/`          | Registry prefix of the images, with a trailing slash; empty for images built from source |
-| `JALON_ATTACHMENTS_PATH` | `/var/lib/jalon/attachments` | Path inside the API container where the `attachments` volume is mounted                  |
+| Variable                 | Default                      | Meaning                                                                                                              |
+| ------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `COMPOSE_PROJECT_NAME`   | `jalon`                      | Docker Compose project name; prefixes container, network and volume names                                            |
+| `JALON_VERSION`          | set by the installer         | Installed version; `jalon update` keeps it current                                                                   |
+| `JALON_INSTALL_KIND`     | set by the installer         | `release` (verified images) or `source` (images built from a checkout); decides which update path is allowed         |
+| `JALON_API_IMAGE`        | set by the installer         | Image the API and the migration step run: a digest reference for a release, `jalon-api:<version>` for a source build |
+| `JALON_WEB_IMAGE`        | set by the installer         | Image of the web application: a digest reference for a release, `jalon-web:<version>` for a source build             |
+| `JALON_ATTACHMENTS_PATH` | `/var/lib/jalon/attachments` | Path inside the API container where the `attachments` volume is mounted                                              |
 
 ## Reverse proxy (`deploy/compose.yaml`)
 
@@ -21,6 +23,8 @@ All settings live in the `.env` file of the installation directory. The installe
 | `JALON_HTTPS_PORT`      | `443`          | Host port published for HTTPS                                                                                  |
 | `JALON_BIND_ADDRESS`    | `0.0.0.0`      | Address the published ports are bound to                                                                       |
 | `JALON_TRUSTED_PROXIES` | `127.0.0.1/32` | Addresses (CIDR, space separated, or `private_ranges`) of a proxy in front whose `X-Forwarded-For` is believed |
+
+`jalon update` rewrites `JALON_VERSION`, `JALON_API_IMAGE` and `JALON_WEB_IMAGE`; do not edit them by hand. Setting `JALON_WAIT_TIMEOUT` (seconds, default 180) in the shell that runs `jalon update`, `jalon restore` or `jalon start` changes how long the stack gets to become healthy; it is not an `.env` setting.
 
 Only the proxy publishes ports. `/api` and `/hooks` go to the API, everything else to the web application; the API's health probe (`/healthz`) is not routed.
 

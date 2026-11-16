@@ -12,3 +12,6 @@ README.md
 
 # Cache pnpm de la CI
 .pnpm-store
+
+# Texte amont du Contributor Covenant, conservé tel quel
+CODE_OF_CONDUCT.md

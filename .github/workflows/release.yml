@@ -1,0 +1,445 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+# Nothing is granted by default: every job asks for exactly what it needs.
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE_API: ghcr.io/goose254/jalon-api
+  IMAGE_WEB: ghcr.io/goose254/jalon-web
+  OIDC_ISSUER: https://token.actions.githubusercontent.com
+
+jobs:
+  # The tag, the four package.json files and deploy/min-upgrade-from must agree before anything is built.
+  check:
+    name: Check the tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      min-upgrade-from: ${{ steps.version.outputs.min-upgrade-from }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Check the tag against the version files
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$*"; exit 1; }
+
+          [ "$REPOSITORY" = 'Goose254/jalon' ] || fail "Releases are only published from Goose254/jalon (this is $REPOSITORY)."
+
+          version="$(node -p "require('./package.json').version")"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "package.json version '$version' is not a plain semver version."
+          [ "$TAG" = "v$version" ] || fail "Tag $TAG does not match package.json version $version (expected v$version)."
+
+          for file in apps/api/package.json apps/web/package.json packages/shared/package.json; do
+            other="$(node -p "require('./$file').version")"
+            [ "$other" = "$version" ] || fail "$file has version $other, expected $version."
+          done
+
+          [ -f deploy/min-upgrade-from ] || fail 'deploy/min-upgrade-from is missing.'
+          min_upgrade_from="$(tr -d '[:space:]' < deploy/min-upgrade-from)"
+          [[ "$min_upgrade_from" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "deploy/min-upgrade-from holds '$min_upgrade_from', not a plain semver version."
+
+          # A release is cut from the default branch only.
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/master || fail "Tag $TAG is not on master."
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "min-upgrade-from=$min_upgrade_from" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version (upgrades accepted from $min_upgrade_from)."
+
+  # The same gates as every push, reused rather than copied.
+  gates:
+    name: Gates
+    needs: check
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  images:
+    name: Build and push the images
+    needs: [check, gates]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      api-digest: ${{ steps.api.outputs.digest }}
+      web-digest: ${{ steps.web.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # No build cache: a release image is built from the tagged sources alone. Provenance and the software bill
+      # of materials are attached afterwards as signed attestations, so the image index stays plain.
+      - name: Build and push jalon-api
+        id: api
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/api/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ env.IMAGE_API }}:${{ needs.check.outputs.version }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.check.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+      - name: Build and push jalon-web
+        id: web
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/web/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ env.IMAGE_WEB }}:${{ needs.check.outputs.version }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.check.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+
+  sign:
+    name: Sign and attest the images
+    needs: [check, images]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      API_DIGEST: ${{ needs.images.outputs.api-digest }}
+      WEB_DIGEST: ${{ needs.images.outputs.web-digest }}
+    steps:
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Sign the image digests and verify the signatures
+        run: |
+          set -euo pipefail
+          for ref in "$IMAGE_API@$API_DIGEST" "$IMAGE_WEB@$WEB_DIGEST"; do
+            cosign sign --yes "$ref"
+            cosign verify \
+              --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@$GITHUB_REF" \
+              --certificate-oidc-issuer "$OIDC_ISSUER" \
+              "$ref" > /dev/null
+          done
+      - name: Software bill of materials of jalon-api
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          image: ${{ env.IMAGE_API }}@${{ needs.images.outputs.api-digest }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+          format: spdx-json
+          output-file: sbom-api.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Software bill of materials of jalon-web
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          image: ${{ env.IMAGE_WEB }}@${{ needs.images.outputs.web-digest }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+          format: spdx-json
+          output-file: sbom-web.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Attest the build provenance of jalon-api
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE_API }}
+          subject-digest: ${{ needs.images.outputs.api-digest }}
+          push-to-registry: true
+      - name: Attest the build provenance of jalon-web
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE_WEB }}
+          subject-digest: ${{ needs.images.outputs.web-digest }}
+          push-to-registry: true
+      - name: Attest the software bill of materials of jalon-api
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-name: ${{ env.IMAGE_API }}
+          subject-digest: ${{ needs.images.outputs.api-digest }}
+          sbom-path: sbom-api.spdx.json
+          push-to-registry: true
+      - name: Attest the software bill of materials of jalon-web
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-name: ${{ env.IMAGE_WEB }}
+          subject-digest: ${{ needs.images.outputs.web-digest }}
+          sbom-path: sbom-web.spdx.json
+          push-to-registry: true
+      - name: Keep the software bills of materials
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: |
+            sbom-api.spdx.json
+            sbom-web.spdx.json
+
+  # release.json, the bundle, and the signatures of the bundle and of install.sh.
+  bundle:
+    name: Build and sign the bundle
+    needs: [check, images, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      MIN_UPGRADE_FROM: ${{ needs.check.outputs.min-upgrade-from }}
+      API_DIGEST: ${{ needs.images.outputs.api-digest }}
+      WEB_DIGEST: ${{ needs.images.outputs.web-digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - name: Write release.json
+        run: |
+          set -euo pipefail
+          for digest in "$API_DIGEST" "$WEB_DIGEST"; do
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::Unexpected image digest '$digest'."; exit 1; }
+          done
+          [ -f deploy/min-upgrade-from ] || { echo '::error::deploy/min-upgrade-from is missing.'; exit 1; }
+          mkdir -p dist
+          IMAGE_API_REF="$IMAGE_API@$API_DIGEST" IMAGE_WEB_REF="$IMAGE_WEB@$WEB_DIGEST" node -e '
+            const e = process.env
+            const release = {
+              version: e.VERSION,
+              minUpgradeFrom: e.MIN_UPGRADE_FROM,
+              createdAt: new Date().toISOString().slice(0, 10),
+              images: { api: e.IMAGE_API_REF, web: e.IMAGE_WEB_REF },
+            }
+            process.stdout.write(JSON.stringify(release, null, 2) + "\n")
+          ' > release.json
+          cat release.json
+      - name: Build the bundle
+        run: bin/release/build-bundle release.json dist
+      - name: Add the installer
+        run: cp install.sh dist/install.sh
+      - name: Sign the bundle and the installer
+        run: |
+          set -euo pipefail
+          for file in "dist/jalon-$VERSION.tar.gz" dist/install.sh; do
+            cosign sign-blob --yes --bundle "$file.sigstore.json" "$file"
+            cosign verify-blob \
+              --bundle "$file.sigstore.json" \
+              --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@$GITHUB_REF" \
+              --certificate-oidc-issuer "$OIDC_ISSUER" \
+              "$file"
+          done
+      - name: Attest the build provenance of the bundle and the installer
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/jalon-${{ needs.check.outputs.version }}.tar.gz
+            dist/install.sh
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum -- * | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: dist/
+          if-no-files-found: error
+
+  # Installs the previous release the way a user would, updates it to the candidate, and checks health and data.
+  # The candidate is not published yet, so the update must be pointed at the bundle built above: that needs the
+  # option named in UPDATE_BUNDLE_OPTION. Until `jalon update` supports it, the job stays off: set the repository
+  # variable JALON_UPGRADE_JOB_ENABLED to true once it does.
+  upgrade:
+    name: Upgrade test
+    needs: [check, images, bundle]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      MIN_UPGRADE_FROM: ${{ needs.check.outputs.min-upgrade-from }}
+      GH_TOKEN: ${{ github.token }}
+      UPDATE_BUNDLE_OPTION: --bundle
+      PROJECT: jalon-upgrade
+      HTTP_PORT: '8480'
+      HTTPS_PORT: '8443'
+      INVITED_ADDRESS: invited-admin@example.com
+    steps:
+      - name: Decide whether to run
+        id: plan
+        env:
+          ENABLED: ${{ vars.JALON_UPGRADE_JOB_ENABLED }}
+        run: |
+          set -euo pipefail
+          skip() { echo "run=false" >> "$GITHUB_OUTPUT"; echo "Upgrade test skipped: $*"; exit 0; }
+
+          [ "$ENABLED" = 'true' ] || skip 'JALON_UPGRADE_JOB_ENABLED is not true (the update command cannot target an unreleased bundle yet).'
+
+          tag="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)"
+          [ -n "$tag" ] || skip 'no previous release exists.'
+          previous="${tag#v}"
+          [ "$previous" != "$VERSION" ] || skip "release $previous already exists."
+          [ "$(printf '%s\n%s\n' "$MIN_UPGRADE_FROM" "$previous" | sort -V | head -n 1)" = "$MIN_UPGRADE_FROM" ] \
+            || skip "the previous release $previous is older than minUpgradeFrom $MIN_UPGRADE_FROM."
+
+          {
+            echo "run=true"
+            echo "previous=$previous"
+            echo "previous-tag=$tag"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "INSTALL_DIR=$RUNNER_TEMP/jalon-upgrade"
+            echo "CANDIDATE_DIR=$RUNNER_TEMP/candidate"
+            echo "PREVIOUS_DIR=$RUNNER_TEMP/previous"
+          } >> "$GITHUB_ENV"
+          echo "Upgrade test: $previous to $VERSION."
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        if: steps.plan.outputs.run == 'true'
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: steps.plan.outputs.run == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.plan.outputs.run == 'true'
+        with:
+          name: release-assets
+          path: ${{ runner.temp }}/candidate
+      - name: Install the previous release with its own installer
+        id: install
+        if: steps.plan.outputs.run == 'true'
+        env:
+          PREVIOUS: ${{ steps.plan.outputs.previous }}
+          PREVIOUS_TAG: ${{ steps.plan.outputs.previous-tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$PREVIOUS_DIR"
+          gh release download "$PREVIOUS_TAG" --repo "$GITHUB_REPOSITORY" --dir "$PREVIOUS_DIR" \
+            --pattern install.sh --pattern install.sh.sigstore.json
+          cosign verify-blob \
+            --bundle "$PREVIOUS_DIR/install.sh.sigstore.json" \
+            --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@refs/tags/$PREVIOUS_TAG" \
+            --certificate-oidc-issuer "$OIDC_ISSUER" \
+            "$PREVIOUS_DIR/install.sh"
+          # Plain HTTP on localhost: a trial install, which is all this job needs.
+          bash "$PREVIOUS_DIR/install.sh" --yes --version "$PREVIOUS" --host localhost --admin-email admin@example.com \
+            --dir "$INSTALL_DIR" --project-name "$PROJECT" --http-port "$HTTP_PORT" --https-port "$HTTPS_PORT"
+          if "$INSTALL_DIR/jalon" help | grep -Eq '^  update( |$)'; then
+            echo 'can-update=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'can-update=false' >> "$GITHUB_OUTPUT"
+            echo "Upgrade test skipped: release $PREVIOUS has no 'jalon update' command, so it cannot update itself."
+          fi
+      - name: Create an invitation
+        if: steps.install.outputs.can-update == 'true'
+        run: |
+          set -euo pipefail
+          "$INSTALL_DIR/jalon" admin-invite "$INVITED_ADDRESS"
+          docker compose --project-directory "$INSTALL_DIR" -f "$INSTALL_DIR/compose.yaml" exec -T postgres \
+            psql -U jalon -d jalon -tAc "SELECT id FROM invitation WHERE email = '$INVITED_ADDRESS' AND accepted_at IS NULL AND revoked_at IS NULL" \
+            | tee "$RUNNER_TEMP/invitation-before"
+          [ -s "$RUNNER_TEMP/invitation-before" ] || { echo '::error::The invitation was not stored.'; exit 1; }
+      - name: Update to the candidate
+        if: steps.install.outputs.can-update == 'true'
+        run: |
+          "$INSTALL_DIR/jalon" update "$VERSION" "$UPDATE_BUNDLE_OPTION" "$CANDIDATE_DIR/jalon-$VERSION.tar.gz"
+      - name: Check health and data
+        if: steps.install.outputs.can-update == 'true'
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$*"; exit 1; }
+
+          [ "$("$INSTALL_DIR/jalon" version)" = "$VERSION" ] || fail "The installation does not report version $VERSION."
+
+          unhealthy="$(docker compose --project-directory "$INSTALL_DIR" -f "$INSTALL_DIR/compose.yaml" ps --all \
+            --format '{{.Service}} {{.State}} {{.Health}}' | grep -E ' (unhealthy|starting|restarting|dead)( |$)' || true)"
+          [ -z "$unhealthy" ] || fail "Services are not healthy: $unhealthy"
+
+          curl -fsS -o /dev/null "http://localhost:$HTTP_PORT/" || fail 'The site does not answer through the proxy.'
+
+          docker compose --project-directory "$INSTALL_DIR" -f "$INSTALL_DIR/compose.yaml" exec -T postgres \
+            psql -U jalon -d jalon -tAc "SELECT id FROM invitation WHERE email = '$INVITED_ADDRESS' AND accepted_at IS NULL AND revoked_at IS NULL" \
+            > "$RUNNER_TEMP/invitation-after"
+          cmp "$RUNNER_TEMP/invitation-before" "$RUNNER_TEMP/invitation-after" || fail 'The invitation did not survive the update.'
+          echo 'Upgrade test passed.'
+      - name: Logs on failure
+        if: failure() && steps.install.outputs.can-update == 'true'
+        run: docker compose --project-directory "$INSTALL_DIR" -f "$INSTALL_DIR/compose.yaml" logs --tail 200
+      - name: Remove the installation
+        if: always() && steps.install.outcome != 'skipped'
+        run: |
+          [ ! -f "$INSTALL_DIR/compose.yaml" ] \
+            || docker compose --project-directory "$INSTALL_DIR" -f "$INSTALL_DIR/compose.yaml" down --volumes --remove-orphans
+
+  release:
+    name: Publish the release
+    needs: [check, gates, images, sign, bundle, upgrade]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      VERSION: ${{ needs.check.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: dist
+      - name: Create the release
+        run: |
+          set -euo pipefail
+          # Exactly the four assets of the release contract.
+          assets=("dist/jalon-$VERSION.tar.gz" "dist/jalon-$VERSION.tar.gz.sigstore.json" dist/install.sh dist/install.sh.sigstore.json)
+          for asset in "${assets[@]}"; do
+            [ -f "$asset" ] || { echo "::error::$asset is missing."; exit 1; }
+          done
+          gh release create "$TAG" "${assets[@]}" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Jalon $VERSION" --generate-notes

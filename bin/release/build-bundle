@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# bin/release/build-bundle : builds the release bundle jalon-<version>.tar.gz from deploy/ and a release.json.
+#
+# Usage: bin/release/build-bundle <release.json> <output directory>
+#
+# The archive is reproducible: entries are in a fixed order (sorted by name inside lib/), owner and group are fixed,
+# every mtime is the same, and gzip records no name or date. The same inputs give the same bytes. Prints the path of
+# the archive, then its SHA-256.
+set -euo pipefail
+
+# Files of deploy/ carried at the root of the archive. release.json is added beside them.
+STACK_FILES=(compose.yaml Caddyfile env.example jalon)
+# Directory of deploy/ carried whole when it exists (helpers of the control script).
+STACK_LIB_DIR="lib"
+# Fixed modification time of every entry.
+FIXED_MTIME="2000-01-01 00:00:00 UTC"
+
+die() {
+  printf 'Error: %s\n' "$*" >&2
+  exit 1
+}
+
+[ "$#" -eq 2 ] || die "Usage: bin/release/build-bundle <release.json> <output directory>"
+release_json="$1"
+output_dir="$2"
+
+for tool in node tar gzip sha256sum; do
+  command -v "$tool" >/dev/null 2>&1 || die "$tool is required."
+done
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+deploy_dir="$repo_root/deploy"
+[ -f "$release_json" ] || die "$release_json not found."
+
+# Checks the shape of release.json and prints its version.
+version="$(
+  node -e '
+    const r = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"))
+    if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(r.version ?? "")) throw new Error("invalid or missing version")
+    for (const k of ["minUpgradeFrom", "createdAt"]) if (!r[k]) throw new Error("missing " + k)
+    for (const k of ["api", "web"]) if (!r.images?.[k]) throw new Error("missing images." + k)
+    process.stdout.write(r.version)
+  ' "$release_json"
+)" || die "$release_json is not a valid release.json (version, minUpgradeFrom, createdAt, images.api, images.web)."
+
+for file in "${STACK_FILES[@]}"; do
+  [ -f "$deploy_dir/$file" ] || die "deploy/$file is missing."
+done
+
+mkdir -p "$output_dir"
+archive="$(cd "$output_dir" && pwd)/jalon-$version.tar.gz"
+
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+
+for file in "${STACK_FILES[@]}"; do
+  cp -p "$deploy_dir/$file" "$stage/$file"
+done
+if [ -d "$deploy_dir/$STACK_LIB_DIR" ]; then
+  cp -rp "$deploy_dir/$STACK_LIB_DIR" "$stage/$STACK_LIB_DIR"
+fi
+cp "$release_json" "$stage/release.json"
+
+# Modes are normalized so the umask of the machine never leaks into the archive.
+find "$stage" -type d -exec chmod 755 {} +
+find "$stage" -type f -exec chmod 644 {} +
+chmod 755 "$stage/jalon"
+[ ! -d "$stage/$STACK_LIB_DIR" ] || find "$stage/$STACK_LIB_DIR" -type f -name '*.sh' -exec chmod 755 {} +
+
+# Exactly these names go in, in this order; tar recurses into lib/ and sorts what it finds there by name.
+members=("${STACK_FILES[@]}" release.json)
+[ ! -d "$stage/$STACK_LIB_DIR" ] || members+=("$STACK_LIB_DIR")
+
+(
+  cd "$stage"
+  tar --create --format=gnu --sort=name --numeric-owner --owner=0 --group=0 --mtime="$FIXED_MTIME" -- "${members[@]}" \
+    | gzip -n -9 >"$archive"
+)
+
+printf '%s\n' "$archive"
+sha256sum "$archive" | awk '{ print $1 }'

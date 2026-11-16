@@ -30,6 +30,41 @@
 	handle {
 		reverse_proxy web:8080
 	}
+
+	# While web or api is stopped (an update or a restore is running) the upstream cannot be reached: answer with a
+	# small self-contained page and Retry-After instead of a bare gateway error. No external resource is loaded.
+	handle_errors {
+		@unavailable expression {err.status_code} in [502, 503, 504]
+		handle @unavailable {
+			header Content-Type "text/html; charset=utf-8"
+			header -Server
+			header Cache-Control "no-store"
+			header Retry-After "30"
+			respond <<HTML
+				<!doctype html>
+				<html lang="en">
+				<head>
+				<meta charset="utf-8">
+				<meta name="viewport" content="width=device-width, initial-scale=1">
+				<title>Maintenance</title>
+				<style>
+				body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f6f7f9; color: #1c2430; }
+				main { max-width: 28rem; padding: 2rem; text-align: center; }
+				h1 { font-size: 1.4rem; margin: 0 0 0.75rem; }
+				p { margin: 0; line-height: 1.5; }
+				@media (prefers-color-scheme: dark) { body { background: #14181f; color: #e6e9ee; } }
+				</style>
+				</head>
+				<body>
+				<main>
+				<h1>Down for maintenance</h1>
+				<p>Jalon is being updated and will be back in a moment. This page does not refresh by itself: reload it in a minute.</p>
+				</main>
+				</body>
+				</html>
+				HTML 503
+		}
+	}
 }
 
 # Container health probe, loopback only and never routed.

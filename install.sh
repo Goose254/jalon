@@ -188,6 +188,8 @@ env_get() {
 }
 
 EXISTING=0
+KIND=""
+REQUESTED_VERSION=""
 if [ -f "$ENV_FILE" ]; then
   EXISTING=1
 fi
@@ -196,13 +198,25 @@ if [ "$EXISTING" -eq 1 ]; then
   info "Existing installation found in $DIR: $ENV_FILE is kept untouched and no secret is regenerated."
   PROJECT="$(env_get COMPOSE_PROJECT_NAME)"
   PROJECT="${PROJECT:-$DEFAULT_PROJECT}"
+  REQUESTED_VERSION="$VERSION"
   VERSION="$(env_get JALON_VERSION)"
   [ -n "$VERSION" ] || die "$ENV_FILE has no JALON_VERSION."
+  KIND="$(env_get JALON_INSTALL_KIND)"
+  [ -n "$KIND" ] || die "$ENV_FILE has no JALON_INSTALL_KIND: it was written by an older installer."
+  if [ "$KIND" = "source" ] && [ "$FROM_SOURCE" -eq 0 ]; then
+    die "This installation was made from source: run the installer with --from-source from a checkout."
+  fi
+  if [ "$KIND" = "release" ] && [ "$FROM_SOURCE" -eq 1 ]; then
+    die "This installation was made from a release: run the installer without --from-source."
+  fi
   HOST="$(env_get JALON_HOST)"
   HTTP_PORT="$(env_get JALON_HTTP_PORT)"
   HTTPS_PORT="$(env_get JALON_HTTPS_PORT)"
   if [ "$FROM_SOURCE" -eq 1 ] && [ "$(checkout_version)" != "$VERSION" ]; then
-    warn "This checkout is version $(checkout_version) but the installation runs $VERSION; the installed version is kept."
+    die "This checkout is version $(checkout_version) but the installation runs $VERSION. The installer only repairs an installation at its own version: run $DIR/jalon update --from-source <checkout> to change version."
+  fi
+  if [ -n "$REQUESTED_VERSION" ] && [ "${REQUESTED_VERSION#v}" != "$VERSION" ]; then
+    die "Version $REQUESTED_VERSION was requested but the installation runs $VERSION. The installer only repairs an installation at its own version: run $DIR/jalon update $REQUESTED_VERSION to change version."
   fi
 else
   ask HOST "Host name users will open (for example jalon.example.com, or localhost for a trial)"
@@ -297,19 +311,36 @@ trap 'rm -rf "$WORK"' EXIT
 
 # -- Stack files --
 
+RELEASE_IDENTITY="https://github.com/$REPOSITORY/.github/workflows/release.yml@refs/tags/v$VERSION"
+API_IMAGE=""
+WEB_IMAGE=""
+
+# The stack files and the lib/ directory of the control script, staged in $WORK/stack.
 install_stack_files_from_source() {
   local file
+  mkdir -p "$WORK/stack"
   for file in "${STACK_FILES[@]}"; do
-    cp "$SOURCE_ROOT/deploy/$file" "$WORK/$file"
+    cp "$SOURCE_ROOT/deploy/$file" "$WORK/stack/$file"
   done
+  if [ -d "$SOURCE_ROOT/deploy/lib" ]; then
+    cp -R "$SOURCE_ROOT/deploy/lib" "$WORK/stack/lib"
+  fi
+  API_IMAGE="jalon-api:$VERSION"
+  WEB_IMAGE="jalon-web:$VERSION"
 }
 
-# Downloads the release bundle and checks its signature against the identity of the release workflow.
+# json_get FILE KEY: the string value of KEY in a small JSON file.
+json_get() {
+  tr -d '\n' <"$1" | sed -n "s/.*\"$2\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p"
+}
+
+# Downloads the release bundle, checks its signature against the identity of the release workflow, and reads the
+# image digests from release.json.
 install_stack_files_from_release() {
   command -v cosign >/dev/null 2>&1 \
     || die "cosign is required to verify the release and was not found. Install it from https://docs.sigstore.dev/cosign/system_config/installation/ and run this script again. Nothing was installed."
   local base="https://github.com/$REPOSITORY/releases/download/v$VERSION"
-  local bundle="jalon-$VERSION.tar.gz"
+  local bundle="jalon-$VERSION.tar.gz" file
   info "Downloading release $VERSION..."
   curl -fsSL -o "$WORK/$bundle" "$base/$bundle" \
     || die "Cannot download $base/$bundle. Release $VERSION does not exist or is unreachable. Use --from-source to build from a checkout. Nothing was installed."
@@ -322,11 +353,19 @@ install_stack_files_from_release() {
     --certificate-oidc-issuer "$OIDC_ISSUER_GITHUB" \
     "$WORK/$bundle" >/dev/null 2>&1 \
     || die "The signature of the release bundle did not verify. Nothing was installed."
-  tar -xzf "$WORK/$bundle" -C "$WORK" "${STACK_FILES[@]}" \
-    || die "The release bundle does not contain the expected files."
+  mkdir -p "$WORK/stack"
+  tar -xzf "$WORK/$bundle" -C "$WORK/stack" || die "The release bundle could not be unpacked. Nothing was installed."
+  for file in "${STACK_FILES[@]}" release.json; do
+    [ -f "$WORK/stack/$file" ] || die "The release bundle does not contain $file. Nothing was installed."
+  done
+  [ "$(json_get "$WORK/stack/release.json" version)" = "$VERSION" ] \
+    || die "release.json names another version than $VERSION. Nothing was installed."
+  API_IMAGE="$(json_get "$WORK/stack/release.json" api)"
+  WEB_IMAGE="$(json_get "$WORK/stack/release.json" web)"
+  [[ "$API_IMAGE" =~ ^$IMAGE_REGISTRY/jalon-api@sha256:[0-9a-f]{64}$ ]] \
+    && [[ "$WEB_IMAGE" =~ ^$IMAGE_REGISTRY/jalon-web@sha256:[0-9a-f]{64}$ ]] \
+    || die "release.json does not name the expected images. Nothing was installed."
 }
-
-RELEASE_IDENTITY="https://github.com/$REPOSITORY/.github/workflows/release.yml@refs/tags/v$VERSION"
 
 if [ "$FROM_SOURCE" -eq 1 ]; then
   install_stack_files_from_source
@@ -346,31 +385,26 @@ build_images_from_source() {
   done
 }
 
-# Pulls an image, then verifies the exact digest that was pulled; an image that fails verification is removed.
+# Verifies the signature of an image digest, then pulls it. Nothing is pulled when verification fails.
 pull_and_verify() {
-  local ref="$IMAGE_REGISTRY/jalon-$1:$VERSION" digest
-  command -v cosign >/dev/null 2>&1 || die "cosign is required to verify the images."
-  info "Pulling $ref..."
-  docker pull -q "$ref" >/dev/null || die "Cannot pull $ref."
-  digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$ref")"
-  info "Verifying $digest..."
-  if ! cosign verify \
+  info "Verifying $1..."
+  cosign verify \
     --certificate-identity "$RELEASE_IDENTITY" \
     --certificate-oidc-issuer "$OIDC_ISSUER_GITHUB" \
-    "$digest" >/dev/null 2>&1; then
-    docker rmi "$ref" >/dev/null 2>&1 || true
-    die "The signature of $ref did not verify. The image was removed and nothing was started."
-  fi
+    "$1" >/dev/null 2>&1 \
+    || die "The signature of $1 did not verify. Nothing was pulled and nothing was started."
+  info "Pulling $1..."
+  docker pull -q "$1" >/dev/null || die "Cannot pull $1."
 }
 
 if [ "$FROM_SOURCE" -eq 1 ]; then
-  if [ "$EXISTING" -eq 0 ] || ! image_present "jalon-api:$VERSION" || ! image_present "jalon-web:$VERSION"; then
+  if [ "$EXISTING" -eq 0 ] || ! image_present "$API_IMAGE" || ! image_present "$WEB_IMAGE"; then
     build_images_from_source
   fi
 else
-  if [ "$EXISTING" -eq 0 ] || ! image_present "$IMAGE_REGISTRY/jalon-api:$VERSION" || ! image_present "$IMAGE_REGISTRY/jalon-web:$VERSION"; then
-    pull_and_verify api
-    pull_and_verify web
+  if [ "$EXISTING" -eq 0 ] || ! image_present "$API_IMAGE" || ! image_present "$WEB_IMAGE"; then
+    pull_and_verify "$API_IMAGE"
+    pull_and_verify "$WEB_IMAGE"
   fi
 fi
 
@@ -381,8 +415,8 @@ random_base64() { head -c 32 /dev/urandom | base64 | tr -d '\n'; }
 
 write_env() {
   local site="" origin="" node_env="production" cookie="__Host-jalon_sid" pending="__Host-jalon_pending"
-  local secure="true" hops="1" proxies="" prefix="$IMAGE_REGISTRY/"
-  [ "$FROM_SOURCE" -eq 0 ] || prefix=""
+  local secure="true" hops="1" proxies="" kind="release"
+  [ "$FROM_SOURCE" -eq 0 ] || kind="source"
   case "$MODE" in
     public)
       site="$HOST"
@@ -420,7 +454,9 @@ write_env() {
       printf '# Keep this file private and back it up with the data.\n\n'
       printf 'COMPOSE_PROJECT_NAME=%s\n' "$PROJECT"
       printf 'JALON_VERSION=%s\n' "$VERSION"
-      printf 'JALON_IMAGE_PREFIX=%s\n\n' "$prefix"
+      printf 'JALON_INSTALL_KIND=%s\n' "$kind"
+      printf 'JALON_API_IMAGE=%s\n' "$API_IMAGE"
+      printf 'JALON_WEB_IMAGE=%s\n\n' "$WEB_IMAGE"
       printf 'JALON_HOST=%s\n' "$HOST"
       printf 'JALON_SITE_ADDRESS=%s\n' "$site"
       printf 'JALON_HTTP_PORT=%s\n' "$HTTP_PORT"
@@ -451,9 +487,14 @@ if [ "$EXISTING" -eq 0 ]; then
 fi
 
 for file in "${STACK_FILES[@]}"; do
-  install -m 644 "$WORK/$file" "$DIR/$file"
+  install -m 644 "$WORK/stack/$file" "$DIR/$file"
 done
 chmod 755 "$DIR/jalon"
+if [ -d "$WORK/stack/lib" ]; then
+  rm -rf "${DIR:?}/lib"
+  cp -R "$WORK/stack/lib" "$DIR/lib"
+  chmod -R u+rwX,go+rX-w "$DIR/lib"
+fi
 
 # -- Migrations and start --
 
@@ -497,7 +538,7 @@ info "  Data            Docker volumes of project '$PROJECT'"
 info ""
 info "Manage it with $DIR/jalon"
 info "  start | stop | restart | status | logs [service]"
-info "  admin-invite <email> | admin-reset <email> | backup | version"
+info "  admin-invite <email> | admin-reset <email> | backup | restore <backup> | update | version"
 if [ "$MODE" = "trial" ]; then
   info ""
   info "This is a plain-HTTP trial install: do not put real data in it."

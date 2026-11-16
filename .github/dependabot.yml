@@ -1,0 +1,12 @@
+# Only the GitHub Actions ecosystem is tracked: it keeps the commit pins of the workflows current. npm versions are
+# pinned exactly on purpose and move by hand, so there is no npm entry.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/setup
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci

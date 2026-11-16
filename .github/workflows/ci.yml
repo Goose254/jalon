@@ -1,0 +1,199 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push to a branch or pull request cancels the run it supersedes. The event name keeps a release run that
+# reuses this workflow apart from the release workflow's own group; a tag run is never cancelled.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  CI: 'true'
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Typecheck
+        run: pnpm tsc
+      - name: ESLint
+        run: pnpm lint
+      - name: Prettier
+        run: pnpm format:check
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          build-shared: 'true'
+      - name: Unit tests
+        run: pnpm test
+
+  api:
+    name: API tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: jalon
+          POSTGRES_PASSWORD: jalon
+          POSTGRES_DB: jalon_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U jalon -d jalon_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      valkey:
+        image: valkey/valkey:9-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://jalon:jalon@localhost:5432/jalon_test
+      VALKEY_URL: redis://localhost:6379
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          build-shared: 'true'
+      - name: API tests
+        run: pnpm test:api
+
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build
+        run: pnpm build
+
+  e2e:
+    name: Browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    # The web dev server also starts the API, which needs the development services on the ports of .env.exemple.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: jalon
+          POSTGRES_PASSWORD: jalon
+          POSTGRES_DB: jalon
+        ports:
+          - 5440:5432
+        options: >-
+          --health-cmd "pg_isready -U jalon -d jalon"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      valkey:
+        image: valkey/valkey:9-alpine
+        ports:
+          - 6390:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          build-shared: 'true'
+      - name: Development environment file
+        run: cp .env.exemple .env
+      - name: Apply the migrations
+        run: pnpm --filter @jalon/api exec prisma migrate deploy
+      - name: Playwright browser cache
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Chromium and its system libraries
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @jalon/web exec playwright install --with-deps chromium
+      - name: Install the system libraries of Chromium
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @jalon/web exec playwright install-deps chromium
+      - name: Browser tests
+        run: pnpm e2e
+      - name: Keep the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  scripts:
+    name: Scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: ShellCheck
+        # install.sh, deploy/jalon and every shell script under deploy/, docker/ and bin/, found by their shebang.
+        run: |
+          files=()
+          while IFS= read -r -d '' file; do
+            if head -n 1 "$file" | grep -Eq '^#!.*(ba|da|z)?sh( |$)'; then
+              files+=("$file")
+            fi
+          done < <(find install.sh deploy docker bin -type f -print0 | sort -z)
+          [ "${#files[@]}" -gt 0 ] || { echo 'No shell script found.'; exit 1; }
+          printf 'Checking %s\n' "${files[@]}"
+          shellcheck "${files[@]}"
+      - name: Compose files
+        # Every variable a stack file requires gets a dummy value, so the check follows the files when they change.
+        run: |
+          for file in deploy/compose.yaml deploy/compose.behind-proxy.yaml; do
+            while read -r name; do
+              export "$name=dummy"
+            done < <(grep -ohE '\$\{[A-Z_][A-Z0-9_]*:\?' "$file" | sed -E 's/^\$\{//; s/:\?$//' | sort -u)
+            echo "docker compose config: $file"
+            docker compose -f "$file" config --quiet
+          done
+          echo 'docker compose config: compose.yaml (development)'
+          docker compose config --quiet

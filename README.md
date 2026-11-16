@@ -17,7 +17,8 @@ Jalon is at an early stage. The foundations are built and tested; the project fe
 | User administration, sessions, access requests, audit log                                                      | Working |
 | Account security page (password, factors, sessions)                                                            | Working |
 | Install script and production stack                                                                            | Working |
-| Signed releases and one-command updates                                                                        | Planned |
+| One-command update with backup, migrations and automatic rollback | Working |
+| Signed release images and bundle (GitHub Actions, cosign) | Written, proven at the first release |
 | Roles and permissions per project                                                                              | Planned |
 | Projects, issues, workflows, backlog, sprints, boards, versions                                                | Planned |
 | Documents with real-time co-editing                                                                            | Planned |
