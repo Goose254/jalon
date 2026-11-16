@@ -11,9 +11,12 @@ PNPM   ?= pnpm
 # qui contient $(MAKE) même avec -n, ce qui lancerait bin/dev/gates pendant un simple `make -n qa`.
 SUBMAKE = $(MAKE) -s --no-print-directory
 
-# Pile de production essayée en local : compose.prod.yaml + compose.prod.local.yaml (ports sur 127.0.0.1, sans Traefik).
-# POSTGRES_PASSWORD vient du .env ; JALON_HOST n'a de sens que pour les labels Traefik, inertes ici.
-DC_PROD = JALON_HOST=$${JALON_HOST:-localhost} $(DC) -f compose.prod.yaml -f compose.prod.local.yaml
+# Pile de production essayée en local : l'installeur construit les images depuis le dépôt et installe la pile
+# (deploy/compose.yaml, proxy Caddy inclus) dans PROD_DIR, sous un projet Docker distinct du développement.
+PROD_DIR        ?= var/prod
+PROD_HTTP_PORT  ?= 8090
+PROD_HTTPS_PORT ?= 8091
+PROD_VERSION     = $$(sed -n 's/^  "version": "\([^"]*\)",$$/\1/p' package.json | head -n 1)
 
 .PHONY: help up down install dev tsc eslint prettier format vitest test e2e build neutral qa prod-build prod-up prod-down
 
@@ -31,14 +34,17 @@ down: ## Arrête les services Docker (les volumes sont conservés)
 
 # -- Pile de production locale --
 
-prod-build: ## Construit les images de production (web et API)
-	$(DC_PROD) build
+prod-build: ## Construit les images de production (jalon-api et jalon-web), étiquetées de la version du dépôt
+	docker build -f docker/api/Dockerfile -t jalon-api:$(PROD_VERSION) .
+	docker build -f docker/web/Dockerfile -t jalon-web:$(PROD_VERSION) .
 
-prod-up: ## Construit et démarre la pile de production locale (web sur 8090, API sur 8091, 127.0.0.1 seulement)
-	$(DC_PROD) up -d --build --wait
+prod-up: ## Installe la pile dans var/prod au premier appel (http://localhost:8090), la démarre ensuite
+	@test -f $(PROD_DIR)/.env || ./install.sh --from-source --dir $(PROD_DIR) --host localhost \
+	  --http-port $(PROD_HTTP_PORT) --https-port $(PROD_HTTPS_PORT) --project-name jalon-prod
+	$(PROD_DIR)/jalon start
 
 prod-down: ## Arrête la pile de production locale (les volumes sont conservés)
-	$(DC_PROD) down
+	$(PROD_DIR)/jalon stop
 
 # -- Espace de travail (sur l'hôte, pnpm) --
 

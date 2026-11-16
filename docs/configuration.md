@@ -1,0 +1,79 @@
+# Configuration reference
+
+All settings live in the `.env` file of the installation directory. The installer writes it; edit it and run `jalon restart` to apply a change. [`deploy/env.example`](../deploy/env.example) is the same list as a commented template. The API validates its settings when it starts and refuses to start, naming each faulty variable, when one is missing or malformed.
+
+## Stack
+
+| Variable                 | Default                      | Meaning                                                                                  |
+| ------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------- |
+| `COMPOSE_PROJECT_NAME`   | `jalon`                      | Docker Compose project name; prefixes container, network and volume names                |
+| `JALON_VERSION`          | set by the installer         | Version of the `jalon-api` and `jalon-web` images                                        |
+| `JALON_IMAGE_PREFIX`     | `ghcr.io/goose254/`          | Registry prefix of the images, with a trailing slash; empty for images built from source |
+| `JALON_ATTACHMENTS_PATH` | `/var/lib/jalon/attachments` | Path inside the API container where the `attachments` volume is mounted                  |
+
+## Reverse proxy (`deploy/compose.yaml`)
+
+| Variable                | Default        | Meaning                                                                                                        |
+| ----------------------- | -------------- | -------------------------------------------------------------------------------------------------------------- |
+| `JALON_HOST`            | none           | Host name users open: a public name, `localhost` or an IP address                                              |
+| `JALON_SITE_ADDRESS`    | none           | What the proxy serves: the host name for HTTPS with automatic certificates, or `:80` for plain HTTP            |
+| `JALON_HTTP_PORT`       | `80`           | Host port published for HTTP                                                                                   |
+| `JALON_HTTPS_PORT`      | `443`          | Host port published for HTTPS                                                                                  |
+| `JALON_BIND_ADDRESS`    | `0.0.0.0`      | Address the published ports are bound to                                                                       |
+| `JALON_TRUSTED_PROXIES` | `127.0.0.1/32` | Addresses (CIDR, space separated, or `private_ranges`) of a proxy in front whose `X-Forwarded-For` is believed |
+
+Only the proxy publishes ports. `/api` and `/hooks` go to the API, everything else to the web application; the API's health probe (`/healthz`) is not routed.
+
+## Secrets
+
+| Variable             | Meaning                                                                                                                                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_PASSWORD`  | Database password, generated as hexadecimal so it needs no URL encoding. Required, no default                                                                                                   |
+| `APP_ENCRYPTION_KEY` | AES-256 key for stored secrets (second-factor secrets): 32 random bytes in standard base64, 44 characters ending in `=`. Required in production, no default. Back it up: it cannot be recovered |
+
+## Application
+
+| Variable                | Default                | Meaning                                                                                                                                                                                                                                         |
+| ----------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JALON_NODE_ENV`        | `production`           | `production` for real use; `development` only for a plain-HTTP trial. Becomes the API's `NODE_ENV`                                                                                                                                              |
+| `APP_ORIGIN`            | none                   | Exact public origin: scheme, host and non-default port, no path and no trailing slash. The only value accepted in the `Origin` header of requests that change state                                                                             |
+| `SESSION_COOKIE_NAME`   | `__Host-jalon_sid`     | Session cookie name: letters, digits, `_` and `-`, up to 64 characters                                                                                                                                                                          |
+| `PENDING_COOKIE_NAME`   | `__Host-jalon_pending` | Name of the cookie of the intermediate sign-in and enrolment step; must differ from the session cookie                                                                                                                                          |
+| `SESSION_COOKIE_SECURE` | `true`                 | `true` or `false`; sets the Secure flag of the cookies                                                                                                                                                                                          |
+| `TRUSTED_PROXY_HOPS`    | `1`                    | Number of proxies between the browser and the API, 0 to 10. With n, the client address is the n-th from the right in `X-Forwarded-For`; with 0 it is the socket address. The bundled proxy is one hop, a TLS terminator in front of it a second |
+
+Production rules enforced by the API: both cookie names start with `__Host-`, `SESSION_COOKIE_SECURE` is `true`, `APP_ENCRYPTION_KEY` is set, and `OIDC_ISSUER`, when set, uses `https://`. A browser only accepts `__Host-` cookies over HTTPS, which is why a plain-HTTP trial runs with `JALON_NODE_ENV=development` and ordinary names (`jalon_sid`, `jalon_pending`, `SESSION_COOKIE_SECURE=false`).
+
+## Outgoing mail (optional)
+
+| Variable    | Default                   | Meaning                                                                                                                                                                              |
+| ----------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SMTP_URL`  | empty                     | `smtp://` or `smtps://` URL of the mail server, for example `smtp://smtp.example.com:587`. Empty: no mail is sent and invitation links are shown only to the person who creates them |
+| `MAIL_FROM` | `Jalon <jalon@localhost>` | Sender of outgoing mail, 3 to 200 characters. The installer sets `Jalon <jalon@HOST>`. Quote a value with spaces                                                                     |
+
+## GitLab sign-in (optional)
+
+All three together, or none; a partial group stops the API from starting.
+
+| Variable             | Meaning                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `OIDC_ISSUER`        | Address of the GitLab instance, for example `https://gitlab.example.com` (`https://` required in production) |
+| `OIDC_CLIENT_ID`     | Identifier of the GitLab application                                                                         |
+| `OIDC_CLIENT_SECRET` | Secret of the application, passed as is                                                                      |
+
+Redirect URI to declare in GitLab: `<APP_ORIGIN>/api/auth/oidc/callback`. See [`install.md`](install.md#gitlab-sign-in).
+
+## Fixed by the stack
+
+These are set by `compose.yaml` and not meant to change: `API_PORT` (3000), `DATABASE_URL` (built from `POSTGRES_PASSWORD`, database `jalon` on the internal network), `VALKEY_URL` (`redis://valkey:6379`) and `ATTACHMENTS_PATH` (from `JALON_ATTACHMENTS_PATH`).
+
+## Volumes
+
+| Volume          | Content                                                             |
+| --------------- | ------------------------------------------------------------------- |
+| `postgres_data` | The database                                                        |
+| `valkey_data`   | Sessions and queues                                                 |
+| `attachments`   | File attachments (reserved; `jalon backup` already archives it)     |
+| `caddy_data`    | Certificates and the proxy's account with the certificate authority |
+
+Docker prefixes each name with the project name. `jalon backup` covers the database and the attachments; keep `.env` with them.

@@ -12,13 +12,13 @@ Versions exactes : les `package.json` (aucun `^` ni `~`).
 
 ## Structure
 
-| Dossier                    | Contenu                                                                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `apps/api`                 | NestJS 12 (ESM), Prisma 7 sur PostgreSQL, Valkey, configuration validée par Zod au démarrage           |
-| `apps/web`                 | React 19, Vite, Mantine, react-router, TanStack Query, Zustand, i18next                                |
-| `packages/shared`          | Catalogue des permissions (`permissions.ts`) et types partagés, compilés vers `dist/`                  |
-| `docker/`, `compose*.yaml` | Services de développement : `database` (PostgreSQL), `valkey`, `mailer` (Mailpit)                      |
-| `compose.prod*.yaml`       | Pile de production (derrière un reverse proxy Traefik) et son essai local ; voir `docs/deploiement.md` |
+| Dossier                    | Contenu                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `apps/api`                 | NestJS 12 (ESM), Prisma 7 sur PostgreSQL, Valkey, configuration validée par Zod au démarrage            |
+| `apps/web`                 | React 19, Vite, Mantine, react-router, TanStack Query, Zustand, i18next                                 |
+| `packages/shared`          | Catalogue des permissions (`permissions.ts`) et types partagés, compilés vers `dist/`                   |
+| `docker/`, `compose*.yaml` | Services de développement : `database` (PostgreSQL), `valkey`, `mailer` (Mailpit)                       |
+| `deploy/`, `install.sh`    | Distribution : pile de production avec proxy Caddy, installeur, script `jalon` ; voir `docs/install.md` |
 
 Ports hôte, tous réglables dans `.env` (copie de `.env.exemple`) : API 3100, web 5180, PostgreSQL 5440, Valkey 6390,
 Mailpit 8028. Le 5432 reste libre pour une instance PostgreSQL locale : ne pas l'utiliser. Bases : `jalon` (développement) et
@@ -37,7 +37,7 @@ Le code tourne sur l'hôte avec **pnpm seulement** (jamais npm ni yarn) ; Docker
 | Tests unitaires       | `make vitest`                                                                                              |
 | Tests de l'API        | `make test` (base `jalon_test`, migrations appliquées avant la suite)                                      |
 | Smoke test navigateur | `make e2e` (Playwright, Chromium)                                                                          |
-| Pile de production    | `make prod-up` et `make prod-down` (images de production, ports 8090 et 8091 sur 127.0.0.1)                |
+| Pile de production    | `make prod-up` et `make prod-down` (`install.sh --from-source` dans `var/prod`, http://localhost:8090)     |
 | Neutralité            | `make neutral` : refuse les termes de `NEUTRAL_FORBIDDEN` ou de `.neutral-forbidden` (local, ignoré)       |
 | Fin de tâche          | `make qa` : install, tsc, eslint, prettier, vitest, test, build, neutral, puis tableau (`E2E=1`, `FAST=1`) |
 

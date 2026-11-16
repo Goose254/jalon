@@ -1,0 +1,230 @@
+# Jalon production stack with a bundled reverse proxy (Caddy).
+#
+# Services: proxy (the only one that publishes ports), web (static files), api, migrate (one-shot database
+# migrations), postgres, valkey. Configuration comes from the .env file next to this file (see env.example and
+# docs/configuration.md). The images are pinned by JALON_VERSION.
+#
+# Networks:
+#   public  - the proxy only: the route to the outside world for the published ports.
+#   edge    - proxy, web and api; no route out.
+#   data    - api, migrate, postgres and valkey; no route out.
+#   egress  - api only: outbound mail and sign-in provider requests.
+
+name: ${COMPOSE_PROJECT_NAME:-jalon}
+
+services:
+  proxy:
+    image: caddy:2.11.4-alpine
+    restart: unless-stopped
+    depends_on:
+      proxy-init:
+        condition: service_completed_successfully
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    # Caddy runs unprivileged; its binary carries a file capability that needs NET_BIND_SERVICE in the bounding set
+    # to bind ports 80 and 443.
+    user: '65532:65532'
+    environment:
+      JALON_SITE_ADDRESS: ${JALON_SITE_ADDRESS:?JALON_SITE_ADDRESS is required}
+      JALON_TRUSTED_PROXIES: ${JALON_TRUSTED_PROXIES:-127.0.0.1/32}
+    read_only: true
+    # Caddy keeps its runtime configuration in /config; certificates live in the caddy_data volume.
+    tmpfs:
+      - /tmp
+      - /config:uid=65532,gid=65532
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # A loopback-only listener defined in the Caddyfile; it is never routed.
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8081/ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    ports:
+      - '${JALON_BIND_ADDRESS:-0.0.0.0}:${JALON_HTTP_PORT:-80}:80'
+      - '${JALON_BIND_ADDRESS:-0.0.0.0}:${JALON_HTTPS_PORT:-443}:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks:
+      - public
+      - edge
+
+  # Gives the unprivileged proxy ownership of its data volume, then exits.
+  proxy-init:
+    image: caddy:2.11.4-alpine
+    restart: 'no'
+    user: root
+    command: ['chown', '65532:65532', '/data']
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - caddy_data:/data
+    networks:
+      - edge
+
+  web:
+    image: ${JALON_IMAGE_PREFIX-ghcr.io/goose254/}jalon-web:${JALON_VERSION:?JALON_VERSION is required}
+    restart: unless-stopped
+    read_only: true
+    # nginx writes its temporary files and its pid in /tmp.
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - edge
+
+  api:
+    image: ${JALON_IMAGE_PREFIX-ghcr.io/goose254/}jalon-api:${JALON_VERSION:?JALON_VERSION is required}
+    command: ['api']
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      valkey:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${JALON_NODE_ENV:-production}
+      API_PORT: '3000'
+      # Built from the database secret so no password is written in this file.
+      DATABASE_URL: postgresql://jalon:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/jalon
+      VALKEY_URL: redis://valkey:6379
+      APP_ORIGIN: ${APP_ORIGIN:?APP_ORIGIN is required}
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-__Host-jalon_sid}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      PENDING_COOKIE_NAME: ${PENDING_COOKIE_NAME:-__Host-jalon_pending}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY is required}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      ATTACHMENTS_PATH: ${JALON_ATTACHMENTS_PATH:-/var/lib/jalon/attachments}
+    read_only: true
+    # HOME is /tmp in the image.
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # /healthz only answers on the loopback interface: the probe runs inside the container.
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3000/healthz']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - attachments:${JALON_ATTACHMENTS_PATH:-/var/lib/jalon/attachments}
+    networks:
+      - edge
+      - data
+      - egress
+
+  # Applies pending database migrations, then exits. The api starts only after it succeeds.
+  migrate:
+    image: ${JALON_IMAGE_PREFIX-ghcr.io/goose254/}jalon-api:${JALON_VERSION:?JALON_VERSION is required}
+    command: ['migrate']
+    restart: 'no'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://jalon:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/jalon
+    read_only: true
+    # The Prisma CLI writes to HOME (/tmp).
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - data
+
+  postgres:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jalon
+      POSTGRES_DB: jalon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    # The image's own user: startup does not need root to change ownership.
+    user: postgres
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/postgresql
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U jalon -d jalon']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - data
+
+  valkey:
+    image: valkey/valkey:9.1.3-alpine
+    restart: unless-stopped
+    # Append-only file on: sessions and queues survive a restart.
+    command: ['valkey-server', '--appendonly', 'yes']
+    user: valkey
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    volumes:
+      - valkey_data:/data
+    networks:
+      - data
+
+networks:
+  public:
+  edge:
+    internal: true
+  data:
+    internal: true
+  egress:
+
+volumes:
+  caddy_data:
+  postgres_data:
+  valkey_data:
+  attachments:

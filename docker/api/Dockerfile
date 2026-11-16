@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 
-# Image de l'API : NestJS compilé, dépendances de production seules, Prisma pour appliquer les migrations au démarrage.
+# Image de l'API : NestJS compilé, dépendances de production seules, CLI Prisma à part pour les migrations. Le point
+# d'entrée choisit la commande : api (défaut), migrate ou cli.
 
 # -- Étape 1 : installation et compilation --
 FROM node:22.23.5-alpine AS build
@@ -51,6 +52,9 @@ COPY --from=build --chown=node:node /out /app
 COPY --from=build --chown=node:node /migrate /migrate
 COPY --chown=node:node docker/api/entrypoint.sh /usr/local/bin/entrypoint.sh
 
+# Point de montage des pièces jointes : créé ici pour qu'un volume nommé hérite du propriétaire node.
+RUN mkdir -p /var/lib/jalon/attachments && chown node:node /var/lib/jalon/attachments
+
 USER node
 EXPOSE 3000
 
@@ -59,3 +63,4 @@ HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=5 \
     CMD wget -q -O /dev/null http://127.0.0.1:3000/healthz || exit 1
 
 ENTRYPOINT ["/bin/sh", "/usr/local/bin/entrypoint.sh"]
+CMD ["api"]

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Image du web : SPA compilée par Vite, servie par nginx sans privilèges. Elle ne relaie pas /api : Traefik le route.
+# Image du web : SPA compilée par Vite, servie par nginx sans privilèges. Elle ne relaie pas /api : le reverse proxy le route.
 
 # -- Étape 1 : compilation --
 FROM node:22.23.5-alpine AS build

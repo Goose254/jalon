@@ -1,0 +1,39 @@
+# Reverse proxy of the Jalon stack. Behaviour is chosen from the environment, never by editing this file:
+#
+#   JALON_SITE_ADDRESS   A host name (jalon.example.com): Caddy obtains and renews a certificate and redirects HTTP to
+#                        HTTPS. ":80": plain HTTP for any host name or address (trial installs, or a TLS terminator
+#                        in front of the stack).
+#   JALON_TRUSTED_PROXIES  Addresses (CIDR, space separated) of a proxy in front of this one whose X-Forwarded-For is
+#                        believed. The default trusts nobody useful, so the client address is always the one Caddy saw.
+
+{
+	admin off
+	servers {
+		protocols h1 h2
+		trusted_proxies static {$JALON_TRUSTED_PROXIES:127.0.0.1/32}
+		client_ip_headers X-Forwarded-For
+	}
+}
+
+{$JALON_SITE_ADDRESS} {
+	encode zstd gzip
+	header -Server
+
+	# Only /api and /hooks reach the API. /healthz has no route to it: it falls through to the web server, which
+	# answers 404, and the API refuses it off the loopback interface anyway.
+	@backend path /api /api/* /hooks /hooks/*
+	handle @backend {
+		reverse_proxy api:3000
+	}
+
+	# The web image sets the Content-Security-Policy and the other security headers: they pass through unchanged.
+	handle {
+		reverse_proxy web:8080
+	}
+}
+
+# Container health probe, loopback only and never routed.
+http://127.0.0.1:8081 {
+	bind 127.0.0.1
+	respond /ping 200
+}

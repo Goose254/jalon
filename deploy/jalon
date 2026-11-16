@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Control script of an installed Jalon stack. It sits in the installation directory next to compose.yaml and .env and
+# works from anywhere, also through a symbolic link.
+set -euo pipefail
+
+# -- Locations --
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+DIR="$(cd "$(dirname "$SELF")" && pwd)"
+ENV_FILE="$DIR/.env"
+
+die() {
+  printf 'Error: %s\n' "$*" >&2
+  exit 1
+}
+
+[ -f "$DIR/compose.yaml" ] || die "compose.yaml not found next to this script ($DIR)."
+[ -f "$ENV_FILE" ] || die "$ENV_FILE not found."
+
+compose() { docker compose --project-directory "$DIR" -f "$DIR/compose.yaml" "$@"; }
+
+# env_get KEY: value of KEY in .env, without surrounding quotes.
+env_get() {
+  local line
+  line="$(grep -E "^$1=" "$ENV_FILE" | head -n 1 || true)"
+  line="${line#*=}"
+  line="${line#\"}"
+  printf '%s' "${line%\"}"
+}
+
+usage() {
+  cat <<'EOF'
+Usage: jalon <command>
+
+Commands:
+  start                  Start the stack (applies pending migrations first).
+  stop                   Stop the stack; data is kept.
+  restart                Stop, then start.
+  status                 Show the state of every service.
+  logs [service]         Follow the logs (all services, or one: proxy, web, api, postgres, valkey).
+  admin-invite <email>   Create the invitation of the first administrator and print its link.
+  admin-reset <email>    Create a password-reset invitation for an administrator and print its link.
+  backup                 Write a database dump and the attachments into backups/<timestamp>/.
+  version                Print the installed version.
+EOF
+}
+
+# -- Commands --
+
+cmd_start() {
+  compose run --rm migrate
+  compose up -d --wait
+}
+
+cmd_backup() {
+  local stamp target project volume api_image
+  stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+  target="$DIR/backups/$stamp"
+  mkdir -p "$DIR/backups"
+  chmod 700 "$DIR/backups"
+  mkdir -m 700 "$target"
+
+  compose exec -T postgres pg_dump -U jalon -d jalon --format=custom >"$target/database.dump" \
+    || die "The database dump failed. Is the stack running?"
+
+  project="$(env_get COMPOSE_PROJECT_NAME)"
+  volume="$(docker volume ls -q \
+    --filter "label=com.docker.compose.project=${project:-jalon}" \
+    --filter "label=com.docker.compose.volume=attachments" | head -n 1)"
+  [ -n "$volume" ] || die "The attachments volume was not found."
+  # The api image carries tar and runs unprivileged: it reads the volume without a new image to pull.
+  api_image="$(docker inspect --format '{{.Image}}' "$(compose ps -q api)")"
+  docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+    -v "$volume:/source:ro" --entrypoint tar "$api_image" -C /source -czf - . >"$target/attachments.tar.gz" \
+    || die "The attachments archive failed."
+
+  chmod 600 "$target"/*
+  printf 'Backup written to %s\n' "$target"
+}
+
+# -- Dispatch --
+
+command="${1:-}"
+[ "$#" -eq 0 ] || shift
+
+case "$command" in
+  start) cmd_start ;;
+  stop) compose stop ;;
+  restart)
+    compose stop
+    cmd_start
+    ;;
+  status) compose ps --all ;;
+  logs) compose logs --follow --tail 200 "$@" ;;
+  admin-invite | admin-reset)
+    [ "$#" -eq 1 ] || die "Usage: jalon $command <email>"
+    compose exec -T api node dist/cli.js "admin:${command#admin-}" "$1"
+    ;;
+  backup) cmd_backup ;;
+  version) env_get JALON_VERSION; printf '\n' ;;
+  help | -h | --help | "") usage ;;
+  *)
+    usage >&2
+    die "Unknown command: $command"
+    ;;
+esac
