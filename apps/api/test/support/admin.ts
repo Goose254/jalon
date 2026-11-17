@@ -5,7 +5,7 @@ import type { AccountsContext, SeededAccount } from './accounts.js'
 import { signInWithTotp } from './passkeys.js'
 import { TEST_APP_ORIGIN } from './test-env.js'
 
-export type Method = 'get' | 'post' | 'patch' | 'delete'
+export type Method = 'get' | 'post' | 'put' | 'patch' | 'delete'
 
 /** Requête qui passe la garde CSRF, avec la session donnée si elle existe. */
 export const call = (

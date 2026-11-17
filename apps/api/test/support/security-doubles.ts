@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common'
 import type { Type } from '@nestjs/common'
 
-import { TEST_APP_ORIGIN, TEST_ENCRYPTION_KEY } from './test-env.js'
+import { TEST_APP_ORIGIN, TEST_ATTACHMENTS_PATH, TEST_ENCRYPTION_KEY } from './test-env.js'
 import { AuthzRepo } from '../../src/authz/authz.repo.js'
 import { AuthzService } from '../../src/authz/authz.service.js'
 import type { GrantRow, Snapshot } from '../../src/authz/authz.types.js'
@@ -26,6 +26,8 @@ export const TEST_CONFIG: Env = {
   SMTP_URL: undefined,
   MAIL_FROM: 'Jalon <jalon@localhost>',
   TRUSTED_PROXY_HOPS: 0,
+  ATTACHMENTS_PATH: TEST_ATTACHMENTS_PATH,
+  ATTACHMENT_MAX_BYTES: 25 * 1024 * 1024,
 }
 
 /** Accord d'instance du rôle d'administrateur, tel que la base le fournirait. */

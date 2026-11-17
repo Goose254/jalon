@@ -1,0 +1,127 @@
+/*
+ * Extensions de l'éditeur : exactement les nœuds et les marques du schéma partagé, rien de plus. Les
+ * réglages écartent ce que le serveur refuserait (titres au-delà de 3, soulignement, attribut `title`
+ * d'un lien, liens hors http, https et mailto).
+ */
+
+// -- Imports bibliothèques --
+import { isSafeHref } from '@jalon/editor'
+import { parseIssueKey } from '@jalon/shared'
+import type { AnyExtension } from '@tiptap/core'
+import { Extension } from '@tiptap/core'
+import Link from '@tiptap/extension-link'
+import Placeholder from '@tiptap/extension-placeholder'
+import TaskItem from '@tiptap/extension-task-item'
+import TaskList from '@tiptap/extension-task-list'
+import StarterKit from '@tiptap/starter-kit'
+
+// -- Imports internes --
+import { normalizeSearch } from '@/components/ui/organisms/editor/editor.utils'
+import { createReferenceNode } from '@/components/ui/organisms/editor/extensions/referenceNode'
+import type {
+  EditorExtensionOptions,
+  EditorMember,
+  IssueSuggestion,
+  SuggestionItem,
+} from '@/components/ui/organisms/types/editor.types'
+
+/** Nombre de propositions affichées. */
+const SUGGESTIONS_MAX: number = 8
+
+/** Lien : sans l'attribut `title` que le schéma refuse, et seulement vers des adresses sûres. */
+const SafeLink = Link.extend({
+  addAttributes(): Record<string, unknown> {
+    const attributes: Record<string, unknown> = { ...this.parent?.() }
+    delete attributes['title']
+
+    return attributes
+  },
+}).configure({
+  openOnClick: false,
+  autolink: true,
+  linkOnPaste: true,
+  isAllowedUri: (url: string): boolean => isSafeHref(url),
+  HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' },
+})
+
+const memberItems = (members: readonly EditorMember[], query: string): SuggestionItem[] => {
+  const needle: string = normalizeSearch(query)
+
+  return members
+    .filter((member: EditorMember): boolean => normalizeSearch(member.displayName).includes(needle))
+    .slice(0, SUGGESTIONS_MAX)
+    .map((member: EditorMember): SuggestionItem => ({ id: member.id, primary: member.displayName }))
+}
+
+const issueItems = async (
+  search: (query: string) => Promise<IssueSuggestion[]>,
+  query: string,
+): Promise<SuggestionItem[]> => {
+  const typed: string = query.trim().toUpperCase()
+  const found: IssueSuggestion[] = typed === '' ? [] : await search(query.trim())
+  const items: SuggestionItem[] = found
+    .slice(0, SUGGESTIONS_MAX)
+    .map((issue: IssueSuggestion): SuggestionItem => ({
+      id: issue.key,
+      primary: issue.key,
+      secondary: issue.title,
+    }))
+  // Une clé complète saisie à la main est proposée même sans résultat de recherche.
+  if (
+    parseIssueKey(typed) !== null &&
+    !items.some((item: SuggestionItem): boolean => item.id === typed)
+  ) {
+    items.unshift({ id: typed, primary: typed })
+  }
+
+  return items
+}
+
+/** Ctrl+Entrée envoie le contenu : commentaire ou description. */
+const submitShortcut = (onSubmit: () => void): AnyExtension =>
+  Extension.create({
+    name: 'submitShortcut',
+    addKeyboardShortcuts(): Record<string, () => boolean> {
+      return {
+        'Mod-Enter': (): boolean => {
+          onSubmit()
+
+          return true
+        },
+      }
+    },
+  })
+
+export const createExtensions = (options: EditorExtensionOptions): AnyExtension[] => [
+  StarterKit.configure({
+    heading: { levels: [1, 2, 3] },
+    link: false,
+    underline: false,
+  }),
+  SafeLink,
+  TaskList,
+  TaskItem.configure({ nested: true }),
+  Placeholder.configure({ placeholder: options.placeholder }),
+  createReferenceNode({
+    name: 'mention',
+    char: '@',
+    attrs: { userId: 'data-user-id', label: 'data-label' },
+    display: (attrs: Record<string, string>): string => `@${attrs['label'] ?? ''}`,
+    items: (query: string): SuggestionItem[] => memberItems(options.getMembers(), query),
+    attrsOf: (item: SuggestionItem): Record<string, string> => ({
+      userId: item.id,
+      label: item.primary,
+    }),
+    bridge: options.bridge,
+  }),
+  createReferenceNode({
+    name: 'issueRef',
+    char: '#',
+    attrs: { key: 'data-key' },
+    display: (attrs: Record<string, string>): string => attrs['key'] ?? '',
+    items: (query: string): Promise<SuggestionItem[]> => issueItems(options.searchIssues, query),
+    attrsOf: (item: SuggestionItem): Record<string, string> => ({ key: item.id }),
+    bridge: options.bridge,
+  }),
+  submitShortcut(options.onSubmit),
+]

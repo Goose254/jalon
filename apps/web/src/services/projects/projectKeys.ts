@@ -7,5 +7,6 @@ export const PROJECT_KEYS = {
   list: (state: ProjectStateFilter): readonly unknown[] => ['projects', 'list', state],
   detail: (id: string): readonly unknown[] => ['projects', 'detail', id],
   members: (id: string): readonly unknown[] => ['projects', 'members', id],
+  people: (id: string, text: string): readonly unknown[] => ['projects', 'people', id, text],
   roles: (id: string): readonly unknown[] => ['projects', 'roles', id],
 }

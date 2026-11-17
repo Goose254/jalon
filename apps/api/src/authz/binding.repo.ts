@@ -130,6 +130,27 @@ export class BindingRepo {
       )
   }
 
+  /** Rôles que le compte tient sur le projet, par un accord direct ou par un groupe. */
+  async roleIdsOnProject(userId: string, projectId: string): Promise<Set<string>> {
+    const memberships = await this.prisma.groupMember.findMany({
+      where: { userId },
+      select: { groupId: true },
+    })
+    const bindings = await this.prisma.roleBinding.findMany({
+      where: {
+        scopeType: 'project',
+        scopeId: projectId,
+        OR: [
+          { principalType: 'user', principalId: userId },
+          { principalType: 'group', principalId: { in: memberships.map((row) => row.groupId) } },
+        ],
+      },
+      select: { roleId: true },
+    })
+
+    return new Set(bindings.map((binding) => binding.roleId))
+  }
+
   /** Un accord de la portée, ou `null` quand il n'y est pas. */
   async findAt(scope: BindingScope, id: string, withEmail: boolean): Promise<BindingRow | null> {
     return (await this.listAt(scope, withEmail)).find((row) => row.id === id) ?? null

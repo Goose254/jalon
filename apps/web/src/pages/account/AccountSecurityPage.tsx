@@ -7,6 +7,7 @@ import { Box } from '@mantine/core'
 import { Card } from '@/components/ui/molecules/cards/Card'
 import { PageHeader } from '@/components/ui/molecules/cards/PageHeader'
 import { useSecurityQuery } from '@/hooks/account/useAccountQueries'
+import { NotificationsCard } from '@/pages/account/notifications/NotificationsCard'
 import { CardState } from '@/pages/account/security/CardState'
 import { ExternalAccountCard } from '@/pages/account/security/ExternalAccountCard'
 import { LocalCards } from '@/pages/account/security/LocalCards'
@@ -14,7 +15,7 @@ import classes from '@/pages/account/security/Security.module.css'
 import { SessionsCard } from '@/pages/account/security/SessionsCard'
 
 /**
- * Sécurité du compte : une carte par sujet. Un compte GitLab ne garde que les sessions, une carte
+ * Compte : une carte par sujet, la sécurité puis les notifications et les sessions. Un compte GitLab ne garde que les sessions, une carte
  * explique le reste. Chaque carte charge ses données seule : l'échec de l'une laisse les autres utilisables.
  */
 export const AccountSecurityPage = (): ReactElement => {
@@ -40,6 +41,7 @@ export const AccountSecurityPage = (): ReactElement => {
         ) : (
           <LocalCards summary={security.data} />
         )}
+        <NotificationsCard />
         <SessionsCard />
       </Box>
     </>

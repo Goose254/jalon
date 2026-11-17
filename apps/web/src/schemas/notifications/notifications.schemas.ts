@@ -1,0 +1,41 @@
+// -- Imports bibliothèques --
+import { z } from 'zod'
+
+// -- Imports internes --
+import type {
+  NotificationPage,
+  NotificationPreferences,
+} from '@/types/notifications/notifications.types'
+
+const notificationSchema = z.object({
+  id: z.string(),
+  kind: z.enum(['assigned', 'mentioned', 'comment', 'status_changed']),
+  issue: z.object({
+    key: z.string(),
+    title: z.string(),
+    projectId: z.string(),
+    number: z.number(),
+  }),
+  actor: z.object({ id: z.string(), displayName: z.string() }).nullable(),
+  createdAt: z.string(),
+  read: z.boolean(),
+})
+
+const preferencesSchema = z.object({
+  emailOnAssignment: z.boolean(),
+  emailOnMention: z.boolean(),
+})
+
+/** Lit GET /notifications. */
+export const parseNotificationPage = (payload: unknown): NotificationPage =>
+  z
+    .object({ notifications: z.array(notificationSchema), nextCursor: z.string().nullable() })
+    .parse(payload)
+
+/** Lit GET /notifications/unread-count. */
+export const parseUnreadCount = (payload: unknown): number =>
+  z.object({ count: z.number().int().min(0) }).parse(payload).count
+
+/** Lit GET et PATCH /account/notifications. */
+export const parsePreferences = (payload: unknown): NotificationPreferences =>
+  preferencesSchema.parse(payload)

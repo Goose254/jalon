@@ -1,0 +1,173 @@
+/* ==== Éditeur de texte riche ==== */
+
+.root {
+  position: relative;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border-strong);
+  border-radius: var(--jl-radius);
+  transition:
+    border-color var(--jl-dur-fast) var(--jl-ease),
+    box-shadow var(--jl-dur-fast) var(--jl-ease);
+}
+
+.root:focus-within {
+  border-color: var(--jl-accent);
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 0;
+}
+
+.root[data-invalid] {
+  border-color: var(--jl-danger-text);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s1);
+  align-items: center;
+  padding: var(--jl-s1) var(--jl-s2);
+  background: var(--jl-surface);
+  border-bottom: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius) var(--jl-radius) 0 0;
+}
+
+.separator {
+  width: 1px;
+  height: 1.25rem;
+  margin: 0 var(--jl-s1);
+  background: var(--jl-border-strong);
+}
+
+.tool {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 var(--jl-s1);
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-caption);
+  font-weight: 700;
+  color: var(--jl-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--jl-s2);
+}
+
+.tool svg {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.tool:hover {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+.tool[aria-pressed='true'] {
+  color: var(--jl-primary);
+  background: var(--jl-raised);
+  border-color: var(--jl-border-strong);
+  box-shadow: var(--jl-shadow-sm);
+}
+
+.tool:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 1px;
+}
+
+.linkBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: flex-start;
+  padding: var(--jl-s2) var(--jl-s3);
+  background: var(--jl-surface);
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.linkField {
+  flex: 1;
+  min-width: 14rem;
+}
+
+.linkActions {
+  display: flex;
+  gap: var(--jl-s2);
+}
+
+.content {
+  min-height: 7.5rem;
+  max-height: 28rem;
+  padding: var(--jl-s3) var(--jl-s4);
+  overflow-y: auto;
+}
+
+.content :global(.ProseMirror) {
+  min-height: 5.5rem;
+  outline: none;
+}
+
+.content :global(.ProseMirror p.is-editor-empty:first-child::before) {
+  float: left;
+  height: 0;
+  color: var(--jl-faint);
+  pointer-events: none;
+  content: attr(data-placeholder);
+}
+
+.content :global(.ProseMirror-selectednode) {
+  outline: 2px solid var(--jl-accent);
+}
+
+/* ==== Liste de suggestions (@ et #) ==== */
+
+.menu {
+  position: fixed;
+  z-index: 400;
+  width: min(22rem, 92vw);
+  max-height: 16rem;
+  padding: var(--jl-s1);
+  overflow-y: auto;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+  box-shadow: var(--jl-shadow);
+}
+
+.option {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: baseline;
+  padding: var(--jl-s2) var(--jl-s3);
+  font-size: var(--jl-fs-small);
+  cursor: pointer;
+  border-radius: var(--jl-s2);
+}
+
+.option[aria-selected='true'] {
+  background: var(--jl-hover);
+}
+
+.optionPrimary {
+  font-weight: 600;
+}
+
+.optionSecondary {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--jl-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuEmpty {
+  padding: var(--jl-s2) var(--jl-s3);
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}

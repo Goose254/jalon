@@ -11,6 +11,23 @@ const CONFLICTS = {
   already_member: 'Ce compte est déjà membre.',
   key_taken: 'Cette clé de projet est déjà utilisée.',
   name_taken: 'Ce nom est déjà utilisé.',
+  stale: 'Le ticket a changé depuis sa lecture.',
+  transition_not_allowed: "Cette transition n'est pas possible depuis le statut actuel.",
+  status_in_use: 'Des tickets sont encore dans ce statut : indiquer un statut de destination.',
+  last_status: 'Le dernier statut du projet ne peut pas être supprimé.',
+  last_done_status:
+    'Le dernier statut de la catégorie terminée ne peut pas être supprimé ni changé de catégorie.',
+  type_in_use: 'Des tickets ont encore ce type.',
+  invalid_parent:
+    "Ce ticket ne peut pas être le parent : il faut un epic du projet qui n'a pas de parent.",
+  epic_has_children: 'Ce ticket a des enfants : son type doit rester un epic.',
+  attachment_limit: 'Ce ticket a déjà le nombre maximal de pièces jointes.',
+  link_exists: 'Ces tickets sont déjà liés par ce type de lien.',
+  field_in_use: 'Des tickets portent encore une valeur pour ce champ.',
+  option_in_use: 'Des tickets ont encore choisi cette option.',
+  limit_reached: "Le nombre maximal de champs ou d'options actifs est atteint.",
+  filter_limit: 'Le nombre maximal de filtres enregistrés est atteint.',
+  required_field_missing: "Des champs obligatoires du nouveau type n'ont pas de valeur.",
 } as const
 
 export type ConflictReason = keyof typeof CONFLICTS
@@ -18,3 +35,10 @@ export type ConflictReason = keyof typeof CONFLICTS
 /** Réponse 409 avec un motif stable (`reason`) et un texte sans détail sur le reste des données. */
 export const conflict = (reason: ConflictReason): ConflictException =>
   new ConflictException({ statusCode: 409, message: CONFLICTS[reason], reason })
+
+/** Comme `conflict`, avec des champs de plus dans le corps (par exemple le ticket courant d'un refus `stale`). */
+export const conflictWith = (
+  reason: ConflictReason,
+  extra: Record<string, unknown>,
+): ConflictException =>
+  new ConflictException({ statusCode: 409, message: CONFLICTS[reason], reason, ...extra })

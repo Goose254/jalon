@@ -1,10 +1,12 @@
 // -- Imports bibliothèques --
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common'
 
 // -- Imports internes --
 import { ProjectMemberService } from './project-member.service.js'
 import type { GrantableRole } from './project-member.service.js'
-import { principalBody, roleBody } from './project.schemas.js'
+import type { PersonRow } from './project-people.repo.js'
+import { ProjectPeopleService } from './project-people.service.js'
+import { peopleQuery, principalBody, roleBody } from './project.schemas.js'
 import { resourceId } from '../admin/admin-params.js'
 import { parseBody } from '../auth/request-context.js'
 import type { BindingView } from '../authz/binding.view.js'
@@ -17,12 +19,27 @@ const PROJECT = { project: 'params.projectId' } as const
 /** Membres d'un projet et rôles qu'on peut y accorder. */
 @Controller('projects/:projectId')
 export class ProjectMembersController {
-  constructor(private readonly members: ProjectMemberService) {}
+  constructor(
+    private readonly members: ProjectMemberService,
+    private readonly people: ProjectPeopleService,
+  ) {}
 
   @RequirePermission('project.read', PROJECT)
   @Get('members')
   async list(@Param('projectId') projectId: string): Promise<{ members: BindingView[] }> {
     return { members: await this.members.list(projectId) }
+  }
+
+  /** Comptes actifs qui lisent le projet, directement ou par un groupe : les seuls qu'on peut désigner ou mentionner. */
+  @RequirePermission('project.read', PROJECT)
+  @Get('people')
+  async listPeople(
+    @Param('projectId') projectId: string,
+    @Query() query: unknown,
+  ): Promise<{ people: PersonRow[] }> {
+    const { q } = parseBody(peopleQuery, query)
+
+    return { people: await this.people.list(projectId, q) }
   }
 
   @RequirePermission('project.members.manage', PROJECT)
@@ -59,7 +76,8 @@ export class ProjectMembersController {
     return this.members.remove(principal, projectId, resourceId(bindingId))
   }
 
-  @RequirePermission('project.members.manage', PROJECT)
+  // Ouverte aux lecteurs ; le service réserve la réponse à qui gère les membres ou le workflow.
+  @RequirePermission('project.read', PROJECT)
   @Get('roles')
   async roles(
     @CurrentPrincipal() principal: Principal,

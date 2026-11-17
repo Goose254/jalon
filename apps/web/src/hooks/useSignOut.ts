@@ -4,11 +4,14 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 
 // -- Imports internes --
 import { ROUTES } from '@/router/constants'
-import { SESSION_QUERY_KEY, signOut } from '@/services/auth/session.service'
+import { signOut } from '@/services/auth/session.service'
 import { useAuthStore } from '@/store/useAuthStore'
 import type { AuthState } from '@/types/auth/auth.types'
 
-/** Ferme la session puis renvoie vers la connexion ; la session est oubliée côté interface même si l'appel échoue. */
+/**
+ * Ferme la session puis renvoie vers la connexion ; la session est oubliée côté interface même si l'appel échoue.
+ * Tout le cache des requêtes est vidé : rien de ce que la personne lisait ne doit rester pour la suivante.
+ */
 export const useSignOut = (): (() => Promise<void>) => {
   const navigate: NavigateFunction = useNavigate()
   const queryClient: QueryClient = useQueryClient()
@@ -21,7 +24,7 @@ export const useSignOut = (): (() => Promise<void>) => {
       // Un 401 ou une panne réseau : la session locale n'a plus de valeur, la connexion décidera.
     }
     clear()
-    queryClient.removeQueries({ queryKey: SESSION_QUERY_KEY })
+    queryClient.clear()
     await navigate(ROUTES.signIn, { replace: true })
   }
 }

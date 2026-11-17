@@ -24,6 +24,7 @@ export const ConfirmDialog = ({
   cancelLabel,
   loading = false,
   hideConfirm = false,
+  wide = false,
   children,
 }: ConfirmDialogProps): ReactElement => {
   const { t } = useTranslation()
@@ -47,7 +48,7 @@ export const ConfirmDialog = ({
       transitionProps={{ duration: 0 }}
       classNames={{
         overlay: classes['overlay'],
-        content: classes['dialog'],
+        content: wide ? `${classes['dialog']} ${classes['dialogWide']}` : classes['dialog'],
         header: classes['dialogHeader'],
         title: classes['dialogTitle'],
         body: classes['dialogBody'],

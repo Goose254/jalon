@@ -1,6 +1,6 @@
 // -- Imports bibliothèques --
 import type { ReactElement } from 'react'
-import { Outlet, useParams } from 'react-router'
+import { Outlet, useMatch, useParams } from 'react-router'
 
 // -- Imports internes --
 import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
@@ -9,6 +9,7 @@ import { ProjectHeader } from '@/pages/projects/project/ProjectHeader'
 import { ProjectNotFound } from '@/pages/projects/project/ProjectNotFound'
 import { ProjectTabs } from '@/pages/projects/project/ProjectTabs'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
+import { ROUTES } from '@/router/constants'
 import { statusOf } from '@/services/api/error.utils'
 import type { Project } from '@/types/projects/projects.types'
 
@@ -20,6 +21,8 @@ export const ProjectPage = (): ReactElement => {
   const { projectId = '' } = useParams()
   const query = useProjectQuery(projectId)
   const project: Project | undefined = query.data
+  // Un ticket s'ouvre sur toute la page : il porte son propre en-tête, sans celui du projet ni ses onglets.
+  const onTicket: boolean = useMatch(ROUTES.projectTicket) !== null
 
   if (query.isError && HIDDEN_STATUSES.includes(statusOf(query.error) ?? 0)) {
     return <ProjectNotFound />
@@ -34,6 +37,10 @@ export const ProjectPage = (): ReactElement => {
   }
   if (project === undefined) {
     return <PageLoader />
+  }
+
+  if (onTicket) {
+    return <Outlet context={{ project }} />
   }
 
   return (

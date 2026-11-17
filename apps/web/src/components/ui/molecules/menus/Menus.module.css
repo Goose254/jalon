@@ -1,0 +1,102 @@
+/* ==== Menu d'actions ==== */
+
+.trigger {
+  display: inline-grid;
+  place-items: center;
+  width: var(--jl-btn-h);
+  height: var(--jl-btn-h);
+  color: var(--jl-text);
+  cursor: pointer;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border-strong);
+  border-radius: var(--jl-radius);
+  transition: background-color var(--jl-dur-fast) var(--jl-ease);
+}
+
+.trigger:hover {
+  background: var(--jl-hover);
+}
+
+.trigger svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.dropdown {
+  min-width: 12rem;
+  padding: var(--jl-s2);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: 14px;
+  box-shadow: var(--jl-shadow);
+  animation: jl-drop-in var(--jl-dur-fast) var(--jl-ease);
+}
+
+.item {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  height: var(--jl-nav-item-h);
+  padding: 0 var(--jl-s3);
+  font-size: var(--jl-fs-body);
+  font-weight: 500;
+  color: var(--jl-text);
+  border-radius: 10px;
+}
+
+.item:hover,
+.item[data-hovered] {
+  background: var(--jl-hover);
+}
+
+.item[data-tone='danger'] {
+  color: var(--jl-danger-text);
+}
+
+/* ==== Menu de sélection ==== */
+
+.selectDropdown {
+  min-width: 16rem;
+  max-width: 24rem;
+}
+
+.label {
+  padding: var(--jl-s2) var(--jl-s3) var(--jl-s1);
+  font-size: var(--jl-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jl-faint);
+}
+
+.divider {
+  margin: 6px 0;
+  border-top: 1px solid var(--jl-border);
+}
+
+.item[data-disabled] {
+  color: var(--jl-faint);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.itemText {
+  display: grid;
+  min-width: 0;
+}
+
+.itemDescription {
+  font-size: var(--jl-fs-caption);
+  font-weight: 400;
+  color: var(--jl-muted);
+}
+
+.selectDropdown .item {
+  height: auto;
+  min-height: var(--jl-nav-item-h);
+  padding-block: var(--jl-s2);
+}

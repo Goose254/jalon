@@ -26,9 +26,10 @@ test.describe('administration des rôles', () => {
     const editor = page.getByRole('dialog', { name: 'Éditeur de rôle' })
     await expect(editor.getByLabel('Nom du rôle')).toHaveValue('Lecteur actif')
     const tickets = editor.getByRole('group', { name: /Tickets/ })
-    await expect(tickets).toContainText('0 sur 2')
+    // Le total suit le catalogue des permissions : seul le nombre de cases cochées est vérifié.
+    await expect(tickets).toContainText(/(^|\D)0 sur \d+/)
     await tickets.getByRole('checkbox', { name: /Créer des tickets/ }).check()
-    await expect(tickets).toContainText('1 sur 2')
+    await expect(tickets).toContainText(/(^|\D)1 sur \d+/)
 
     const summary = editor.getByRole('region', { name: 'Changements à enregistrer' })
     await expect(summary).toContainText('Permission ajoutée')
@@ -166,7 +167,7 @@ test.describe("projets de l'instance", () => {
     await expect(dialog.getByText(/vous tenez maintenant le rôle Membre/)).toBeVisible()
     await expect(dialog.getByRole('link', { name: 'Ouvrir le projet ALPHA' })).toHaveAttribute(
       'href',
-      `/projets/${AUTHZ_IDS.project}`,
+      `/projets/${AUTHZ_IDS.project}/tickets`,
     )
   })
 })

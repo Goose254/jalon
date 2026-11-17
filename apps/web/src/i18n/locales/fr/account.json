@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Sécurité du compte",
-    "subtitle": "Gérez votre mot de passe, votre seconde vérification et vos sessions."
+    "subtitle": "Gérez votre mot de passe, votre seconde vérification, vos sessions et vos notifications."
   },
   "state": {
     "loading": "Chargement en cours",
@@ -156,5 +156,16 @@
       "lead": "Vous serez déconnecté(e) de Jalon sur cet appareil.",
       "confirm": "Se déconnecter"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Choisissez les événements qui vous valent un courriel. Les notifications de Jalon restent toujours visibles dans la cloche.",
+    "emailOnAssignment": "Un courriel quand un ticket m'est assigné",
+    "emailOnAssignmentHint": "Envoyé à l'adresse de votre compte, sauf si vous vous l'assignez vous-même.",
+    "emailOnMention": "Un courriel quand on me mentionne",
+    "emailOnMentionHint": "Envoyé quand quelqu'un vous mentionne dans une description ou un commentaire.",
+    "groupLabel": "Courriels de notification",
+    "saved": "Préférence enregistrée.",
+    "failed": "La préférence n'a pas pu être enregistrée. Veuillez réessayer."
   }
 }

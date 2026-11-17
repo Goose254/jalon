@@ -43,6 +43,21 @@ const envSchema = z
       emptyToUndefined,
       z.coerce.number().int().min(0).max(10).default(0),
     ),
+    // Dossier des pièces jointes ; un chemin relatif part du dossier de travail de l'API (apps/api en développement).
+    ATTACHMENTS_PATH: z.preprocess(
+      emptyToUndefined,
+      z.string().min(1).max(500).default('../../var/attachments'),
+    ),
+    // Taille maximale d'une pièce jointe, en octets (25 Mo par défaut) ; la colonne de taille est un entier 32 bits.
+    ATTACHMENT_MAX_BYTES: z.preprocess(
+      emptyToUndefined,
+      z.coerce
+        .number()
+        .int()
+        .min(1)
+        .max(2_000_000_000)
+        .default(25 * 1024 * 1024),
+    ),
   })
   .superRefine((env, context) => {
     // Les deux cookies doivent rester distincts : le cookie d'étape ne doit jamais valoir session.

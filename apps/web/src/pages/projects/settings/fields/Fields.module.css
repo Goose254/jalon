@@ -1,0 +1,67 @@
+/* ==== Ligne d'option ==== */
+
+.options {
+  display: grid;
+  gap: var(--jl-s2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--jl-s3) var(--jl-s4);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.optionArchived {
+  color: var(--jl-muted);
+  background: var(--jl-surface);
+}
+
+.optionActions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.optionLabel {
+  flex: 1 1 5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.optionEdit {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.addRow {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: flex-start;
+}
+
+.addRow > :first-child {
+  flex: 1;
+}
+
+.addButton {
+  margin-top: 1.625rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h3);
+  font-weight: 650;
+}

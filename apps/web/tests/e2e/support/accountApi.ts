@@ -16,6 +16,10 @@ export type AccountApi = {
   sessions: string[]
   /** Identifiants des clés d'accès restantes */
   passkeys: string[]
+  /** Courriels de notification du compte */
+  preferences: { emailOnAssignment: boolean; emailOnMention: boolean }
+  /** Le prochain PATCH des préférences est refusé (500) */
+  failPreferenceNext: boolean
 }
 
 const ME = {
@@ -71,7 +75,13 @@ export const mockAccountApi = async (
   page: Page,
   options: AccountApiOptions = {},
 ): Promise<AccountApi> => {
-  const state: AccountApi = { sent: {}, sessions: ['r1', 'r2', 'r3'], passkeys: ['k1', 'k2'] }
+  const state: AccountApi = {
+    sent: {},
+    sessions: ['r1', 'r2', 'r3'],
+    passkeys: ['k1', 'k2'],
+    preferences: { emailOnAssignment: true, emailOnMention: true },
+    failPreferenceNext: false,
+  }
   const method = options.signInMethod ?? 'local'
 
   await page.route(
@@ -96,6 +106,19 @@ export const mockAccountApi = async (
           passkeyCount: state.passkeys.length,
           recoveryCodesLeft: method === 'local' ? 7 : 0,
         })
+      }
+      if (key === 'GET /account/notifications') {
+        return json(route, 200, state.preferences)
+      }
+      if (key === 'PATCH /account/notifications') {
+        if (state.failPreferenceNext) {
+          state.failPreferenceNext = false
+
+          return json(route, 500)
+        }
+        Object.assign(state.preferences, JSON.parse(body ?? '{}'))
+
+        return json(route, 200, state.preferences)
       }
       if (key === 'GET /account/passkeys') {
         return json(

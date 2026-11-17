@@ -26,6 +26,8 @@ describe('parseEnv', () => {
       SMTP_URL: undefined,
       MAIL_FROM: 'Jalon <jalon@localhost>',
       TRUSTED_PROXY_HOPS: 0,
+      ATTACHMENTS_PATH: '../../var/attachments',
+      ATTACHMENT_MAX_BYTES: 25 * 1024 * 1024,
     })
   })
 
@@ -34,6 +36,27 @@ describe('parseEnv', () => {
 
     expect(() => parseEnv(incomplete)).toThrow(EnvError)
     expect(() => parseEnv(incomplete)).toThrow(/DATABASE_URL : variable manquante/)
+  })
+
+  it('lit le dossier et la taille maximale des pièces jointes, et refuse une taille hors bornes', () => {
+    const parsed = parseEnv({
+      ...valid,
+      ATTACHMENTS_PATH: '/data/files',
+      ATTACHMENT_MAX_BYTES: '1000',
+    })
+
+    expect(parsed.ATTACHMENTS_PATH).toBe('/data/files')
+    expect(parsed.ATTACHMENT_MAX_BYTES).toBe(1000)
+    expect(
+      parseEnv({ ...valid, ATTACHMENTS_PATH: '', ATTACHMENT_MAX_BYTES: '' }).ATTACHMENT_MAX_BYTES,
+    ).toBe(25 * 1024 * 1024)
+    expect(() => parseEnv({ ...valid, ATTACHMENT_MAX_BYTES: '0' })).toThrow(/ATTACHMENT_MAX_BYTES/)
+    expect(() => parseEnv({ ...valid, ATTACHMENT_MAX_BYTES: '3000000000' })).toThrow(
+      /ATTACHMENT_MAX_BYTES/,
+    )
+    expect(() => parseEnv({ ...valid, ATTACHMENT_MAX_BYTES: '1.5' })).toThrow(
+      /ATTACHMENT_MAX_BYTES/,
+    )
   })
 
   it('refuse une valeur mal formée', () => {

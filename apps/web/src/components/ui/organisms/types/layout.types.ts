@@ -38,6 +38,7 @@ export type NavEntry = {
   /** Clé de traduction du libellé */
   labelKey:
     | 'shell.nav.projects'
+    | 'shell.nav.mine'
     | 'shell.nav.boards'
     | 'shell.nav.documents'
     | 'shell.nav.users'

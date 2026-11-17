@@ -1,6 +1,11 @@
 // -- Imports bibliothèques --
 import type { PermissionKey } from '@jalon/shared'
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 
 // -- Imports internes --
 import { AuditService } from '../audit/audit.service.js'
@@ -45,9 +50,15 @@ export class ProjectMemberService {
     return rows.map(toBindingView)
   }
 
-  /** Rôles de projet, système et personnalisés, avec ce que l'appelant peut en accorder. */
+  /**
+   * Rôles de projet, système et personnalisés, avec ce que l'appelant peut en accorder. Réservé à qui gère les
+   * membres (pour les accorder) ou le workflow (pour restreindre une transition à des rôles).
+   */
   async grantableRoles(caller: AuthzCaller, projectId: string): Promise<GrantableRole[]> {
     const held = await this.authz.keysAt(caller, { projectId })
+    if (!held.has('project.members.manage') && !held.has('project.workflow.manage')) {
+      throw new ForbiddenException()
+    }
 
     return (await this.roles.listByScope('project')).map((role) => {
       const keys = keysOfRole(role)

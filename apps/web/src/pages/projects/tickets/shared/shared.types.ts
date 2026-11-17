@@ -1,0 +1,88 @@
+// -- Imports bibliothèques --
+import type { IssuePriority } from '@jalon/shared'
+
+// -- Imports internes --
+import type { FieldDefinition } from '@/types/issues/definitions.types'
+import type { IssueStatusRef, IssueTypeRef, UserRef } from '@/types/issues/issues.types'
+
+/** Propriétés de l'icône d'un type */
+export type TypeIconProps = {
+  type: IssueTypeRef
+  /** Détermine si le nom du type s'affiche à côté de l'icône ; sinon l'icône porte le nom pour les lecteurs d'écran */
+  showName?: boolean
+}
+
+/** Propriétés du repère de priorité */
+export type PriorityMarkProps = {
+  priority: IssuePriority
+}
+
+/** Propriétés de la pastille de statut */
+export type StatusPillProps = {
+  status: IssueStatusRef
+}
+
+/** Propriétés de l'affichage d'une personne */
+export type PersonLabelProps = {
+  person: UserRef | null
+  /** Texte quand il n'y a personne ; « non assigné » par défaut */
+  emptyText?: string
+}
+
+/** Clés des textes de refus d'une action sur un ticket */
+export type TicketErrorKey =
+  | 'forbidden'
+  | 'notFound'
+  | 'stale'
+  | 'transition_not_allowed'
+  | 'invalid_parent'
+  | 'epic_has_children'
+  | 'required_field_missing'
+  | 'attachment_limit'
+  | 'link_exists'
+  | 'tooLarge'
+  | 'invalid'
+  | 'generic'
+
+/** Propriétés du message d'un refus */
+export type TicketErrorProps = {
+  error: Error
+}
+
+/** Actions que la personne connectée peut tenter sur un ticket */
+export type IssueAccess = {
+  /** Modifier les champs, les liens et la description */
+  edit: boolean
+  /** Désigner le responsable */
+  assign: boolean
+  transition: boolean
+  delete: boolean
+  comment: boolean
+  /** Supprimer les commentaires des autres */
+  moderate: boolean
+  attach: boolean
+  /** Retirer la pièce jointe de n'importe qui */
+  removeAnyAttachment: boolean
+}
+
+/** Saisie d'un champ personnalisé : un texte, ou la liste des options cochées d'un choix multiple */
+export type CustomInput = string | string[]
+
+/** Propriétés du contrôle d'un champ personnalisé */
+export type CustomFieldInputProps = {
+  field: FieldDefinition
+  value: CustomInput
+  /** Message d'erreur du champ */
+  error?: string
+  onChange: (value: CustomInput) => void
+  /** Détermine si l'étiquette visible est masquée (le nom reste porté par `aria-label`) */
+  hideLabel?: boolean
+  autoFocus?: boolean
+}
+
+/** Propriétés de la saisie des étiquettes */
+export type LabelsInputProps = {
+  labels: readonly string[]
+  onChange: (labels: string[]) => void
+  autoFocus?: boolean
+}

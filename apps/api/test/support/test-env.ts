@@ -1,4 +1,10 @@
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 export const TEST_APP_ORIGIN = 'http://localhost:5180'
+
+/** Dossier des pièces jointes des tests, sous le dossier temporaire du système. */
+export const TEST_ATTACHMENTS_PATH = join(tmpdir(), 'jalon-test-attachments')
 
 /** Clé de chiffrement des tests : 32 octets fixes, sans valeur ailleurs. */
 export const TEST_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString('base64')
@@ -40,6 +46,8 @@ export const loadTestEnv = (): Record<string, string> => {
     SMTP_URL: '',
     MAIL_FROM: 'Jalon <jalon@localhost>',
     TRUSTED_PROXY_HOPS: '0',
+    // Les fichiers des tests vont dans un dossier temporaire, jamais dans le dossier de développement.
+    ATTACHMENTS_PATH: TEST_ATTACHMENTS_PATH,
     // Vides : la connexion du poste de développement ne doit jamais être jointe par les tests.
     OIDC_ISSUER: '',
     OIDC_CLIENT_ID: '',

@@ -1,5 +1,8 @@
 import type { PermissionKey } from '@jalon/shared'
 
+import { CONTENT_MATRIX } from './matrix.content.js'
+import { FIELD_ROWS } from './matrix.fields.js'
+import { SEARCH_ROWS } from './matrix.search.js'
 import { PERSONAS } from './world.js'
 import type { Persona } from './world.js'
 
@@ -21,7 +24,14 @@ export type Row = {
 
 type InstanceKey = Extract<PermissionKey, `instance.${string}`>
 type ProjectRouteKey =
-  'project.read' | 'project.settings.manage' | 'project.members.manage' | 'project.archive'
+  | 'project.read'
+  | 'project.settings.manage'
+  | 'project.members.manage'
+  | 'project.archive'
+  | 'project.workflow.manage'
+  | 'issue.create'
+  | 'issue.transition'
+  | 'issue.delete'
 
 /** Profils qui tiennent chaque clé d'instance. */
 const INSTANCE_HOLDERS: Record<InstanceKey, readonly Persona[]> = {
@@ -41,6 +51,7 @@ const READERS_OF_A: readonly Persona[] = [
   'adminA',
   'groupMemberA',
   'customManagerA',
+  'workflowManagerA',
 ]
 
 /** Profils qui tiennent chaque clé sur le projet A. */
@@ -49,6 +60,10 @@ const PROJECT_HOLDERS: Record<ProjectRouteKey, readonly Persona[]> = {
   'project.settings.manage': ['adminA'],
   'project.members.manage': ['adminA', 'customManagerA'],
   'project.archive': ['adminA'],
+  'project.workflow.manage': ['adminA', 'workflowManagerA'],
+  'issue.create': ['memberA', 'leadA', 'adminA', 'groupMemberA'],
+  'issue.transition': ['memberA', 'leadA', 'adminA', 'groupMemberA'],
+  'issue.delete': ['adminA'],
 }
 
 const expectation = (answer: (persona: Persona) => number): Expectation =>
@@ -87,21 +102,32 @@ const instanceKey = (key: InstanceKey, ok: number): Row => ({
 })
 
 /** Route de projet (le projet A) : 404 pour qui ne le lit pas, 403 pour qui le lit sans la clé. */
-const projectKey = (key: ProjectRouteKey, ok: number): Row => ({
+const projectKey = (key: ProjectRouteKey, ok: number): Row =>
+  projectRow(key, PROJECT_HOLDERS[key], ok)
+
+/** Comme `projectKey`, pour une route que son service réserve à d'autres porteurs que ceux de la clé du marqueur. */
+const projectRow = (key: ProjectRouteKey, holders: readonly Persona[], ok: number): Row => ({
   kind: 'permission',
   key,
   expect: expectation((persona) =>
     withSession(
       persona,
-      PROJECT_HOLDERS[key].includes(persona) ? ok : READERS_OF_A.includes(persona) ? 403 : 404,
+      holders.includes(persona) ? ok : READERS_OF_A.includes(persona) ? 403 : 404,
     ),
   ),
+})
+
+/** Route sans projet dans le chemin qui sert un contenu du projet A : 404 pour qui ne le lit pas. */
+const readerOfA = (ok: number): Row => ({
+  kind: 'authenticated',
+  expect: expectation((persona) => withSession(persona, READERS_OF_A.includes(persona) ? ok : 404)),
 })
 
 const USERS = 'instance.users.manage'
 const ROLES = 'instance.roles.manage'
 const GROUPS = 'instance.groups.manage'
 const ADMINISTER = 'instance.projects.administer'
+const WORKFLOW = 'project.workflow.manage'
 
 /** Profils qui lisent l'annuaire : une clé d'instance de gestion, ou la gestion des membres d'un projet. */
 const DIRECTORY_USERS: readonly Persona[] = [
@@ -114,6 +140,8 @@ const DIRECTORY_USERS: readonly Persona[] = [
 ]
 
 export const MATRIX: Record<string, Row> = {
+  ...CONTENT_MATRIX,
+
   'GET /healthz': internal(200),
 
   'GET /api/auth/me': authenticated(200),
@@ -174,7 +202,41 @@ export const MATRIX: Record<string, Row> = {
   'POST /api/projects/:projectId/members': projectKey('project.members.manage', 400),
   'PATCH /api/projects/:projectId/members/:bindingId': projectKey('project.members.manage', 400),
   'DELETE /api/projects/:projectId/members/:bindingId': projectKey('project.members.manage', 404),
-  'GET /api/projects/:projectId/roles': projectKey('project.members.manage', 200),
+  'GET /api/projects/:projectId/people': projectKey('project.read', 200),
+  // Marqueur de lecture ; le service réserve la liste à qui gère les membres ou le workflow.
+  'GET /api/projects/:projectId/roles': projectRow(
+    'project.read',
+    [...PROJECT_HOLDERS['project.members.manage'], ...PROJECT_HOLDERS['project.workflow.manage']],
+    200,
+  ),
+
+  // Tickets : la lecture suit le projet ; la modification se décide dans le service (corps vide : 400 pour un lecteur).
+  'GET /api/issues/:key': readerOfA(200),
+  'GET /api/projects/:projectId/issues': projectKey('project.read', 200),
+  'POST /api/projects/:projectId/issues': projectKey('issue.create', 400),
+  'GET /api/projects/:projectId/issues/:number': projectKey('project.read', 200),
+  'PATCH /api/projects/:projectId/issues/:number': projectKey('project.read', 400),
+  'DELETE /api/projects/:projectId/issues/:number': projectKey('issue.delete', 404),
+  'GET /api/projects/:projectId/issues/:number/transitions': projectKey('project.read', 200),
+  'POST /api/projects/:projectId/issues/:number/transitions': projectKey('issue.transition', 400),
+  'GET /api/projects/:projectId/issues/:number/history': projectKey('project.read', 200),
+
+  'GET /api/projects/:projectId/workflow': projectKey('project.read', 200),
+  'POST /api/projects/:projectId/workflow/statuses': projectKey(WORKFLOW, 400),
+  'PATCH /api/projects/:projectId/workflow/statuses/:statusId': projectKey(WORKFLOW, 400),
+  'DELETE /api/projects/:projectId/workflow/statuses/:statusId': projectKey(WORKFLOW, 404),
+  'POST /api/projects/:projectId/workflow/transitions': projectKey(WORKFLOW, 400),
+  'PATCH /api/projects/:projectId/workflow/transitions/:transitionId': projectKey(WORKFLOW, 400),
+  'DELETE /api/projects/:projectId/workflow/transitions/:transitionId': projectKey(WORKFLOW, 404),
+  'POST /api/projects/:projectId/workflow/types': projectKey(WORKFLOW, 400),
+  'PATCH /api/projects/:projectId/workflow/types/:typeId': projectKey(WORKFLOW, 400),
+  'DELETE /api/projects/:projectId/workflow/types/:typeId': projectKey(WORKFLOW, 404),
+
+  // Champs personnalisés : lignes dans matrix.fields.ts.
+  ...FIELD_ROWS,
+
+  // Liste sur tous les projets, recherche, filtres enregistrés, notifications : lignes dans matrix.search.ts.
+  ...SEARCH_ROWS,
 
   'GET /api/admin/projects': instanceKey(ADMINISTER, 200),
   'POST /api/admin/projects/:projectId/self-grant': instanceKey(ADMINISTER, 400),

@@ -94,3 +94,17 @@
   margin: 0;
   list-style: none;
 }
+
+/* Interrupteurs d'une carte de préférences. */
+.switches {
+  display: grid;
+  gap: var(--jl-s5);
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.switchStatus {
+  min-height: 1.5rem;
+  margin-top: var(--jl-s4);
+}

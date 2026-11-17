@@ -1,0 +1,148 @@
+/* ==== Texte riche : même mise en forme à l'affichage et dans l'éditeur ==== */
+
+.prose {
+  overflow-wrap: anywhere;
+  font-size: var(--jl-fs-body);
+  line-height: 1.6;
+  color: var(--jl-text);
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose p {
+  margin: 0 0 var(--jl-s3);
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5 {
+  margin: var(--jl-s5) 0 var(--jl-s2);
+  font-family: var(--jl-font-display);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.prose h1,
+.prose [data-heading='1'] {
+  font-size: var(--jl-fs-h2);
+}
+
+.prose h2,
+.prose [data-heading='2'] {
+  font-size: var(--jl-fs-card);
+}
+
+.prose h3,
+.prose [data-heading='3'] {
+  font-size: var(--jl-fs-h3);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: var(--jl-s5);
+  margin: 0 0 var(--jl-s3);
+}
+
+.prose li > p {
+  margin-bottom: var(--jl-s1);
+}
+
+.prose a {
+  color: var(--jl-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.prose code {
+  padding: 0.1em 0.35em;
+  font-family: var(--jl-font-mono);
+  font-size: 0.9em;
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-s1);
+}
+
+.prose pre {
+  padding: var(--jl-s3) var(--jl-s4);
+  margin: 0 0 var(--jl-s3);
+  overflow-x: auto;
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.prose pre code {
+  padding: 0;
+  font-size: var(--jl-fs-small);
+  background: none;
+  border: 0;
+}
+
+.prose blockquote {
+  padding-left: var(--jl-s4);
+  margin: 0 0 var(--jl-s3);
+  color: var(--jl-muted);
+  border-left: 3px solid var(--jl-border-strong);
+}
+
+.prose hr {
+  margin: var(--jl-s5) 0;
+  border: 0;
+  border-top: 1px solid var(--jl-border);
+}
+
+/* Listes de tâches : la case remplace la puce. */
+.prose ul[data-type='taskList'],
+.taskList {
+  padding-left: 0;
+  list-style: none;
+}
+
+.task,
+.prose li[data-type='taskItem'] {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: flex-start;
+}
+
+.task > input,
+.prose li[data-type='taskItem'] > label {
+  flex: none;
+  margin-top: 0.35rem;
+  accent-color: var(--jl-primary);
+}
+
+.task > div,
+.prose li[data-type='taskItem'] > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Mentions et références : une pastille discrète, jamais la couleur seule (le @ ou la clé reste écrit). */
+.mention,
+.prose span[data-type='mention'] {
+  padding: 0 var(--jl-s1);
+  font-weight: 600;
+  color: var(--jl-link);
+  background: var(--jl-info-bg);
+  border-radius: var(--jl-s1);
+}
+
+.issueRef,
+.prose span[data-type='issueRef'] {
+  font-family: var(--jl-font-mono);
+  font-size: 0.92em;
+  font-weight: 600;
+  color: var(--jl-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

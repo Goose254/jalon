@@ -1,4 +1,5 @@
 import { RoleRepo } from '../../src/authz/role.repo.js'
+import { IssueWriteRepo } from '../../src/issues/issue-write.repo.js'
 import { ProjectRepo } from '../../src/projects/project.repo.js'
 import type { ProjectRecord } from '../../src/projects/project.repo.js'
 import { SessionService } from '../../src/session/session.service.js'
@@ -20,6 +21,7 @@ export const PERSONAS = [
   'projectCreator',
   'customAuditor',
   'customManagerA',
+  'workflowManagerA',
   'customRolesManager',
 ] as const
 
@@ -28,6 +30,8 @@ export type Persona = (typeof PERSONAS)[number]
 export type World = {
   projectA: ProjectRecord
   projectB: ProjectRecord
+  /** Le premier ticket du projet A (`MXA-1`), déclaré par `memberA`. */
+  issueA: { id: string; number: number }
   userIds: Record<Exclude<Persona, 'anonymous'>, string>
   /** Cookie d'une session neuve du profil ; `undefined` pour l'anonyme. Chaque appel ouvre une session. */
   cookieOf: (persona: Persona) => Promise<string | undefined>
@@ -40,13 +44,16 @@ const GROUP_NAME = 'matrix-group'
 const CUSTOM_ROLE = 'matrix-auditor'
 const MANAGER_ROLE = 'matrix-manager'
 const ROLES_ROLE = 'matrix-roles'
+const WORKFLOW_ROLE = 'matrix-workflow'
 
 const purge = async (context: AccountsContext): Promise<void> => {
   const { prisma } = context
   await prisma.user.deleteMany({ where: { email: { endsWith: EMAIL_SUFFIX } } })
   await prisma.group.deleteMany({ where: { name: GROUP_NAME } })
   await prisma.project.deleteMany({ where: { key: { in: PROJECT_KEYS } } })
-  await prisma.role.deleteMany({ where: { slug: { in: [CUSTOM_ROLE, MANAGER_ROLE, ROLES_ROLE] } } })
+  await prisma.role.deleteMany({
+    where: { slug: { in: [CUSTOM_ROLE, MANAGER_ROLE, ROLES_ROLE, WORKFLOW_ROLE] } },
+  })
 }
 
 /**
@@ -111,6 +118,13 @@ export const seedWorld = async (context: AccountsContext): Promise<World> => {
   })
   await grantRole(prisma, as('customManagerA'), MANAGER_ROLE, projectA.id)
   await new RoleRepo(prisma).createCustom({
+    slug: WORKFLOW_ROLE,
+    name: 'Gestionnaire du workflow',
+    scope: 'project',
+    keys: ['project.read', 'project.workflow.manage'],
+  })
+  await grantRole(prisma, as('workflowManagerA'), WORKFLOW_ROLE, projectA.id)
+  await new RoleRepo(prisma).createCustom({
     slug: ROLES_ROLE,
     name: 'Gestionnaire de rôles',
     scope: 'instance',
@@ -118,11 +132,30 @@ export const seedWorld = async (context: AccountsContext): Promise<World> => {
   })
   await grantRole(prisma, as('customRolesManager'), ROLES_ROLE)
 
+  const type = await prisma.issueType.findFirstOrThrow({
+    where: { projectId: projectA.id, isEpic: false },
+  })
+  const created = await new IssueWriteRepo(prisma).create(projectA.id, {
+    typeId: type.id,
+    title: 'Ticket de la matrice',
+    description: null,
+    priority: 'medium',
+    assigneeId: null,
+    parentId: null,
+    dueDate: null,
+    labels: [],
+    reporterId: userIds.memberA,
+  })
+  if (created.kind !== 'created') {
+    throw new Error('Le ticket du monde de la matrice doit se créer.')
+  }
+
   const sessions = context.app.get(SessionService)
 
   return {
     projectA,
     projectB,
+    issueA: { id: created.issue.id, number: created.issue.number },
     userIds,
     cookieOf: async (persona) => {
       if (persona === 'anonymous') {

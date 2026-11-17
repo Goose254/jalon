@@ -123,6 +123,7 @@ services:
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       ATTACHMENTS_PATH: ${JALON_ATTACHMENTS_PATH:-/var/lib/jalon/attachments}
+      ATTACHMENT_MAX_BYTES: ${ATTACHMENT_MAX_BYTES:-26214400}
     read_only: true
     # HOME is /tmp in the image.
     tmpfs:

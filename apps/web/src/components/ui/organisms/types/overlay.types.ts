@@ -35,6 +35,8 @@ export type ConfirmDialogProps = {
   loading?: boolean
   /** Détermine si le bouton de confirmation est masqué : seul reste le bouton d'annulation (« Fermer ») */
   hideConfirm?: boolean
+  /** Détermine si la boîte est large (formulaire long, éditeur de texte) */
+  wide?: boolean
   /** Contenu de la boîte, sous le titre */
   children?: ReactNode
 }

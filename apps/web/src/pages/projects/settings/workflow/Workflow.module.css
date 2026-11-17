@@ -1,0 +1,69 @@
+/* ==== Pastille de type ==== */
+
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--jl-neutral-text);
+  background: var(--jl-neutral-bg);
+  border-radius: var(--jl-radius);
+}
+
+.chip[data-color='blue'] {
+  color: var(--jl-info-text);
+  background: var(--jl-info-bg);
+}
+
+.chip[data-color='green'] {
+  color: var(--jl-ok-text);
+  background: var(--jl-ok-bg);
+}
+
+.chip[data-color='red'] {
+  color: var(--jl-danger-text);
+  background: var(--jl-danger-bg);
+}
+
+.chip[data-color='amber'] {
+  color: var(--jl-warn-text);
+  background: var(--jl-warn-bg);
+}
+
+.chip[data-color='orange'] {
+  color: var(--jl-accent-text);
+  background: var(--jl-accent-soft);
+}
+
+.chip[data-color='violet'] {
+  color: var(--jl-primary);
+  background: color-mix(in srgb, var(--jl-primary) 14%, var(--jl-raised));
+}
+
+.chipIcon {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.typeName {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  font-weight: 600;
+}
+
+/* ==== Aperçu dans la boîte d'un type ==== */
+
+.preview {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  color: var(--jl-muted);
+}

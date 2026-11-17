@@ -1,3 +1,7 @@
+// -- Imports internes --
+import type { AppNotification } from '@/types/notifications/notifications.types'
+import type { MatchRange, SearchHit } from '@/types/search/search.types'
+
 /** Propriétés de la barre du haut */
 export type TopbarProps = {
   /** Libellés du fil d'Ariane */
@@ -8,4 +12,54 @@ export type TopbarProps = {
   userEmail: string
   /** Appelé au clic sur « Se déconnecter » */
   onSignOut: () => void
+}
+
+/** Propriétés d'un texte dont des passages sont surlignés */
+export type HighlightedTextProps = {
+  /** Texte brut à afficher */
+  text: string
+  /** Passages à surligner, en positions de caractères */
+  matches: readonly MatchRange[]
+}
+
+/** Propriétés d'un résultat de la recherche */
+export type SearchOptionProps = {
+  hit: SearchHit
+  /** Identifiant de l'élément, repris par `aria-activedescendant` */
+  id: string
+  /** Détermine si le résultat est celui des flèches */
+  active: boolean
+  onChoose: (hit: SearchHit) => void
+  onHover: () => void
+}
+
+/** Propriétés de la liste de résultats de la recherche */
+export type SearchPanelProps = {
+  /** Identifiant de la liste, repris par `aria-controls` */
+  listboxId: string
+  results: readonly SearchHit[]
+  state: 'prompt' | 'loading' | 'error' | 'empty' | 'ready'
+  active: number
+  optionId: (index: number) => string
+  onChoose: (hit: SearchHit) => void
+  onHover: (index: number) => void
+  /** Case « Rechercher dans ce projet seulement » : absente hors d'un projet */
+  scope: { checked: boolean; onChange: (checked: boolean) => void } | null
+}
+
+/** Propriétés d'une notification du panneau */
+export type NotificationItemProps = {
+  notification: AppNotification
+  /** Appelé au clic : la notification est marquée lue et le panneau se ferme */
+  onOpen: (notification: AppNotification) => void
+}
+
+/** Propriétés du panneau des notifications */
+export type NotificationPanelProps = {
+  /** Nombre de notifications non lues ; à zéro, « Tout marquer comme lu » est désactivé */
+  unread: number
+  /** Identifiant du titre, qui nomme la fenêtre du panneau */
+  titleId: string
+  /** Ferme le panneau */
+  onClose: () => void
 }

@@ -1,0 +1,246 @@
+{
+  "tabs": {
+    "workflow": "Workflow",
+    "fields": "Champs"
+  },
+  "common": {
+    "add": "Ajouter",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "moveUp": "Monter {{name}}",
+    "moveDown": "Descendre {{name}}"
+  },
+  "errors": {
+    "name_taken": "Ce nom est déjà utilisé dans ce projet : choisissez-en un autre.",
+    "limit_reached": "Le nombre maximal de champs actifs ou d'options actives est atteint : archivez ou supprimez-en un avant d'en ajouter.",
+    "last_status": "C'est le dernier statut du projet : il ne peut pas être supprimé. Ajoutez d'abord un autre statut.",
+    "last_done_status": "C'est le seul statut de la catégorie Terminé : il ne peut être ni supprimé ni changé de catégorie. Créez d'abord un autre statut Terminé.",
+    "status_in_use": "Des tickets sont encore dans ce statut : choisissez le statut qui les reçoit.",
+    "type_in_use": "Des tickets ont encore ce type : il ne peut pas être supprimé tant qu'ils existent.",
+    "epic_has_children": "Des tickets de ce type ont encore des tickets enfants : ce type doit rester un epic.",
+    "field_in_use": "Des tickets portent encore une valeur pour ce champ : il ne peut pas être supprimé. Archivez-le plutôt, ses valeurs sont conservées.",
+    "option_in_use": "Des tickets ont encore choisi cette option : elle ne peut pas être supprimée. Archivez-la plutôt.",
+    "forbidden": "Vous n'avez plus le droit de modifier ces réglages.",
+    "notFound": "Cet élément n'existe plus. La liste vient d'être rechargée.",
+    "generic": "L'action a échoué. Veuillez réessayer."
+  },
+  "workflow": {
+    "live": "Les changements du workflow s'appliquent tout de suite, pour tout le monde. Aucun bouton ne les annule : pour revenir en arrière, il faut refaire le réglage inverse.",
+    "categories": {
+      "todo": "À faire",
+      "in_progress": "En cours",
+      "done": "Terminé"
+    },
+    "statuses": {
+      "title": "Statuts",
+      "description": "Les étapes par lesquelles passe un ticket, dans l'ordre où elles s'affichent.",
+      "add": "Ajouter un statut",
+      "tickets_one": "{{count}} ticket",
+      "tickets_other": "{{count}} tickets",
+      "edit": "Modifier le statut {{name}}",
+      "delete": "Supprimer le statut {{name}}",
+      "table": {
+        "caption": "Statuts du projet",
+        "name": "Statut",
+        "category": "Catégorie",
+        "tickets": "Tickets",
+        "order": "Ordre",
+        "actions": "Actions"
+      },
+      "dialog": {
+        "addTitle": "Ajouter un statut",
+        "editTitle": "Modifier le statut",
+        "name": "Nom",
+        "nameMissing": "Saisissez le nom du statut.",
+        "category": "Catégorie",
+        "categoryHint": "Elle regroupe les statuts : à faire, en cours ou terminé.",
+        "liveNote": "Le changement s'applique tout de suite à tous les tickets de ce statut."
+      },
+      "deleteDialog": {
+        "title": "Supprimer le statut « {{name}} » ?",
+        "live": "La suppression est immédiate et définitive pour tout le monde.",
+        "transitions": "Les transitions qui partent de ce statut ou y mènent sont supprimées avec lui.",
+        "choose": "Choisir un statut",
+        "moveTo_one": "{{count}} ticket est dans ce statut. Où doit-il aller ?",
+        "moveTo_other": "{{count}} tickets sont dans ce statut. Où doivent-ils aller ?",
+        "moveToMissing": "Choisissez le statut qui reçoit les tickets."
+      }
+    },
+    "transitions": {
+      "title": "Transitions",
+      "description": "Les passages permis d'un statut à un autre, et les rôles qui peuvent les faire.",
+      "add": "Ajouter une transition",
+      "rules": "Un ticket ne peut passer d'un statut à un autre que par une transition de cette liste. Sans transition qui mène à un statut, personne ne peut y déplacer un ticket.",
+      "route": "De {{from}} vers {{to}}",
+      "routeAny": "Depuis n'importe quel statut vers {{to}}",
+      "everyone": "Toute personne pouvant déplacer des tickets",
+      "unknownRoles_one": "{{count}} autre rôle",
+      "unknownRoles_other": "{{count}} autres rôles",
+      "edit": "Modifier la transition {{name}}",
+      "delete": "Supprimer la transition {{name}}",
+      "table": {
+        "caption": "Transitions du projet",
+        "route": "Passage",
+        "who": "Qui peut le faire",
+        "actions": "Actions"
+      },
+      "empty": {
+        "title": "Aucune transition",
+        "text": "Sans transition, aucun ticket ne peut changer de statut. Ajoutez-en une."
+      },
+      "warnings": {
+        "label": "Avertissements sur les transitions",
+        "unreachable": "Aucune transition ne mène à « {{status}} » : personne ne peut y déplacer un ticket.",
+        "pointless": "La transition restreinte « {{name}} » vers « {{status}} » ne sert à rien : une transition ouverte à toute personne pouvant déplacer des tickets mène déjà à ce statut."
+      },
+      "dialog": {
+        "addTitle": "Ajouter une transition",
+        "editTitle": "Modifier la transition",
+        "name": "Nom",
+        "nameMissing": "Saisissez le nom de la transition.",
+        "from": "Depuis",
+        "fromAny": "N'importe quel statut",
+        "to": "Vers",
+        "roles": "Rôles autorisés",
+        "rolesHint": "Sans rôle coché, toute personne pouvant déplacer des tickets peut faire ce passage.",
+        "rolesFailed": "Vos droits ne permettent pas de lire les rôles du projet. Les rôles de cette transition resteront inchangés.",
+        "rolesLoading": "Chargement des rôles en cours.",
+        "restrictNote": "Dès l'enregistrement, ce passage est réservé aux rôles cochés, pour tout le monde."
+      },
+      "deleteDialog": {
+        "title": "Supprimer la transition « {{name}} » ?",
+        "live": "Ce passage cesse tout de suite d'être possible pour tout le monde."
+      }
+    },
+    "types": {
+      "title": "Types de ticket",
+      "description": "Les sortes de tickets du projet, avec leur apparence. Un epic peut regrouper d'autres tickets.",
+      "add": "Ajouter un type",
+      "epic": "Epic",
+      "tickets_one": "{{count}} ticket",
+      "tickets_other": "{{count}} tickets",
+      "look": "Icône {{icon}}, couleur {{color}}",
+      "icons": {
+        "task": "Tâche",
+        "story": "Récit",
+        "bug": "Bug",
+        "epic": "Éclair",
+        "improvement": "Amélioration",
+        "question": "Question"
+      },
+      "colors": {
+        "blue": "Bleu",
+        "green": "Vert",
+        "red": "Rouge",
+        "amber": "Ambre",
+        "orange": "Orange",
+        "violet": "Violet",
+        "grey": "Gris"
+      },
+      "edit": "Modifier le type {{name}}",
+      "delete": "Supprimer le type {{name}}",
+      "table": {
+        "caption": "Types de ticket du projet",
+        "name": "Type",
+        "look": "Apparence",
+        "tickets": "Tickets",
+        "actions": "Actions"
+      },
+      "dialog": {
+        "addTitle": "Ajouter un type",
+        "editTitle": "Modifier le type",
+        "name": "Nom",
+        "nameMissing": "Saisissez le nom du type.",
+        "icon": "Icône",
+        "color": "Couleur",
+        "preview": "Aperçu du type",
+        "isEpic": "Epic",
+        "isEpicHint": "Un epic peut être le parent d'autres tickets."
+      },
+      "deleteDialog": {
+        "title": "Supprimer le type « {{name}} » ?",
+        "live": "La suppression est immédiate et définitive. Un type que des tickets portent encore ne peut pas être supprimé."
+      }
+    }
+  },
+  "fields": {
+    "live": "Les changements des champs s'appliquent tout de suite, pour tout le monde. Un champ archivé disparaît des tickets mais ses valeurs sont conservées : il peut être restauré.",
+    "title": "Champs",
+    "description": "Les champs ajoutés aux tickets du projet, dans l'ordre où ils s'affichent.",
+    "add": "Ajouter un champ",
+    "archivedTitle": "Champs archivés",
+    "archivedDescription": "Ces champs n'apparaissent plus sur les tickets. Restaurez-en un pour le remettre en service.",
+    "kinds": {
+      "text": "Texte court",
+      "long_text": "Texte long",
+      "number": "Nombre",
+      "date": "Date",
+      "select": "Choix unique",
+      "multi_select": "Choix multiple"
+    },
+    "table": {
+      "caption": "Champs personnalisés du projet",
+      "archivedCaption": "Champs personnalisés archivés",
+      "name": "Champ et types de ticket visés",
+      "kind": "Genre",
+      "order": "Ordre",
+      "actions": "Actions",
+      "allTypes": "Tous les types",
+      "required": "Obligatoire",
+      "optional": "Facultatif"
+    },
+    "empty": {
+      "title": "Aucun champ",
+      "text": "Ajoutez un champ pour demander une information propre à votre projet.",
+      "archivedTitle": "Aucun champ archivé",
+      "archivedText": "Les champs archivés apparaissent ici."
+    },
+    "edit": "Modifier le champ {{name}}",
+    "archive": "Archiver le champ {{name}}",
+    "restore": "Restaurer le champ {{name}}",
+    "archiveLabel": "Archiver",
+    "restoreLabel": "Restaurer",
+    "delete": "Supprimer le champ {{name}}",
+    "dialog": {
+      "addTitle": "Ajouter un champ",
+      "editTitle": "Modifier le champ",
+      "name": "Nom",
+      "nameMissing": "Saisissez le nom du champ.",
+      "kind": "Genre",
+      "kindHintNew": "Le genre ne pourra plus être changé après la création du champ.",
+      "kindHintFixed": "Le genre d'un champ ne peut pas être changé.",
+      "required": "Obligatoire",
+      "requiredHint": "Une valeur est exigée sur les tickets concernés.",
+      "types": "Types de ticket",
+      "typesHint": "Sans type coché, le champ s'applique à tous les types.",
+      "typesFailed": "Les types du projet n'ont pas pu être chargés : les types du champ resteront inchangés."
+    },
+    "deleteDialog": {
+      "title": "Supprimer le champ « {{name}} » ?",
+      "text": "La suppression est immédiate et définitive. Un champ dont des tickets portent une valeur ne peut pas être supprimé : archivez-le plutôt."
+    },
+    "options": {
+      "label": "Options",
+      "open": "Gérer les options du champ {{name}}",
+      "title": "Options de « {{name}} »",
+      "intro": "Une option archivée n'est plus proposée, mais les tickets qui l'ont choisie la gardent. Une option choisie par un ticket ne peut pas être supprimée.",
+      "newLabel": "Nouvelle option",
+      "labelMissing": "Saisissez le libellé de l'option.",
+      "activeTitle": "Options proposées",
+      "archivedTitle": "Options archivées",
+      "none": "Aucune option pour l'instant.",
+      "rename": "Nouveau libellé de l'option {{name}}",
+      "renameOpen": "Renommer l'option {{name}}",
+      "renameLabel": "Renommer",
+      "archive": "Archiver l'option {{name}}",
+      "restore": "Restaurer l'option {{name}}",
+      "delete": "Supprimer l'option {{name}}",
+      "deleteDialog": {
+        "title": "Supprimer l'option « {{name}} » ?",
+        "text": "La suppression est immédiate et définitive. Une option choisie par des tickets ne peut pas être supprimée : archivez-la plutôt."
+      }
+    }
+  }
+}

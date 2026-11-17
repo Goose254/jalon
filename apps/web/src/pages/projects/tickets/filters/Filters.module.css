@@ -1,0 +1,141 @@
+/* ==== Outils de filtres au-dessus d'une liste ==== */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s4);
+  align-items: flex-end;
+  margin-bottom: var(--jl-s4);
+}
+
+.sort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+}
+
+.toolsEnd {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  margin-left: auto;
+}
+
+/* ==== Filtres actifs ==== */
+
+.active {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+  margin-bottom: var(--jl-s5);
+}
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* ==== Panneau « Plus de filtres » ==== */
+
+.panel {
+  display: grid;
+  gap: var(--jl-s5);
+}
+
+.group {
+  display: grid;
+  gap: var(--jl-s2);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.groupLegend {
+  padding: 0;
+  margin-bottom: var(--jl-s1);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--jl-s3);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h3);
+  font-weight: 650;
+}
+
+.panelActions {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  padding-top: var(--jl-s4);
+  border-top: 1px solid var(--jl-border);
+}
+
+/* ==== Filtres enregistrés ==== */
+
+.savedList {
+  display: grid;
+  gap: var(--jl-s3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.savedRow {
+  display: grid;
+  gap: var(--jl-s3);
+  padding: var(--jl-s4);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.savedName {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.savedMeta {
+  display: block;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.savedActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.savedNotice {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.menuItemSub {
+  display: block;
+  font-size: var(--jl-fs-caption);
+  font-weight: 400;
+  color: var(--jl-muted);
+}
+
+.form {
+  display: grid;
+  gap: var(--jl-s4);
+}

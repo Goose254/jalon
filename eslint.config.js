@@ -112,7 +112,7 @@ export default defineConfig([
   // API et paquet partagé : imports de paquets, puis imports relatifs
   // ---------------------------------------------------------------------------
   {
-    files: ['apps/api/**/*.ts', 'packages/shared/**/*.ts'],
+    files: ['apps/api/**/*.ts', 'packages/shared/**/*.ts', 'packages/editor/**/*.ts'],
     rules: {
       'import/order': [
         'error',
@@ -125,7 +125,12 @@ export default defineConfig([
     },
   },
   {
-    files: ['apps/api/src/**/*.ts', 'packages/shared/src/**/*.ts', 'apps/web/src/**/*.{ts,tsx}'],
+    files: [
+      'apps/api/src/**/*.ts',
+      'packages/shared/src/**/*.ts',
+      'packages/editor/src/**/*.ts',
+      'apps/web/src/**/*.{ts,tsx}',
+    ],
     rules: {
       'max-lines': MAX_LINES,
     },

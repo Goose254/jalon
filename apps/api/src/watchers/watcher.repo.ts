@@ -1,0 +1,50 @@
+// -- Imports bibliothèques --
+import { Injectable } from '@nestjs/common'
+
+// -- Imports internes --
+import type { WatcherView } from './watcher.types.js'
+import type { Prisma } from '../database/generated/client.js'
+import { PrismaService } from '../database/prisma.service.js'
+
+/** Ajoute des observateurs au ticket dans la transaction en cours ; ceux qui le sont déjà et les valeurs nulles sont ignorés. */
+export const addWatchers = async (
+  tx: Prisma.TransactionClient,
+  issueId: string,
+  userIds: readonly (string | null)[],
+): Promise<void> => {
+  const ids = [...new Set(userIds.filter((id): id is string => id !== null))]
+  if (ids.length > 0) {
+    await tx.issueWatcher.createMany({
+      data: ids.map((userId) => ({ issueId, userId })),
+      skipDuplicates: true,
+    })
+  }
+}
+
+/** Observateurs d'un ticket. */
+@Injectable()
+export class WatcherRepo {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Du plus ancien observateur au plus récent. */
+  async list(issueId: string): Promise<WatcherView[]> {
+    const rows = await this.prisma.issueWatcher.findMany({
+      where: { issueId },
+      select: { user: { select: { id: true, displayName: true } } },
+      orderBy: [{ createdAt: 'asc' }, { userId: 'asc' }],
+    })
+
+    return rows.map((row) => row.user)
+  }
+
+  async add(issueId: string, userId: string): Promise<void> {
+    await this.prisma.issueWatcher.createMany({
+      data: [{ issueId, userId }],
+      skipDuplicates: true,
+    })
+  }
+
+  async remove(issueId: string, userId: string): Promise<void> {
+    await this.prisma.issueWatcher.deleteMany({ where: { issueId, userId } })
+  }
+}

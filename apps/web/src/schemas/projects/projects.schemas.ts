@@ -3,6 +3,7 @@ import { PROJECT_KEY_PATTERN } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
+import type { UserRef } from '@/types/issues/issues.types'
 import type { GrantableRole, Project, ProjectMember } from '@/types/projects/projects.types'
 
 const permissionKeys = z.array(z.string())
@@ -58,6 +59,12 @@ export const parseMembers = (payload: unknown): ProjectMember[] =>
 /** Lit GET /api/projects/:projectId/roles. */
 export const parseGrantableRoles = (payload: unknown): GrantableRole[] =>
   z.object({ roles: z.array(grantableRoleSchema) }).parse(payload).roles as GrantableRole[]
+
+/** Lit GET /api/projects/:projectId/people. */
+export const parsePeople = (payload: unknown): UserRef[] =>
+  z
+    .object({ people: z.array(z.object({ id: z.string(), displayName: z.string() })) })
+    .parse(payload).people
 
 /** Forme d'une clé de projet, la même que côté serveur. */
 export const projectKeySchema = z.string().regex(PROJECT_KEY_PATTERN)

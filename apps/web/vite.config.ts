@@ -24,9 +24,17 @@ export default defineConfig(({ mode }) => {
       assetsInlineLimit: 0,
       rolldownOptions: {
         output: {
-          // React et le reste des dépendances en deux fichiers : un seul dépasserait le seuil d'alerte de taille.
+          // React, Mantine et le reste des dépendances en fichiers séparés : un seul dépasserait le seuil d'alerte de taille.
+          // L'éditeur de texte (Tiptap, ProseMirror) a son fichier, chargé à la première édition seulement.
           codeSplitting: {
             groups: [
+              {
+                name: 'editor',
+                // Sans ceci le groupe emporte aussi React, que le reste de l'application charge d'emblée.
+                includeDependenciesRecursively: false,
+                test: /node_modules[\\/](@tiptap|prosemirror-[^\\/]+|orderedmap|rope-sequence|w3c-keyname|crelt|linkifyjs|@remirror|markdown-it|entities|mdurl|uc\.micro|linkify-it)[\\/]/,
+              },
+              { name: 'mantine', test: /node_modules[\\/]@mantine[\\/]/ },
               { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
               { name: 'vendor', test: /node_modules/ },
             ],

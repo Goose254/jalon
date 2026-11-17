@@ -73,10 +73,30 @@ describe('rôles système', () => {
     }
     const member = new Set(keysOfSystemRole('project-member'))
     expect(keysOfSystemRole('project-lead').filter((key) => !member.has(key))).toEqual([
+      'issue.edit.any',
+      'issue.assign',
       'sprint.manage',
     ])
     expect(keysOfSystemRole('project-member')).not.toContain('project.members.manage')
     expect(keysOfSystemRole('project-lead')).not.toContain('project.settings.manage')
+  })
+
+  it('les droits sur les tickets montent par rôle : le workflow et la suppression restent aux administrateurs', () => {
+    const member = keysOfSystemRole('project-member')
+    expect(member).toEqual(
+      expect.arrayContaining(['issue.create', 'issue.edit.own', 'issue.transition']),
+    )
+    expect(member).not.toContain('issue.edit.any')
+    expect(member).not.toContain('issue.assign')
+    for (const slug of ['project-viewer', 'project-member', 'project-lead'] as const) {
+      const keys = keysOfSystemRole(slug)
+      expect(keys).not.toContain('issue.delete')
+      expect(keys).not.toContain('project.workflow.manage')
+      expect(keys).not.toContain('project.fields.manage')
+    }
+    expect(keysOfSystemRole('project-admin')).toEqual(
+      expect.arrayContaining(['issue.delete', 'project.workflow.manage', 'project.fields.manage']),
+    )
   })
 
   it('le catalogue des rôles reste en lecture seule pour les appelants usuels', () => {

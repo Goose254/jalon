@@ -70,9 +70,15 @@ export const SESSIONS: FakeRoute = {
   },
 }
 
-/** Les trois lectures de la page, pour un compte à mot de passe. */
+/** Préférences de courriel d'un compte neuf : tout est actif. */
+export const NOTIFICATION_PREFERENCES: FakeRoute = {
+  body: { emailOnAssignment: true, emailOnMention: true },
+}
+
+/** Les lectures de la page, pour un compte à mot de passe. */
 export const LOCAL_READS: Record<string, FakeRoute> = {
   'GET /api/account/security': LOCAL_SUMMARY,
   'GET /api/account/passkeys': PASSKEYS,
   'GET /api/account/sessions': SESSIONS,
+  'GET /api/account/notifications': NOTIFICATION_PREFERENCES,
 }

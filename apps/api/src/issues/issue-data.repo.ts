@@ -1,0 +1,42 @@
+// -- Imports internes --
+import type { ChangeRow, IssueFields } from './issue.types.js'
+import { Prisma } from '../database/generated/client.js'
+import type { StoredCustom } from '../fields/fields.types.js'
+
+export const toDate = (value: string): Date => new Date(`${value}T00:00:00.000Z`)
+
+/** Champs scalaires au format de la base : une description absente est un NULL de colonne, pas un JSON nul. */
+export const toData = (
+  fields: IssueFields,
+  custom?: StoredCustom,
+): Prisma.IssueUncheckedUpdateManyInput => ({
+  ...(custom === undefined ? {} : { custom: custom as Prisma.InputJsonObject }),
+  ...(fields.typeId === undefined ? {} : { typeId: fields.typeId }),
+  ...(fields.title === undefined ? {} : { title: fields.title }),
+  ...(fields.description === undefined
+    ? {}
+    : {
+        description:
+          fields.description === null
+            ? Prisma.DbNull
+            : (fields.description as Prisma.InputJsonObject),
+      }),
+  ...(fields.priority === undefined ? {} : { priority: fields.priority }),
+  ...(fields.assigneeId === undefined ? {} : { assigneeId: fields.assigneeId }),
+  ...(fields.parentId === undefined ? {} : { parentId: fields.parentId }),
+  ...(fields.dueDate === undefined
+    ? {}
+    : { dueDate: fields.dueDate === null ? null : toDate(fields.dueDate) }),
+})
+
+export const toChangeData = (
+  issueId: string,
+  actorId: string,
+  change: ChangeRow,
+): Prisma.IssueChangeCreateManyInput => ({
+  issueId,
+  actorId,
+  field: change.field,
+  before: change.before === null ? Prisma.DbNull : (change.before as Prisma.InputJsonValue),
+  after: change.after === null ? Prisma.DbNull : (change.after as Prisma.InputJsonValue),
+})

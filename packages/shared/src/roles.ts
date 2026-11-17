@@ -29,19 +29,31 @@ export const PROJECT_ADMIN_ROLE = 'project-admin'
 
 type SystemRoleDefinition = { scope: RoleScope; keys: readonly PermissionKey[] }
 
+const PROJECT_VIEWER_KEYS = ['project.read'] as const satisfies readonly PermissionKey[]
+
 const PROJECT_MEMBER_KEYS = [
-  'project.read',
+  ...PROJECT_VIEWER_KEYS,
   'issue.create',
   'issue.edit.own',
+  'issue.transition',
+  'issue.comment',
+  'issue.attach',
   'page.edit',
+] as const satisfies readonly PermissionKey[]
+
+const PROJECT_LEAD_KEYS = [
+  ...PROJECT_MEMBER_KEYS,
+  'issue.edit.any',
+  'issue.assign',
+  'sprint.manage',
 ] as const satisfies readonly PermissionKey[]
 
 export const SYSTEM_ROLES = {
   'instance-admin': { scope: 'instance', keys: keysValidInScope('instance') },
   'project-creator': { scope: 'instance', keys: ['instance.projects.create'] },
-  'project-viewer': { scope: 'project', keys: ['project.read'] },
+  'project-viewer': { scope: 'project', keys: PROJECT_VIEWER_KEYS },
   'project-member': { scope: 'project', keys: PROJECT_MEMBER_KEYS },
-  'project-lead': { scope: 'project', keys: [...PROJECT_MEMBER_KEYS, 'sprint.manage'] },
+  'project-lead': { scope: 'project', keys: PROJECT_LEAD_KEYS },
   'project-admin': { scope: 'project', keys: keysValidInScope('project') },
 } as const satisfies Record<string, SystemRoleDefinition>
 

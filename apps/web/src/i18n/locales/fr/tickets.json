@@ -1,0 +1,388 @@
+{
+  "priority": {
+    "lowest": "Très basse",
+    "low": "Basse",
+    "medium": "Moyenne",
+    "high": "Haute",
+    "highest": "Très haute"
+  },
+  "category": {
+    "todo": "À faire",
+    "in_progress": "En cours",
+    "done": "Terminé"
+  },
+  "errors": {
+    "forbidden": "Vous n'avez pas le droit de faire cela sur ce ticket.",
+    "notFound": "Ce ticket n'existe plus ou n'est plus accessible.",
+    "stale": "Ce ticket a été modifié entre-temps.",
+    "transition_not_allowed": "Ce changement de statut n'est pas possible depuis le statut actuel.",
+    "invalid_parent": "Le parent doit être un epic du projet qui n'a pas lui-même de parent.",
+    "epic_has_children": "Ce ticket a des enfants : son type doit rester un epic.",
+    "required_field_missing": "Des champs obligatoires n'ont pas de valeur.",
+    "attachment_limit": "Ce ticket a déjà le nombre maximal de pièces jointes.",
+    "link_exists": "Ces tickets sont déjà liés de cette manière.",
+    "tooLarge": "Ce fichier est trop volumineux.",
+    "invalid": "Une valeur est refusée. Vérifiez les champs et réessayez.",
+    "generic": "L'opération a échoué. Veuillez réessayer.",
+    "load": "Impossible de charger les tickets",
+    "loadText": "Une erreur est survenue. Veuillez réessayer.",
+    "retry": "Réessayer"
+  },
+  "notFound": {
+    "title": "Ticket introuvable",
+    "text": "Ce ticket n'existe pas, ou vous n'y avez pas accès.",
+    "back": "Retour aux projets"
+  },
+  "shortLink": {
+    "loading": "Ouverture du ticket"
+  },
+  "list": {
+    "title": "Tickets",
+    "create": "Nouveau ticket",
+    "caption": "Tickets du projet",
+    "filters": {
+      "label": "Filtrer les tickets",
+      "status": "Statut",
+      "type": "Type",
+      "assignee": "Responsable",
+      "search": "Titre",
+      "searchPlaceholder": "Rechercher dans les titres",
+      "allStatuses": "Tous les statuts",
+      "allTypes": "Tous les types",
+      "anyone": "Tout le monde",
+      "me": "Moi",
+      "unassigned": "Non assigné",
+      "clear": "Effacer les filtres",
+      "many": "Plusieurs valeurs",
+      "sortBy": "Trier par",
+      "order": "Ordre",
+      "asc": "Croissant",
+      "desc": "Décroissant",
+      "more": "Plus de filtres",
+      "moreCount_one": "Plus de filtres ({{count}} actif)",
+      "moreCount_other": "Plus de filtres ({{count}} actifs)",
+      "clearAll": "Tout effacer",
+      "active": "Filtres actifs",
+      "removeFilter": "Retirer le filtre : {{filter}}",
+      "showDone": "Afficher aussi les tickets terminés",
+      "sort": "Tri"
+    },
+    "columns": {
+      "key": "Clé",
+      "type": "Type",
+      "title": "Titre",
+      "status": "Statut",
+      "priority": "Priorité",
+      "assignee": "Responsable",
+      "updated": "Modifié"
+    },
+    "unassigned": "Non assigné",
+    "loadMore": "Charger plus",
+    "shown_one": "{{count}} ticket affiché",
+    "shown_other": "{{count}} tickets affichés",
+    "empty": {
+      "title": "Aucun ticket pour l'instant",
+      "textCreate": "Créez le premier ticket du projet pour commencer à suivre le travail.",
+      "text": "Les tickets de ce projet apparaîtront ici.",
+      "filteredTitle": "Aucun résultat",
+      "filteredText": "Aucun ticket ne correspond à ces filtres."
+    },
+    "sort": {
+      "created": "Création",
+      "updated": "Dernière modification",
+      "priority": "Priorité",
+      "dueDate": "Échéance",
+      "number": "Numéro"
+    },
+    "panel": {
+      "title": "Plus de filtres",
+      "priority": "Priorité",
+      "category": "Avancement",
+      "reporter": "Déclarant",
+      "epic": "Epic parent",
+      "anyEpic": "Tous les tickets",
+      "noEpic": "Sans epic",
+      "dueAfter": "Échéance à partir du",
+      "dueBefore": "Échéance jusqu'au",
+      "watching": "Que je suis",
+      "watchingHint": "Seulement les tickets que vous observez.",
+      "projects": "Projets",
+      "custom": "Champs personnalisés",
+      "anyValue": "Toutes les valeurs",
+      "done": "Afficher les résultats",
+      "clear": "Tout effacer"
+    },
+    "chips": {
+      "status": "Statut : {{value}}",
+      "type": "Type : {{value}}",
+      "priority": "Priorité : {{value}}",
+      "assignee": "Responsable : {{value}}",
+      "reporter": "Déclarant : {{value}}",
+      "label": "Étiquette : {{value}}",
+      "category": "Avancement : {{value}}",
+      "project": "Projet : {{value}}",
+      "parent": "Epic : {{value}}",
+      "dueBefore": "Échéance jusqu'au {{value}}",
+      "dueAfter": "Échéance à partir du {{value}}",
+      "watching": "Que je suis",
+      "q": "Titre : {{value}}",
+      "custom": "{{field}} : {{value}}",
+      "unknownPerson": "Un compte",
+      "unknownEpic": "Un epic",
+      "noEpic": "Sans epic"
+    },
+    "saved": {
+      "menu": "Filtres enregistrés",
+      "mine": "Mes filtres",
+      "shared": "Partagés avec le projet",
+      "none": "Aucun filtre enregistré.",
+      "loading": "Chargement des filtres",
+      "failed": "Les filtres enregistrés n'ont pas pu être chargés.",
+      "save": "Enregistrer ce filtre",
+      "manage": "Gérer les filtres",
+      "applied": "Filtre appliqué : {{name}}",
+      "dialog": {
+        "title": "Enregistrer ce filtre",
+        "name": "Nom du filtre",
+        "nameMissing": "Le nom est obligatoire.",
+        "share": "Partager avec le projet",
+        "shareHint": "Toutes les personnes qui lisent le projet pourront l'utiliser.",
+        "submit": "Enregistrer"
+      },
+      "manageDialog": {
+        "title": "Filtres enregistrés",
+        "close": "Fermer",
+        "sharedBy": "Partagé par {{owner}}",
+        "private": "Visible de vous seul",
+        "ownShared": "Partagé avec le projet",
+        "rename": "Renommer",
+        "renameLabel": "Renommer le filtre {{name}}",
+        "renameField": "Nouveau nom",
+        "renameSave": "Enregistrer le nom",
+        "cancel": "Annuler",
+        "update": "Mettre à jour",
+        "updateLabel": "Mettre à jour le filtre {{name}} avec les filtres actuels",
+        "updated": "Filtre mis à jour.",
+        "renamed": "Filtre renommé.",
+        "delete": "Supprimer",
+        "deleteLabel": "Supprimer le filtre {{name}}",
+        "deleteAsk": "Supprimer le filtre {{name}} ?",
+        "deleteConfirm": "Supprimer définitivement"
+      },
+      "errors": {
+        "filter_limit": "Vous avez atteint le nombre maximal de filtres enregistrés. Supprimez-en un avant d'en créer un autre.",
+        "forbidden": "Vous n'avez pas le droit de faire cela : seul le propriétaire d'un filtre, ou une personne qui gère le projet pour un filtre partagé, peut le modifier.",
+        "notFound": "Ce filtre n'existe plus ou n'est plus accessible.",
+        "invalid": "Ce filtre contient une valeur refusée. Vérifiez les filtres et réessayez.",
+        "generic": "L'opération a échoué. Veuillez réessayer."
+      }
+    }
+  },
+  "create": {
+    "title": "Nouveau ticket",
+    "submit": "Créer le ticket",
+    "errors": {
+      "title": "Le titre est obligatoire.",
+      "description": "La description contient un élément qui ne peut pas être enregistré."
+    }
+  },
+  "fields": {
+    "status": "Statut",
+    "assignee": "Responsable",
+    "reporter": "Déclarant",
+    "priority": "Priorité",
+    "type": "Type",
+    "parent": "Epic parent",
+    "title": "Titre",
+    "description": "Description",
+    "dueDate": "Échéance",
+    "labels": "Étiquettes",
+    "labelsHint": "Entrée ou virgule pour ajouter une étiquette.",
+    "removeLabel": "Retirer l'étiquette {{label}}",
+    "requiredMark": "(obligatoire)",
+    "required": "Ce champ est obligatoire.",
+    "noChoice": "Aucun choix",
+    "unassigned": "Non assigné",
+    "noParent": "Aucun epic",
+    "noDueDate": "Aucune échéance",
+    "noLabels": "Aucune étiquette",
+    "notSet": "Non renseigné",
+    "unknownReporter": "Compte supprimé",
+    "children": "Tickets enfants",
+    "childCount_one": "{{count}} ticket",
+    "childCount_other": "{{count}} tickets"
+  },
+  "description": {
+    "title": "Description",
+    "edit": "Modifier",
+    "none": "Aucune description.",
+    "placeholder": "Décrivez le ticket : contexte, étapes, résultat attendu.",
+    "invalid": "Ce contenu contient un élément qui ne peut pas être enregistré."
+  },
+  "tabs": {
+    "comments_zero": "Commentaires",
+    "comments_one": "Commentaires ({{count}})",
+    "comments_other": "Commentaires ({{count}})",
+    "attachments_zero": "Pièces jointes",
+    "attachments_one": "Pièces jointes ({{count}})",
+    "attachments_other": "Pièces jointes ({{count}})",
+    "links_zero": "Liens",
+    "links_one": "Liens ({{count}})",
+    "links_other": "Liens ({{count}})",
+    "history": "Historique"
+  },
+  "comments": {
+    "loading": "Chargement des commentaires",
+    "none": "Aucun commentaire pour l'instant.",
+    "loadMore": "Charger plus de commentaires",
+    "add": "Ajouter un commentaire",
+    "placeholder": "Écrivez un commentaire. @ pour mentionner, # pour référencer un ticket.",
+    "submit": "Commenter",
+    "edit": "Modifier",
+    "edited": "modifié",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer ce commentaire ?",
+    "deleteText": "Le commentaire disparaît définitivement.",
+    "unknownAuthor": "Compte supprimé"
+  },
+  "attachments": {
+    "loading": "Chargement des pièces jointes",
+    "none": "Aucune pièce jointe.",
+    "drop": "Déposez des fichiers ici ou",
+    "add": "Ajouter un fichier",
+    "cancel": "Annuler l'envoi",
+    "dismiss": "Fermer",
+    "progress": "Envoi de {{name}}",
+    "open": "Ouvrir {{name}}",
+    "download": "Télécharger {{name}}",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer {{name}} ?",
+    "deleteText": "Le fichier disparaît définitivement du ticket."
+  },
+  "links": {
+    "loading": "Chargement des liens",
+    "none": "Aucun lien.",
+    "hidden": "Ticket non visible",
+    "remove": "Retirer",
+    "add": "Ajouter un lien",
+    "type": "Relation",
+    "key": "Clé du ticket",
+    "keyPlaceholder": "ABC-12",
+    "keyInvalid": "La clé d'un ticket ressemble à ABC-12.",
+    "submit": "Lier",
+    "relation": {
+      "blocks": "Bloque",
+      "blocked_by": "Est bloqué par",
+      "relates": "Est lié à",
+      "duplicates": "Duplique",
+      "duplicated_by": "Est dupliqué par"
+    }
+  },
+  "history": {
+    "loading": "Chargement de l'historique",
+    "none": "Aucun changement enregistré.",
+    "loadMore": "Charger la suite",
+    "unknownActor": "Un compte supprimé",
+    "created": "a créé le ticket",
+    "description": "a modifié la description",
+    "other": "a modifié {{field}}",
+    "custom": "a modifié le champ « {{name}} »",
+    "linkAdded": "a ajouté un lien : {{relation}} {{name}}",
+    "linkRemoved": "a retiré un lien : {{relation}} {{name}}",
+    "fileAdded": "a joint le fichier {{name}}",
+    "fileRemoved": "a retiré le fichier {{name}}",
+    "fields": {
+      "title": "a modifié le titre",
+      "priority": "a changé la priorité",
+      "type": "a changé le type",
+      "assignee": "a changé le responsable",
+      "parent": "a changé l'epic parent",
+      "dueDate": "a changé l'échéance",
+      "labels": "a modifié les étiquettes",
+      "status": "a changé le statut"
+    },
+    "detail": {
+      "change": "De « {{before}} » à « {{after}} »",
+      "set": "Défini sur « {{after}} »",
+      "cleared": "Retiré (c'était « {{before}} »)"
+    }
+  },
+  "side": {
+    "label": "Champs du ticket",
+    "custom": "Champs du projet",
+    "created": "Créé",
+    "updated": "Modifié"
+  },
+  "view": {
+    "back": "Tickets de {{key}}",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "editField": "Modifier : {{field}}",
+    "saved": "Modification enregistrée.",
+    "staleAnnouncement": "Ce ticket a été modifié entre-temps.",
+    "stale": {
+      "title": "Ce ticket a été modifié entre-temps.",
+      "text": "Il a été actualisé. Votre saisie n'a pas été perdue : elle reste dans le champ, enregistrez-la de nouveau pour l'appliquer à la dernière version.",
+      "dismiss": "Fermer"
+    },
+    "title": {
+      "edit": "Modifier le titre : {{title}}",
+      "label": "Titre du ticket",
+      "hint": "Entrée pour enregistrer, Échap pour annuler."
+    },
+    "transitions": {
+      "label": "Changer le statut",
+      "to": "Passer à « {{status}} »"
+    },
+    "watch": {
+      "start": "Suivre",
+      "stop": "Ne plus suivre",
+      "count_zero": "(0)",
+      "count_one": "({{count}})",
+      "count_other": "({{count}})"
+    },
+    "menu": {
+      "label": "Actions sur le ticket",
+      "delete": "Supprimer le ticket"
+    },
+    "delete": {
+      "title": "Supprimer {{key}} ?",
+      "text": "Le ticket, ses commentaires, ses pièces jointes et son historique disparaissent définitivement.",
+      "confirm": "Supprimer"
+    }
+  },
+  "mine": {
+    "title": "Mes tickets",
+    "subtitle": "Les tickets de tous vos projets, ceux qui ne sont pas terminés en premier.",
+    "tabsLabel": "Vues rapides",
+    "tabs": {
+      "assigned": "Assignés à moi",
+      "created": "Créés par moi",
+      "following": "Que je suis"
+    },
+    "caption": "Mes tickets",
+    "project": "Projet",
+    "empty": {
+      "assigned": {
+        "title": "Aucun ticket à traiter",
+        "text": "Les tickets qui vous sont assignés et qui ne sont pas terminés apparaîtront ici. Affichez aussi les tickets terminés pour retrouver les autres."
+      },
+      "created": {
+        "title": "Aucun ticket à suivre",
+        "text": "Les tickets que vous avez créés et qui ne sont pas terminés apparaîtront ici. Affichez aussi les tickets terminés pour retrouver les autres."
+      },
+      "following": {
+        "title": "Aucun ticket suivi",
+        "text": "Observez un ticket depuis sa fiche pour le retrouver ici."
+      },
+      "none": {
+        "title": "Aucun ticket",
+        "text": "Aucun ticket ne correspond à ces filtres."
+      }
+    },
+    "filteredTitle": "Aucun résultat",
+    "filteredText": "Aucun ticket ne correspond à ces filtres.",
+    "loadFailed": "Impossible de charger vos tickets"
+  }
+}

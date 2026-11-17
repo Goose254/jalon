@@ -1,6 +1,12 @@
 // -- Imports internes --
-import { parseGrantableRoles, parseMember, parseMembers } from '@/schemas/projects/projects.schemas'
+import {
+  parseGrantableRoles,
+  parseMember,
+  parseMembers,
+  parsePeople,
+} from '@/schemas/projects/projects.schemas'
 import { apiClient } from '@/services/api/client'
+import type { UserRef } from '@/types/issues/issues.types'
 import type { AddMemberInput, GrantableRole, ProjectMember } from '@/types/projects/projects.types'
 
 const membersPath = (projectId: string): string =>
@@ -9,6 +15,17 @@ const membersPath = (projectId: string): string =>
 /** Comptes et groupes qui détiennent un rôle sur le projet. */
 export const fetchMembers = async (projectId: string): Promise<ProjectMember[]> =>
   parseMembers(await apiClient.get<unknown>(membersPath(projectId)))
+
+/**
+ * Personnes que l'on peut désigner ou mentionner sur le projet, accès par un groupe compris : cinquante au plus,
+ * filtrées par le texte donné (absent quand il est vide, l'API refuse un texte vide).
+ */
+export const fetchPeople = async (projectId: string, text: string): Promise<UserRef[]> =>
+  parsePeople(
+    await apiClient.get<unknown>(`/projects/${encodeURIComponent(projectId)}/people`, {
+      params: { q: text.trim() === '' ? undefined : text.trim() },
+    }),
+  )
 
 /** Rôles de projet, avec ceux que la personne connectée peut accorder. */
 export const fetchGrantableRoles = async (projectId: string): Promise<GrantableRole[]> =>

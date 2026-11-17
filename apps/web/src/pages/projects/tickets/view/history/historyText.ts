@@ -1,0 +1,116 @@
+// -- Imports bibliothèques --
+import type { TFunction } from 'i18next'
+
+// -- Imports internes --
+import type { HistoryLine } from '@/pages/projects/tickets/view/view.types'
+import type { FieldDefinition } from '@/types/issues/definitions.types'
+import type { HistoryChange } from '@/types/issues/issues.types'
+import { formatLongDate } from '@/utils/date.utils'
+
+type Loose = Record<string, unknown>
+
+const isObject = (value: unknown): value is Loose => typeof value === 'object' && value !== null
+
+/** Texte lisible d'une valeur d'historique : un texte, un nombre, un nom, un libellé ou une liste de ces valeurs. */
+const plain = (value: unknown): string => {
+  if (value === null || value === undefined) {
+    return ''
+  }
+  if (typeof value === 'string' || typeof value === 'number') {
+    return String(value)
+  }
+  if (Array.isArray(value)) {
+    return value
+      .map(plain)
+      .filter((part: string): boolean => part !== '')
+      .join(', ')
+  }
+  if (isObject(value)) {
+    return plain(value['label'] ?? value['name'] ?? '')
+  }
+
+  return ''
+}
+
+const valueOf = (t: TFunction<'tickets'>, field: string, value: unknown): string => {
+  if (field === 'priority' && typeof value === 'string') {
+    return t(`priority.${value as 'low'}`)
+  }
+  if (field === 'dueDate' && typeof value === 'string') {
+    return formatLongDate(`${value}T12:00:00`)
+  }
+
+  return plain(value)
+}
+
+const KNOWN: readonly string[] = [
+  'title',
+  'priority',
+  'type',
+  'assignee',
+  'parent',
+  'dueDate',
+  'labels',
+  'status',
+]
+
+/**
+ * Ligne d'historique en français : ce qui a changé, et pour un champ simple l'avant et l'après. La
+ * description n'a pas de détail (« description modifiée »), les liens et les pièces jointes disent lesquels.
+ */
+export const describeChange = (
+  t: TFunction<'tickets'>,
+  change: HistoryChange,
+  fields: readonly FieldDefinition[],
+): HistoryLine => {
+  const { field } = change
+  if (field === 'created') {
+    return { summary: t('history.created') }
+  }
+  if (field === 'description') {
+    return { summary: t('history.description') }
+  }
+  if (field === 'link' || field === 'attachment') {
+    const subject: unknown = change.after ?? change.before
+    const name: string = isObject(subject) ? plain(subject['name']) : ''
+    const relation: string =
+      field === 'link' && isObject(subject) && typeof subject['relation'] === 'string'
+        ? t(`links.relation.${subject['relation'] as 'blocks'}`)
+        : ''
+    const key: `history.${'linkAdded' | 'linkRemoved' | 'fileAdded' | 'fileRemoved'}` =
+      field === 'link'
+        ? change.after !== null
+          ? 'history.linkAdded'
+          : 'history.linkRemoved'
+        : change.after !== null
+          ? 'history.fileAdded'
+          : 'history.fileRemoved'
+
+    return { summary: t(key, { name, relation }) }
+  }
+
+  const custom: boolean = field.startsWith('custom:')
+  if (!custom && !KNOWN.includes(field)) {
+    return { summary: t('history.other', { field }) }
+  }
+  const definition: FieldDefinition | undefined = custom
+    ? fields.find((candidate: FieldDefinition): boolean => candidate.key === field.slice(7))
+    : undefined
+  const summary: string = custom
+    ? t('history.custom', { name: definition?.name ?? field.slice(7) })
+    : t(`history.fields.${field as 'title'}`)
+  const before: string = valueOf(t, field, change.before)
+  const after: string = valueOf(t, field, change.after)
+
+  if (before === '' && after === '') {
+    return { summary }
+  }
+  if (before === '') {
+    return { summary, detail: t('history.detail.set', { after }) }
+  }
+  if (after === '') {
+    return { summary, detail: t('history.detail.cleared', { before }) }
+  }
+
+  return { summary, detail: t('history.detail.change', { before, after }) }
+}

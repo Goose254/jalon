@@ -1,0 +1,141 @@
+// -- Imports bibliothèques --
+import type { IssueStatusCategory } from '@jalon/shared'
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
+
+// -- Imports internes --
+import { IssueWriteRepo } from './issue-write.repo.js'
+import { IssueRepo } from './issue.repo.js'
+import type { IssueView } from './issue.types.js'
+import { mayTake } from './transition-access.js'
+import type { AuthzCaller } from '../authz/authz.service.js'
+import { AuthzService } from '../authz/authz.service.js'
+import { BindingRepo } from '../authz/binding.repo.js'
+import { conflict, conflictWith } from '../authz/conflict.js'
+import { NotificationService } from '../notifications/notification.service.js'
+import { IssueStatusRepo } from '../workflow/issue-status.repo.js'
+import { TransitionRepo } from '../workflow/transition.repo.js'
+import type { TransitionView } from '../workflow/workflow.types.js'
+
+/** Un passage offert à l'appelant depuis le statut courant du ticket. */
+export type AvailableTransition = {
+  id: string
+  name: string
+  toStatus: { id: string; name: string; category: IssueStatusCategory }
+}
+
+/** Changements de statut d'un ticket : les passages offerts à l'appelant, et leur exécution revérifiée côté serveur. */
+@Injectable()
+export class IssueTransitionService {
+  constructor(
+    private readonly issues: IssueRepo,
+    private readonly writes: IssueWriteRepo,
+    private readonly transitions: TransitionRepo,
+    private readonly statuses: IssueStatusRepo,
+    private readonly bindings: BindingRepo,
+    private readonly authz: AuthzService,
+    private readonly notifications: NotificationService,
+  ) {}
+
+  /** Les passages que l'appelant peut faire maintenant : ils partent du statut courant (ou de tous) et n'y reviennent pas. */
+  async available(
+    caller: AuthzCaller,
+    projectId: string,
+    number: number,
+  ): Promise<AvailableTransition[]> {
+    const issue = await this.require(projectId, number)
+    const [keys, roleIds, leaving, statuses] = await Promise.all([
+      this.authz.keysAt(caller, { projectId }),
+      this.bindings.roleIdsOnProject(caller.userId, projectId),
+      this.transitions.leavingStatus(projectId, issue.status.id),
+      this.statuses.list(projectId),
+    ])
+    const byId = new Map(statuses.map((status) => [status.id, status]))
+
+    return leaving.flatMap((transition) => {
+      const target = byId.get(transition.toStatusId)
+      if (
+        target === undefined ||
+        target.id === issue.status.id ||
+        !mayTake(transition, keys, roleIds)
+      ) {
+        return []
+      }
+
+      return [
+        {
+          id: transition.id,
+          name: transition.name,
+          toStatus: { id: target.id, name: target.name, category: target.category },
+        },
+      ]
+    })
+  }
+
+  /**
+   * Fait passer le ticket par la transition. Dans l'ordre : transition inconnue du projet (404), appelant sans le
+   * droit de l'emprunter (403), version périmée (409 `stale`), transition qui ne part pas du statut courant ou qui y
+   * revient (409 `transition_not_allowed`).
+   */
+  async perform(
+    caller: AuthzCaller,
+    projectId: string,
+    number: number,
+    input: { transitionId: string; version: number },
+  ): Promise<IssueView> {
+    const issue = await this.require(projectId, number)
+    const transition = await this.transitions.find(projectId, input.transitionId)
+    if (transition === null) {
+      throw new NotFoundException()
+    }
+    const [keys, roleIds] = await Promise.all([
+      this.authz.keysAt(caller, { projectId }),
+      this.bindings.roleIdsOnProject(caller.userId, projectId),
+    ])
+    if (!mayTake(transition, keys, roleIds)) {
+      throw new ForbiddenException()
+    }
+    if (input.version !== issue.version) {
+      throw conflictWith('stale', { current: issue })
+    }
+    if (!this.leavesFrom(transition, issue.status.id)) {
+      throw conflict('transition_not_allowed')
+    }
+    const target = await this.statuses.find(projectId, transition.toStatusId)
+    if (target === null) {
+      throw conflict('transition_not_allowed')
+    }
+    const plan = await this.notifications.forStatusChange(projectId, issue.id, caller.userId)
+    const result = await this.writes.moveToStatus(projectId, issue.id, input.version, {
+      from: { id: issue.status.id, name: issue.status.name },
+      to: { id: target.id, name: target.name },
+      actorId: caller.userId,
+      notifications: plan,
+    })
+    switch (result.kind) {
+      case 'done':
+        return result.issue
+      case 'not_found':
+        throw new NotFoundException()
+      case 'stale':
+        throw conflictWith('stale', { current: await this.issues.findById(projectId, issue.id) })
+      default:
+        throw conflict('transition_not_allowed')
+    }
+  }
+
+  private leavesFrom(transition: TransitionView, statusId: string): boolean {
+    return (
+      transition.toStatusId !== statusId &&
+      (transition.fromStatusId === null || transition.fromStatusId === statusId)
+    )
+  }
+
+  private async require(projectId: string, number: number): Promise<IssueView> {
+    const issue = await this.issues.findByNumber(projectId, number)
+    if (issue === null) {
+      throw new NotFoundException()
+    }
+
+    return issue
+  }
+}

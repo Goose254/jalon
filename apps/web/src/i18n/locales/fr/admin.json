@@ -361,7 +361,35 @@
           "own": {
             "label": "Modifier ses propres tickets",
             "description": "Modifier les tickets dont on est l'auteur."
+          },
+          "any": {
+            "label": "Modifier tous les tickets",
+            "description": "Modifier n'importe quel ticket du projet et retirer les pièces jointes des autres."
           }
+        },
+        "transition": {
+          "label": "Faire avancer les tickets",
+          "description": "Changer le statut d'un ticket selon les transitions que le projet autorise."
+        },
+        "assign": {
+          "label": "Assigner les tickets",
+          "description": "Désigner ou retirer le responsable d'un ticket."
+        },
+        "delete": {
+          "label": "Supprimer des tickets",
+          "description": "Supprimer définitivement un ticket du projet."
+        },
+        "comment": {
+          "label": "Commenter les tickets",
+          "description": "Ajouter des commentaires, modifier et supprimer les siens.",
+          "moderate": {
+            "label": "Modérer les commentaires",
+            "description": "Supprimer les commentaires des autres personnes."
+          }
+        },
+        "attach": {
+          "label": "Joindre des fichiers",
+          "description": "Ajouter des pièces jointes aux tickets et retirer les siennes."
         }
       },
       "page": {
@@ -396,6 +424,18 @@
         "archive": {
           "label": "Archiver le projet",
           "description": "Archiver et restaurer le projet."
+        },
+        "workflow": {
+          "manage": {
+            "label": "Gérer le workflow",
+            "description": "Définir les types, les statuts et les transitions des tickets du projet."
+          }
+        },
+        "fields": {
+          "manage": {
+            "label": "Gérer les champs personnalisés",
+            "description": "Créer, modifier et archiver les champs que portent les tickets du projet."
+          }
         }
       },
       "instance": {

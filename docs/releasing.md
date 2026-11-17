@@ -5,7 +5,7 @@ How a maintainer cuts a release, what the workflow does, how to check a publishe
 ## Cut a release
 
 1. Pick the version `X.Y.Z` (plain semantic version, no suffix).
-2. Set `"version": "X.Y.Z"` in the four `package.json` files: the root, `apps/api`, `apps/web` and `packages/shared`.
+2. Set `"version": "X.Y.Z"` in the five `package.json` files: the root, `apps/api`, `apps/web`, `packages/shared` and `packages/editor`.
 3. Check `deploy/min-upgrade-from`. It holds the oldest version that can update straight to this release. Raise it only when the new release cannot be reached from older ones (for example a migration that needs an intermediate version). It is copied into `release.json` as `minUpgradeFrom`.
 4. Run `make qa E2E=1` and commit the version bump on `master`.
 5. Tag that commit and push the tag:
@@ -23,7 +23,7 @@ Never move or reuse a tag. A signature binds the image digests to the exact tag 
 
 `.github/workflows/release.yml` runs on every `v*` tag.
 
-1. **check**: the tag equals `v` plus the version of the four `package.json` files, `deploy/min-upgrade-from` exists, the commit is on `master`.
+1. **check**: the tag equals `v` plus the version of the five `package.json` files, `deploy/min-upgrade-from` exists, the commit is on `master`.
 2. **gates**: the whole of `ci.yml` (lint, unit, API, build, browser and script checks).
 3. **images**: builds `jalon-api` and `jalon-web` for `linux/amd64` and `linux/arm64` and pushes them to `ghcr.io/goose254/` tagged with the version. No build cache is used.
 4. **sign**: signs each image digest with cosign (keyless, through the workflow identity), checks the signature, generates a software bill of materials (SPDX) per image, and attaches build provenance and the bill of materials to the image as attestations.

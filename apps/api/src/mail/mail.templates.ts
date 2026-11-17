@@ -43,3 +43,43 @@ export const resetMail = (to: string, link: string, expiresAt: Date): MailConten
     "Si vous n'attendiez pas ce message, ignorez-le et prévenez un administrateur.",
   ].join('\n'),
 })
+
+/** Courriel d'un ticket attribué : la clé, le titre et le lien, rien du contenu du ticket. */
+export const assignedMail = (
+  to: string,
+  key: string,
+  title: string,
+  link: string,
+): MailContent => ({
+  to,
+  subject: `Ticket attribué : ${key}`,
+  text: [
+    'Bonjour,',
+    '',
+    `Le ticket ${key} vous a été attribué : ${title}`,
+    '',
+    link,
+    '',
+    'Vous pouvez désactiver ces courriels dans les préférences de notification de votre compte.',
+  ].join('\n'),
+})
+
+/** Courriel d'une mention dans un commentaire : la clé, le titre et le lien, rien du commentaire. */
+export const mentionedMail = (
+  to: string,
+  key: string,
+  title: string,
+  link: string,
+): MailContent => ({
+  to,
+  subject: `Mention dans ${key}`,
+  text: [
+    'Bonjour,',
+    '',
+    `Vous avez été mentionné(e) dans un commentaire du ticket ${key} : ${title}`,
+    '',
+    link,
+    '',
+    'Vous pouvez désactiver ces courriels dans les préférences de notification de votre compte.',
+  ].join('\n'),
+})

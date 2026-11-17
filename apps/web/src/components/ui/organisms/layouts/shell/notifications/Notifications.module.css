@@ -1,0 +1,165 @@
+/* ==== Cloche et panneau des notifications ==== */
+
+.bell {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--jl-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  transition: background-color var(--jl-dur-fast) var(--jl-ease);
+}
+
+.bell:hover,
+.bell[aria-expanded='true'] {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 1.125rem;
+  padding: 0 var(--jl-s1);
+  font-size: var(--jl-fs-tag);
+  font-weight: 700;
+  line-height: 1.125rem;
+  color: var(--jl-on-primary);
+  text-align: center;
+  background: var(--jl-primary);
+  border: 2px solid var(--jl-bg);
+  border-radius: 999px;
+  box-sizing: content-box;
+}
+
+.dropdown {
+  width: min(26rem, 94vw);
+  padding: 0;
+  overflow: hidden;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: 14px;
+  box-shadow: var(--jl-shadow);
+  animation: jl-drop-in var(--jl-dur-fast) var(--jl-ease);
+}
+
+.panel {
+  display: grid;
+  max-height: min(34rem, 75vh);
+  overflow: auto;
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--jl-s3) var(--jl-s4);
+  background: var(--jl-raised);
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--jl-fs-h3);
+}
+
+.list {
+  display: grid;
+  padding: var(--jl-s2);
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: flex-start;
+  padding: var(--jl-s3);
+  font-weight: 400;
+  color: var(--jl-text);
+  border-radius: 10px;
+}
+
+.item:hover {
+  text-decoration: none;
+  background: var(--jl-hover);
+}
+
+/* Le point d'une notification non lue ; le mot « Non lue » le double. */
+.dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.4375rem;
+  border-radius: 50%;
+}
+
+.item[data-unread] .dot {
+  background: var(--jl-accent);
+}
+
+.itemBody {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.item[data-unread] .sentence {
+  font-weight: 600;
+}
+
+.ticketTitle {
+  overflow: hidden;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.unreadTag {
+  padding: 0 var(--jl-s2);
+  font-size: var(--jl-fs-tag);
+  font-weight: 600;
+  color: var(--jl-accent-text);
+  background: var(--jl-accent-soft);
+  border-radius: 10px;
+}
+
+.state {
+  display: grid;
+  gap: var(--jl-s3);
+  justify-items: start;
+  padding: var(--jl-s4);
+}
+
+.empty {
+  padding: var(--jl-s5) var(--jl-s4);
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding: var(--jl-s3);
+  border-top: 1px solid var(--jl-border);
+}

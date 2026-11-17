@@ -52,11 +52,11 @@ install: ## Installe les dépendances ; crée .env depuis .env.exemple s'il manq
 	@test -f .env || { cp .env.exemple .env; echo '.env créé depuis .env.exemple'; }
 	$(PNPM) install
 
-dev: ## API, web et paquet partagé en mode veille (les services Docker doivent tourner : make up)
-	$(PNPM) --filter @jalon/shared build
+dev: ## API, web et paquets partagés en mode veille (les services Docker doivent tourner : make up)
+	$(PNPM) --filter @jalon/editor... build
 	$(PNPM) dev
 
-tsc: ## Typecheck de tous les paquets (le paquet partagé est construit d'abord)
+tsc: ## Typecheck de tous les paquets (les paquets partagés sont construits d'abord)
 	$(PNPM) tsc
 
 eslint: ## ESLint sur tout l'espace de travail

@@ -73,6 +73,15 @@ export class AuthzService {
     return (await this.check(caller, key, resource)) === 'allow'
   }
 
+  /**
+   * Vrai quand le compte est actif et lit le projet. Seul juge de « peut lire » pour désigner une personne
+   * (responsable, mention, observateur) comme pour lister celles qu'on peut désigner : un compte inactif a un
+   * jeu de clés vide.
+   */
+  canReadProject(userId: string, projectId: string): Promise<boolean> {
+    return this.can({ userId }, 'project.read', { projectId })
+  }
+
   /** Identifiants des projets que l'appelant peut lire : la seule base des listes de projets. */
   async readableProjectIds(caller: AuthzCaller): Promise<string[]> {
     const { projects } = await this.snapshotFor(caller.userId)

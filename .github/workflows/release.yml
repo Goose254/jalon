@@ -17,7 +17,7 @@ env:
   OIDC_ISSUER: https://token.actions.githubusercontent.com
 
 jobs:
-  # The tag, the four package.json files and deploy/min-upgrade-from must agree before anything is built.
+  # The tag, the five package.json files and deploy/min-upgrade-from must agree before anything is built.
   check:
     name: Check the tag
     runs-on: ubuntu-24.04
@@ -50,7 +50,7 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "package.json version '$version' is not a plain semver version."
           [ "$TAG" = "v$version" ] || fail "Tag $TAG does not match package.json version $version (expected v$version)."
 
-          for file in apps/api/package.json apps/web/package.json packages/shared/package.json; do
+          for file in apps/api/package.json apps/web/package.json packages/shared/package.json packages/editor/package.json; do
             other="$(node -p "require('./$file').version")"
             [ "$other" = "$version" ] || fail "$file has version $other, expected $version."
           done

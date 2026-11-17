@@ -1,0 +1,100 @@
+/* ==== Recherche globale ==== */
+
+.search {
+  position: relative;
+  width: var(--jl-search-w);
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + var(--jl-s2));
+  left: 0;
+  z-index: 200;
+  width: min(44rem, 90vw);
+  max-height: min(32rem, 70vh);
+  overflow: auto;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: 14px;
+  box-shadow: var(--jl-shadow);
+  animation: jl-drop-in var(--jl-dur-fast) var(--jl-ease);
+}
+
+.scope {
+  padding: var(--jl-s3) var(--jl-s4);
+  font-size: var(--jl-fs-small);
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.message {
+  padding: var(--jl-s4);
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.list {
+  display: grid;
+  padding: var(--jl-s2);
+  margin: 0;
+  list-style: none;
+}
+
+.list[hidden] {
+  display: none;
+}
+
+.option {
+  display: grid;
+  gap: var(--jl-s1);
+  padding: var(--jl-s3);
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+/* Le rang actif porte un filet à gauche en plus du fond : la sélection ne tient pas à la couleur seule. */
+.option[data-active] {
+  background: var(--jl-hover);
+  box-shadow: inset 3px 0 0 var(--jl-accent);
+}
+
+.optionHead {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  min-width: 0;
+}
+
+.optionKey {
+  flex: none;
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+  color: var(--jl-muted);
+}
+
+.optionTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionExcerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Passage trouvé : fond d'accent et graisse, pas la couleur seule. */
+.mark {
+  padding: 0 2px;
+  font-weight: 700;
+  color: var(--jl-text);
+  background: var(--jl-accent-soft);
+  border-radius: 3px;
+}

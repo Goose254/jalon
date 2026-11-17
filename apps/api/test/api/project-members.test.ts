@@ -235,4 +235,34 @@ describe('projets : membres', () => {
       asOwner.body.roles.find((r: { slug: string }) => r.slug === 'project-viewer').keys,
     ).toEqual(['project.read'])
   })
+
+  it('ouvre les rôles à qui gère le workflow, et les refuse à un lecteur sans clé de gestion', async () => {
+    const custom = await context.prisma.role.create({
+      data: {
+        slug: 'custom-suite3',
+        name: 'Suite workflow',
+        scope: 'project',
+        keys: ['project.read', 'project.workflow.manage'],
+      },
+    })
+    const workflow = await person(context, `workflow${SUFFIX}`)
+    const viewer = await person(context, `viewer${SUFFIX}`)
+    await add({ principalType: 'user', principalId: workflow.id, role: custom.id })
+    await add({ principalType: 'user', principalId: viewer.id, role: 'project-viewer' })
+    const path = `/api/projects/${projectId}/roles`
+
+    const asWorkflow = await send(context, workflow, 'get', path)
+    const asViewer = await send(context, viewer, 'get', path)
+
+    expect(asWorkflow.status).toBe(200)
+    expect(asViewer.status).toBe(403)
+    const bySlug = Object.fromEntries(
+      asWorkflow.body.roles.map((r: { slug: string; grantable: boolean }) => [r.slug, r.grantable]),
+    )
+    expect(bySlug).toMatchObject({
+      'project-viewer': true,
+      'custom-suite3': true,
+      'project-member': false,
+    })
+  })
 })

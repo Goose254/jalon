@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithoutRef, Ref } from 'react'
 import type { ButtonProps } from '@mantine/core'
 
 /** Tailles des boutons : 44 px par défaut, 36 px en petit */
@@ -10,6 +10,8 @@ export type UiButtonProps = Omit<ButtonProps, 'variant' | 'size'> &
   Omit<ComponentPropsWithoutRef<'button'>, keyof ButtonProps> & {
     /** Taille du bouton */
     size?: UiButtonSize
+    /** Référence au bouton natif, pour lui rendre le focus */
+    ref?: Ref<HTMLButtonElement>
   }
 
 /** Propriétés du bouton de danger */

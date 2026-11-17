@@ -14,11 +14,16 @@ import { flushTestValkey } from '../support/valkey-test.js'
 
 const UNKNOWN_ID = '00000000-0000-7000-8000-000000000009'
 
-/** Valeurs bien formées pour les paramètres des routes ; `projectId` désigne le projet A du monde. */
-const paramValue = (name: string, world: World): string => {
+/** Valeurs bien formées pour les paramètres des routes ; `projectId` désigne le projet A du monde et `number` son ticket. */
+const paramValue = (name: string, world: World, method: string): string => {
   switch (name) {
     case 'projectId':
       return world.projectA.id
+    case 'key':
+      return `MXA-${world.issueA.number}`
+    case 'number':
+      // Une suppression viserait le ticket de référence que les autres lignes lisent : elle vise un numéro absent.
+      return method === 'DELETE' ? '999999' : String(world.issueA.number)
     case 'ref':
       return 'a'.repeat(64)
     case 'token':
@@ -57,7 +62,7 @@ describe('matrice des droits', () => {
 
   const send = async (entry: RouteManifestEntry, persona: Persona): Promise<number> => {
     const path = entry.path.replace(/:([A-Za-z]+)/g, (_match, name: string) =>
-      paramValue(name, world),
+      paramValue(name, world, entry.method),
     )
     const test = request(context.server())
       [entry.method.toLowerCase() as 'get'](path)

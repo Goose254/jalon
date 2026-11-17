@@ -75,6 +75,25 @@
   animation: jl-pop var(--jl-dur) var(--jl-ease);
 }
 
+/* Boîte large : le corps défile, l'en-tête et les boutons restent à l'écran. */
+.dialogWide {
+  display: flex;
+  flex-basis: 46rem;
+  flex-direction: column;
+  max-height: calc(100dvh - 3rem);
+  overflow: hidden;
+}
+
+.dialogWide .dialogBody {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.dialogWide .dialogHeader,
+.dialogWide .dialogFooter {
+  flex: none;
+}
+
 .dialogHeader {
   padding: 1.75rem var(--jl-s6) 0;
   background: transparent;

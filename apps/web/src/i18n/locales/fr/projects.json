@@ -80,6 +80,7 @@
     "archived": "Archivé"
   },
   "tabs": {
+    "tickets": "Tickets",
     "overview": "Aperçu",
     "settings": "Paramètres",
     "members": "Membres"
@@ -98,8 +99,8 @@
     "membersCount_one": "{{count}} accès accordé",
     "membersCount_other": "{{count}} accès accordés",
     "membersUnknown": "Indisponible",
-    "emptyTitle": "Pas encore de tickets ni de tableaux",
-    "emptyText": "Les tickets et les tableaux d'un projet ne sont pas encore disponibles dans Jalon. Cette page rassemble ce que l'on sait déjà du projet."
+    "emptyTitle": "Pas encore de tableaux",
+    "emptyText": "Les tableaux d'un projet ne sont pas encore disponibles dans Jalon. Les tickets se trouvent dans l'onglet Tickets ; cette page rassemble ce que l'on sait déjà du projet."
   },
   "settings": {
     "title": "Informations du projet",

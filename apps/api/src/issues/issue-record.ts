@@ -1,0 +1,109 @@
+// -- Imports bibliothèques --
+import { formatIssueKey } from '@jalon/shared'
+import type { IssuePriority, IssueStatusCategory } from '@jalon/shared'
+
+// -- Imports internes --
+import type { IssueView, JsonObject } from './issue.types.js'
+import { resolveCustom } from '../fields/custom-values.js'
+import type { CustomFieldView } from '../fields/fields.types.js'
+
+/** Sélection Prisma d'un ticket avec tout ce que `IssueView` résout : projet, type, statut, personnes, parent, étiquettes. */
+export const ISSUE_SELECT = {
+  id: true,
+  projectId: true,
+  number: true,
+  priority: true,
+  title: true,
+  description: true,
+  dueDate: true,
+  custom: true,
+  version: true,
+  createdAt: true,
+  updatedAt: true,
+  project: { select: { key: true } },
+  type: { select: { id: true, name: true, icon: true, color: true, isEpic: true } },
+  status: { select: { id: true, name: true, category: true } },
+  reporter: { select: { id: true, displayName: true } },
+  assignee: { select: { id: true, displayName: true } },
+  parent: { select: { id: true, number: true, title: true } },
+  labels: { select: { label: { select: { name: true } } } },
+  _count: {
+    select: {
+      children: true,
+      comments: true,
+      attachments: true,
+      watchers: true,
+      linksFrom: true,
+      linksTo: true,
+    },
+  },
+} as const
+
+type IssueRow = {
+  id: string
+  projectId: string
+  number: number
+  priority: IssuePriority
+  title: string
+  description: unknown
+  dueDate: Date | null
+  custom: unknown
+  version: number
+  createdAt: Date
+  updatedAt: Date
+  project: { key: string }
+  type: IssueView['type']
+  status: { id: string; name: string; category: IssueStatusCategory }
+  reporter: IssueView['reporter']
+  assignee: IssueView['assignee']
+  parent: { id: string; number: number; title: string } | null
+  labels: { label: { name: string } }[]
+  _count: {
+    children: number
+    comments: number
+    attachments: number
+    watchers: number
+    linksFrom: number
+    linksTo: number
+  }
+}
+
+/** Date seule au format `AAAA-MM-JJ` (la colonne est une date, sans fuseau). */
+export const dateOnly = (value: Date): string => value.toISOString().slice(0, 10)
+
+/**
+ * Ligne de la base vers le ticket servi ; les étiquettes sont triées sans tenir compte de la casse, et `custom` ne
+ * garde que les champs actifs du type du ticket, résolus contre les définitions `fields` du projet.
+ */
+export const toIssueView = (row: IssueRow, fields: readonly CustomFieldView[]): IssueView => ({
+  id: row.id,
+  key: formatIssueKey(row.project.key, row.number),
+  number: row.number,
+  projectId: row.projectId,
+  type: row.type,
+  status: row.status,
+  priority: row.priority,
+  title: row.title,
+  description: (row.description as JsonObject | null) ?? null,
+  reporter: row.reporter,
+  assignee: row.assignee,
+  parent:
+    row.parent === null
+      ? null
+      : { ...row.parent, key: formatIssueKey(row.project.key, row.parent.number) },
+  dueDate: row.dueDate === null ? null : dateOnly(row.dueDate),
+  labels: row.labels
+    .map((entry) => entry.label.name)
+    .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())),
+  custom: resolveCustom(row.custom, row.type.id, fields) as JsonObject,
+  version: row.version,
+  createdAt: row.createdAt,
+  updatedAt: row.updatedAt,
+  childCount: row._count.children,
+  commentCount: row._count.comments,
+  attachmentCount: row._count.attachments,
+  linkCount: row._count.linksFrom + row._count.linksTo,
+  watcherCount: row._count.watchers,
+  // Le ticket ne connaît pas l'appelant : le service qui le sert pose `watching`.
+  watching: false,
+})

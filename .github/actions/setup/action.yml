@@ -3,7 +3,7 @@ description: Installs pnpm and Node from package.json and .nvmrc, restores the p
 
 inputs:
   build-shared:
-    description: Build packages/shared after the install (needed by every job that runs code importing it).
+    description: Build packages/shared and packages/editor after the install (needed by every job that runs code importing it).
     default: 'false'
 
 runs:
@@ -18,7 +18,7 @@ runs:
     - name: Install dependencies
       shell: bash
       run: pnpm install --frozen-lockfile
-    - name: Build the shared package
+    - name: Build the shared packages
       if: inputs.build-shared == 'true'
       shell: bash
-      run: pnpm --filter @jalon/shared build
+      run: pnpm --filter @jalon/editor... build

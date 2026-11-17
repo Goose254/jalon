@@ -1,8 +1,11 @@
 // -- Imports bibliothèques --
 import type { HTTPMethod } from '@/types/api/api.types'
 
-/** Paramètres de requête ; une valeur absente est ignorée */
-export type ApiClientParams = Record<string, string | number | boolean | null | undefined>
+/** Paramètres de requête ; une valeur absente est ignorée, une liste répète le paramètre */
+export type ApiClientParams = Record<
+  string,
+  string | number | boolean | null | undefined | readonly string[]
+>
 
 /** Options d'un appel à l'API */
 export type ApiClientConfig = Omit<RequestInit, 'body' | 'method'> & {

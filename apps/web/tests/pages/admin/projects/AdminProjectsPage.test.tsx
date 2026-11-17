@@ -58,7 +58,7 @@ describe('AdminProjectsPage', () => {
 
     expect(
       await within(dialog).findByRole('link', { name: 'Ouvrir le projet ALPHA' }),
-    ).toHaveAttribute('href', '/projets/p-alpha')
+    ).toHaveAttribute('href', '/projets/p-alpha/tickets')
   })
 
   it('montre « accès refusé » sur un 403', async () => {

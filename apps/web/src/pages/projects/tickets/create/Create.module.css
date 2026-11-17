@@ -1,0 +1,29 @@
+/* ==== Création d'un ticket ==== */
+
+.form {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--jl-s4);
+}
+
+.editorBlock {
+  display: grid;
+  gap: var(--jl-s2);
+}
+
+.editorLabel {
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  color: var(--jl-text);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-danger-text);
+}

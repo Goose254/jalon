@@ -2,9 +2,10 @@
 import type { NavEntry, ThemeChoice } from '@/components/ui/organisms/types/layout.types'
 import { ROUTES } from '@/router/constants'
 
-/** Entrées du groupe « Espace de travail » : Projets est actif, les autres s'affichent désactivées. */
+/** Entrées du groupe « Espace de travail » : Projets et Mes tickets sont actifs, les autres s'affichent désactivées. */
 export const WORKSPACE_NAV: readonly NavEntry[] = [
   { labelKey: 'shell.nav.projects', icon: 'folder', to: ROUTES.projects },
+  { labelKey: 'shell.nav.mine', icon: 'check', to: ROUTES.myTickets },
   { labelKey: 'shell.nav.boards', icon: 'board' },
   { labelKey: 'shell.nav.documents', icon: 'doc' },
 ]
@@ -59,6 +60,7 @@ export const CRUMB_KEYS: Record<string, readonly string[]> = {
   [ROUTES.adminGrants]: ['shell.crumbs.administration', 'shell.crumbs.grants'],
   [ROUTES.adminProjects]: ['shell.crumbs.administration', 'shell.crumbs.allProjects'],
   [ROUTES.projects]: ['shell.crumbs.projects'],
+  [ROUTES.myTickets]: ['shell.crumbs.mine'],
   [ROUTES.accountSecurity]: ['shell.crumbs.account', 'shell.crumbs.security'],
 }
 

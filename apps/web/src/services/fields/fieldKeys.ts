@@ -1,0 +1,13 @@
+// -- Imports internes --
+import { DEFINITION_KEYS } from '@/services/issues/issueKeys'
+
+/**
+ * Clés de cache des champs dans les réglages d'un projet. Elles s'étendent des clés de définitions des écrans
+ * de tickets : invalider celles-ci recharge aussi les réglages, et inversement.
+ */
+export const FIELD_KEYS = {
+  root: (projectId: string): readonly unknown[] => [
+    ...DEFINITION_KEYS.fields(projectId),
+    'settings',
+  ],
+}

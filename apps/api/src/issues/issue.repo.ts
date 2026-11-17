@@ -1,0 +1,138 @@
+// -- Imports bibliothèques --
+import { Injectable } from '@nestjs/common'
+
+// -- Imports internes --
+import { filterWhere } from './issue-filter.repo.js'
+import { afterCursor, orderOf } from './issue-order.repo.js'
+import { ISSUE_SELECT, toIssueView } from './issue-record.js'
+import type { IssueChangeView, IssueView, ListQuery } from './issue.types.js'
+import type { AuditCursor } from '../audit/audit.types.js'
+import { PrismaService } from '../database/prisma.service.js'
+import { loadDefinitions } from '../fields/field-definitions.repo.js'
+
+/** Lectures des tickets : toute requête est bornée par le projet. */
+@Injectable()
+export class IssueRepo {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findByNumber(projectId: string, number: number): Promise<IssueView | null> {
+    const row = await this.prisma.issue.findUnique({
+      where: { projectId_number: { projectId, number } },
+      select: ISSUE_SELECT,
+    })
+
+    return row === null ? null : toIssueView(row, await loadDefinitions(this.prisma, projectId))
+  }
+
+  async findById(projectId: string, id: string): Promise<IssueView | null> {
+    const row = await this.prisma.issue.findFirst({
+      where: { id, projectId },
+      select: ISSUE_SELECT,
+    })
+
+    return row === null ? null : toIssueView(row, await loadDefinitions(this.prisma, projectId))
+  }
+
+  /**
+   * Les tickets d'un projet dans l'ordre demandé, `limit` lignes au plus : à la charge de l'appelant d'en demander une
+   * de plus pour savoir s'il en reste.
+   */
+  list(projectId: string, query: ListQuery): Promise<IssueView[]> {
+    return this.page([projectId], query)
+  }
+
+  /**
+   * Comme `list` sur plusieurs projets, bornée ici à `readable` : un projet de `requested` qui n'y figure pas est
+   * ignoré, sans rien dire de lui.
+   */
+  listAcross(
+    readable: readonly string[],
+    requested: readonly string[] | undefined,
+    query: ListQuery,
+  ): Promise<IssueView[]> {
+    const allowed = new Set(readable)
+
+    return this.page(
+      requested === undefined
+        ? [...allowed]
+        : [...new Set(requested)].filter((id) => allowed.has(id)),
+      query,
+    )
+  }
+
+  private async page(projectIds: readonly string[], query: ListQuery): Promise<IssueView[]> {
+    if (projectIds.length === 0) {
+      return []
+    }
+    const rows = await this.prisma.issue.findMany({
+      where: {
+        projectId: projectIds.length === 1 ? (projectIds[0] as string) : { in: [...projectIds] },
+        AND: [
+          ...filterWhere(query.filter, query.custom, query.userId),
+          ...(query.after === undefined ? [] : [afterCursor(query.sort, query.order, query.after)]),
+        ],
+      },
+      select: ISSUE_SELECT,
+      orderBy: orderOf(query.sort, query.order),
+      take: query.limit,
+    })
+    const definitions = new Map(
+      await Promise.all(
+        [...new Set(rows.map((row) => row.projectId))].map(
+          async (id) => [id, await loadDefinitions(this.prisma, id)] as const,
+        ),
+      ),
+    )
+
+    return rows.map((row) => toIssueView(row, definitions.get(row.projectId) ?? []))
+  }
+
+  /** Changements d'un ticket du plus ancien au plus récent, à partir du curseur ; l'auteur est résolu à la lecture. */
+  async history(
+    issueId: string,
+    after: AuditCursor | undefined,
+    limit: number,
+  ): Promise<IssueChangeView[]> {
+    const rows = await this.prisma.issueChange.findMany({
+      where:
+        after === undefined
+          ? { issueId }
+          : {
+              issueId,
+              OR: [
+                { createdAt: { gt: after.createdAt } },
+                { createdAt: after.createdAt, id: { gt: after.id } },
+              ],
+            },
+      select: {
+        id: true,
+        field: true,
+        before: true,
+        after: true,
+        createdAt: true,
+        actor: { select: { id: true, displayName: true } },
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: limit,
+    })
+
+    return rows.map((row) => ({
+      id: row.id,
+      field: row.field,
+      before: (row.before ?? null) as IssueChangeView['before'],
+      after: (row.after ?? null) as IssueChangeView['after'],
+      actor: row.actor,
+      createdAt: row.createdAt,
+    }))
+  }
+
+  /** Ceux des tickets `issueIds` que le compte observe. */
+  async watchedAmong(userId: string, issueIds: readonly string[]): Promise<Set<string>> {
+    const rows = await this.prisma.issueWatcher.findMany({
+      where: { userId, issueId: { in: [...issueIds] } },
+      select: { issueId: true },
+    })
+
+    return new Set(rows.map((row) => row.issueId))
+  }
+}

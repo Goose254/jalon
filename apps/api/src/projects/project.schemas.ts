@@ -38,3 +38,5 @@ export const principalBody = z.object({
 })
 
 export const roleBody = z.object({ role: z.string().min(1).max(80) })
+
+export const peopleQuery = z.object({ q: z.string().trim().min(1).max(100).optional() })

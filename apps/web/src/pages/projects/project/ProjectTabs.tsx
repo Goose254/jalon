@@ -14,19 +14,29 @@ import { PROJECT_TABS, projectPath } from '@/router/constants'
 /** Onglets du projet, un par chemin, et le panneau de l'onglet courant : les réglages n'existent qu'avec le droit de les gérer. */
 export const ProjectTabs = ({ project, children }: ProjectTabsProps): ReactElement => {
   const { t } = useTranslation('projects')
+  const { t: tSettings } = useTranslation('projectSettings')
   const { pathname } = useLocation()
   const navigate: NavigateFunction = useNavigate()
-  const segment: string = pathname.split('/')[3] ?? ''
-  const active: string =
-    segment === PROJECT_TABS.settings || segment === PROJECT_TABS.members ? segment : 'overview'
+  const segment: string = pathname.split('/')[3] ?? PROJECT_TABS.tickets
 
   const items: CounterTabItem[] = [
-    { value: 'overview', label: t('tabs.overview') },
+    { value: PROJECT_TABS.tickets, label: t('tabs.tickets') },
+    { value: PROJECT_TABS.overview, label: t('tabs.overview') },
     ...(project.permissions.includes('project.settings.manage')
       ? [{ value: PROJECT_TABS.settings, label: t('tabs.settings') }]
       : []),
     { value: PROJECT_TABS.members, label: t('tabs.members') },
+    ...(project.permissions.includes('project.workflow.manage')
+      ? [{ value: PROJECT_TABS.workflow, label: tSettings('tabs.workflow') }]
+      : []),
+    ...(project.permissions.includes('project.fields.manage')
+      ? [{ value: PROJECT_TABS.fields, label: tSettings('tabs.fields') }]
+      : []),
   ]
+
+  const active: string = items.some((item: CounterTabItem): boolean => item.value === segment)
+    ? segment
+    : PROJECT_TABS.tickets
 
   return (
     <>
@@ -34,11 +44,7 @@ export const ProjectTabs = ({ project, children }: ProjectTabsProps): ReactEleme
         <CounterTabs
           items={items}
           value={active}
-          onChange={(value: string): void =>
-            void navigate(
-              projectPath(project.id, value === 'overview' ? PROJECT_TABS.overview : value),
-            )
-          }
+          onChange={(value: string): void => void navigate(projectPath(project.id, value))}
         />
       </Box>
       <Box

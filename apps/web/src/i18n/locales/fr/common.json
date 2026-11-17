@@ -19,6 +19,33 @@
     "copy": {
       "action": "Copier",
       "done": "Copié"
+    },
+    "editor": {
+      "toolbar": "Mise en forme",
+      "bold": "Gras",
+      "italic": "Italique",
+      "strike": "Barré",
+      "code": "Code en ligne",
+      "heading1": "Titre 1",
+      "heading2": "Titre 2",
+      "heading3": "Titre 3",
+      "bulletList": "Liste à puces",
+      "orderedList": "Liste numérotée",
+      "taskList": "Liste de tâches",
+      "blockquote": "Citation",
+      "codeBlock": "Bloc de code",
+      "link": "Lien",
+      "horizontalRule": "Ligne de séparation",
+      "linkUrl": "Adresse du lien",
+      "linkHint": "Adresse en http, https ou mailto.",
+      "linkApply": "Appliquer",
+      "linkRemove": "Retirer le lien",
+      "linkCancel": "Fermer",
+      "linkInvalid": "Cette adresse n'est pas valide : seuls http, https et mailto sont acceptés.",
+      "mentionList": "Personnes à mentionner",
+      "issueList": "Tickets à référencer",
+      "noResult": "Aucun résultat",
+      "invalidContent": "Ce contenu ne peut pas être enregistré tel quel."
     }
   },
   "authLayout": {
@@ -44,12 +71,25 @@
       "roles": "Rôles",
       "groups": "Groupes",
       "grants": "Accords",
-      "allProjects": "Projets de l'instance"
+      "allProjects": "Projets de l'instance",
+      "mine": "Mes tickets"
     },
     "topbar": {
-      "search": "Rechercher (bientôt disponible)",
-      "searchLabel": "Recherche",
-      "notifications": "Notifications : bientôt disponible"
+      "search": "Rechercher un ticket (touche /)",
+      "searchLabel": "Rechercher dans les tickets",
+      "notifications": "Notifications",
+      "searchScope": "Rechercher dans ce projet seulement",
+      "searchPrompt": "Saisissez au moins deux caractères.",
+      "searchEmpty": "Aucun ticket ne correspond.",
+      "searchFailed": "La recherche a échoué. Réessayez.",
+      "searchLoading": "Recherche en cours",
+      "searchResults": "Résultats de la recherche",
+      "searchCount_zero": "Aucun résultat",
+      "searchCount_one": "{{count}} résultat",
+      "searchCount_other": "{{count}} résultats",
+      "bell_zero": "Notifications, aucune non lue",
+      "bell_one": "Notifications, {{count}} non lue",
+      "bell_other": "Notifications, {{count}} non lues"
     },
     "crumbs": {
       "label": "Fil d'Ariane",
@@ -63,7 +103,8 @@
       "groups": "Groupes",
       "grants": "Accords",
       "allProjects": "Projets de l'instance",
-      "projects": "Projets"
+      "projects": "Projets",
+      "mine": "Mes tickets"
     },
     "userMenu": {
       "profile": "Profil",
@@ -73,6 +114,24 @@
       "themeLight": "Clair",
       "themeDark": "Sombre",
       "themeAuto": "Système"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "markAll": "Tout marquer comme lu",
+      "loadMore": "Charger plus",
+      "empty": "Aucune notification pour l'instant.",
+      "failed": "Les notifications n'ont pas pu être chargées.",
+      "retry": "Réessayer",
+      "loading": "Chargement des notifications",
+      "unread": "Non lue",
+      "list": "Liste des notifications",
+      "unknownActor": "Un compte supprimé",
+      "kind": {
+        "assigned": "{{actor}} vous a assigné le ticket {{key}}",
+        "mentioned": "{{actor}} vous a mentionné dans {{key}}",
+        "comment": "{{actor}} a commenté {{key}}",
+        "status_changed": "{{actor}} a changé le statut de {{key}}"
+      }
     }
   },
   "roles": {

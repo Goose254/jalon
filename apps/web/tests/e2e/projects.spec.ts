@@ -49,7 +49,7 @@ test.describe('liste des projets', () => {
 
     await page.getByRole('row', { name: /Refonte du portail/ }).focus()
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.alpha}$`))
+    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.alpha}/tickets$`))
     await expect(page.getByRole('heading', { level: 1, name: 'Refonte du portail' })).toBeVisible()
   })
 
@@ -164,14 +164,12 @@ test.describe('page du projet', () => {
 
   test("l'aperçu dit ce que l'on sait et ce qui n'existe pas encore", async ({ page }) => {
     await installProjectsApi(page)
-    await page.goto(`/projets/${PROJECT_IDS.alpha}`)
+    await page.goto(`/projets/${PROJECT_IDS.alpha}/apercu`)
 
     await expect(page.getByRole('heading', { level: 1, name: 'Refonte du portail' })).toBeVisible()
     await expect(page.getByText('Reprise du portail des équipes.')).toBeVisible()
     await expect(page.getByText('5 accès accordés')).toBeVisible()
-    await expect(
-      page.getByRole('heading', { name: 'Pas encore de tickets ni de tableaux' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Pas encore de tableaux' })).toBeVisible()
     await expect(page.getByRole('tab', { name: 'Paramètres' })).toBeVisible()
   })
 
@@ -188,6 +186,6 @@ test.describe('page du projet', () => {
     await expect(page.getByRole('button', { name: 'Ajouter un membre' })).toHaveCount(0)
 
     await page.goto(`/projets/${PROJECT_IDS.beta}/parametres`)
-    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.beta}$`))
+    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.beta}/tickets$`))
   })
 })

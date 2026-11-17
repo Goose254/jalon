@@ -1,0 +1,285 @@
+// -- Imports bibliothèques --
+import { formatIssueKey } from '@jalon/shared'
+import { Injectable } from '@nestjs/common'
+
+// -- Imports internes --
+import { assertFieldsActive } from './issue-custom.repo.js'
+import { toChangeData, toData, toDate } from './issue-data.repo.js'
+import { replaceLabels } from './issue-labels.repo.js'
+import { ISSUE_SELECT, toIssueView } from './issue-record.js'
+import { RejectedError, assertParent, assertType } from './issue-structure.repo.js'
+import type {
+  ChangeRow,
+  CreateResult,
+  IssueFields,
+  IssueView,
+  NewIssue,
+  WriteResult,
+} from './issue.types.js'
+import { Prisma } from '../database/generated/client.js'
+import { PrismaService } from '../database/prisma.service.js'
+import { loadDefinitions } from '../fields/field-definitions.repo.js'
+import type { StoredCustom } from '../fields/fields.types.js'
+import { insertNotifications } from '../notifications/notification.repo.js'
+import { EMPTY_PLAN } from '../notifications/notification.types.js'
+import type { NotificationPlan } from '../notifications/notification.types.js'
+import { indexDescription, indexTitle } from '../search/search-index.repo.js'
+import { addWatchers } from '../watchers/watcher.repo.js'
+import { lockProject, nextIssueNumber } from '../workflow/project-counter.repo.js'
+
+/**
+ * Écritures des tickets. Chacune se fait dans une transaction qui écrit aussi l'historique ; une écriture qui porte
+ * une version périmée ne touche rien.
+ */
+@Injectable()
+export class IssueWriteRepo {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Crée le ticket sous le numéro suivant du projet, dans le premier statut de la catégorie à faire. */
+  async create(
+    projectId: string,
+    input: NewIssue,
+    notifications: NotificationPlan = EMPTY_PLAN,
+  ): Promise<CreateResult> {
+    try {
+      return await this.prisma.$transaction(async (tx): Promise<CreateResult> => {
+        const number = await nextIssueNumber(tx, projectId)
+        const type = await assertType(tx, projectId, null, input.typeId)
+        if (input.parentId !== null) {
+          await assertParent(tx, projectId, null, input.parentId)
+        }
+        const status =
+          (await tx.issueStatus.findFirst({
+            where: { projectId, category: 'todo' },
+            orderBy: { position: 'asc' },
+            select: { id: true, name: true },
+          })) ??
+          (await tx.issueStatus.findFirstOrThrow({
+            where: { projectId },
+            orderBy: { position: 'asc' },
+            select: { id: true, name: true },
+          }))
+        const custom = input.custom ?? { stored: {}, rows: [] }
+        await assertFieldsActive(tx, projectId, Object.keys(custom.stored))
+        const created = await tx.issue.create({
+          data: {
+            projectId,
+            number,
+            typeId: type.id,
+            statusId: status.id,
+            priority: input.priority,
+            title: input.title,
+            reporterId: input.reporterId,
+            assigneeId: input.assigneeId,
+            parentId: input.parentId,
+            ...(input.description === null
+              ? {}
+              : { description: input.description as Prisma.InputJsonObject }),
+            ...(input.dueDate === null ? {} : { dueDate: toDate(input.dueDate) }),
+            custom: custom.stored as Prisma.InputJsonObject,
+          },
+          select: { id: true },
+        })
+        await replaceLabels(tx, projectId, created.id, input.labels)
+        await addWatchers(tx, created.id, [input.reporterId, input.assigneeId])
+        await tx.issueChange.create({
+          data: toChangeData(created.id, input.reporterId, {
+            field: 'created',
+            before: null,
+            after: { title: input.title, type, status, priority: input.priority },
+          }),
+        })
+        await tx.issueChange.createMany({
+          data: custom.rows.map((row) => toChangeData(created.id, input.reporterId, row)),
+        })
+        await indexDescription(tx, projectId, created.id, input.title, input.description)
+        await insertNotifications(tx, created.id, input.reporterId, notifications)
+
+        return { kind: 'created', issue: await this.read(tx, created.id) }
+      })
+    } catch (error) {
+      if (error instanceof RejectedError) {
+        return { kind: 'rejected', reason: error.reason }
+      }
+      throw error
+    }
+  }
+
+  /**
+   * Applique `fields`, `labels` et `custom` (les valeurs complètes des champs personnalisés) au ticket si sa version est
+   * `version`, et écrit `rows` ; la version monte d'un cran.
+   */
+  async update(
+    projectId: string,
+    id: string,
+    version: number,
+    change: {
+      fields: IssueFields
+      labels?: string[]
+      custom?: StoredCustom
+      rows: ChangeRow[]
+      actorId: string
+      notifications?: NotificationPlan
+    },
+  ): Promise<WriteResult> {
+    const { fields, labels, custom, rows, actorId, notifications = EMPTY_PLAN } = change
+    try {
+      return await this.prisma.$transaction(async (tx): Promise<WriteResult> => {
+        if (fields.parentId !== undefined || fields.typeId !== undefined || custom !== undefined) {
+          await lockProject(tx, projectId)
+        }
+        const claimed = await this.claim(tx, projectId, id, version, toData(fields, custom))
+        if (claimed !== 'claimed') {
+          return { kind: claimed }
+        }
+        if (fields.typeId !== undefined) {
+          await assertType(tx, projectId, id, fields.typeId)
+        }
+        if (fields.parentId !== undefined && fields.parentId !== null) {
+          await assertParent(tx, projectId, id, fields.parentId)
+        }
+        if (labels !== undefined) {
+          await replaceLabels(tx, projectId, id, labels)
+        }
+        if (fields.assigneeId !== undefined) {
+          await addWatchers(tx, id, [fields.assigneeId])
+        }
+        if (custom !== undefined) {
+          await assertFieldsActive(
+            tx,
+            projectId,
+            rows.flatMap((row) =>
+              row.field.startsWith('custom:') && row.after !== null ? [row.field.slice(7)] : [],
+            ),
+          )
+        }
+        await tx.issueChange.createMany({ data: rows.map((row) => toChangeData(id, actorId, row)) })
+        const issue = await this.read(tx, id)
+        if (fields.title !== undefined) {
+          await indexTitle(tx, projectId, id, fields.title)
+        }
+        if (fields.description !== undefined) {
+          await indexDescription(tx, projectId, id, issue.title, fields.description)
+        }
+        await insertNotifications(tx, id, actorId, notifications)
+
+        return { kind: 'done', issue }
+      })
+    } catch (error) {
+      if (error instanceof RejectedError) {
+        return { kind: 'rejected', reason: error.reason }
+      }
+      throw error
+    }
+  }
+
+  /** Passe le ticket au statut `to` si sa version est `version`, et écrit la ligne d'historique. */
+  async moveToStatus(
+    projectId: string,
+    id: string,
+    version: number,
+    move: {
+      from: { id: string; name: string }
+      to: { id: string; name: string }
+      actorId: string
+      notifications?: NotificationPlan
+    },
+  ): Promise<WriteResult | { kind: 'status_gone' }> {
+    try {
+      return await this.prisma.$transaction(async (tx): Promise<WriteResult> => {
+        const claimed = await this.claim(tx, projectId, id, version, { statusId: move.to.id })
+        if (claimed !== 'claimed') {
+          return { kind: claimed }
+        }
+        await tx.issueChange.create({
+          data: toChangeData(id, move.actorId, {
+            field: 'status',
+            before: move.from,
+            after: move.to,
+          }),
+        })
+        await insertNotifications(tx, id, move.actorId, move.notifications ?? EMPTY_PLAN)
+
+        return { kind: 'done', issue: await this.read(tx, id) }
+      })
+    } catch (error) {
+      // Le statut de destination a été supprimé entre la lecture et l'écriture.
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'P2003'
+      ) {
+        return { kind: 'status_gone' }
+      }
+      throw error
+    }
+  }
+
+  /**
+   * Supprime le ticket ; ses enfants perdent leur parent, avec une ligne d'historique chacun. Rend les clés de
+   * stockage de ses pièces jointes, à effacer par l'appelant une fois la transaction validée, ou `null` quand le
+   * ticket n'existe pas.
+   */
+  async remove(projectId: string, id: string, actorId: string): Promise<string[] | null> {
+    return this.prisma.$transaction(async (tx) => {
+      await lockProject(tx, projectId)
+      const issue = await tx.issue.findFirst({
+        where: { id, projectId },
+        select: {
+          number: true,
+          project: { select: { key: true } },
+          children: { select: { id: true } },
+        },
+      })
+      if (issue === null) {
+        return null
+      }
+      const files = await tx.issueAttachment.findMany({
+        where: { issueId: id },
+        select: { storageKey: true },
+      })
+      const children = issue.children.map((child) => child.id)
+      if (children.length > 0) {
+        const before = { id, name: formatIssueKey(issue.project.key, issue.number) }
+        await tx.issue.updateMany({
+          where: { id: { in: children } },
+          data: { parentId: null, version: { increment: 1 } },
+        })
+        await tx.issueChange.createMany({
+          data: children.map((childId) =>
+            toChangeData(childId, actorId, { field: 'parent', before, after: null }),
+          ),
+        })
+      }
+      await tx.issue.delete({ where: { id } })
+
+      return files.map((file) => file.storageKey)
+    })
+  }
+
+  /** Prend le ticket si la version correspond ; sinon dit s'il existe encore (version périmée) ou non. */
+  private async claim(
+    tx: Prisma.TransactionClient,
+    projectId: string,
+    id: string,
+    version: number,
+    data: Prisma.IssueUncheckedUpdateManyInput,
+  ): Promise<'claimed' | 'stale' | 'not_found'> {
+    const result = await tx.issue.updateMany({
+      where: { id, projectId, version },
+      data: { ...data, version: { increment: 1 } },
+    })
+    if (result.count > 0) {
+      return 'claimed'
+    }
+
+    return (await tx.issue.count({ where: { id, projectId } })) > 0 ? 'stale' : 'not_found'
+  }
+
+  private async read(tx: Prisma.TransactionClient, id: string): Promise<IssueView> {
+    const row = await tx.issue.findUniqueOrThrow({ where: { id }, select: ISSUE_SELECT })
+
+    return toIssueView(row, await loadDefinitions(tx, row.projectId))
+  }
+}

@@ -1,0 +1,104 @@
+/* ==== Pile de sections et notes ==== */
+
+.stack {
+  display: grid;
+  gap: var(--jl-s5);
+}
+
+.sectionBody {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.padded {
+  padding: 0 var(--jl-card-pad) var(--jl-s5);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.warnList {
+  display: grid;
+  gap: var(--jl-s2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.form {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.group {
+  display: grid;
+  gap: var(--jl-s2);
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.groupLabel {
+  padding: 0;
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+}
+
+.groupHint {
+  margin: 0;
+  font-size: var(--jl-fs-hint);
+  color: var(--jl-muted);
+}
+
+/* ==== Nom d'une ligne et pastilles qui le suivent ==== */
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-weight: 600;
+}
+
+.sub {
+  display: block;
+  font-size: var(--jl-fs-caption);
+  font-weight: 400;
+  color: var(--jl-muted);
+}
+
+/* ==== Actions d'une ligne ==== */
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s1);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.rowActions > * {
+  flex: none;
+}
+
+/* Boutons monter et descendre : carrés, le chevron du bas retourné pour monter. */
+.move {
+  display: inline-flex;
+  gap: var(--jl-s1);
+}
+
+.move > button[data-size='sm'] {
+  width: var(--jl-btn-h-sm);
+  padding: 0;
+}
+
+.moveUp svg {
+  transform: rotate(180deg);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}

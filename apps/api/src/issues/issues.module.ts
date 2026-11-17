@@ -1,0 +1,52 @@
+// -- Imports bibliothèques --
+import { Module } from '@nestjs/common'
+
+// -- Imports internes --
+import { IssueHistoryService } from './issue-history.service.js'
+import { IssueKeyController } from './issue-key.controller.js'
+import { IssueKeyService } from './issue-key.service.js'
+import { IssueListController } from './issue-list.controller.js'
+import { IssueRefsService } from './issue-refs.service.js'
+import { IssueTransitionService } from './issue-transition.service.js'
+import { IssueTransitionsController } from './issue-transitions.controller.js'
+import { IssueUpdateService } from './issue-update.service.js'
+import { IssueViewerService } from './issue-viewer.service.js'
+import { IssueWriteRepo } from './issue-write.repo.js'
+import { IssueRepo } from './issue.repo.js'
+import { IssueService } from './issue.service.js'
+import { IssuesController } from './issues.controller.js'
+import { AttachmentStorageModule } from '../attachments/attachment-storage.module.js'
+import { FieldsModule } from '../fields/fields.module.js'
+import { NotificationsModule } from '../notifications/notifications.module.js'
+import { ProjectsModule } from '../projects/projects.module.js'
+import { WorkflowModule } from '../workflow/workflow.module.js'
+
+@Module({
+  imports: [
+    ProjectsModule,
+    WorkflowModule,
+    FieldsModule,
+    AttachmentStorageModule,
+    NotificationsModule,
+  ],
+  providers: [
+    IssueRepo,
+    IssueWriteRepo,
+    IssueRefsService,
+    IssueService,
+    IssueUpdateService,
+    IssueTransitionService,
+    IssueHistoryService,
+    IssueKeyService,
+    IssueViewerService,
+  ],
+  controllers: [
+    IssuesController,
+    IssueListController,
+    IssueTransitionsController,
+    IssueKeyController,
+  ],
+  // Les modules des commentaires, pièces jointes, liens et observateurs s'appuient sur ces services.
+  exports: [IssueRepo, IssueRefsService, IssueKeyService],
+})
+export class IssuesModule {}

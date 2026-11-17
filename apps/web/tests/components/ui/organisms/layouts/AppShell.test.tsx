@@ -46,12 +46,16 @@ afterEach(() => {
 })
 
 describe('AppShell', () => {
-  it("affiche la navigation de l'espace de travail : Projets actif, deux entrées désactivées", async () => {
+  it("affiche la navigation de l'espace de travail : Projets et Mes tickets actifs, deux entrées désactivées", async () => {
     mockSessionFetch(ADMIN_ME)
     await renderShell()
 
     const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
     expect(within(nav).getByRole('link', { name: 'Projets' })).toHaveAttribute('href', '/projets')
+    expect(within(nav).getByRole('link', { name: 'Mes tickets' })).toHaveAttribute(
+      'href',
+      '/mes-tickets',
+    )
     for (const name of ['Tableaux', 'Documents']) {
       const item = within(nav).getByRole('button', { name: new RegExp(name) })
       expect(item).toBeDisabled()
@@ -84,7 +88,7 @@ describe('AppShell', () => {
     const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
 
     expect(within(nav).queryByText('Administration')).not.toBeInTheDocument()
-    expect(within(nav).getAllByRole('link')).toHaveLength(1)
+    expect(within(nav).getAllByRole('link')).toHaveLength(2)
   })
 
   it.each([
@@ -104,7 +108,7 @@ describe('AppShell', () => {
       within(nav)
         .getAllByRole('link')
         .map((link: HTMLElement) => link.textContent)
-        .filter((text: string | null) => text !== 'Projets'),
+        .filter((text: string | null) => text !== 'Projets' && text !== 'Mes tickets'),
     ).toEqual(names)
   })
 
@@ -143,14 +147,14 @@ describe('AppShell', () => {
     expect(within(crumbs).getByText('Utilisateurs')).toHaveAttribute('aria-current', 'page')
   })
 
-  it('désactive la recherche et les notifications', async () => {
+  it('offre la recherche et la cloche des notifications, actives', async () => {
     mockSessionFetch(ADMIN_ME)
     await renderShell()
 
-    expect(await screen.findByRole('textbox', { name: 'Recherche' })).toBeDisabled()
     expect(
-      screen.getByRole('button', { name: 'Notifications : bientôt disponible' }),
-    ).toBeDisabled()
+      await screen.findByRole('combobox', { name: 'Rechercher dans les tickets' }),
+    ).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Notifications' })).toBeEnabled()
   })
 
   it('ouvre le menu utilisateur : Profil désactivé, Sécurité, Se déconnecter', async () => {

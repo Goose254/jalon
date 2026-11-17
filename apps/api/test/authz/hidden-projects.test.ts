@@ -2,9 +2,12 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 
 import { seedWorld } from './world.js'
 import type { World } from './world.js'
+import { AuthzService } from '../../src/authz/authz.service.js'
 import { createAccountsApp } from '../support/accounts.js'
 import type { AccountsContext } from '../support/accounts.js'
 import { call } from '../support/admin.js'
+import { grantRole } from '../support/authz.js'
+import { person } from '../support/people.js'
 import { flushTestValkey } from '../support/valkey-test.js'
 
 const NOT_FOUND = { statusCode: 404, message: 'Introuvable.' }
@@ -56,6 +59,52 @@ describe('évaluation des droits : existence des projets', () => {
         ['patch', `/members/${UNKNOWN}`],
         ['delete', `/members/${UNKNOWN}`],
         ['get', '/roles'],
+        ['get', '/people'],
+        ['get', '/issues'],
+        ['post', '/issues'],
+        ['get', '/issues/1'],
+        ['patch', '/issues/1'],
+        ['delete', '/issues/1'],
+        ['get', '/issues/1/transitions'],
+        ['post', '/issues/1/transitions'],
+        ['get', '/issues/1/history'],
+        ['get', '/issues/1/comments'],
+        ['post', '/issues/1/comments'],
+        ['patch', `/issues/1/comments/${UNKNOWN}`],
+        ['delete', `/issues/1/comments/${UNKNOWN}`],
+        ['get', '/issues/1/attachments'],
+        ['post', '/issues/1/attachments'],
+        ['get', `/issues/1/attachments/${UNKNOWN}/content`],
+        ['delete', `/issues/1/attachments/${UNKNOWN}`],
+        ['get', '/issues/1/links'],
+        ['post', '/issues/1/links'],
+        ['delete', `/issues/1/links/${UNKNOWN}`],
+        ['get', '/issues/1/watchers'],
+        ['post', '/issues/1/watchers'],
+        ['delete', `/issues/1/watchers/${UNKNOWN}`],
+        ['get', '/workflow'],
+        ['post', '/workflow/statuses'],
+        ['patch', `/workflow/statuses/${UNKNOWN}`],
+        ['delete', `/workflow/statuses/${UNKNOWN}`],
+        ['post', '/workflow/transitions'],
+        ['patch', `/workflow/transitions/${UNKNOWN}`],
+        ['delete', `/workflow/transitions/${UNKNOWN}`],
+        ['post', '/workflow/types'],
+        ['patch', `/workflow/types/${UNKNOWN}`],
+        ['delete', `/workflow/types/${UNKNOWN}`],
+        ['get', '/fields'],
+        ['post', '/fields'],
+        ['put', '/fields/order'],
+        ['patch', `/fields/${UNKNOWN}`],
+        ['post', `/fields/${UNKNOWN}/archive`],
+        ['post', `/fields/${UNKNOWN}/restore`],
+        ['delete', `/fields/${UNKNOWN}`],
+        ['post', `/fields/${UNKNOWN}/options`],
+        ['put', `/fields/${UNKNOWN}/options/order`],
+        ['patch', `/fields/${UNKNOWN}/options/${UNKNOWN}`],
+        ['post', `/fields/${UNKNOWN}/options/${UNKNOWN}/archive`],
+        ['post', `/fields/${UNKNOWN}/options/${UNKNOWN}/restore`],
+        ['delete', `/fields/${UNKNOWN}/options/${UNKNOWN}`],
       ] as const
 
       for (const persona of callers) {
@@ -68,6 +117,57 @@ describe('évaluation des droits : existence des projets', () => {
           }
         }
       }
+    })
+
+    it("une clé de ticket illisible, d'un projet inconnu ou d'un numéro absent répond le même 404", async () => {
+      const keys = [
+        `MXA-${world.issueA.number}`,
+        'MXA-999999',
+        'ZZZ-1',
+        'mxa-1',
+        'MXA-0',
+        'pas-une-cle',
+      ]
+      for (const persona of ['noGrant', 'adminB', 'instanceAdmin', 'customAuditor'] as const) {
+        const cookie = await world.cookieOf(persona)
+        for (const key of keys) {
+          const response = await call(context, 'get', `/api/issues/${key}`, cookie)
+          expect(response.status, `${persona} ${key}`).toBe(404)
+          expect(response.body).toEqual(NOT_FOUND)
+        }
+      }
+    })
+
+    it('un lecteur du projet distingue seulement un numéro absent : 404 simple, et le ticket existant se lit', async () => {
+      const cookie = await world.cookieOf('viewerA')
+
+      const found = await call(context, 'get', `/api/issues/MXA-${world.issueA.number}`, cookie)
+      const missing = await call(context, 'get', '/api/issues/MXA-999999', cookie)
+      const byNumber = await call(
+        context,
+        'get',
+        project(world.projectA.id, `/issues/${world.issueA.number}`),
+        cookie,
+      )
+
+      expect([found.status, missing.status, byNumber.status]).toEqual([200, 404, 200])
+      expect(found.body).toMatchObject({ key: 'MXA-1', projectId: world.projectA.id })
+      expect(missing.body).toEqual(NOT_FOUND)
+    })
+
+    it("un ticket d'un projet illisible n'apparaît dans aucune liste ni aucun historique", async () => {
+      const cookie = await world.cookieOf('adminB')
+
+      const list = await call(context, 'get', project(world.projectA.id, '/issues'), cookie)
+      const history = await call(
+        context,
+        'get',
+        project(world.projectA.id, `/issues/${world.issueA.number}/history`),
+        cookie,
+      )
+
+      expect([list.status, history.status]).toEqual([404, 404])
+      expect(JSON.stringify([list.body, history.body])).not.toContain('Ticket de la matrice')
     })
 
     it('un lecteur reçoit 403 (et non 404) pour une clé qui lui manque, et 404 pour un autre projet', async () => {
@@ -129,6 +229,102 @@ describe('évaluation des droits : existence des projets', () => {
       expect(b.text).not.toContain('MXA')
       expect(viaGroup.keys).toEqual(['MXA'])
       expect(Object.keys(JSON.parse(none.text))).toEqual(['projects'])
+    })
+  })
+  describe('liste, recherche, filtres et notifications ne trahissent pas un projet illisible', () => {
+    const SEARCH_TERMS = ['matrice', 'MXA-1', 'mxa-1']
+
+    it('la liste sur tous les projets, la recherche et les filtres ne servent rien du projet A à qui ne le lit pas', async () => {
+      for (const persona of ['noGrant', 'adminB', 'instanceAdmin', 'customAuditor'] as const) {
+        const cookie = await world.cookieOf(persona)
+        const listed = await call(context, 'get', '/api/issues', cookie)
+        const asked = await call(context, 'get', `/api/issues?project=${world.projectA.id}`, cookie)
+        const unknown = await call(context, 'get', `/api/issues?project=${UNKNOWN}`, cookie)
+
+        expect([listed.status, asked.status], persona).toEqual([200, 200])
+        expect(asked.body, persona).toEqual(unknown.body)
+        expect(JSON.stringify([listed.body, asked.body]), persona).not.toMatch(/MXA|matrice/)
+        for (const term of SEARCH_TERMS) {
+          for (const suffix of ['', `&project=${world.projectA.id}`]) {
+            const found = await call(context, 'get', `/api/search?q=${term}${suffix}`, cookie)
+            expect(found.status, `${persona} ${term}`).toBe(200)
+            expect(found.body, `${persona} ${term}`).toEqual({ results: [] })
+          }
+        }
+      }
+    })
+
+    it('un lecteur du projet A les trouve par les mêmes routes', async () => {
+      const cookie = await world.cookieOf('viewerA')
+
+      const listed = await call(context, 'get', '/api/issues', cookie)
+      const found = await call(context, 'get', '/api/search?q=matrice', cookie)
+      const byKey = await call(context, 'get', '/api/search?q=MXA-1', cookie)
+
+      expect(listed.body.issues.map((row: { key: string }) => row.key)).toEqual(['MXA-1'])
+      expect(found.body.results.map((row: { key: string }) => row.key)).toEqual(['MXA-1'])
+      expect(byKey.body.results.map((row: { key: string }) => row.key)).toEqual(['MXA-1'])
+    })
+
+    it('un filtre enregistré sur le projet A répond comme sur un projet inconnu, et ne se crée pas', async () => {
+      const cookie = await world.cookieOf('adminB')
+      const body = { name: 'Espion', query: {} }
+
+      const hidden = await call(context, 'post', '/api/filters', cookie).send({
+        ...body,
+        projectId: world.projectA.id,
+      })
+      const unknown = await call(context, 'post', '/api/filters', cookie).send({
+        ...body,
+        projectId: UNKNOWN,
+      })
+
+      expect([hidden.status, unknown.status]).toEqual([404, 404])
+      expect(hidden.body).toEqual(unknown.body)
+    })
+
+    it("un compte qui perd l'accès après coup ne reçoit plus ni ticket, ni résultat, ni filtre, ni notification", async () => {
+      const lost = await person(context, 'lost@matrix.example.test')
+      await grantRole(
+        context.prisma,
+        { type: 'user', id: lost.id },
+        'project-member',
+        world.projectA.id,
+      )
+      const asReader = await call(context, 'get', '/api/search?q=matrice', lost.cookie)
+      expect(asReader.body.results).toHaveLength(1)
+      const filter = await call(context, 'post', '/api/filters', lost.cookie).send({
+        name: 'Avant',
+        projectId: world.projectA.id,
+        query: { priority: ['high'] },
+      })
+      expect(filter.status).toBe(201)
+      await context.prisma.notification.create({
+        data: { recipientId: lost.id, kind: 'comment', issueId: world.issueA.id },
+      })
+      expect(
+        (await call(context, 'get', '/api/notifications/unread-count', lost.cookie)).body,
+      ).toEqual({ count: 1 })
+
+      await context.prisma.roleBinding.deleteMany({ where: { principalId: lost.id } })
+      await context.app.get(AuthzService).bumpVersion()
+
+      const responses = await Promise.all([
+        call(context, 'get', '/api/issues', lost.cookie),
+        call(context, 'get', '/api/search?q=matrice', lost.cookie),
+        call(context, 'get', '/api/filters', lost.cookie),
+        call(context, 'get', '/api/notifications', lost.cookie),
+        call(context, 'get', '/api/notifications/unread-count', lost.cookie),
+      ])
+      expect(responses.map((response) => response.status)).toEqual([200, 200, 200, 200, 200])
+      expect(responses[0]?.body).toEqual({ issues: [], nextCursor: null })
+      expect(responses[1]?.body).toEqual({ results: [] })
+      expect(responses[2]?.body).toEqual({ filters: [] })
+      expect(responses[3]?.body).toEqual({ notifications: [], nextCursor: null })
+      expect(responses[4]?.body).toEqual({ count: 0 })
+      expect(JSON.stringify(responses.map((response) => response.body))).not.toMatch(
+        /MXA|matrice|Avant/,
+      )
     })
   })
 })

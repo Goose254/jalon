@@ -1,0 +1,13 @@
+// -- Imports bibliothèques --
+import { BadRequestException } from '@nestjs/common'
+import type { HttpException } from '@nestjs/common'
+
+// -- Imports internes --
+import type { WriteRejection } from './issue.types.js'
+import { conflict } from '../authz/conflict.js'
+
+/** Réponse d'un refus de structure : une référence inconnue est une requête invalide, une règle violée un conflit. */
+export const rejection = (reason: WriteRejection): HttpException =>
+  reason === 'unknown_type' || reason === 'unknown_parent' || reason === 'unknown_field'
+    ? new BadRequestException('Requête invalide.')
+    : conflict(reason)

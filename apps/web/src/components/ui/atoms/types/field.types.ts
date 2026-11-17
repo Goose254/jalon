@@ -54,3 +54,17 @@ export type CheckFieldProps = {
   /** Détermine si la case est figée */
   disabled?: boolean
 }
+
+/** Propriétés d'un interrupteur */
+export type SwitchFieldProps = {
+  /** Texte de l'interrupteur */
+  label: string
+  /** Détermine si l'interrupteur est allumé */
+  checked: boolean
+  /** Appelé avec le nouvel état */
+  onChange: (checked: boolean) => void
+  /** Précision sous le texte */
+  hint?: string
+  /** Détermine si l'interrupteur est figé */
+  disabled?: boolean
+}

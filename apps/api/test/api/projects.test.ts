@@ -66,6 +66,22 @@ describe('projets : création, lecture, réglages, archivage', () => {
     expect((await send(context, who, 'get', `/api/projects/${created.body.id}`)).status).toBe(200)
   })
 
+  it('la création pose aussi le workflow par défaut et le compteur de tickets', async () => {
+    const who = await creator()
+
+    const created = await send(context, who, 'post', '/api/projects', { key: 'PRA', name: 'Alpha' })
+
+    const where = { projectId: created.body.id as string }
+    expect(await context.prisma.issueType.count({ where })).toBe(4)
+    expect(await context.prisma.issueStatus.count({ where })).toBe(4)
+    expect(
+      await context.prisma.workflowTransition.count({ where: { ...where, fromStatusId: null } }),
+    ).toBe(4)
+    expect(await context.prisma.projectIssueCounter.findUniqueOrThrow({ where })).toMatchObject({
+      lastNumber: 0,
+    })
+  })
+
   it('un responsable désigné doit être un compte actif', async () => {
     const who = await creator()
     const other = await person(context, `other${SUFFIX}`)

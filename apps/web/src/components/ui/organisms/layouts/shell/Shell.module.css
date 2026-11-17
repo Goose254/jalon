@@ -134,10 +134,6 @@
   border-bottom: 1px solid var(--jl-border);
 }
 
-.search {
-  width: var(--jl-search-w);
-}
-
 .crumbs {
   font-size: var(--jl-fs-small);
   color: var(--jl-muted);
@@ -162,23 +158,6 @@
 
 .grow {
   flex: 1;
-}
-
-.iconButton {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  color: var(--jl-muted);
-  cursor: pointer;
-  background: transparent;
-  border: 0;
-  border-radius: 10px;
-}
-
-.iconButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
 }
 
 /* Bouton du menu de la personne connectée. */

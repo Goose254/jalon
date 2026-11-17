@@ -9,6 +9,7 @@ import {
   type MockMember,
   type MockProject,
 } from '@tests/e2e/support/projectsData'
+import { PEOPLE } from '@tests/e2e/support/ticketsData'
 
 export { PROJECT_IDS }
 
@@ -21,6 +22,8 @@ export type ProjectsApiState = {
   sent: Record<string, unknown[]>
   /** Rôles que l'appelant ne peut pas accorder */
   ungrantable: string[]
+  /** Personnes qui lisent le projet sans y être membres directs (accès par un groupe), par projet */
+  groupPeople: Record<string, { id: string; displayName: string }[]>
 }
 
 const json = (route: Route, body: unknown, status: number = 200): Promise<void> =>
@@ -68,6 +71,7 @@ export const installProjectsApi = async (
     },
     sent: {},
     ungrantable: [],
+    groupPeople: { [PROJECT_IDS.alpha]: [PEOPLE.lea] },
     ...over,
   }
   let counter = 100
@@ -150,7 +154,9 @@ export const installProjectsApi = async (
       }
 
       const match =
-        /^\/projects\/([^/]+)(?:\/(members|roles|archive|restore)(?:\/([^/]+))?)?$/.exec(path)
+        /^\/projects\/([^/]+)(?:\/(members|roles|archive|restore|people)(?:\/([^/]+))?)?$/.exec(
+          path,
+        )
       const current = match ? state.projects.find((p) => p.id === match[1]) : undefined
       if (!match || !current) {
         return json(route, { statusCode: 404, message: 'Not Found' }, 404)
@@ -186,6 +192,23 @@ export const installProjectsApi = async (
             grantable: !state.ungrantable.includes(role.slug),
           })),
         })
+      }
+      if (section === 'people') {
+        // Comme l'API : un texte vide est refusé, la liste est triée par nom et limitée à cinquante.
+        const text: string | null = url.searchParams.get('q')
+        if (text !== null && text.trim() === '') {
+          return json(route, { statusCode: 400, message: 'Requête invalide.' }, 400)
+        }
+        const needle: string = (text ?? '').toLowerCase()
+        const direct = members
+          .filter((m) => m.principalType === 'user' && m.active)
+          .map((m) => ({ id: m.principalId, displayName: m.name }))
+        const people = [...direct, ...(state.groupPeople[current.id] ?? [])]
+          .filter((person) => person.displayName.toLowerCase().includes(needle))
+          .sort((a, b) => a.displayName.localeCompare(b.displayName, 'fr'))
+          .slice(0, 50)
+
+        return json(route, { people })
       }
       if (method === 'GET') {
         return json(route, { members })

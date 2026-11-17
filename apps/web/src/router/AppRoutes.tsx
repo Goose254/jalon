@@ -18,6 +18,12 @@ import { ProjectsPage } from '@/pages/projects/ProjectsPage'
 import { ProjectMembersTab } from '@/pages/projects/members/ProjectMembersTab'
 import { ProjectOverviewTab } from '@/pages/projects/overview/ProjectOverviewTab'
 import { ProjectSettingsTab } from '@/pages/projects/settings/ProjectSettingsTab'
+import { ProjectFieldsTab } from '@/pages/projects/settings/fields/ProjectFieldsTab'
+import { ProjectWorkflowTab } from '@/pages/projects/settings/workflow/ProjectWorkflowTab'
+import { ProjectTicketsTab } from '@/pages/projects/tickets/ProjectTicketsTab'
+import { ShortLinkPage } from '@/pages/projects/tickets/ShortLinkPage'
+import { TicketPage } from '@/pages/projects/tickets/view/TicketPage'
+import { MyTicketsPage } from '@/pages/tickets/MyTicketsPage'
 import { PROJECT_TABS, ROUTES } from '@/router/constants'
 import { RedirectIfSignedIn } from '@/router/guards/RedirectIfSignedIn'
 import { RequirePermission } from '@/router/guards/RequirePermission'
@@ -71,11 +77,32 @@ export const AppRoutes = (): ReactElement => {
             element={<ProjectsPage />}
           />
           <Route
+            path={ROUTES.myTickets}
+            element={<MyTicketsPage />}
+          />
+          <Route
             path={ROUTES.project}
             element={<ProjectPage />}
           >
             <Route
               index
+              element={
+                <Navigate
+                  to={PROJECT_TABS.tickets}
+                  replace
+                />
+              }
+            />
+            <Route
+              path={PROJECT_TABS.tickets}
+              element={<ProjectTicketsTab />}
+            />
+            <Route
+              path={`${PROJECT_TABS.tickets}/:number`}
+              element={<TicketPage />}
+            />
+            <Route
+              path={PROJECT_TABS.overview}
               element={<ProjectOverviewTab />}
             />
             <Route
@@ -86,7 +113,19 @@ export const AppRoutes = (): ReactElement => {
               path={PROJECT_TABS.members}
               element={<ProjectMembersTab />}
             />
+            <Route
+              path={PROJECT_TABS.workflow}
+              element={<ProjectWorkflowTab />}
+            />
+            <Route
+              path={PROJECT_TABS.fields}
+              element={<ProjectFieldsTab />}
+            />
           </Route>
+          <Route
+            path={ROUTES.ticketShort}
+            element={<ShortLinkPage />}
+          />
           <Route
             path={ROUTES.accountSecurity}
             element={<AccountSecurityPage />}

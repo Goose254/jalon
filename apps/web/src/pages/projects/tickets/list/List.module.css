@@ -1,0 +1,59 @@
+/* ==== Liste des tickets ==== */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s4);
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: var(--jl-s5);
+}
+
+.filters {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--jl-s3);
+  min-width: 0;
+}
+
+.titleCell {
+  display: grid;
+  gap: var(--jl-s1);
+  min-width: 0;
+}
+
+.titleCell a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s1);
+}
+
+.more {
+  display: flex;
+  gap: var(--jl-s4);
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--jl-s4);
+}
+
+.count {
+  margin: 0;
+  font-size: var(--jl-fs-hint);
+  color: var(--jl-muted);
+}
+
+.busy {
+  opacity: 0.6;
+  transition: opacity var(--jl-dur-fast) var(--jl-ease);
+}
+
+/* Contenu de « Mes tickets » sous ses onglets. */
+.mineBody {
+  margin-top: var(--jl-s5);
+}

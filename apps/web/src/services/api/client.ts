@@ -51,7 +51,9 @@ const shouldStringifyBody = (body: unknown): boolean => {
 const buildUrl = (path: string, params?: ApiClientParams): string => {
   const query: URLSearchParams = new URLSearchParams()
   Object.entries(params ?? {}).forEach(([key, value]: [string, ApiClientParams[string]]): void => {
-    if (value !== undefined && value !== null) {
+    if (Array.isArray(value)) {
+      value.forEach((item: string): void => query.append(key, item))
+    } else if (value !== undefined && value !== null) {
       query.set(key, String(value))
     }
   })

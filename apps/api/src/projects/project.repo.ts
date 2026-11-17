@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { PrismaService } from '../database/prisma.service.js'
+import { seedProjectWorkflow } from '../workflow/workflow-seed.repo.js'
 
 export type NewProject = {
   key: string
@@ -74,20 +75,26 @@ const isUniqueViolation = (error: unknown): boolean =>
 export class ProjectRepo {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Crée le projet avec son workflow par défaut, sans accord : les appelants accordent les rôles eux-mêmes. */
   create(input: NewProject): Promise<ProjectRecord> {
-    return this.prisma.project.create({
-      data: {
-        key: input.key,
-        name: input.name,
-        description: input.description ?? '',
-        category: input.category ?? null,
-        leadId: input.leadId ?? null,
-      },
-      select: SELECTION,
+    return this.prisma.$transaction(async (tx) => {
+      const project = await tx.project.create({
+        data: {
+          key: input.key,
+          name: input.name,
+          description: input.description ?? '',
+          category: input.category ?? null,
+          leadId: input.leadId ?? null,
+        },
+        select: SELECTION,
+      })
+      await seedProjectWorkflow(tx, project.id)
+
+      return project
     })
   }
 
-  /** Crée le projet et accorde `project-admin` à son créateur, dans une seule transaction ; `null` quand la clé existe. */
+  /** Crée le projet avec son workflow par défaut et accorde `project-admin` à son créateur, dans une seule transaction ; `null` quand la clé existe. */
   async createWithAdmin(input: NewProject, creatorId: string): Promise<ProjectRow | null> {
     try {
       return await this.prisma.$transaction(async (tx) => {
@@ -101,6 +108,7 @@ export class ProjectRepo {
           },
           select: ROW_SELECTION,
         })
+        await seedProjectWorkflow(tx, project.id)
         const role = await tx.role.findUniqueOrThrow({
           where: { slug: PROJECT_ADMIN_ROLE },
           select: { id: true },
@@ -193,6 +201,13 @@ export class ProjectRepo {
     }
 
     return projects.map((project) => ({ ...project, memberCount: counts.get(project.id) ?? 0 }))
+  }
+
+  /** Identifiant du projet qui porte cette clé, ou `null` ; l'appelant décide ensuite si le compte le lit. */
+  async findIdByKey(key: string): Promise<string | null> {
+    const project = await this.prisma.project.findUnique({ where: { key }, select: { id: true } })
+
+    return project?.id ?? null
   }
 
   exists(id: string): Promise<boolean> {
