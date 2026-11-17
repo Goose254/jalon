@@ -1,11 +1,12 @@
 // -- Imports internes --
+import type { BreadcrumbItem } from '@/components/ui/organisms/types/layout.types'
 import type { AppNotification } from '@/types/notifications/notifications.types'
 import type { MatchRange, SearchHit } from '@/types/search/search.types'
 
 /** Propriétés de la barre du haut */
 export type TopbarProps = {
-  /** Libellés du fil d'Ariane */
-  crumbs: readonly string[]
+  /** Entrées du fil d'Ariane */
+  crumbs: readonly BreadcrumbItem[]
   /** Nom de la personne connectée */
   userName: string
   /** Adresse e-mail de la personne connectée */

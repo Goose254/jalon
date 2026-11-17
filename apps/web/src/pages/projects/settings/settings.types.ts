@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { PermissionKey } from '@jalon/shared'
+
 // -- Imports internes --
 import type { Project } from '@/types/projects/projects.types'
 
@@ -9,4 +12,15 @@ export type SettingsFormProps = {
 /** Propriétés de la carte d'archivage */
 export type ArchiveCardProps = {
   project: Project
+}
+
+/** Section de la zone des paramètres d'un projet */
+export type SettingsSection = {
+  /** Segment d'adresse de la section */
+  value: string
+  /** Clé de traduction du libellé */
+  labelKey:
+    'settingsNav.general' | 'settingsNav.members' | 'settingsNav.workflow' | 'settingsNav.fields'
+  /** Permission de projet qui ouvre la section ; absente, tout membre la lit */
+  permission?: PermissionKey
 }

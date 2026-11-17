@@ -1,12 +1,11 @@
 // -- Imports internes --
 import type { NavEntry, ThemeChoice } from '@/components/ui/organisms/types/layout.types'
-import { ROUTES } from '@/router/constants'
+import { PROJECT_SETTINGS, PROJECT_TABS, ROUTES } from '@/router/constants'
 
-/** Entrées du groupe « Espace de travail » : Projets et Mes tickets sont actifs, les autres s'affichent désactivées. */
+/** Entrées du groupe « Espace de travail » : Projets et Mes tickets sont actifs, Documents s'affiche désactivé. */
 export const WORKSPACE_NAV: readonly NavEntry[] = [
   { labelKey: 'shell.nav.projects', icon: 'folder', to: ROUTES.projects },
   { labelKey: 'shell.nav.mine', icon: 'check', to: ROUTES.myTickets },
-  { labelKey: 'shell.nav.boards', icon: 'board' },
   { labelKey: 'shell.nav.documents', icon: 'doc' },
 ]
 
@@ -62,6 +61,26 @@ export const CRUMB_KEYS: Record<string, readonly string[]> = {
   [ROUTES.projects]: ['shell.crumbs.projects'],
   [ROUTES.myTickets]: ['shell.crumbs.mine'],
   [ROUTES.accountSecurity]: ['shell.crumbs.account', 'shell.crumbs.security'],
+}
+
+/** Libellé de chaque onglet d'un projet dans le fil d'Ariane : clé de traduction, espace de noms compris. */
+export const PROJECT_CRUMB_KEYS: Record<string, string> = {
+  [PROJECT_TABS.tickets]: 'projects:tabs.tickets',
+  [PROJECT_TABS.board]: 'planning:tabs.board',
+  [PROJECT_TABS.backlog]: 'planning:tabs.backlog',
+  [PROJECT_TABS.versions]: 'releases:tabs.versions',
+  [PROJECT_TABS.epics]: 'releases:tabs.epics',
+  [PROJECT_TABS.roadmap]: 'releases:tabs.roadmap',
+  [PROJECT_TABS.overview]: 'projects:tabs.overview',
+  [PROJECT_TABS.settings]: 'projects:tabs.settings',
+}
+
+/** Libellé de chaque section des paramètres d'un projet dans le fil d'Ariane. */
+export const SETTINGS_CRUMB_KEYS: Record<string, string> = {
+  [PROJECT_SETTINGS.general]: 'projects:settingsNav.general',
+  [PROJECT_SETTINGS.members]: 'projects:settingsNav.members',
+  [PROJECT_SETTINGS.workflow]: 'projects:settingsNav.workflow',
+  [PROJECT_SETTINGS.fields]: 'projects:settingsNav.fields',
 }
 
 /** Choix de thème : clair, sombre, ou celui du système. */

@@ -69,6 +69,13 @@
   gap: var(--jl-s5);
 }
 
+/* Formulaire de réglages : champs de largeur lisible, alignés à gauche. */
+.formStack {
+  display: grid;
+  max-width: var(--jl-content-max);
+  gap: var(--jl-s5);
+}
+
 .cardBody {
   display: grid;
   gap: var(--jl-s4);
@@ -112,30 +119,27 @@
 
 /* ==== Onglets du projet ==== */
 
-/* Trop d'onglets pour la largeur : la barre défile à l'horizontale, une ombre aux bords annonce ce qui dépasse. */
+/* Zone des paramètres : navigation verticale à gauche, section courante à droite. */
+.settingsLayout {
+  display: grid;
+  grid-template-columns: var(--jl-settings-nav-w) minmax(0, 1fr);
+  gap: var(--jl-s6);
+  align-items: start;
+}
+
+.settingsBody {
+  min-width: 0;
+}
+
+@media (width <= 48rem) {
+  .settingsLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Espace entre la barre d'onglets et le contenu. */
 .tabs {
   margin-bottom: var(--jl-s6);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  background:
-    linear-gradient(to right, var(--jl-bg) 30%, transparent) left center / 2rem 100% no-repeat local,
-    linear-gradient(to left, var(--jl-bg) 30%, transparent) right center / 2rem 100% no-repeat local,
-    linear-gradient(to right, var(--jl-border-strong), transparent) left center / 0.75rem 100%
-      no-repeat scroll,
-    linear-gradient(to left, var(--jl-border-strong), transparent) right center / 0.75rem 100%
-      no-repeat scroll;
-}
-
-.tabs [role='tablist'] {
-  flex-wrap: nowrap;
-  width: max-content;
-  min-width: 100%;
-}
-
-.tabs [role='tab'] {
-  flex: none;
-  white-space: nowrap;
 }
 
 /* ==== Membres ==== */

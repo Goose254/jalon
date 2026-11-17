@@ -20,11 +20,12 @@ export const useProjectsQuery = (state: ProjectStateFilter): UseQueryResult<Proj
     placeholderData: keepPreviousData,
   })
 
-/** Un projet, sans nouvelle tentative sur un refus : un 404 est une réponse, pas une panne. */
+/** Un projet, sans nouvelle tentative sur un refus : un 404 est une réponse, pas une panne ; sans identifiant, rien n'est demandé. */
 export const useProjectQuery = (id: string): UseQueryResult<Project, Error> =>
   useQuery<Project, Error>({
     queryKey: PROJECT_KEYS.detail(id),
     queryFn: (): Promise<Project> => fetchProject(id),
+    enabled: id !== '',
     retry: false,
   })
 

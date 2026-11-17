@@ -20,6 +20,8 @@ import { ProjectMembersTab } from '@/pages/projects/members/ProjectMembersTab'
 import { ProjectOverviewTab } from '@/pages/projects/overview/ProjectOverviewTab'
 import { LazyBacklogTab, LazyBoardTab } from '@/pages/projects/planning/LazyPlanningTabs'
 import { ProjectRoadmapTab } from '@/pages/projects/roadmap/ProjectRoadmapTab'
+import { ProjectSettingsArea } from '@/pages/projects/settings/ProjectSettingsArea'
+import { ProjectSettingsIndex } from '@/pages/projects/settings/ProjectSettingsIndex'
 import { ProjectSettingsTab } from '@/pages/projects/settings/ProjectSettingsTab'
 import { ProjectFieldsTab } from '@/pages/projects/settings/fields/ProjectFieldsTab'
 import { ProjectWorkflowTab } from '@/pages/projects/settings/workflow/ProjectWorkflowTab'
@@ -29,7 +31,7 @@ import { TicketPage } from '@/pages/projects/tickets/view/TicketPage'
 import { ProjectVersionsTab } from '@/pages/projects/versions/ProjectVersionsTab'
 import { VersionPage } from '@/pages/projects/versions/VersionPage'
 import { MyTicketsPage } from '@/pages/tickets/MyTicketsPage'
-import { PROJECT_TABS, ROUTES } from '@/router/constants'
+import { LEGACY_PROJECT_TABS, PROJECT_SETTINGS, PROJECT_TABS, ROUTES } from '@/router/constants'
 import { RedirectIfSignedIn } from '@/router/guards/RedirectIfSignedIn'
 import { RequirePermission } from '@/router/guards/RequirePermission'
 import { RequireSession } from '@/router/guards/RequireSession'
@@ -120,20 +122,43 @@ export const AppRoutes = (): ReactElement => {
             />
             <Route
               path={PROJECT_TABS.settings}
-              element={<ProjectSettingsTab />}
-            />
-            <Route
-              path={PROJECT_TABS.members}
-              element={<ProjectMembersTab />}
-            />
-            <Route
-              path={PROJECT_TABS.workflow}
-              element={<ProjectWorkflowTab />}
-            />
-            <Route
-              path={PROJECT_TABS.fields}
-              element={<ProjectFieldsTab />}
-            />
+              element={<ProjectSettingsArea />}
+            >
+              <Route
+                index
+                element={<ProjectSettingsIndex />}
+              />
+              <Route
+                path={PROJECT_SETTINGS.general}
+                element={<ProjectSettingsTab />}
+              />
+              <Route
+                path={PROJECT_SETTINGS.members}
+                element={<ProjectMembersTab />}
+              />
+              <Route
+                path={PROJECT_SETTINGS.workflow}
+                element={<ProjectWorkflowTab />}
+              />
+              <Route
+                path={PROJECT_SETTINGS.fields}
+                element={<ProjectFieldsTab />}
+              />
+            </Route>
+            {Object.entries(LEGACY_PROJECT_TABS).map(
+              ([legacy, section]: [string, string]): ReactElement => (
+                <Route
+                  key={legacy}
+                  path={legacy}
+                  element={
+                    <Navigate
+                      to={`../${PROJECT_TABS.settings}/${section}`}
+                      replace
+                    />
+                  }
+                />
+              ),
+            )}
             <Route
               path={PROJECT_TABS.versions}
               element={<ProjectVersionsTab />}

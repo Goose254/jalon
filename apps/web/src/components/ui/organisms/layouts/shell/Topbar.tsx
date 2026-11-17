@@ -19,7 +19,6 @@ export const Topbar = ({ crumbs, userName, userEmail, onSignOut }: TopbarProps):
     >
       <GlobalSearch />
       <Breadcrumb items={crumbs} />
-      <Box className={classes['grow']} />
       <NotificationBell />
       <UserMenu
         name={userName}

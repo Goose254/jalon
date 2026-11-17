@@ -162,30 +162,30 @@ test.describe('page du projet', () => {
     await expect(page).toHaveURL(/\/projets$/)
   })
 
-  test("l'aperçu dit ce que l'on sait et ce qui n'existe pas encore", async ({ page }) => {
+  test("l'aperçu dit ce que l'on sait du projet", async ({ page }) => {
     await installProjectsApi(page)
     await page.goto(`/projets/${PROJECT_IDS.alpha}/apercu`)
 
     await expect(page.getByRole('heading', { level: 1, name: 'Refonte du portail' })).toBeVisible()
     await expect(page.getByText('Reprise du portail des équipes.')).toBeVisible()
     await expect(page.getByText('5 accès accordés')).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Pas encore de tableaux' })).toBeVisible()
     await expect(page.getByRole('tab', { name: 'Paramètres' })).toBeVisible()
   })
 
-  test("les onglets se suivent par le chemin, et Paramètres n'existe qu'avec le droit", async ({
+  test('les onglets se suivent par le chemin, et les réglages se règlent par section selon le droit', async ({
     page,
   }) => {
     await installProjectsApi(page)
     await page.goto(`/projets/${PROJECT_IDS.beta}`)
 
     await expect(page.getByRole('tab', { name: 'Aperçu' })).toBeVisible()
-    await expect(page.getByRole('tab', { name: 'Paramètres' })).toHaveCount(0)
-    await page.getByRole('tab', { name: 'Membres' }).click()
-    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.beta}/membres$`))
+    await page.getByRole('tab', { name: 'Paramètres' }).click()
+    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.beta}/parametres/membres$`))
     await expect(page.getByRole('button', { name: 'Ajouter un membre' })).toHaveCount(0)
+    const sections = page.getByRole('navigation', { name: 'Sections des paramètres' })
+    await expect(sections.getByRole('link')).toHaveText(['Membres'])
 
-    await page.goto(`/projets/${PROJECT_IDS.beta}/parametres`)
+    await page.goto(`/projets/${PROJECT_IDS.beta}/parametres/general`)
     await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.beta}/tickets$`))
   })
 })

@@ -39,7 +39,6 @@ export type NavEntry = {
   labelKey:
     | 'shell.nav.projects'
     | 'shell.nav.mine'
-    | 'shell.nav.boards'
     | 'shell.nav.documents'
     | 'shell.nav.users'
     | 'shell.nav.audit'
@@ -65,10 +64,18 @@ export type UserMenuProps = {
   onSignOut: () => void
 }
 
+/** Entrée du fil d'Ariane */
+export type BreadcrumbItem = {
+  /** Libellé affiché */
+  label: string
+  /** Adresse de l'entrée ; absente pour la page courante */
+  to?: string
+}
+
 /** Propriétés du fil d'Ariane */
 export type BreadcrumbProps = {
-  /** Libellés, de la racine à la page courante */
-  items: readonly string[]
+  /** Entrées, de la racine à la page courante */
+  items: readonly BreadcrumbItem[]
 }
 
 /** Choix de thème du menu utilisateur */

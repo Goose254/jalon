@@ -8,6 +8,7 @@ import { Logo } from '@/components/ui/atoms/brand/Logo'
 import { MarkerPath } from '@/components/ui/atoms/brand/MarkerPath'
 import classes from '@/components/ui/organisms/layouts/AuthLayout.module.css'
 import type { AuthLayoutProps } from '@/components/ui/organisms/types/layout.types'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { MOTION_CLASS } from '@/theme/motion'
 
 /**
@@ -24,6 +25,7 @@ export const AuthLayout = ({
   children,
 }: AuthLayoutProps): ReactElement => {
   const { t } = useTranslation()
+  useDocumentTitle(title)
 
   return (
     <Box className={classes['auth']}>

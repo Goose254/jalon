@@ -3,6 +3,7 @@
 /* Une colonne de cartes, espacées de 28 px. */
 .stack {
   display: flex;
+  max-width: var(--jl-content-max);
   flex-direction: column;
   gap: calc(var(--jl-s5) + var(--jl-s1));
 }

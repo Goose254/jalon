@@ -10,9 +10,10 @@ export const ROUTES = {
   projectBoard: '/projets/:projectId/tableau',
   projectBacklog: '/projets/:projectId/backlog',
   projectSettings: '/projets/:projectId/parametres',
-  projectMembers: '/projets/:projectId/membres',
-  projectWorkflow: '/projets/:projectId/workflow',
-  projectFields: '/projets/:projectId/champs',
+  projectSettingsGeneral: '/projets/:projectId/parametres/general',
+  projectMembers: '/projets/:projectId/parametres/membres',
+  projectWorkflow: '/projets/:projectId/parametres/workflow',
+  projectFields: '/projets/:projectId/parametres/champs',
   projectVersions: '/projets/:projectId/versions',
   projectVersion: '/projets/:projectId/versions/:versionId',
   projectEpics: '/projets/:projectId/epics',
@@ -34,17 +35,35 @@ export const PROJECT_TABS = {
   backlog: 'backlog',
   overview: 'apercu',
   settings: 'parametres',
-  members: 'membres',
-  workflow: 'workflow',
-  fields: 'champs',
   versions: 'versions',
   epics: 'epics',
   roadmap: 'feuille-de-route',
 } as const
 
+/** Sections de la zone des paramètres d'un projet, sous l'onglet « Paramètres ». */
+export const PROJECT_SETTINGS = {
+  general: 'general',
+  members: 'membres',
+  workflow: 'workflow',
+  fields: 'champs',
+} as const
+
+/** Adresses d'avant la zone des paramètres : elles redirigent vers la section qui les remplace. */
+export const LEGACY_PROJECT_TABS: Record<string, string> = {
+  membres: PROJECT_SETTINGS.members,
+  workflow: PROJECT_SETTINGS.workflow,
+  champs: PROJECT_SETTINGS.fields,
+}
+
 /** Chemin de la page d'un projet : par défaut son onglet des tickets, éventuellement un autre onglet. */
 export const projectPath = (projectId: string, tab: string = PROJECT_TABS.tickets): string =>
   `/projets/${projectId}/${tab}`
+
+/** Chemin d'une section des paramètres d'un projet ; sans section, la zone choisit la première visible. */
+export const projectSettingsPath = (projectId: string, section?: string): string =>
+  section === undefined
+    ? projectPath(projectId, PROJECT_TABS.settings)
+    : `${projectPath(projectId, PROJECT_TABS.settings)}/${section}`
 
 /** Chemin d'un ticket d'un projet. */
 export const ticketPath = (projectId: string, number: number): string =>

@@ -64,6 +64,34 @@ export type CounterTabsProps = {
   onChange: (value: string) => void
 }
 
+/** Propriétés du menu « Plus » des onglets */
+export type TabsOverflowMenuProps = {
+  /** Onglets qui ne tiennent pas dans la barre, dans l'ordre */
+  items: readonly CounterTabItem[]
+  /** Valeur de l'onglet actif */
+  value: string
+  /** Appelé avec la valeur de l'onglet choisi */
+  onChange: (value: string) => void
+}
+
+/** Entrée d'une navigation verticale */
+export type SubNavItem = {
+  /** Valeur de l'entrée */
+  value: string
+  /** Libellé de l'entrée */
+  label: string
+  /** Adresse de l'entrée */
+  to: string
+}
+
+/** Propriétés d'une navigation verticale à repère glissant */
+export type SubNavProps = {
+  /** Nom de la navigation, lu par les lecteurs d'écran */
+  label: string
+  /** Entrées, dans l'ordre */
+  items: readonly SubNavItem[]
+}
+
 /** Propriétés d'un état vide */
 export type EmptyStateProps = {
   /** Titre */

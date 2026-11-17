@@ -24,7 +24,7 @@ export const ProjectSettingsTab = (): ReactElement => {
   }
 
   return (
-    <Box className={classes['stack']}>
+    <Box className={classes['formStack']}>
       <SettingsForm project={project} />
       {project.permissions.includes('project.archive') && <ArchiveCard project={project} />}
     </Box>

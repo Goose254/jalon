@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test'
 
 import { installSettingsApi, MANAGER_KEYS, PROJECT_IDS } from '@tests/e2e/support/settingsApi'
 
-const WORKFLOW = `/projets/${PROJECT_IDS.alpha}/workflow`
-const FIELDS = `/projets/${PROJECT_IDS.alpha}/champs`
+const WORKFLOW = `/projets/${PROJECT_IDS.alpha}/parametres/workflow`
+const FIELDS = `/projets/${PROJECT_IDS.alpha}/parametres/champs`
 const BASE = `/projects/${PROJECT_IDS.alpha}`
 
 test.describe('workflow : statuts', () => {
@@ -429,23 +429,26 @@ test.describe('droits', () => {
     await page.goto(WORKFLOW)
 
     await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.alpha}/tickets$`))
-    await expect(page.getByRole('tab', { name: 'Workflow' })).toHaveCount(0)
-    await expect(page.getByRole('tab', { name: 'Champs' })).toHaveCount(0)
+    await page.goto(`/projets/${PROJECT_IDS.alpha}/parametres/membres`)
+    const sections = page.getByRole('navigation', { name: 'Sections des paramètres' })
+    await expect(sections.getByRole('link', { name: 'Workflow' })).toHaveCount(0)
+    await expect(sections.getByRole('link', { name: 'Champs' })).toHaveCount(0)
 
     await page.goto(FIELDS)
     await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.alpha}/tickets$`))
   })
 
-  test('avec les clés, les deux onglets mènent à leur écran', async ({ page }) => {
+  test('avec les clés, les deux sections mènent à leur écran', async ({ page }) => {
     await installSettingsApi(page)
     await page.goto(WORKFLOW)
 
-    await expect(page.getByRole('tab', { name: 'Workflow' })).toHaveAttribute(
-      'aria-selected',
-      'true',
+    const sections = page.getByRole('navigation', { name: 'Sections des paramètres' })
+    await expect(sections.getByRole('link', { name: 'Workflow' })).toHaveAttribute(
+      'aria-current',
+      'page',
     )
-    await page.getByRole('tab', { name: 'Champs' }).click()
-    await expect(page).toHaveURL(new RegExp('/champs$'))
+    await sections.getByRole('link', { name: 'Champs' }).click()
+    await expect(page).toHaveURL(new RegExp('/parametres/champs$'))
     await expect(page.getByRole('heading', { name: 'Champs', exact: true })).toBeVisible()
   })
 })

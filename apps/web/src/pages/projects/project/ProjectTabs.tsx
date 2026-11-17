@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { useEffect, useRef, type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, type NavigateFunction } from 'react-router'
 import { Box } from '@mantine/core'
@@ -8,13 +8,18 @@ import { Box } from '@mantine/core'
 import { CounterTabs } from '@/components/ui/molecules/navigation/CounterTabs'
 import type { CounterTabItem } from '@/components/ui/molecules/types/navigation.types'
 import type { ProjectTabsProps } from '@/pages/projects/project/project.types'
+import { visibleSettingsSections } from '@/pages/projects/settings/settingsSections.utils'
 import classes from '@/pages/projects/shared/Projects.module.css'
 import { PROJECT_TABS, projectPath } from '@/router/constants'
+import { MOTION_CLASS } from '@/theme/motion'
 
-/** Onglets du projet, un par chemin, et le panneau de l'onglet courant : les réglages n'existent qu'avec le droit de les gérer. */
+/**
+ * Onglets du projet, un par chemin, et le panneau de l'onglet courant. L'onglet « Paramètres » regroupe les
+ * réglages, les membres, le workflow et les champs : il n'existe que si au moins une de ces sections est ouverte
+ * à la personne. Ajouter un onglet tient en une ligne de `items`.
+ */
 export const ProjectTabs = ({ project, children }: ProjectTabsProps): ReactElement => {
   const { t } = useTranslation('projects')
-  const { t: tSettings } = useTranslation('projectSettings')
   const { t: tPlanning } = useTranslation('planning')
   const { t: tReleases } = useTranslation('releases')
   const { pathname } = useLocation()
@@ -29,36 +34,18 @@ export const ProjectTabs = ({ project, children }: ProjectTabsProps): ReactEleme
     { value: PROJECT_TABS.epics, label: tReleases('tabs.epics') },
     { value: PROJECT_TABS.roadmap, label: tReleases('tabs.roadmap') },
     { value: PROJECT_TABS.overview, label: t('tabs.overview') },
-    ...(project.permissions.includes('project.settings.manage')
+    ...(visibleSettingsSections(project).length > 0
       ? [{ value: PROJECT_TABS.settings, label: t('tabs.settings') }]
-      : []),
-    { value: PROJECT_TABS.members, label: t('tabs.members') },
-    ...(project.permissions.includes('project.workflow.manage')
-      ? [{ value: PROJECT_TABS.workflow, label: tSettings('tabs.workflow') }]
-      : []),
-    ...(project.permissions.includes('project.fields.manage')
-      ? [{ value: PROJECT_TABS.fields, label: tSettings('tabs.fields') }]
       : []),
   ]
 
   const active: string = items.some((item: CounterTabItem): boolean => item.value === segment)
     ? segment
     : PROJECT_TABS.tickets
-  const bar = useRef<HTMLDivElement>(null)
-
-  // L'onglet courant reste visible quand la barre défile.
-  useEffect((): void => {
-    bar.current
-      ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
-      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-  }, [active])
 
   return (
     <>
-      <Box
-        ref={bar}
-        className={classes['tabs']}
-      >
+      <Box className={classes['tabs']}>
         <CounterTabs
           items={items}
           value={active}
@@ -66,8 +53,10 @@ export const ProjectTabs = ({ project, children }: ProjectTabsProps): ReactEleme
         />
       </Box>
       <Box
+        key={active}
         role="tabpanel"
         aria-label={items.find((item: CounterTabItem): boolean => item.value === active)?.label}
+        className={MOTION_CLASS.fade}
       >
         {children}
       </Box>

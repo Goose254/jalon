@@ -135,7 +135,14 @@
 
 /* ==== Onglets ==== */
 
+/* La barre ne défile pas : ce qui ne tient pas passe dans le menu « Plus ». */
+.tabsBar {
+  position: relative;
+}
+
 .tabsList {
+  position: relative;
+  flex-wrap: nowrap;
   gap: var(--jl-s6);
 }
 
@@ -148,16 +155,22 @@
 }
 
 .tab {
+  flex: none;
   gap: var(--jl-s2);
   align-items: center;
   padding: 0.75rem 2px;
   margin-bottom: -1px;
+  font-family: var(--jl-font-text);
   font-size: var(--jl-fs-body);
   font-weight: 600;
   color: var(--jl-muted);
+  white-space: nowrap;
+  cursor: pointer;
   background: transparent;
-  border-bottom: 3px solid transparent;
+  border: 0;
+  border-bottom: var(--jl-marker-thickness) solid transparent;
   border-radius: 0;
+  transition: color var(--jl-dur-fast) var(--jl-ease);
 }
 
 .tab:hover {
@@ -167,11 +180,160 @@
 
 .tab[data-active] {
   color: var(--jl-text);
-  border-bottom-color: var(--jl-accent);
+}
+
+/* Soulignement unique : sa position et sa largeur viennent des variables posées par la barre. */
+.tabMarker {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: var(--jl-marker-w, 0);
+  height: var(--jl-marker-thickness);
+  pointer-events: none;
+  background: var(--jl-accent);
+  border-radius: 2px 2px 0 0;
+  opacity: 0;
+  transition: opacity var(--jl-dur-fast) var(--jl-ease);
+  transform: translateX(var(--jl-marker-x, 0));
+}
+
+.tabsList[data-marker='on'] > .tabMarker {
+  opacity: 1;
+}
+
+.tabsList[data-marker-motion] > .tabMarker {
+  transition:
+    transform var(--jl-dur) var(--jl-ease),
+    width var(--jl-dur) var(--jl-ease),
+    opacity var(--jl-dur-fast) var(--jl-ease);
+}
+
+/* Rangée de mesure : hors flux, invisible, le libellé vient d'un attribut pour ne pas doubler le texte. */
+.tabsGhost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: max-content;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.ghostTab {
+  display: flex;
+}
+
+.ghostTab::before {
+  content: attr(data-label);
+}
+
+.ghostTab[data-count]::after {
+  min-width: 1.5rem;
+  padding: 0 var(--jl-s2);
+  margin-left: var(--jl-s2);
+  content: attr(data-count);
 }
 
 .tabPanel {
   padding-top: var(--jl-s5);
+  animation: jl-fade var(--jl-dur) var(--jl-ease);
+}
+
+/* Menu « Plus » des onglets. */
+.overflowDropdown {
+  min-width: 12rem;
+  padding: var(--jl-s2);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: 14px;
+  box-shadow: var(--jl-shadow);
+  animation: jl-drop-in var(--jl-dur-fast) var(--jl-ease);
+}
+
+.overflowItem {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  justify-content: space-between;
+  height: var(--jl-nav-item-h);
+  padding: 0 var(--jl-s3);
+  font-size: var(--jl-fs-body);
+  font-weight: 500;
+  color: var(--jl-text);
+  border-radius: 10px;
+}
+
+.overflowItem:hover,
+.overflowItem[data-hovered] {
+  background: var(--jl-hover);
+}
+
+.overflowItem[aria-current='page'] {
+  font-weight: 600;
+  background: var(--jl-raised);
+  box-shadow: inset 3px 0 0 var(--jl-accent);
+}
+
+/* ==== Navigation verticale ==== */
+
+.subNav {
+  position: relative;
+  display: grid;
+  gap: var(--jl-s1);
+  align-content: start;
+}
+
+.subNavItem {
+  display: flex;
+  align-items: center;
+  height: var(--jl-nav-item-h);
+  padding: 0 var(--jl-s4);
+  font-size: var(--jl-fs-body);
+  font-weight: 500;
+  color: var(--jl-muted);
+  border-radius: 10px;
+  transition:
+    background-color var(--jl-dur-fast) var(--jl-ease),
+    color var(--jl-dur-fast) var(--jl-ease);
+}
+
+.subNavItem:hover {
+  color: var(--jl-text);
+  text-decoration: none;
+  background: var(--jl-hover);
+}
+
+.subNavItem[aria-current='page'] {
+  font-weight: 600;
+  color: var(--jl-text);
+}
+
+/* Repère à gauche de l'entrée active : même mécanisme que les onglets, dans l'autre sens. */
+.subNavMarker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--jl-marker-thickness);
+  height: var(--jl-marker-h, 0);
+  pointer-events: none;
+  background: var(--jl-accent);
+  border-radius: 0 2px 2px 0;
+  opacity: 0;
+  transition: opacity var(--jl-dur-fast) var(--jl-ease);
+  transform: translateY(var(--jl-marker-y, 0));
+}
+
+.subNav[data-marker='on'] > .subNavMarker {
+  opacity: 1;
+}
+
+.subNav[data-marker-motion] > .subNavMarker {
+  transition:
+    transform var(--jl-dur) var(--jl-ease),
+    height var(--jl-dur) var(--jl-ease),
+    opacity var(--jl-dur-fast) var(--jl-ease);
 }
 
 /* ==== Champ de copie ==== */

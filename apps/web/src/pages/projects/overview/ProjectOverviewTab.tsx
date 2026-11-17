@@ -5,7 +5,6 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { Card } from '@/components/ui/molecules/cards/Card'
-import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { useMembersQuery } from '@/hooks/projects/useProjectQueries'
 import { useProjectContext } from '@/pages/projects/project/useProjectContext'
 import classes from '@/pages/projects/shared/Projects.module.css'
@@ -52,10 +51,6 @@ export const ProjectOverviewTab = (): ReactElement => {
           </dl>
         </Box>
       </Card>
-      <EmptyState
-        title={t('overview.emptyTitle')}
-        description={t('overview.emptyText')}
-      />
     </Box>
   )
 }

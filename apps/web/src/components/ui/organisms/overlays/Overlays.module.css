@@ -66,8 +66,12 @@
 /* ==== Boîte de dialogue ==== */
 
 .dialog {
+  display: flex;
   flex: 0 0 var(--jl-dialog-w);
+  flex-direction: column;
   max-width: 92%;
+  max-height: calc(100dvh - 3rem);
+  overflow: hidden;
   background: var(--jl-raised);
   border: 1px solid var(--jl-border);
   border-radius: var(--jl-radius-xl);
@@ -75,22 +79,19 @@
   animation: jl-pop var(--jl-dur) var(--jl-ease);
 }
 
-/* Boîte large : le corps défile, l'en-tête et les boutons restent à l'écran. */
+/* Boîte large : plus de place pour les formulaires. */
 .dialogWide {
-  display: flex;
   flex-basis: 46rem;
-  flex-direction: column;
-  max-height: calc(100dvh - 3rem);
-  overflow: hidden;
 }
 
-.dialogWide .dialogBody {
+/* Une boîte plus haute que la fenêtre : le corps défile, l'en-tête et les boutons restent à l'écran. */
+.dialog .dialogBody {
   min-height: 0;
   overflow-y: auto;
 }
 
-.dialogWide .dialogHeader,
-.dialogWide .dialogFooter {
+.dialog .dialogHeader,
+.dialog .dialogFooter {
   flex: none;
 }
 

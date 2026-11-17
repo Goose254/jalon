@@ -1,8 +1,31 @@
 // -- Imports bibliothèques --
+import type { RefObject } from 'react'
 import type { PermissionKey } from '@jalon/shared'
 
 /** Valeur renvoyée par usePermissions */
 export type UsePermissionsReturnValue = {
   /** Détermine si la personne connectée détient la permission à l'échelle de l'instance */
   hasInstancePermission: (key: PermissionKey) => boolean
+}
+
+/** Réglages du repère qui glisse sous l'élément actif d'un groupe */
+export type SlidingMarkerOptions = {
+  /** Conteneur positionné du repère : il porte les variables `--jl-marker-*` lues par le repère */
+  container: RefObject<HTMLElement | null>
+  /** Sélecteur de l'élément actif dans le conteneur */
+  target: string
+  /** Sélecteur des éléments dont la taille décale le repère ; ils sont observés */
+  items: string
+  /** Change quand l'élément actif ou l'ensemble des éléments change : le repère se replace alors, en glissant */
+  watch: string
+}
+
+/** Réglages de la mesure des onglets qui tiennent dans une barre */
+export type TabsFitOptions = {
+  /** Barre qui donne la largeur disponible */
+  bar: RefObject<HTMLElement | null>
+  /** Rangée de mesure : tous les onglets, puis le bouton « Plus », à leur largeur naturelle */
+  ghost: RefObject<HTMLElement | null>
+  /** Nombre total d'onglets */
+  count: number
 }

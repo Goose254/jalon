@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+
+import { visibleSettingsSections } from '@/pages/projects/settings/settingsSections.utils'
+import type { Project } from '@/types/projects/projects.types'
+
+const projectWith = (permissions: Project['permissions']): Project => ({
+  id: 'p1',
+  key: 'ALP',
+  name: 'Refonte du portail',
+  description: '',
+  category: null,
+  lead: null,
+  archivedAt: null,
+  createdAt: '2026-04-02T09:00:00.000Z',
+  sprintsEnabled: false,
+  permissions,
+})
+
+const values = (project: Project): string[] =>
+  visibleSettingsSections(project).map((section) => section.value)
+
+describe('visibleSettingsSections', () => {
+  it('ne laisse aux membres sans droit de gestion que la liste des membres', () => {
+    expect(values(projectWith(['project.read']))).toEqual(['membres'])
+  })
+
+  it("ajoute chaque section dont la permission est détenue, dans l'ordre de la navigation", () => {
+    expect(
+      values(projectWith(['project.read', 'project.fields.manage', 'project.workflow.manage'])),
+    ).toEqual(['membres', 'workflow', 'champs'])
+    expect(values(projectWith(['project.read', 'project.settings.manage']))).toEqual([
+      'general',
+      'membres',
+    ])
+  })
+})

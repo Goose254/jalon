@@ -1,13 +1,14 @@
 // -- Imports bibliothèques --
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import classes from '@/components/ui/organisms/layouts/shell/Shell.module.css'
-import type { BreadcrumbProps } from '@/components/ui/organisms/types/layout.types'
+import type { BreadcrumbItem, BreadcrumbProps } from '@/components/ui/organisms/types/layout.types'
 
-/** Fil d'Ariane en texte : la dernière entrée est la page courante. */
+/** Fil d'Ariane : les entrées qui ont une adresse sont des liens, la dernière est la page courante. */
 export const Breadcrumb = ({ items }: BreadcrumbProps): ReactElement => {
   const { t } = useTranslation()
 
@@ -18,15 +19,24 @@ export const Breadcrumb = ({ items }: BreadcrumbProps): ReactElement => {
       className={classes['crumbs']}
     >
       <ol className={classes['crumbsList']}>
-        {items.map((item: string, index: number): ReactElement => (
-          <li
-            key={item}
-            className={classes['crumb']}
-            aria-current={index === items.length - 1 ? 'page' : undefined}
-          >
-            {item}
-          </li>
-        ))}
+        {items.map((item: BreadcrumbItem, index: number): ReactElement => {
+          const current: boolean = index === items.length - 1
+
+          return (
+            <li
+              key={`${index}-${item.label}`}
+              className={classes['crumb']}
+              aria-current={current ? 'page' : undefined}
+              title={item.label}
+            >
+              {item.to !== undefined && !current ? (
+                <Link to={item.to}>{item.label}</Link>
+              ) : (
+                item.label
+              )}
+            </li>
+          )
+        })}
       </ol>
     </Box>
   )

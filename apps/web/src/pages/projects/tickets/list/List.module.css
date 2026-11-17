@@ -11,6 +11,7 @@
 
 .filters {
   display: grid;
+  max-width: 56rem;
   flex: 1;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: var(--jl-s3);

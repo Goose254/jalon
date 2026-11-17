@@ -2,7 +2,7 @@
 
 /* Cadre : bordure fine, rayon de 16 px, coins coupés. */
 .wrap {
-  overflow: hidden;
+  overflow-x: auto;
   background: var(--jl-raised);
   border: 1px solid var(--jl-border);
   border-radius: var(--jl-radius-lg);

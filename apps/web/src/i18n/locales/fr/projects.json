@@ -98,9 +98,7 @@
     "members": "Membres",
     "membersCount_one": "{{count}} accès accordé",
     "membersCount_other": "{{count}} accès accordés",
-    "membersUnknown": "Indisponible",
-    "emptyTitle": "Pas encore de tableaux",
-    "emptyText": "Les tableaux d'un projet ne sont pas encore disponibles dans Jalon. Les tickets se trouvent dans l'onglet Tickets ; cette page rassemble ce que l'on sait déjà du projet."
+    "membersUnknown": "Indisponible"
   },
   "settings": {
     "title": "Informations du projet",
@@ -187,5 +185,12 @@
       "notFound": "Cet accès n'existe plus. La liste a été actualisée.",
       "generic": "L'action n'a pas abouti. Veuillez réessayer."
     }
+  },
+  "settingsNav": {
+    "label": "Sections des paramètres",
+    "general": "Général",
+    "members": "Membres",
+    "workflow": "Workflow",
+    "fields": "Champs"
   }
 }

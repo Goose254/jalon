@@ -157,6 +157,7 @@
 
 .section {
   display: grid;
+  max-width: var(--jl-content-max);
   gap: var(--jl-s3);
 }
 

@@ -2,7 +2,8 @@
 
 .search {
   position: relative;
-  width: var(--jl-search-w);
+  flex: 0 1 var(--jl-search-w);
+  min-width: 12rem;
 }
 
 .panel {

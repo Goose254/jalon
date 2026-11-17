@@ -46,7 +46,7 @@ afterEach(() => {
 })
 
 describe('AppShell', () => {
-  it("affiche la navigation de l'espace de travail : Projets et Mes tickets actifs, deux entrées désactivées", async () => {
+  it("affiche la navigation de l'espace de travail : Projets et Mes tickets actifs, Documents désactivé", async () => {
     mockSessionFetch(ADMIN_ME)
     await renderShell()
 
@@ -56,11 +56,10 @@ describe('AppShell', () => {
       'href',
       '/mes-tickets',
     )
-    for (const name of ['Tableaux', 'Documents']) {
-      const item = within(nav).getByRole('button', { name: new RegExp(name) })
-      expect(item).toBeDisabled()
-      expect(item).toHaveTextContent('Bientôt')
-    }
+    const documents = within(nav).getByRole('button', { name: /Documents/ })
+    expect(documents).toBeDisabled()
+    expect(documents).toHaveTextContent('Bientôt')
+    expect(within(nav).queryByText('Tableaux')).not.toBeInTheDocument()
     expect(within(nav).getByText('Espace de travail')).toBeInTheDocument()
   })
 
