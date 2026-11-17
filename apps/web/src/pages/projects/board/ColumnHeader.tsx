@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import classes from '@/pages/projects/board/Board.module.css'
 import type { ColumnHeaderProps } from '@/pages/projects/board/board.types'
 import { PROJECT_TABS, projectPath } from '@/router/constants'
@@ -18,7 +19,8 @@ export const ColumnHeader = ({ projectId, column }: ColumnHeaderProps): ReactEle
       className={classes['columnHead']}
       data-category={column.status.category}
     >
-      <h3
+      <SectionTitle
+        level={3}
         id={`column-${column.status.id}`}
         className={classes['columnTitle']}
       >
@@ -29,7 +31,7 @@ export const ColumnHeader = ({ projectId, column }: ColumnHeaderProps): ReactEle
         >
           {column.total}
         </span>
-      </h3>
+      </SectionTitle>
       <span className={classes['columnMeta']}>
         {t('board.column.points', { count: column.points })}
       </span>

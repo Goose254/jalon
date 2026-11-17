@@ -375,9 +375,6 @@
 
 .emptyTitle {
   margin: var(--jl-s2) 0 0;
-  font-size: var(--jl-fs-empty);
-  font-weight: 700;
-  letter-spacing: -0.02em;
 }
 
 .emptyText {

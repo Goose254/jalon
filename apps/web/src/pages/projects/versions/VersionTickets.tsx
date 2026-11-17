@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { useVersionIssuesQuery } from '@/hooks/releases/useReleaseQueries'
 import { TableSkeleton } from '@/pages/admin/shared/TableSkeleton'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
@@ -27,14 +28,17 @@ export const VersionTickets = ({ projectId, version }: VersionTicketsProps): Rea
       component="section"
       className={classes['ticketsSection']}
     >
-      <h3 className={classes['sectionTitle']}>
+      <SectionTitle
+        level={3}
+        className={classes['sectionTitle']}
+      >
         {t('versions.page.tickets')}
         {query.data !== undefined && (
           <span className={classes['notesCount']}>
             {t('versions.notes.groupCount', { count: query.data.pages[0]?.total ?? 0 })}
           </span>
         )}
-      </h3>
+      </SectionTitle>
       <Box>
         {query.isError ? (
           <ProjectFailure

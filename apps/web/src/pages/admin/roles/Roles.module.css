@@ -21,15 +21,6 @@
   gap: var(--jl-s6);
 }
 
-.headName {
-  margin: 0;
-  font-family: var(--jl-font-display);
-  font-size: var(--jl-fs-h2);
-  font-weight: 700;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
 .headBadges {
   display: flex;
   flex-wrap: wrap;
@@ -42,13 +33,6 @@
 .section {
   display: grid;
   gap: 0.875rem;
-}
-
-.sectionTitle {
-  margin: 0;
-  font-family: var(--jl-font-display);
-  font-size: var(--jl-fs-h3);
-  font-weight: 650;
 }
 
 .note {

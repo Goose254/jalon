@@ -8,6 +8,7 @@ import { Box } from '@mantine/core'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { TicketError } from '@/pages/projects/tickets/shared/TicketError'
 import classes from '@/pages/projects/tickets/view/View.module.css'
 import type { AddLinkFormProps } from '@/pages/projects/tickets/view/view.types'
@@ -40,7 +41,7 @@ export const AddLinkForm = ({ mutations }: AddLinkFormProps): ReactElement => {
       onSubmit={submit}
       noValidate
     >
-      <h3 className={classes['composerTitle']}>{t('links.add')}</h3>
+      <SectionTitle level={3}>{t('links.add')}</SectionTitle>
       <Box className={classes['addLinkRow']}>
         <SelectField
           label={t('links.type')}

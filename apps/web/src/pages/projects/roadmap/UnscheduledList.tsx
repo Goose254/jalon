@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import classes from '@/pages/projects/roadmap/Roadmap.module.css'
 import type { UnscheduledListProps } from '@/pages/projects/roadmap/roadmap.types'
 import { ticketPath, versionPath } from '@/router/constants'
@@ -25,16 +26,16 @@ export const UnscheduledList = ({
       className={classes['unscheduled']}
       aria-labelledby="roadmap-unscheduled"
     >
-      <h3
+      <SectionTitle
+        level={3}
         id="roadmap-unscheduled"
-        className={classes['unscheduledTitle']}
       >
         {t('roadmap.unscheduled.title')}
-      </h3>
+      </SectionTitle>
       {nothing && <p className={classes['note']}>{t('roadmap.unscheduled.none')}</p>}
       {epics.length > 0 && (
         <>
-          <h4 className={classes['unscheduledSub']}>{t('roadmap.unscheduled.epics')}</h4>
+          <SectionTitle level={4}>{t('roadmap.unscheduled.epics')}</SectionTitle>
           <ul className={classes['unscheduledList']}>
             {epics.map((epic: Epic): ReactElement => (
               <li key={epic.id}>
@@ -52,7 +53,7 @@ export const UnscheduledList = ({
       )}
       {versions.length > 0 && (
         <>
-          <h4 className={classes['unscheduledSub']}>{t('roadmap.unscheduled.versions')}</h4>
+          <SectionTitle level={4}>{t('roadmap.unscheduled.versions')}</SectionTitle>
           <ul className={classes['unscheduledList']}>
             {versions.map((version: Version): ReactElement => (
               <li key={version.id}>

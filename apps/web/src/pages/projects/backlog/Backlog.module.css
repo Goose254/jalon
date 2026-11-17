@@ -53,15 +53,10 @@
 }
 
 .sprintsIntro {
+  display: grid;
   flex: 1;
+  gap: var(--jl-s1);
   min-width: 16rem;
-}
-
-.sprintsTitle {
-  margin: 0 0 var(--jl-s1);
-  font-family: var(--jl-font-display);
-  font-size: var(--jl-fs-h3);
-  font-weight: 700;
 }
 
 /* ==== Groupe ==== */
@@ -106,13 +101,6 @@
   gap: var(--jl-s2) var(--jl-s3);
   align-items: center;
   min-width: 0;
-}
-
-.groupName {
-  margin: 0;
-  font-family: var(--jl-font-display);
-  font-size: var(--jl-fs-h3);
-  font-weight: 700;
 }
 
 .groupMeta {

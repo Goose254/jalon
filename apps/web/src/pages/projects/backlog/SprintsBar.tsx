@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import classes from '@/pages/projects/backlog/Backlog.module.css'
 import type { SprintsBarProps } from '@/pages/projects/backlog/backlog.types'
 import { ClosedSprints } from '@/pages/projects/backlog/sprints/ClosedSprints'
@@ -18,11 +19,18 @@ export const SprintsBar = ({
   onCreate,
   onToggle,
   onReport,
-}: SprintsBarProps): ReactElement | null => {
+}: SprintsBarProps): ReactElement => {
   const { t } = useTranslation('planning')
 
   if (!enabled && !canManage) {
-    return null
+    return (
+      <SectionTitle
+        level={2}
+        hidden
+      >
+        {t('tabs.backlog')}
+      </SectionTitle>
+    )
   }
 
   return (
@@ -32,12 +40,12 @@ export const SprintsBar = ({
     >
       <Box className={classes['sprintsHead']}>
         <Box className={classes['sprintsIntro']}>
-          <h3
+          <SectionTitle
+            level={2}
             id="sprints-title"
-            className={classes['sprintsTitle']}
           >
             {t('sprints.title')}
-          </h3>
+          </SectionTitle>
           <p className={classes['hint']}>{enabled ? t('sprints.onText') : t('sprints.offText')}</p>
         </Box>
         {canManage && (

@@ -5,6 +5,7 @@ import { Link, useNavigate, type NavigateFunction } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
 import { EpicsTable } from '@/pages/projects/epics/EpicsTable'
@@ -58,16 +59,16 @@ export const RoadmapList = ({ projectId, roadmap }: RoadmapListProps): ReactElem
       className={classes['listView']}
       aria-labelledby="roadmap-list"
     >
-      <h3
+      <SectionTitle
+        level={3}
         id="roadmap-list"
-        className={classes['listTitle']}
       >
         {t('roadmap.list.title')}
-      </h3>
+      </SectionTitle>
       <p className={classes['note']}>{t('roadmap.list.text')}</p>
       {roadmap.epics.length > 0 && (
         <>
-          <h4 className={classes['listSub']}>{t('roadmap.list.epics')}</h4>
+          <SectionTitle level={4}>{t('roadmap.list.epics')}</SectionTitle>
           <EpicsTable
             projectId={projectId}
             epics={roadmap.epics}
@@ -77,7 +78,7 @@ export const RoadmapList = ({ projectId, roadmap }: RoadmapListProps): ReactElem
       )}
       {roadmap.versions.length > 0 && (
         <>
-          <h4 className={classes['listSub']}>{t('roadmap.list.versions')}</h4>
+          <SectionTitle level={4}>{t('roadmap.list.versions')}</SectionTitle>
           <DataTable
             columns={columns}
             rows={[...dated, ...undated]}

@@ -45,13 +45,6 @@
   margin-bottom: var(--jl-s5);
 }
 
-.headTitle {
-  margin: 0;
-  font-family: var(--jl-font-display);
-  font-size: var(--jl-fs-h2);
-  font-weight: 700;
-}
-
 .headSub {
   margin: var(--jl-s1) 0 0;
   color: var(--jl-muted);

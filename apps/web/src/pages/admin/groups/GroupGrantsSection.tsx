@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
 import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
 import classes from '@/pages/admin/groups/Groups.module.css'
@@ -48,9 +49,9 @@ export const GroupGrantsSection = ({ grants }: GroupGrantsSectionProps): ReactEl
 
   return (
     <section className={classes['section']}>
-      <h3 className={classes['sectionTitle']}>
+      <SectionTitle level={3}>
         {t('groupPanel.grants.title', { count: grants.length })}
-      </h3>
+      </SectionTitle>
       <DataTable
         columns={columns}
         rows={grants}

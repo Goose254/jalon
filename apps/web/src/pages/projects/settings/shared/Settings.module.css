@@ -75,7 +75,7 @@
 .rowActions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--jl-s1);
+  gap: var(--jl-s2);
   align-items: center;
   justify-content: flex-end;
 }

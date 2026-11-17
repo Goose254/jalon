@@ -52,7 +52,7 @@ describe('page de sécurité du compte', () => {
       'Codes de récupération',
       'Sessions actives',
     ]) {
-      expect(await screen.findByRole('heading', { name, level: 3 })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name, level: 2 })).toBeInTheDocument()
     }
     expect(
       await screen.findByText("7 codes sur 10 restants. Chaque code ne sert qu'une fois."),

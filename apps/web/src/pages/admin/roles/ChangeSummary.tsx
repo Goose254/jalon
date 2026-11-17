@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import classes from '@/pages/admin/roles/Roles.module.css'
 import type { ChangeSummaryProps } from '@/pages/admin/roles/roles.types'
 import { usePermissionText } from '@/pages/admin/roles/usePermissionText'
@@ -18,7 +19,7 @@ export const ChangeSummary = ({ diff }: ChangeSummaryProps): ReactElement => {
       className={classes['summary']}
       aria-label={t('roleEditor.summary.title')}
     >
-      <h3 className={classes['sectionTitle']}>{t('roleEditor.summary.title')}</h3>
+      <SectionTitle level={3}>{t('roleEditor.summary.title')}</SectionTitle>
       {diff.added.length === 0 && diff.removed.length === 0 ? (
         <p className={classes['note']}>{t('roleEditor.summary.keysUnchanged')}</p>
       ) : (

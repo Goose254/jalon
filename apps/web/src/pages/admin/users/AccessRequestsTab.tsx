@@ -5,6 +5,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { useAccessRequestsQuery, useDecideAccessRequest } from '@/hooks/admin/useAccessRequests'
 import { AdminFailure } from '@/pages/admin/shared/AdminFailure'
@@ -70,7 +71,7 @@ export const AccessRequestsTab = (): ReactElement => {
       </Box>
       {decided.length > 0 && (
         <Box className={classes['sectionGap']}>
-          <h2 className={classes['sectionTitle']}>{t('requests.decidedTitle')}</h2>
+          <SectionTitle level={2}>{t('requests.decidedTitle')}</SectionTitle>
           <AccessRequestsTable
             requests={decided}
             caption={t('requests.decidedCaption')}

@@ -32,15 +32,6 @@
   min-width: 0;
 }
 
-.headName {
-  margin: 0;
-  font-family: var(--jl-font-display);
-  font-size: var(--jl-fs-h2);
-  font-weight: 700;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
 .headMail {
   color: var(--jl-muted);
   overflow-wrap: anywhere;
@@ -57,13 +48,6 @@
 .section {
   display: grid;
   gap: 0.875rem;
-}
-
-.sectionTitle {
-  margin: 0;
-  font-family: var(--jl-font-display);
-  font-size: var(--jl-fs-h3);
-  font-weight: 650;
 }
 
 .facts {

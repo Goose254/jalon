@@ -7,6 +7,7 @@ import { Box } from '@mantine/core'
 import { DangerButton } from '@/components/ui/atoms/buttons/DangerButton'
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { useInvitationMutations } from '@/hooks/admin/useInvitationMutations'
 import { DeactivateDialog } from '@/pages/admin/users/DeactivateDialog'
 import { RevokeInvitationDialog } from '@/pages/admin/users/RevokeInvitationDialog'
@@ -59,7 +60,7 @@ export const UserActionsSection = ({
 
   return (
     <section className={classes['section']}>
-      <h3 className={classes['sectionTitle']}>{t('detail.actions.title')}</h3>
+      <SectionTitle level={3}>{t('detail.actions.title')}</SectionTitle>
       <Box className={classes['actions']}>
         {canReset && (
           <DefaultButton

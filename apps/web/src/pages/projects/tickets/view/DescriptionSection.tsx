@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { RichTextView } from '@/components/ui/organisms/editor/RichTextView'
 import { DocumentEditor } from '@/pages/projects/tickets/view/DocumentEditor'
 import classes from '@/pages/projects/tickets/view/View.module.css'
@@ -24,12 +25,12 @@ export const DescriptionSection = ({ context }: TicketSectionProps): ReactElemen
       className={classes['section']}
     >
       <Box className={classes['sectionHead']}>
-        <h2
+        <SectionTitle
+          level={2}
           id="ticket-description"
-          className={classes['sectionTitle']}
         >
           {t('description.title')}
-        </h2>
+        </SectionTitle>
         {access.edit && !open && (
           <SecondaryButton
             size="sm"

@@ -11,15 +11,6 @@
 
 /* ==== Panneau d'un groupe ==== */
 
-.headName {
-  margin: 0;
-  font-family: var(--jl-font-display);
-  font-size: var(--jl-fs-h2);
-  font-weight: 700;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
 .headCount {
   margin: 0.625rem 0 0;
   color: var(--jl-muted);
@@ -28,13 +19,6 @@
 .section {
   display: grid;
   gap: 0.875rem;
-}
-
-.sectionTitle {
-  margin: 0;
-  font-family: var(--jl-font-display);
-  font-size: var(--jl-fs-h3);
-  font-weight: 650;
 }
 
 .note {

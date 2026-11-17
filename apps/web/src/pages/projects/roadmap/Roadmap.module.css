@@ -355,19 +355,6 @@
   border-radius: var(--jl-radius-lg);
 }
 
-.unscheduledTitle {
-  margin: 0;
-  font-size: var(--jl-fs-body);
-  font-weight: 700;
-}
-
-.unscheduledSub {
-  margin: var(--jl-s2) 0 0;
-  font-size: var(--jl-fs-caption);
-  font-weight: 600;
-  color: var(--jl-muted);
-}
-
 .unscheduledList {
   display: grid;
   gap: var(--jl-s2);
@@ -388,14 +375,4 @@
 .listView {
   display: grid;
   gap: var(--jl-s3);
-}
-
-.listTitle {
-  margin: 0;
-  font-size: var(--jl-fs-h3);
-}
-
-.listSub {
-  margin: var(--jl-s3) 0 0;
-  font-size: var(--jl-fs-body);
 }

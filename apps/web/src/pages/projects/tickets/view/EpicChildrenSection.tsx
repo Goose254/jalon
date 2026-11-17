@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
 import { useIssuesQuery } from '@/hooks/issues/useIssueQueries'
@@ -84,12 +85,12 @@ export const EpicChildrenSection = ({ context }: TicketSectionProps): ReactEleme
       className={classes['section']}
     >
       <Box className={classes['sectionHead']}>
-        <h2
+        <SectionTitle
+          level={2}
           id="epic-children"
-          className={classes['sectionTitle']}
         >
           {t('epicChildren.title')}
-        </h2>
+        </SectionTitle>
         <Link
           to={`${projectPath(project.id)}?parent=${encodeURIComponent(issue.id)}`}
           className={classes['parentLink']}

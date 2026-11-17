@@ -8,6 +8,7 @@ import { Box } from '@mantine/core'
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { Card } from '@/components/ui/molecules/cards/Card'
 import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
@@ -80,10 +81,13 @@ export const VersionPage = (): ReactElement => {
         {t('versions.page.back')}
       </Link>
       <Box className={classes['pageHead']}>
-        <h2 className={classes['pageTitle']}>
+        <SectionTitle
+          level={2}
+          className={classes['pageTitle']}
+        >
           {version.name}
           <VersionStateBadge state={version.state} />
-        </h2>
+        </SectionTitle>
         {canManage && (
           <Box className={classes['pageActions']}>
             {version.state === 'unreleased' && (
@@ -99,7 +103,10 @@ export const VersionPage = (): ReactElement => {
         )}
       </Box>
       <Box className={classes['pageStack']}>
-        <Card title={t('versions.page.description')}>
+        <Card
+          title={t('versions.page.description')}
+          headingLevel={3}
+        >
           <Box className={projectClasses['cardBody']}>
             {version.description.trim() === '' ? (
               <p className={classes['note']}>{t('versions.page.noDescription')}</p>

@@ -4,6 +4,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { MarkerPath } from '@/components/ui/atoms/brand/MarkerPath'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import classes from '@/components/ui/molecules/navigation/Navigation.module.css'
 import type { EmptyStateProps } from '@/components/ui/molecules/types/navigation.types'
 
@@ -19,7 +20,12 @@ export const EmptyState = ({ title, description, actions }: EmptyStateProps): Re
         tone="subtle"
         className={classes['emptyArt']}
       />
-      <h2 className={classes['emptyTitle']}>{title}</h2>
+      <SectionTitle
+        level={2}
+        className={classes['emptyTitle']}
+      >
+        {title}
+      </SectionTitle>
       {description && <p className={classes['emptyText']}>{description}</p>}
       {actions && <Box className={classes['emptyActions']}>{actions}</Box>}
     </Box>

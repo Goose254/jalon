@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
 import { ProjectCell } from '@/pages/projects/tickets/list/ProjectCell'
+import { TICKET_COLUMN_HIDE_BELOW } from '@/pages/projects/tickets/list/list.constants'
 import type { TicketsTableProps } from '@/pages/projects/tickets/list/list.types'
 import { projectOf } from '@/pages/projects/tickets/list/projectCell.utils'
 import { PersonLabel } from '@/pages/projects/tickets/shared/PersonLabel'
@@ -68,10 +69,12 @@ export const TicketsTable = ({
     {
       key: 'title',
       header: t('list.columns.title'),
+      grow: true,
       render: (issue: Issue): ReactElement => (
         <Link
           to={ticketPath(issue.projectId, issue.number)}
           className={classes['titleLink']}
+          title={issue.title}
           onClick={(event: MouseEvent<HTMLAnchorElement>): void => event.stopPropagation()}
           onKeyDown={(event: KeyboardEvent<HTMLAnchorElement>): void => event.stopPropagation()}
         >
@@ -107,6 +110,7 @@ export const TicketsTable = ({
             header: t('list.columns.version'),
             nowrap: true,
             muted: true,
+            hideBelow: TICKET_COLUMN_HIDE_BELOW.version,
             render: (issue: Issue): ReactElement => (
               <span className={classes['versionCell']}>{issue.fixVersion?.name}</span>
             ),
@@ -116,6 +120,7 @@ export const TicketsTable = ({
             header: t('list.columns.points'),
             nowrap: true,
             align: 'right' as const,
+            hideBelow: TICKET_COLUMN_HIDE_BELOW.points,
             render: (issue: Issue): ReactElement => <PointsBadge points={issue.points} />,
           },
         ]
@@ -125,6 +130,7 @@ export const TicketsTable = ({
       header: t('list.columns.updated'),
       nowrap: true,
       muted: true,
+      hideBelow: TICKET_COLUMN_HIDE_BELOW.updated,
       render: (issue: Issue): string => formatRelative(issue.updatedAt),
     },
   ]

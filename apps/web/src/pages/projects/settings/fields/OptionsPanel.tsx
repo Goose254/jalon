@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { SidePanel } from '@/components/ui/organisms/overlays/SidePanel'
 import { useOptionMutations } from '@/hooks/fields/useFieldMutations'
 import { DeleteOptionDialog } from '@/pages/projects/settings/fields/DeleteOptionDialog'
@@ -149,7 +150,7 @@ export const OptionsPanel = ({
           <DefinitionError error={add.error} />
         )}
         {other !== null && <DefinitionError error={other} />}
-        <h3 className={classes['sectionTitle']}>{t('fields.options.activeTitle')}</h3>
+        <SectionTitle level={3}>{t('fields.options.activeTitle')}</SectionTitle>
         {active.length === 0 ? (
           <p className={sharedClasses['note']}>{t('fields.options.none')}</p>
         ) : (
@@ -162,7 +163,7 @@ export const OptionsPanel = ({
         )}
         {archived.length > 0 && (
           <>
-            <h3 className={classes['sectionTitle']}>{t('fields.options.archivedTitle')}</h3>
+            <SectionTitle level={3}>{t('fields.options.archivedTitle')}</SectionTitle>
             <ul
               className={classes['options']}
               aria-label={t('fields.options.archivedTitle')}

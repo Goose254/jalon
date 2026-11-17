@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { useRoadmapQuery } from '@/hooks/releases/useReleaseQueries'
 import { TableSkeleton } from '@/pages/admin/shared/TableSkeleton'
@@ -48,7 +49,7 @@ export const ProjectRoadmapTab = (): ReactElement => {
     <>
       <Box className={shared['head']}>
         <Box>
-          <h2 className={shared['headTitle']}>{t('roadmap.title')}</h2>
+          <SectionTitle level={2}>{t('roadmap.title')}</SectionTitle>
           <p className={shared['headSub']}>{t('roadmap.subtitle')}</p>
         </Box>
       </Box>

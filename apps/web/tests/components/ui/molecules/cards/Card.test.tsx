@@ -18,10 +18,21 @@ describe('Card', () => {
       </Card>,
     )
 
-    expect(screen.getByRole('heading', { name: 'Mot de passe', level: 3 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Mot de passe', level: 2 })).toBeInTheDocument()
     expect(screen.getByText('Modifié le 3 mars 2026')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Modifier' })).toBeInTheDocument()
     expect(screen.getByText('Contenu libre')).toBeInTheDocument()
+  })
+
+  it("descend d'un niveau quand la carte est une sous-section", () => {
+    renderWithProviders(
+      <Card
+        title="Description"
+        headingLevel={3}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { name: 'Description', level: 3 })).toBeInTheDocument()
   })
 
   it('empile des lignes avec libellé, précision et action', () => {

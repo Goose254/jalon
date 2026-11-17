@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import classes from '@/pages/admin/users/Users.module.css'
 import type { UserAccountSectionProps } from '@/pages/admin/users/users.types'
 import { capitalizeFirst, formatDateTime, formatLongDate, formatRelative } from '@/utils/date.utils'
@@ -23,7 +24,7 @@ export const UserAccountSection = ({ user, factors }: UserAccountSectionProps): 
 
   return (
     <section className={classes['section']}>
-      <h3 className={classes['sectionTitle']}>{t('detail.account.title')}</h3>
+      <SectionTitle level={3}>{t('detail.account.title')}</SectionTitle>
       <dl className={classes['facts']}>
         <dt>{t('detail.account.signIn')}</dt>
         <dd>{methods.length > 0 ? methods.join(', ') : t('detail.account.none')}</dd>

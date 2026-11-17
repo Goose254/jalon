@@ -1,0 +1,103 @@
+// -- Imports bibliothèques --
+import { useLayoutEffect, useState } from 'react'
+
+// -- Imports internes --
+import type { SearchCollapseOptions } from '@/hooks/types'
+
+/** Marge, en pixels, dont le fil doit tenir en deçà de la place libre pour que le champ se déplie de nouveau. */
+const EXPAND_MARGIN: number = 24
+
+/** Longueur CSS (`px` ou `rem`) convertie en pixels ; 0 si elle n'est pas lisible. */
+const toPixels = (value: string): number => {
+  const amount: number = parseFloat(value)
+  if (Number.isNaN(amount)) {
+    return 0
+  }
+
+  return value.trim().endsWith('rem')
+    ? amount * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)
+    : amount
+}
+
+/** Largeur du fil d'Ariane entier : chaque entrée à son contenu, au plus à sa largeur maximale, et les espaces. */
+const crumbsWidth = (crumbs: HTMLElement): number => {
+  const list: HTMLElement | null = crumbs.querySelector<HTMLElement>('ol')
+  if (list === null) {
+    return 0
+  }
+  const items: HTMLElement[] = Array.from(list.children) as HTMLElement[]
+  const gap: number = parseFloat(getComputedStyle(list).columnGap) || 0
+  const widths: number = items.reduce((sum: number, item: HTMLElement): number => {
+    const cap: number = parseFloat(getComputedStyle(item).maxWidth)
+
+    return sum + (Number.isNaN(cap) ? item.scrollWidth : Math.min(item.scrollWidth, cap))
+  }, 0)
+
+  return widths + gap * Math.max(items.length - 1, 0)
+}
+
+/** Place que la barre laisse au fil d'Ariane quand le champ de recherche est déplié à sa largeur de jeton. */
+const roomWithSearch = (bar: HTMLElement): number => {
+  const style: CSSStyleDeclaration = getComputedStyle(bar)
+  const gap: number = parseFloat(style.columnGap) || 0
+  const inner: number =
+    bar.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0)
+  const children: HTMLElement[] = Array.from(bar.children) as HTMLElement[]
+  const fixed: number = children
+    .filter((child: HTMLElement): boolean => child.dataset['topbar'] === undefined)
+    .reduce((sum: number, child: HTMLElement): number => sum + child.offsetWidth, 0)
+  const field: number = toPixels(style.getPropertyValue('--jl-search-w'))
+
+  return inner - fixed - field - gap * Math.max(children.length - 1, 0)
+}
+
+/**
+ * Dit si la recherche doit se replier en bouton : quand la barre du haut ne peut pas montrer le fil d'Ariane
+ * entier à côté du champ déplié. La mesure ne dépend pas de l'état affiché (la place du champ déplié est celle du
+ * jeton, le fil est mesuré à sa largeur naturelle) ; la marge à l'ouverture évite qu'un pixel de plus ou de moins
+ * ne fasse basculer la barre. Mesuré avant l'affichage, puis à chaque changement de largeur.
+ */
+export const useSearchCollapse = ({ bar, watch }: SearchCollapseOptions): boolean => {
+  const [collapsed, setCollapsed] = useState<boolean>(false)
+
+  useLayoutEffect((): (() => void) | undefined => {
+    const element: HTMLElement | null = bar.current
+    if (element === null) {
+      return undefined
+    }
+    const update = (): void => {
+      const crumbs: HTMLElement | null =
+        element.querySelector<HTMLElement>('[data-topbar="crumbs"]')
+      if (crumbs === null || element.clientWidth === 0) {
+        return
+      }
+      const needed: number = crumbsWidth(crumbs)
+      const room: number = roomWithSearch(element)
+      setCollapsed((current: boolean): boolean =>
+        current ? needed + EXPAND_MARGIN > room : needed > room,
+      )
+    }
+    update()
+    let cancelled: boolean = false
+    // Le chargement d'une police change la largeur des libellés.
+    void document.fonts?.ready.then((): void => {
+      if (!cancelled) {
+        update()
+      }
+    })
+    if (typeof ResizeObserver === 'undefined') {
+      return (): void => {
+        cancelled = true
+      }
+    }
+    const observer: ResizeObserver = new ResizeObserver(update)
+    observer.observe(element)
+
+    return (): void => {
+      cancelled = true
+      observer.disconnect()
+    }
+  }, [bar, watch])
+
+  return collapsed
+}

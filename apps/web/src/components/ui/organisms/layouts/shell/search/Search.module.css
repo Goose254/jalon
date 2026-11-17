@@ -6,6 +6,51 @@
   min-width: 12rem;
 }
 
+/* Replié : le bouton prend la place du champ, qui s'ouvre par-dessus la barre. */
+.search[data-collapsed] {
+  flex: none;
+  min-width: 0;
+}
+
+.field {
+  position: relative;
+}
+
+.search[data-collapsed] .field {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 150;
+  width: min(var(--jl-search-w), 100vw - var(--jl-nav-w) - 6rem);
+  background: var(--jl-bg);
+  border-radius: 12px;
+  box-shadow: var(--jl-shadow);
+  transform: translateY(-50%);
+}
+
+.trigger {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--jl-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  transition: background-color var(--jl-dur-fast) var(--jl-ease);
+}
+
+.trigger:hover {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+/* Le champ ouvert recouvre le bouton : celui-ci garde sa place sans se montrer. */
+.trigger[data-open] {
+  visibility: hidden;
+}
+
 .panel {
   position: absolute;
   top: calc(100% + var(--jl-s2));

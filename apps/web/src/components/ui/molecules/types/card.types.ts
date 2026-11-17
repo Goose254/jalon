@@ -8,6 +8,8 @@ import type { IconName } from '@/components/ui/atoms/types/icon.types'
 export type CardProps = {
   /** Titre de la carte */
   title?: string
+  /** Niveau du titre : 2 par défaut, 3 quand la carte est une sous-section d'un titre de niveau 2 */
+  headingLevel?: 2 | 3
   /** Phrase d'explication sous le titre */
   description?: string
   /** Action alignée à droite de l'en-tête */

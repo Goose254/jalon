@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { useMemberMutations } from '@/hooks/projects/useProjectMutations'
 import { useGrantableRolesQuery, useMembersQuery } from '@/hooks/projects/useProjectQueries'
 import { TableSkeleton } from '@/pages/admin/shared/TableSkeleton'
@@ -68,7 +69,7 @@ export const ProjectMembersTab = (): ReactElement => {
     <>
       <Box className={classes['membersHead']}>
         <Box>
-          <h2 className={classes['membersTitle']}>{t('members.title')}</h2>
+          <SectionTitle level={2}>{t('members.title')}</SectionTitle>
           <p className={classes['membersSub']}>{t('members.subtitle')}</p>
         </Box>
         {canManage && (

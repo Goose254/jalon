@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { useVersionSummaryQuery } from '@/hooks/releases/useReleaseQueries'
 import { StatusPill } from '@/pages/projects/tickets/shared/StatusPill'
 import { formatPoints } from '@/pages/projects/tickets/shared/points.utils'
@@ -39,7 +40,7 @@ export const ReleaseSummary = ({
 
   return (
     <Box className={classes['summary']}>
-      <h3 className={classes['summaryTitle']}>{t('versions.release.summary')}</h3>
+      <SectionTitle level={3}>{t('versions.release.summary')}</SectionTitle>
       <ul className={classes['summaryList']}>
         <li>{t('versions.release.finished', count(totals.doneIssues, totals.donePoints))}</li>
         <li>{t('versions.release.unfinished', count(unfinished.issues, unfinished.points))}</li>
@@ -49,7 +50,7 @@ export const ReleaseSummary = ({
       )}
       {unfinished.issues > 0 && open.length > 0 && (
         <>
-          <h4 className={classes['summarySub']}>{t('versions.release.unfinishedList')}</h4>
+          <SectionTitle level={4}>{t('versions.release.unfinishedList')}</SectionTitle>
           <ul className={classes['openList']}>
             {open.slice(0, LISTED_MAX).map((issue: SummaryIssue): ReactElement => (
               <li key={issue.id}>

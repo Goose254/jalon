@@ -26,18 +26,6 @@
   border-radius: var(--jl-radius);
 }
 
-.summaryTitle,
-.summarySub {
-  margin: 0;
-  font-size: var(--jl-fs-small);
-  font-weight: 600;
-}
-
-.summarySub {
-  margin-top: var(--jl-s2);
-  color: var(--jl-muted);
-}
-
 .summaryList {
   display: grid;
   gap: var(--jl-s1);
@@ -84,18 +72,12 @@
   gap: var(--jl-s3);
 }
 
-.groupTitle {
-  margin: 0;
-  font-size: var(--jl-fs-h3);
-}
-
 .groupToggle {
   display: inline-flex;
   gap: var(--jl-s2);
   align-items: center;
   padding: var(--jl-s1) var(--jl-s2) var(--jl-s1) 0;
   font: inherit;
-  font-weight: 700;
   color: var(--jl-text);
   cursor: pointer;
   background: transparent;
@@ -199,10 +181,6 @@
   flex-wrap: wrap;
   gap: var(--jl-s3);
   align-items: center;
-  margin: 0;
-  font-family: var(--jl-font-display);
-  font-size: var(--jl-fs-h2);
-  font-weight: 700;
 }
 
 .pageActions {
@@ -250,8 +228,6 @@
   display: flex;
   gap: var(--jl-s3);
   align-items: center;
-  margin: 0;
-  font-size: var(--jl-fs-body);
 }
 
 .notesCount {
@@ -289,8 +265,6 @@
   display: flex;
   gap: var(--jl-s3);
   align-items: baseline;
-  margin: 0;
-  font-size: var(--jl-fs-h3);
 }
 
 /* Pile des sections de la page : une colonne qui ne s'élargit pas au contenu d'un tableau. */

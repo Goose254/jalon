@@ -25,12 +25,16 @@
   font-size: var(--jl-fs-table);
   color: var(--jl-text);
   border-collapse: collapse;
+
+  /* Marges horizontales et verticales des cellules, resserrées par les densités. */
+  --cell-px: 1.25rem;
+  --cell-py: var(--jl-s3);
 }
 
 /* En-tête : étiquettes de 12 px en capitales, sur la surface de navigation. */
 .th {
   height: var(--jl-row-h-head);
-  padding: 0 1.25rem;
+  padding: 0 var(--cell-px);
   font-size: var(--jl-fs-label);
   font-weight: 600;
   color: var(--jl-muted);
@@ -44,7 +48,7 @@
 
 .td {
   height: var(--jl-row-h);
-  padding: 0 1.25rem;
+  padding: var(--cell-py) var(--cell-px);
   vertical-align: middle;
   border-bottom: 1px solid var(--jl-border);
 }
@@ -66,19 +70,42 @@
   color: var(--jl-muted);
 }
 
+/* Colonne qui prend la largeur restante : son contenu se coupe d'une ellipse, une ligne par rang. */
+.td[data-grow] {
+  width: 100%;
+  min-width: 14rem;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Densités : le journal d'audit tient en 56 px, les tableaux imbriqués aussi. */
+.audit {
+  --cell-px: 0.875rem;
+  --cell-py: var(--jl-s2);
+}
+
 .audit .td {
   height: var(--jl-row-h-audit);
-  padding: 0 0.875rem;
   font-size: var(--jl-fs-small);
 }
 
-.audit .th {
-  padding: 0 0.875rem;
+.compact {
+  --cell-py: var(--jl-s2);
 }
 
 .compact .td {
   height: var(--jl-row-h-audit);
+}
+
+/* Colonnes retirées : les marges se resserrent d'un cran. */
+.tight {
+  --cell-px: 0.875rem;
+}
+
+.audit.tight {
+  --cell-px: 0.625rem;
 }
 
 /* Ligne cliquable : survol sur toute la ligne, focus visible au clavier. */

@@ -29,3 +29,11 @@ export type TabsFitOptions = {
   /** Nombre total d'onglets */
   count: number
 }
+
+/** Réglages de la mesure qui replie la recherche en bouton quand le fil d'Ariane manque de place */
+export type SearchCollapseOptions = {
+  /** Barre du haut : elle porte la recherche (`data-topbar="search"`) et le fil d'Ariane (`data-topbar="crumbs"`) */
+  bar: RefObject<HTMLElement | null>
+  /** Change quand les entrées du fil d'Ariane changent : la largeur du fil est alors mesurée de nouveau */
+  watch: string
+}

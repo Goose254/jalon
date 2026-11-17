@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { useVersionsQuery } from '@/hooks/releases/useReleaseQueries'
 import { TableSkeleton } from '@/pages/admin/shared/TableSkeleton'
@@ -77,7 +78,7 @@ export const ProjectVersionsTab = (): ReactElement => {
     <>
       <Box className={shared['head']}>
         <Box>
-          <h2 className={shared['headTitle']}>{t('versions.title')}</h2>
+          <SectionTitle level={2}>{t('versions.title')}</SectionTitle>
           <p className={shared['headSub']}>{t('versions.subtitle')}</p>
         </Box>
         {canManage && (

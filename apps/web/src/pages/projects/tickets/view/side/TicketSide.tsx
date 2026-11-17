@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { PersonLabel } from '@/pages/projects/tickets/shared/PersonLabel'
 import { applicableFields } from '@/pages/projects/tickets/shared/custom.utils'
 import classes from '@/pages/projects/tickets/view/View.module.css'
@@ -57,7 +58,12 @@ export const TicketSide = ({ context }: TicketSectionProps): ReactElement => {
       </dl>
       {custom.length > 0 && (
         <>
-          <h2 className={classes['sideTitle']}>{t('side.custom')}</h2>
+          <SectionTitle
+            level={3}
+            className={classes['sideTitle']}
+          >
+            {t('side.custom')}
+          </SectionTitle>
           <dl className={classes['fields']}>
             {custom.map((field: FieldDefinition): ReactElement => (
               <CustomFieldRow

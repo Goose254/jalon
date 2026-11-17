@@ -11,6 +11,7 @@ import { CheckField } from '@/components/ui/atoms/fields/CheckField'
 import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { useEpicsQuery } from '@/hooks/issues/useEpicsQuery'
 import { CustomFilterInput } from '@/pages/projects/tickets/filters/CustomFilterInput'
 import classes from '@/pages/projects/tickets/filters/Filters.module.css'
@@ -194,7 +195,7 @@ export const MoreFiltersFields = ({ scope, onClose }: MoreFiltersFieldsProps): R
       )}
       {customFields.length > 0 && (
         <Box className={classes['panel']}>
-          <h3 className={classes['sectionTitle']}>{t('list.panel.custom')}</h3>
+          <SectionTitle level={3}>{t('list.panel.custom')}</SectionTitle>
           {customFields.map((field: FieldDefinition): ReactElement => (
             <CustomFilterInput
               key={field.id}

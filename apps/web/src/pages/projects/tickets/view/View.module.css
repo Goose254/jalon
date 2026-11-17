@@ -157,7 +157,6 @@
 
 .section {
   display: grid;
-  max-width: var(--jl-content-max);
   gap: var(--jl-s3);
 }
 
@@ -166,13 +165,6 @@
   gap: var(--jl-s4);
   align-items: center;
   justify-content: space-between;
-}
-
-.sectionTitle {
-  margin: 0;
-  font-size: var(--jl-fs-card);
-  font-weight: 650;
-  letter-spacing: -0.01em;
 }
 
 .empty {
@@ -241,12 +233,6 @@
 .composer {
   display: grid;
   gap: var(--jl-s3);
-}
-
-.composerTitle {
-  margin: 0;
-  font-size: var(--jl-fs-body);
-  font-weight: 650;
 }
 
 /* ==== Pièces jointes ==== */
@@ -464,12 +450,6 @@
 
 .sideTitle {
   padding-top: var(--jl-s3);
-  margin: 0;
-  font-size: var(--jl-fs-label);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--jl-faint);
   border-top: 1px solid var(--jl-border);
 }
 

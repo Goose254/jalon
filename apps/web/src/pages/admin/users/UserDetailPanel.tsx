@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
 import { UserAvatar } from '@/components/ui/atoms/feedback/UserAvatar'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { SidePanel } from '@/components/ui/organisms/overlays/SidePanel'
 import { useUserDetailQuery } from '@/hooks/admin/useUsersQuery'
 import { useSession } from '@/hooks/useSession'
@@ -40,7 +41,7 @@ export const UserDetailPanel = ({ user, onClose }: UserDetailPanelProps): ReactE
               size="lg"
             />
             <Box className={classes['headText']}>
-              <h2 className={classes['headName']}>{shown.displayName}</h2>
+              <SectionTitle level={2}>{shown.displayName}</SectionTitle>
               <Box className={classes['headMail']}>{shown.email}</Box>
               <Box className={classes['headBadges']}>
                 <StatusBadge tone={STATUS_TONE[shown.status]}>

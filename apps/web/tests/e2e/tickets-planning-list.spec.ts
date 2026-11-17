@@ -27,6 +27,8 @@ const panel = (page: Page) => page.getByRole('dialog', { name: 'Plus de filtres'
 
 test.describe('liste : planification', () => {
   test('montre les points et la version quand ils existent', async ({ page }) => {
+    // Assez large pour garder toutes les colonnes : plus étroit, points et version sont retirés.
+    await page.setViewportSize({ width: 1920, height: 900 })
     await open(page)
 
     await expect(table(page).getByRole('columnheader', { name: 'Points' })).toBeVisible()

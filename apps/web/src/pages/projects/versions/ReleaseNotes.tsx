@@ -40,6 +40,7 @@ export const ReleaseNotes = ({ projectId, versionId }: ReleaseNotesProps): React
   return (
     <Card
       title={t('versions.notes.title')}
+      headingLevel={3}
       action={
         <Box className={classes['notesHead']}>
           <span

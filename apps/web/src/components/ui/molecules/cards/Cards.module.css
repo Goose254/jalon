@@ -16,11 +16,9 @@
   padding: var(--jl-s5) var(--jl-card-pad) 1.25rem;
 }
 
-.title {
-  margin: 0;
-  font-size: var(--jl-fs-card);
-  font-weight: 650;
-  letter-spacing: -0.01em;
+/* L'action garde sa largeur : c'est le texte du titre qui se replie. */
+.head > :not(:first-child) {
+  flex: none;
 }
 
 .description {

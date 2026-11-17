@@ -48,7 +48,7 @@
   flex: 1;
 }
 
-/* Entrée : 42 px, rayon de 10 px, au-dessus du fond et du jalon qui suivent l'entrée active. */
+/* Entrée : 42 px, rayon de 10 px ; elle porte le fond et le jalon de l'entrée active. */
 .navItem {
   position: relative;
   z-index: 1;
@@ -80,14 +80,11 @@
   background: transparent;
 }
 
-/* Fond de l'entrée active : un seul élément, qui glisse sous les entrées. */
+/* Fond de l'entrée active : il s'efface sur l'entrée quittée et apparaît sur la nouvelle, sans se déplacer. */
 .navPill {
   position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-  width: var(--jl-marker-w, 0);
-  height: var(--jl-marker-h, 0);
+  inset: -1px;
+  z-index: -1;
   pointer-events: none;
   background: var(--jl-raised);
   border: 1px solid var(--jl-border);
@@ -95,18 +92,23 @@
   box-shadow: var(--jl-shadow-sm);
   opacity: 0;
   transition: opacity var(--jl-dur-fast) var(--jl-ease);
-  transform: translate(var(--jl-marker-x, 0), var(--jl-marker-y, 0));
 }
 
-/* Jalon rayé : planté à gauche de l'entrée active, il en part et rejoint la nouvelle. */
+.navItem[aria-current='page'] .navPill {
+  opacity: 1;
+  transition-duration: var(--jl-dur);
+}
+
+/* Jalon rayé : il sort par la gauche, rogné par le bord de la navigation, et la nouvelle entrée le voit entrer. */
 .navMarker {
   position: absolute;
-  top: 10px;
-  left: -9px;
-  z-index: 2;
+  top: 9px;
+  left: -10px;
+  z-index: 1;
   width: 5px;
   height: 22px;
   pointer-events: none;
+  visibility: hidden;
   background: linear-gradient(
     180deg,
     var(--jl-accent) 0 34%,
@@ -115,22 +117,18 @@
     var(--jl-ink) 84%
   );
   border-radius: 3px;
-  opacity: 0;
-  transition: opacity var(--jl-dur-fast) var(--jl-ease);
-  transform: translate(var(--jl-marker-x, 0), var(--jl-marker-y, 0)) rotate(8deg);
-}
-
-.nav[data-marker='on'] > .navPill,
-.nav[data-marker='on'] > .navMarker {
-  opacity: 1;
-}
-
-.nav[data-marker-motion] > .navPill,
-.nav[data-marker-motion] > .navMarker {
   transition:
-    transform var(--jl-dur) var(--jl-ease),
-    width var(--jl-dur) var(--jl-ease),
-    opacity var(--jl-dur-fast) var(--jl-ease);
+    transform var(--jl-dur-fast) var(--jl-ease),
+    visibility 0s linear var(--jl-dur-fast);
+  transform: translateX(-1.5rem) rotate(8deg);
+}
+
+.navItem[aria-current='page'] .navMarker {
+  visibility: visible;
+  transition:
+    transform var(--jl-dur) var(--jl-ease) 60ms,
+    visibility 0s;
+  transform: rotate(8deg);
 }
 
 .navItem:disabled {
@@ -168,6 +166,7 @@
 .crumbs {
   flex: 1 1 0;
   min-width: 0;
+  overflow: hidden;
   font-size: var(--jl-fs-small);
   color: var(--jl-muted);
 }
@@ -182,11 +181,17 @@
 
 /* Un nom long se coupe au lieu de pousser la barre ; son titre porte le texte entier. */
 .crumb {
-  min-width: 0;
+  min-width: 3rem;
   max-width: 16rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Faute de place, les entrées du milieu se coupent d'abord : la première et la dernière gardent leur texte. */
+.crumb:first-child,
+.crumb:last-child {
+  flex: none;
 }
 
 .crumb a {

@@ -5,6 +5,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { Icon } from '@/components/ui/atoms/icons/Icon'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import classes from '@/pages/projects/versions/Versions.module.css'
 import { VersionsTable } from '@/pages/projects/versions/VersionsTable'
 import type { VersionGroupProps } from '@/pages/projects/versions/versions.types'
@@ -26,7 +27,7 @@ export const VersionGroup = ({
       component="section"
       className={classes['group']}
     >
-      <h3 className={classes['groupTitle']}>
+      <SectionTitle level={3}>
         <button
           type="button"
           className={classes['groupToggle']}
@@ -45,7 +46,7 @@ export const VersionGroup = ({
           </span>
           {t('versions.groupCount', { label, count: versions.length })}
         </button>
-      </h3>
+      </SectionTitle>
       <Box
         id={panel}
         hidden={!open}

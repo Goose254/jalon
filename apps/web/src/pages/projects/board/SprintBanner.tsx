@@ -6,33 +6,41 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import classes from '@/pages/projects/board/Board.module.css'
 import type { SprintBannerProps } from '@/pages/projects/board/board.types'
 import { PROJECT_TABS, projectPath } from '@/router/constants'
 import { formatLongDate } from '@/utils/date.utils'
 
 /** Avec les sprints, l'en-tête du tableau : le sprint actif, ses dates et son avancement, ou l'absence de sprint actif. */
-export const SprintBanner = ({
-  board,
-  projectId,
-  canManage,
-}: SprintBannerProps): ReactElement | null => {
+export const SprintBanner = ({ board, projectId, canManage }: SprintBannerProps): ReactElement => {
   const { t } = useTranslation('planning')
 
+  const tab: ReactElement = (
+    <SectionTitle
+      level={2}
+      hidden
+    >
+      {t('tabs.board')}
+    </SectionTitle>
+  )
   if (!board.sprintsEnabled) {
-    return null
+    return tab
   }
   const sprint = board.sprint
   if (sprint === null) {
     return (
-      <InlineAlert tone="info">
-        {t('board.sprint.none')}{' '}
-        {canManage && (
-          <Link to={projectPath(projectId, PROJECT_TABS.backlog)}>
-            {t('board.sprint.toBacklog')}
-          </Link>
-        )}
-      </InlineAlert>
+      <>
+        {tab}
+        <InlineAlert tone="info">
+          {t('board.sprint.none')}{' '}
+          {canManage && (
+            <Link to={projectPath(projectId, PROJECT_TABS.backlog)}>
+              {t('board.sprint.toBacklog')}
+            </Link>
+          )}
+        </InlineAlert>
+      </>
     )
   }
   const { issues, doneIssues } = sprint.totals
@@ -44,7 +52,7 @@ export const SprintBanner = ({
       role="group"
       aria-label={t('board.sprint.label')}
     >
-      <h2 className={classes['sprintName']}>{sprint.name}</h2>
+      <SectionTitle level={2}>{sprint.name}</SectionTitle>
       {sprint.startDate !== null && sprint.endDate !== null && (
         <span className={classes['sprintMeta']}>
           {t('board.sprint.dates', {

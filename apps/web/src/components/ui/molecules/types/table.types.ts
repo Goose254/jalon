@@ -15,6 +15,10 @@ export type DataTableColumn<Row> = {
   nowrap?: boolean
   /** Détermine si le texte est en couleur secondaire */
   muted?: boolean
+  /** Largeur du tableau, en pixels, sous laquelle la colonne est retirée ; les colonnes de moindre intérêt montent plus haut */
+  hideBelow?: number
+  /** Détermine si la colonne prend la largeur restante et coupe son contenu d'une ellipse plutôt que de le replier */
+  grow?: boolean
 }
 
 /** Propriétés du tableau de données */

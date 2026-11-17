@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
 import { DangerButton } from '@/components/ui/atoms/buttons/DangerButton'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
 import classes from '@/pages/admin/users/Users.module.css'
@@ -73,9 +74,9 @@ export const UserSessionsSection = ({
 
   return (
     <section className={classes['section']}>
-      <h3 className={classes['sectionTitle']}>
+      <SectionTitle level={3}>
         {t('detail.sessions.title', { count: sessions.length })}
-      </h3>
+      </SectionTitle>
       <DataTable
         columns={columns}
         rows={sessions}

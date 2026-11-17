@@ -39,9 +39,13 @@ const isTyping = (target: EventTarget | null): boolean =>
 /**
  * Recherche globale : texte différé, requête annulable, résultats gardés pendant qu'ils se rechargent, rang actif
  * pour les flèches. Entrée ouvre le résultat actif ; sur une clé de ticket sans flèche utilisée, elle ouvre ce
- * ticket, par le lien court s'il n'est pas dans les résultats. `/` hors d'un champ donne le focus à la recherche.
+ * ticket, par le lien court s'il n'est pas dans les résultats. `/` hors d'un champ appelle `summon`, qui amène le focus
+ * dans la recherche.
  */
-export const useGlobalSearch = (inputRef: RefObject<HTMLInputElement | null>): GlobalSearch => {
+export const useGlobalSearch = (
+  inputRef: RefObject<HTMLInputElement | null>,
+  summon: () => void,
+): GlobalSearch => {
   const navigate: NavigateFunction = useNavigate()
   const projectId: string | null = useMatch(`${ROUTES.project}/*`)?.params.projectId ?? null
   const baseId: string = useId()
@@ -74,13 +78,13 @@ export const useGlobalSearch = (inputRef: RefObject<HTMLInputElement | null>): G
         !isTyping(event.target)
       ) {
         event.preventDefault()
-        inputRef.current?.focus()
+        summon()
       }
     }
     window.addEventListener('keydown', onKeyDown)
 
     return (): void => window.removeEventListener('keydown', onKeyDown)
-  }, [inputRef])
+  }, [summon])
 
   const reset = (): void => {
     setText('')

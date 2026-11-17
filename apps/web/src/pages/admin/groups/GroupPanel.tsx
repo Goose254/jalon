@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { SidePanel } from '@/components/ui/organisms/overlays/SidePanel'
 import { useGroupQuery } from '@/hooks/admin/useGroups'
 import { GroupBody } from '@/pages/admin/groups/GroupBody'
@@ -27,7 +28,7 @@ export const GroupPanel = ({ group, onClose }: GroupPanelProps): ReactElement =>
       header={
         shown && (
           <Box>
-            <h2 className={classes['headName']}>{shown.name}</h2>
+            <SectionTitle level={2}>{shown.name}</SectionTitle>
             <p className={classes['headCount']}>
               {t('groups.table.memberCount', { count: shown.memberCount })}
             </p>

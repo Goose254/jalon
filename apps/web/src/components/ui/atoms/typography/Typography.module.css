@@ -1,0 +1,31 @@
+/* ==== Titres de section ====
+   Une taille par niveau, partout : le niveau 1 est le titre de la page, le niveau 2 ouvre un onglet ou une
+   section, le niveau 3 en ouvre les sous-sections. */
+
+/* Sans poids de sélecteur : la mise en page de l'appelant l'emporte sur les marges. */
+:where(.title) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.level2 {
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h2);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.level3 {
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h3);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.level4 {
+  font-family: var(--jl-font-text);
+  font-size: var(--jl-fs-small);
+  font-weight: 650;
+}

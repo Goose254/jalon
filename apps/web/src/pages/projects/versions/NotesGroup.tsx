@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { PointsBadge } from '@/pages/projects/tickets/shared/PointsBadge'
 import { StatusPill } from '@/pages/projects/tickets/shared/StatusPill'
 import { TypeIcon } from '@/pages/projects/tickets/shared/TypeIcon'
@@ -23,7 +24,10 @@ export const NotesGroup = ({ projectId, group }: NotesGroupProps): ReactElement 
       className={classes['notesGroup']}
       aria-label={t('versions.notes.list', { type: group.type.name })}
     >
-      <h4 className={classes['notesType']}>
+      <SectionTitle
+        level={4}
+        className={classes['notesType']}
+      >
         <TypeIcon
           type={group.type}
           showName
@@ -31,7 +35,7 @@ export const NotesGroup = ({ projectId, group }: NotesGroupProps): ReactElement 
         <span className={classes['notesCount']}>
           {t('versions.notes.groupCount', { count: group.total })}
         </span>
-      </h4>
+      </SectionTitle>
       <ul className={classes['notesList']}>
         {group.issues.map((issue: SummaryIssue): ReactElement => (
           <li key={issue.id}>

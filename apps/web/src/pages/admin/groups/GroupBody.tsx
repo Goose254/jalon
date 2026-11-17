@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { DangerButton } from '@/components/ui/atoms/buttons/DangerButton'
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { DeleteGroupDialog } from '@/pages/admin/groups/DeleteGroupDialog'
 import { GroupGrantsSection } from '@/pages/admin/groups/GroupGrantsSection'
 import { GroupMembersSection } from '@/pages/admin/groups/GroupMembersSection'
@@ -27,7 +28,7 @@ export const GroupBody = ({ detail, onDeleted }: GroupBodyProps): ReactElement =
       />
       <GroupGrantsSection grants={detail.grants} />
       <section className={classes['danger']}>
-        <h3 className={classes['sectionTitle']}>{t('groupPanel.manage')}</h3>
+        <SectionTitle level={3}>{t('groupPanel.manage')}</SectionTitle>
         <Box className={classes['actions']}>
           <DefaultButton onClick={(): void => setRenaming(true)}>
             {t('groupPanel.rename')}

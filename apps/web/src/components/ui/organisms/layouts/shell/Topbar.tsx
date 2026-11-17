@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { ReactElement } from 'react'
+import { useRef, type ReactElement } from 'react'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
@@ -8,16 +8,28 @@ import classes from '@/components/ui/organisms/layouts/shell/Shell.module.css'
 import { UserMenu } from '@/components/ui/organisms/layouts/shell/UserMenu'
 import { NotificationBell } from '@/components/ui/organisms/layouts/shell/notifications/NotificationBell'
 import { GlobalSearch } from '@/components/ui/organisms/layouts/shell/search/GlobalSearch'
+import type { BreadcrumbItem } from '@/components/ui/organisms/types/layout.types'
 import type { TopbarProps } from '@/components/ui/organisms/types/shell.types'
+import { useSearchCollapse } from '@/hooks/useSearchCollapse'
 
-/** Barre du haut : recherche globale, fil d'Ariane, cloche des notifications, menu de la personne connectée. */
+/**
+ * Barre du haut : recherche globale, fil d'Ariane, cloche des notifications, menu de la personne connectée.
+ * Quand le fil d'Ariane entier ne tient pas à côté du champ de recherche, celui-ci se replie en bouton.
+ */
 export const Topbar = ({ crumbs, userName, userEmail, onSignOut }: TopbarProps): ReactElement => {
+  const bar = useRef<HTMLElement>(null)
+  const collapsed: boolean = useSearchCollapse({
+    bar,
+    watch: crumbs.map((crumb: BreadcrumbItem): string => crumb.label).join('|'),
+  })
+
   return (
     <Box
+      ref={bar}
       component="header"
       className={classes['topbar']}
     >
-      <GlobalSearch />
+      <GlobalSearch collapsed={collapsed} />
       <Breadcrumb items={crumbs} />
       <NotificationBell />
       <UserMenu

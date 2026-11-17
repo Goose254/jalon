@@ -5,6 +5,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { SidePanel } from '@/components/ui/organisms/overlays/SidePanel'
 import { usePermissionAreasQuery } from '@/hooks/admin/useRoles'
 import { DiscardDialog } from '@/pages/admin/roles/DiscardDialog'
@@ -64,7 +65,7 @@ export const RoleEditorPanel = ({
         header={
           role && (
             <Box>
-              <h2 className={classes['headName']}>{roleLabel(role)}</h2>
+              <SectionTitle level={2}>{roleLabel(role)}</SectionTitle>
               <Box className={classes['headBadges']}>
                 {role.isSystem && <StatusBadge tone="outline">{t('roles.system')}</StatusBadge>}
                 <StatusBadge tone="neutral">{t(`roles.scope.${role.scope}`)}</StatusBadge>

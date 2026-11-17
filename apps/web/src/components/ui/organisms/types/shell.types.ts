@@ -15,6 +15,12 @@ export type TopbarProps = {
   onSignOut: () => void
 }
 
+/** Propriétés de la recherche globale */
+export type GlobalSearchProps = {
+  /** Détermine si le champ est replié en bouton : la barre du haut manque de place pour le fil d'Ariane entier */
+  collapsed?: boolean
+}
+
 /** Propriétés d'un texte dont des passages sont surlignés */
 export type HighlightedTextProps = {
   /** Texte brut à afficher */

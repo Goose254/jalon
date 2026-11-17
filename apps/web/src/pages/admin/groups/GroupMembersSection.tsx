@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { useGroupMutations } from '@/hooks/admin/useGroups'
 import { GroupMembersTable } from '@/pages/admin/groups/GroupMembersTable'
 import classes from '@/pages/admin/groups/Groups.module.css'
@@ -21,9 +22,9 @@ export const GroupMembersSection = ({
 
   return (
     <section className={classes['section']}>
-      <h3 className={classes['sectionTitle']}>
+      <SectionTitle level={3}>
         {t('groupPanel.members.title', { count: members.length })}
-      </h3>
+      </SectionTitle>
       <MemberAdder
         groupId={groupId}
         addMember={addMember}

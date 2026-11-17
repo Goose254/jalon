@@ -7,6 +7,7 @@ import { Box } from '@mantine/core'
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { ActionMenu } from '@/components/ui/molecules/menus/ActionMenu'
 import type { ActionMenuItem } from '@/components/ui/molecules/types/menu.types'
 import classes from '@/pages/projects/backlog/Backlog.module.css'
@@ -76,7 +77,7 @@ export const GroupHeader = ({
     return (
       <Box className={classes['groupHead']}>
         <Box className={classes['groupTitle']}>
-          <h3 className={classes['groupName']}>{t('backlog.group.backlog')}</h3>
+          <SectionTitle level={3}>{t('backlog.group.backlog')}</SectionTitle>
           {totals}
         </Box>
       </Box>
@@ -92,7 +93,7 @@ export const GroupHeader = ({
   return (
     <Box className={classes['groupHead']}>
       <Box className={classes['groupTitle']}>
-        <h3 className={classes['groupName']}>{sprint.name}</h3>
+        <SectionTitle level={3}>{sprint.name}</SectionTitle>
         <StatusBadge tone={sprint.state === 'active' ? 'ok' : 'neutral'}>
           {t(`backlog.sprint.state.${sprint.state}`)}
         </StatusBadge>

@@ -9,6 +9,7 @@ import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
+import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { useRoleMutations } from '@/hooks/admin/useRoles'
 import { ChangeSummary } from '@/pages/admin/roles/ChangeSummary'
 import { DeleteRoleDialog } from '@/pages/admin/roles/DeleteRoleDialog'
@@ -120,7 +121,7 @@ export const RoleEditorBody = ({
         </DefaultButton>
       </Box>
       <section className={classes['danger']}>
-        <h3 className={classes['sectionTitle']}>{t('roleEditor.delete.section')}</h3>
+        <SectionTitle level={3}>{t('roleEditor.delete.section')}</SectionTitle>
         {role.grantCount > 0 && (
           <p className={classes['note']}>
             {t('roleEditor.delete.inUse', { count: role.grantCount })}

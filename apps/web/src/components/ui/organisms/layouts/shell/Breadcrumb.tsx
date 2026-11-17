@@ -8,7 +8,10 @@ import { Box } from '@mantine/core'
 import classes from '@/components/ui/organisms/layouts/shell/Shell.module.css'
 import type { BreadcrumbItem, BreadcrumbProps } from '@/components/ui/organisms/types/layout.types'
 
-/** Fil d'Ariane : les entrées qui ont une adresse sont des liens, la dernière est la page courante. */
+/**
+ * Fil d'Ariane : les entrées qui ont une adresse sont des liens, la dernière est la page courante. Faute de place,
+ * les entrées du milieu se coupent d'abord ; la première et la dernière restent lisibles.
+ */
 export const Breadcrumb = ({ items }: BreadcrumbProps): ReactElement => {
   const { t } = useTranslation()
 
@@ -17,6 +20,7 @@ export const Breadcrumb = ({ items }: BreadcrumbProps): ReactElement => {
       component="nav"
       aria-label={t('shell.crumbs.label')}
       className={classes['crumbs']}
+      data-topbar="crumbs"
     >
       <ol className={classes['crumbsList']}>
         {items.map((item: BreadcrumbItem, index: number): ReactElement => {
