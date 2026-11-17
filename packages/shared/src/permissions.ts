@@ -13,8 +13,16 @@ export const PERMISSIONS = {
   'issue.edit.own': ['project'],
   'page.edit': ['project', 'space'],
   'sprint.manage': ['project'],
+  'project.read': ['project'],
+  'project.settings.manage': ['project'],
+  'project.members.manage': ['project'],
+  'project.archive': ['project'],
   'instance.users.manage': ['instance'],
+  'instance.roles.manage': ['instance'],
+  'instance.groups.manage': ['instance'],
   'instance.audit.read': ['instance'],
+  'instance.projects.create': ['instance'],
+  'instance.projects.administer': ['instance'],
 } as const satisfies Record<string, readonly PermissionScope[]>
 
 export type PermissionKey = keyof typeof PERMISSIONS

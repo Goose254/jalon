@@ -13,6 +13,7 @@ import type {
   OpenInvitation,
 } from './invitation.types.js'
 import { AuditService } from '../audit/audit.service.js'
+import { AuthzService } from '../authz/authz.service.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
 import { generateToken, hashToken, isToken, safeEqual } from '../crypto/token.js'
@@ -52,6 +53,7 @@ export class InvitationService {
     private readonly mail: MailService,
     private readonly audit: AuditService,
     private readonly sessions: SessionService,
+    private readonly authz: AuthzService,
   ) {}
 
   /** Crée le compte invité (ou réutilise celui qui l'est déjà), envoie le courriel et renvoie le lien. */
@@ -203,12 +205,12 @@ export class InvitationService {
    * Consomme l'invitation et active le compte ; faux si l'invitation n'est plus ouverte. Avec une
    * identité du fournisseur, elle est rattachée au compte dans le même geste.
    */
-  accept(
+  async accept(
     invitation: OpenInvitation,
     now: Date = new Date(),
     identity?: LinkedIdentity,
   ): Promise<boolean> {
-    return this.invitations.accept(
+    const accepted = await this.invitations.accept(
       invitation.id,
       invitation.userId,
       invitation.purpose,
@@ -216,6 +218,11 @@ export class InvitationService {
       now,
       identity,
     )
+    if (accepted && invitation.purpose === 'invite') {
+      await this.authz.accountChanged(invitation.userId)
+    }
+
+    return accepted
   }
 }
 

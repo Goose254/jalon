@@ -4,6 +4,7 @@ import { UserRepo } from '../../src/identity/user.repo.js'
 import { createAccountsApp, seedActiveAccount, tokenOfLink } from '../support/accounts.js'
 import type { AccountsContext } from '../support/accounts.js'
 import { call, rawSessionId, signedIn } from '../support/admin.js'
+import { countActiveDirectAdmins } from '../support/authz.js'
 import { signInWithTotp } from '../support/passkeys.js'
 import { flushTestValkey } from '../support/valkey-test.js'
 
@@ -210,9 +211,7 @@ describe('administration : comptes', () => {
       call(context, 'post', `/api/admin/users/${second.userId}/deactivate`, first.session),
       call(context, 'post', `/api/admin/users/${first.userId}/deactivate`, second.session),
     ])
-    const activeAdmins = await context.prisma.user.count({
-      where: { isInstanceAdmin: true, status: 'active', email: { endsWith: '@example.test' } },
-    })
+    const activeAdmins = await countActiveDirectAdmins(context.prisma)
 
     expect(results.filter((response) => response.status === 200)).toHaveLength(1)
     expect(activeAdmins).toBe(1)

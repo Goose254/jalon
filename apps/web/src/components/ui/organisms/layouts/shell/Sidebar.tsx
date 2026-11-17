@@ -12,11 +12,19 @@ import {
 import { NavItem } from '@/components/ui/organisms/layouts/shell/NavItem'
 import classes from '@/components/ui/organisms/layouts/shell/Shell.module.css'
 import type { NavEntry } from '@/components/ui/organisms/types/layout.types'
-import type { SidebarProps } from '@/components/ui/organisms/types/shell.types'
+import { usePermissions } from '@/hooks/usePermissions'
 
-/** Navigation latérale : « Espace de travail » en haut, « Administration » épinglée en bas pour les administrateurs. */
-export const Sidebar = ({ showAdministration }: SidebarProps): ReactElement => {
+/**
+ * Navigation latérale : « Espace de travail » en haut, « Administration » épinglée en bas. Chaque entrée
+ * d'administration suit sa permission d'instance ; le groupe n'existe que si une entrée au moins est visible.
+ */
+export const Sidebar = (): ReactElement => {
   const { t } = useTranslation()
+  const { hasInstancePermission } = usePermissions()
+  const adminEntries: readonly NavEntry[] = ADMIN_NAV.filter(
+    (entry: NavEntry): boolean =>
+      entry.permission === undefined || hasInstancePermission(entry.permission),
+  )
 
   const renderEntries = (entries: readonly NavEntry[]): ReactElement[] =>
     entries.map((entry: NavEntry): ReactElement => (
@@ -45,10 +53,10 @@ export const Sidebar = ({ showAdministration }: SidebarProps): ReactElement => {
         {renderEntries(WORKSPACE_NAV)}
       </Box>
       <Box className={classes['pushDown']} />
-      {showAdministration && (
+      {adminEntries.length > 0 && (
         <Box className={classes['group']}>
           <Box className={classes['groupLabel']}>{t('shell.nav.administration')}</Box>
-          {renderEntries(ADMIN_NAV)}
+          {renderEntries(adminEntries)}
         </Box>
       )}
     </Box>

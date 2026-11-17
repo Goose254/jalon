@@ -1,0 +1,142 @@
+import { RoleRepo } from '../../src/authz/role.repo.js'
+import { ProjectRepo } from '../../src/projects/project.repo.js'
+import type { ProjectRecord } from '../../src/projects/project.repo.js'
+import { SessionService } from '../../src/session/session.service.js'
+import type { AccountsContext } from '../support/accounts.js'
+import { grantRole } from '../support/authz.js'
+
+/** Les profils que la matrice enchaîne, de l'anonyme à l'administrateur de l'instance. */
+export const PERSONAS = [
+  'anonymous',
+  'deactivated',
+  'noGrant',
+  'viewerA',
+  'memberA',
+  'leadA',
+  'adminA',
+  'adminB',
+  'instanceAdmin',
+  'groupMemberA',
+  'projectCreator',
+  'customAuditor',
+  'customManagerA',
+  'customRolesManager',
+] as const
+
+export type Persona = (typeof PERSONAS)[number]
+
+export type World = {
+  projectA: ProjectRecord
+  projectB: ProjectRecord
+  userIds: Record<Exclude<Persona, 'anonymous'>, string>
+  /** Cookie d'une session neuve du profil ; `undefined` pour l'anonyme. Chaque appel ouvre une session. */
+  cookieOf: (persona: Persona) => Promise<string | undefined>
+  cleanup: () => Promise<void>
+}
+
+const EMAIL_SUFFIX = '@matrix.example.test'
+const PROJECT_KEYS = ['MXA', 'MXB']
+const GROUP_NAME = 'matrix-group'
+const CUSTOM_ROLE = 'matrix-auditor'
+const MANAGER_ROLE = 'matrix-manager'
+const ROLES_ROLE = 'matrix-roles'
+
+const purge = async (context: AccountsContext): Promise<void> => {
+  const { prisma } = context
+  await prisma.user.deleteMany({ where: { email: { endsWith: EMAIL_SUFFIX } } })
+  await prisma.group.deleteMany({ where: { name: GROUP_NAME } })
+  await prisma.project.deleteMany({ where: { key: { in: PROJECT_KEYS } } })
+  await prisma.role.deleteMany({ where: { slug: { in: [CUSTOM_ROLE, MANAGER_ROLE, ROLES_ROLE] } } })
+}
+
+/**
+ * Le monde de la matrice : deux projets, un compte par profil avec l'accord qui le définit, un groupe, un rôle
+ * personnalisé d'une clé. Construit une fois pour tout le fichier ; les comptes n'ont ni mot de passe ni second
+ * facteur, leurs sessions sont ouvertes directement.
+ */
+export const seedWorld = async (context: AccountsContext): Promise<World> => {
+  const { prisma } = context
+  await purge(context)
+  const projects = new ProjectRepo(prisma)
+  const projectA = await projects.create({ key: 'MXA', name: 'Projet A' })
+  const projectB = await projects.create({ key: 'MXB', name: 'Projet B' })
+
+  const userIds = {} as World['userIds']
+  for (const persona of PERSONAS) {
+    if (persona === 'anonymous') {
+      continue
+    }
+    const user = await prisma.user.create({
+      data: {
+        email: `${persona}${EMAIL_SUFFIX}`,
+        displayName: persona,
+        status: persona === 'deactivated' ? 'deactivated' : 'active',
+      },
+    })
+    userIds[persona] = user.id
+  }
+  const as = (persona: Exclude<Persona, 'anonymous'>): { type: 'user'; id: string } => ({
+    type: 'user',
+    id: userIds[persona],
+  })
+
+  await grantRole(prisma, as('viewerA'), 'project-viewer', projectA.id)
+  await grantRole(prisma, as('memberA'), 'project-member', projectA.id)
+  await grantRole(prisma, as('leadA'), 'project-lead', projectA.id)
+  await grantRole(prisma, as('adminA'), 'project-admin', projectA.id)
+  await grantRole(prisma, as('adminB'), 'project-admin', projectB.id)
+  await grantRole(prisma, as('instanceAdmin'), 'instance-admin')
+  await grantRole(prisma, as('projectCreator'), 'project-creator')
+  // Le profil désactivé garde ses accords : seule son état doit le refuser.
+  await grantRole(prisma, as('deactivated'), 'instance-admin')
+
+  const group = await prisma.group.create({ data: { name: GROUP_NAME } })
+  await prisma.groupMember.create({ data: { groupId: group.id, userId: userIds.groupMemberA } })
+  await grantRole(prisma, { type: 'group', id: group.id }, 'project-member', projectA.id)
+
+  await new RoleRepo(prisma).createCustom({
+    slug: CUSTOM_ROLE,
+    name: 'Auditeur',
+    scope: 'instance',
+    keys: ['instance.audit.read'],
+  })
+  await grantRole(prisma, as('customAuditor'), CUSTOM_ROLE)
+
+  // Un rôle de projet qui gère les membres sans rien d'autre, et un rôle d'instance qui gère les rôles sans le reste.
+  await new RoleRepo(prisma).createCustom({
+    slug: MANAGER_ROLE,
+    name: 'Gestionnaire de membres',
+    scope: 'project',
+    keys: ['project.read', 'project.members.manage'],
+  })
+  await grantRole(prisma, as('customManagerA'), MANAGER_ROLE, projectA.id)
+  await new RoleRepo(prisma).createCustom({
+    slug: ROLES_ROLE,
+    name: 'Gestionnaire de rôles',
+    scope: 'instance',
+    keys: ['instance.roles.manage'],
+  })
+  await grantRole(prisma, as('customRolesManager'), ROLES_ROLE)
+
+  const sessions = context.app.get(SessionService)
+
+  return {
+    projectA,
+    projectB,
+    userIds,
+    cookieOf: async (persona) => {
+      if (persona === 'anonymous') {
+        return undefined
+      }
+      const id = await sessions.create({
+        userId: userIds[persona],
+        ip: null,
+        userAgent: null,
+        method: 'local',
+      })
+
+      return `jalon_sid=${id}`
+    },
+    cleanup: () => purge(context),
+  }
+}

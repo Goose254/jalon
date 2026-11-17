@@ -1,0 +1,85 @@
+// -- Imports internes --
+import type { DirectoryGroup, DirectoryUser } from '@/types/directory/directory.types'
+
+/** Ligne proposée par un sélecteur */
+export type PickerItem = {
+  /** Identifiant de l'élément */
+  id: string
+  /** Texte principal (nom) */
+  primary: string
+  /** Texte secondaire (adresse, effectif) */
+  secondary?: string
+}
+
+/** Textes d'un sélecteur */
+export type PickerTexts = {
+  placeholder: string
+  hint: string
+  empty: string
+  loading: string
+  error: string
+  clear: string
+}
+
+/** État de la recherche d'un sélecteur */
+export type PickerStatus = 'idle' | 'loading' | 'error' | 'ready'
+
+/** Propriétés du sélecteur générique : champ de recherche, liste d'options et élément choisi */
+export type EntityPickerProps = {
+  /** Étiquette du champ */
+  label: string
+  /** Textes d'aide et d'état */
+  texts: PickerTexts
+  /** Résultats de la recherche */
+  items: readonly PickerItem[]
+  /** État de la recherche */
+  status: PickerStatus
+  /** Élément choisi ; nul tant que rien n'est choisi */
+  value: PickerItem | null
+  /** Texte saisi */
+  search: string
+  /** Appelé à chaque saisie */
+  onSearch: (text: string) => void
+  /** Appelé au choix d'une option */
+  onSelect: (id: string) => void
+  /** Appelé au retrait de l'élément choisi */
+  onClear: () => void
+  /** Message d'erreur du champ */
+  error?: string
+  /** Détermine si le champ est désactivé */
+  disabled?: boolean
+  /** Détermine si le champ reçoit le focus à l'affichage */
+  autoFocus?: boolean
+}
+
+/** Propriétés du sélecteur de personne */
+export type UserPickerProps = {
+  /** Étiquette du champ ; « Personne » par défaut */
+  label?: string
+  /** Personne choisie */
+  value: DirectoryUser | null
+  /** Appelé au choix ou au retrait d'une personne */
+  onChange: (user: DirectoryUser | null) => void
+  /** Message d'erreur du champ */
+  error?: string
+  /** Détermine si le champ est désactivé */
+  disabled?: boolean
+  /** Détermine si le champ reçoit le focus à l'affichage */
+  autoFocus?: boolean
+}
+
+/** Propriétés du sélecteur de groupe */
+export type GroupPickerProps = {
+  /** Étiquette du champ ; « Groupe » par défaut */
+  label?: string
+  /** Groupe choisi */
+  value: DirectoryGroup | null
+  /** Appelé au choix ou au retrait d'un groupe */
+  onChange: (group: DirectoryGroup | null) => void
+  /** Message d'erreur du champ */
+  error?: string
+  /** Détermine si le champ est désactivé */
+  disabled?: boolean
+  /** Détermine si le champ reçoit le focus à l'affichage */
+  autoFocus?: boolean
+}

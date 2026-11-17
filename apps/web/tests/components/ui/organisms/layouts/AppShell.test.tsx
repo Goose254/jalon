@@ -46,12 +46,13 @@ afterEach(() => {
 })
 
 describe('AppShell', () => {
-  it("affiche la navigation de l'espace de travail avec trois entrées désactivées", async () => {
+  it("affiche la navigation de l'espace de travail : Projets actif, deux entrées désactivées", async () => {
     mockSessionFetch(ADMIN_ME)
     await renderShell()
 
     const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
-    for (const name of ['Projets', 'Tableaux', 'Documents']) {
+    expect(within(nav).getByRole('link', { name: 'Projets' })).toHaveAttribute('href', '/projets')
+    for (const name of ['Tableaux', 'Documents']) {
       const item = within(nav).getByRole('button', { name: new RegExp(name) })
       expect(item).toBeDisabled()
       expect(item).toHaveTextContent('Bientôt')
@@ -83,7 +84,37 @@ describe('AppShell', () => {
     const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
 
     expect(within(nav).queryByText('Administration')).not.toBeInTheDocument()
-    expect(within(nav).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(nav).getAllByRole('link')).toHaveLength(1)
+  })
+
+  it.each([
+    ['instance.users.manage', ['Utilisateurs']],
+    ['instance.audit.read', ["Journal d'audit"]],
+    ['instance.roles.manage', ['Rôles', 'Accords']],
+    ['instance.groups.manage', ['Groupes']],
+    ['instance.projects.administer', ["Projets de l'instance"]],
+  ])('montre pour %s seulement ses entrées', async (key: string, names: string[]) => {
+    mockSessionFetch({ ...USER_ME, instancePermissions: [key] })
+    await renderShell()
+
+    const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
+    await within(nav).findByText('Administration')
+
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link: HTMLElement) => link.textContent)
+        .filter((text: string | null) => text !== 'Projets'),
+    ).toEqual(names)
+  })
+
+  it("garde le groupe Administration caché sans aucune clé d'administration", async () => {
+    mockSessionFetch({ ...USER_ME, instancePermissions: ['instance.projects.create'] })
+    await renderShell()
+
+    const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
+
+    expect(within(nav).queryByText('Administration')).not.toBeInTheDocument()
   })
 
   it("marque l'entrée active avec aria-current", async () => {

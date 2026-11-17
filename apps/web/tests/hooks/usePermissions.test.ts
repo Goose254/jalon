@@ -12,7 +12,7 @@ describe('usePermissions', () => {
   it('refuse tout sans session', () => {
     const { result } = renderHook(usePermissions)
 
-    expect(result.current.can('instance.users.manage')).toBe(false)
+    expect(result.current.hasInstancePermission('instance.users.manage')).toBe(false)
   })
 
   it('accorde uniquement les permissions de la personne connectée', () => {
@@ -28,7 +28,7 @@ describe('usePermissions', () => {
       })
     })
 
-    expect(result.current.can('instance.users.manage')).toBe(true)
-    expect(result.current.can('issue.create')).toBe(false)
+    expect(result.current.hasInstancePermission('instance.users.manage')).toBe(true)
+    expect(result.current.hasInstancePermission('issue.create')).toBe(false)
   })
 })

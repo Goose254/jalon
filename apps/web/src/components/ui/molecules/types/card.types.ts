@@ -34,6 +34,8 @@ export type PageHeaderProps = {
   title: string
   /** Phrase d'explication sous la règle rayée */
   subtitle?: string
+  /** Ligne au-dessus du titre : clé, catégorie, pastilles d'état */
+  eyebrow?: ReactNode
   /** Actions alignées à droite du titre */
   actions?: ReactNode
 }

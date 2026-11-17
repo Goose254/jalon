@@ -23,6 +23,7 @@ const ME = {
   email: 'camille.laurent@example.com',
   displayName: 'Camille Laurent',
   isInstanceAdmin: false,
+  instancePermissions: [],
 }
 
 const FIREFOX: string =

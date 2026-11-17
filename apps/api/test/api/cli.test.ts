@@ -10,6 +10,7 @@ import { InvitationService } from '../../src/identity/invitation.service.js'
 import { MAIL_TRANSPORT } from '../../src/mail/mail.types.js'
 import { ValkeyService } from '../../src/valkey/valkey.service.js'
 import { FakeMailTransport, tokenOfLink } from '../support/accounts.js'
+import { clearInstanceAdmins, grantInstanceAdmin } from '../support/authz.js'
 import { flushTestValkey } from '../support/valkey-test.js'
 
 const EMAIL = 'cli-admin@example.test'
@@ -46,10 +47,7 @@ describe('commande admin:invite', () => {
 
   // Les autres suites ne laissent aucun administrateur actif ; la commande dépend de cet état global.
   const withoutActiveAdmin = async (): Promise<void> => {
-    await prisma.user.updateMany({
-      where: { isInstanceAdmin: true },
-      data: { isInstanceAdmin: false },
-    })
+    await clearInstanceAdmins(prisma)
   }
 
   it("crée une invitation d'administrateur et affiche le lien", async () => {
@@ -67,14 +65,10 @@ describe('commande admin:invite', () => {
 
   it("refuse dès qu'un administrateur actif existe, sans rien créer", async () => {
     await withoutActiveAdmin()
-    await prisma.user.create({
-      data: {
-        email: 'actif@example.test',
-        displayName: 'Actif',
-        status: 'active',
-        isInstanceAdmin: true,
-      },
+    const active = await prisma.user.create({
+      data: { email: 'actif@example.test', displayName: 'Actif', status: 'active' },
     })
+    await grantInstanceAdmin(prisma, active.id)
 
     const { code, lines } = await run(EMAIL)
 
@@ -86,14 +80,10 @@ describe('commande admin:invite', () => {
 
   it('compte comme administrateur actif seulement un compte actif : un invité ne bloque pas', async () => {
     await withoutActiveAdmin()
-    await prisma.user.create({
-      data: {
-        email: 'invite@example.test',
-        displayName: 'Invité',
-        status: 'invited',
-        isInstanceAdmin: true,
-      },
+    const invited = await prisma.user.create({
+      data: { email: 'invite@example.test', displayName: 'Invité', status: 'invited' },
     })
+    await grantInstanceAdmin(prisma, invited.id)
 
     expect((await run(EMAIL)).code).toBe(0)
   })
@@ -119,9 +109,10 @@ describe('commande admin:invite', () => {
     }
 
     it("crée le lien de réinitialisation d'un compte actif, même avec un administrateur actif", async () => {
-      await prisma.user.create({
-        data: { email: EMAIL, displayName: 'Actif', status: 'active', isInstanceAdmin: true },
+      const user = await prisma.user.create({
+        data: { email: EMAIL, displayName: 'Actif', status: 'active' },
       })
+      await grantInstanceAdmin(prisma, user.id)
 
       const { code, lines } = await reset(` ${EMAIL.toUpperCase()} `)
 

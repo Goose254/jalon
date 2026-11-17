@@ -1,10 +1,11 @@
-import type { INestApplication, LoggerService } from '@nestjs/common'
+import type { INestApplication, LoggerService, Type } from '@nestjs/common'
 import { Logger } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { Secret, TOTP } from 'otpauth'
 import request from 'supertest'
 import type { Response } from 'supertest'
 
+import { grantInstanceAdmin } from './authz.js'
 import { TEST_APP_ORIGIN } from './test-env.js'
 import { AppModule } from '../../src/app.module.js'
 import { configureApp } from '../../src/app.setup.js'
@@ -44,10 +45,13 @@ export type AccountsContext = {
   server: () => ReturnType<INestApplication['getHttpServer']>
 }
 
-/** Application complète (vraie base, vrai Valkey) dont seul le transport de courrier est remplacé. */
-export const createAccountsApp = async (): Promise<AccountsContext> => {
+/**
+ * Application complète (vraie base, vrai Valkey) dont seul le transport de courrier est remplacé ;
+ * `controllers` ajoute des routes d'essai à l'application réelle.
+ */
+export const createAccountsApp = async (controllers: Type[] = []): Promise<AccountsContext> => {
   const mail = new FakeMailTransport()
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule], controllers })
     .overrideProvider(MAIL_TRANSPORT)
     .useValue(mail)
     .compile()
@@ -124,9 +128,11 @@ export const seedActiveAccount = async (
       email,
       displayName: 'Camille Test',
       status: 'active',
-      isInstanceAdmin: options.admin ?? false,
     },
   })
+  if (options.admin === true) {
+    await grantInstanceAdmin(prisma, user.id)
+  }
   const passwords = app.get(PasswordService)
   await app.get(CredentialRepo).savePasswordHash(user.id, await passwords.hash(PASSWORD))
   const totp = app.get(TotpService)

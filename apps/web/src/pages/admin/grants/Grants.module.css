@@ -1,0 +1,53 @@
+/* ==== Détenteur d'un accord : une personne ou un groupe ==== */
+
+.group {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.groupIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--jl-avatar-h);
+  height: var(--jl-avatar-h);
+  color: var(--jl-muted);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.who {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-weight: 600;
+}
+
+.sub {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.chevron {
+  display: inline-flex;
+  color: var(--jl-faint);
+}
+
+.lead {
+  margin: 0;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}

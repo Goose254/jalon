@@ -1,0 +1,88 @@
+/* ==== Tableau des groupes ==== */
+
+.chevron {
+  display: inline-flex;
+  color: var(--jl-faint);
+}
+
+.groupName {
+  font-weight: 600;
+}
+
+/* ==== Panneau d'un groupe ==== */
+
+.headName {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h2);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.headCount {
+  margin: 0.625rem 0 0;
+  color: var(--jl-muted);
+}
+
+.section {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h3);
+  font-weight: 650;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.lead {
+  margin: 0;
+}
+
+.adder {
+  display: grid;
+  gap: var(--jl-s3);
+  justify-items: start;
+}
+
+.adder > * {
+  width: 100%;
+}
+
+.adder > button {
+  width: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+.projectKey {
+  margin-right: var(--jl-s2);
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+}
+
+.hidden {
+  color: var(--jl-muted);
+}
+
+.danger {
+  display: grid;
+  gap: var(--jl-s3);
+  justify-items: start;
+  padding-top: var(--jl-s5);
+  border-top: 1px solid var(--jl-border);
+}

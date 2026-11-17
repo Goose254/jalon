@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import type { ReactNode } from 'react'
+import type { PermissionKey } from '@jalon/shared'
 
 // -- Imports internes --
 import type { IconName } from '@/components/ui/atoms/types/icon.types'
@@ -41,10 +42,16 @@ export type NavEntry = {
     | 'shell.nav.documents'
     | 'shell.nav.users'
     | 'shell.nav.audit'
+    | 'shell.nav.roles'
+    | 'shell.nav.groups'
+    | 'shell.nav.grants'
+    | 'shell.nav.allProjects'
   /** Icône de l'entrée */
   icon: IconName
   /** Destination ; absente, l'entrée est désactivée */
   to?: string
+  /** Permission d'instance qui rend l'entrée visible ; absente, l'entrée est toujours visible */
+  permission?: PermissionKey
 }
 
 /** Propriétés du menu de la personne connectée */

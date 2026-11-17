@@ -2,6 +2,10 @@ import { Global, Module } from '@nestjs/common'
 import type { Type } from '@nestjs/common'
 
 import { TEST_APP_ORIGIN, TEST_ENCRYPTION_KEY } from './test-env.js'
+import { AuthzRepo } from '../../src/authz/authz.repo.js'
+import { AuthzService } from '../../src/authz/authz.service.js'
+import type { GrantRow, Snapshot } from '../../src/authz/authz.types.js'
+import { SnapshotCache } from '../../src/authz/snapshot.cache.js'
 import { APP_CONFIG } from '../../src/config/config.module.js'
 import type { Env } from '../../src/config/env.js'
 import { UserService } from '../../src/identity/user.service.js'
@@ -24,10 +28,23 @@ export const TEST_CONFIG: Env = {
   TRUSTED_PROXY_HOPS: 0,
 }
 
+/** Accord d'instance du rôle d'administrateur, tel que la base le fournirait. */
+export const INSTANCE_ADMIN_GRANT: GrantRow = {
+  roleSlug: 'instance-admin',
+  roleScope: 'instance',
+  isSystem: true,
+  roleKeys: [],
+  scopeType: 'instance',
+  scopeId: null,
+}
+
 /** Sessions et comptes en mémoire, pour exercer les gardes sans Valkey ni base. */
 export class SecurityDoubles {
   readonly users = new Map<string, UserRecord>()
   readonly sessions = new Map<string, Session>()
+  readonly grants = new Map<string, GrantRow[]>()
+  /** Fait échouer toute lecture des accords, comme une panne de la base. */
+  failGrants = false
   /** Fait échouer toute lecture de session, comme une panne de Valkey. */
   failSessions = false
 
@@ -42,6 +59,10 @@ export class SecurityDoubles {
     this.users.set(record.id, record)
 
     return record
+  }
+
+  addGrant(userId: string, grant: GrantRow): void {
+    this.grants.set(userId, [...(this.grants.get(userId) ?? []), grant])
   }
 
   /** Ouvre une session pour le compte et renvoie son identifiant. */
@@ -74,6 +95,31 @@ export class SecurityDoubles {
     } as unknown as SessionService
   }
 
+  /** Le vrai évaluateur, branché sur les comptes et accords en mémoire et sur un cache sans Valkey. */
+  asAuthzService(): AuthzService {
+    const repo = {
+      userStatus: (id: string): Promise<UserRecord['status'] | null> =>
+        Promise.resolve(this.users.get(id)?.status ?? null),
+      grantsOf: (id: string): Promise<GrantRow[]> =>
+        this.failGrants
+          ? Promise.reject(new Error('Base indisponible'))
+          : Promise.resolve(this.grants.get(id) ?? []),
+    } as unknown as AuthzRepo
+    const stored = new Map<string, Snapshot>()
+    const cache = {
+      read: (id: string): Promise<{ version: string; snapshot: Snapshot | null }> =>
+        Promise.resolve({ version: '1', snapshot: stored.get(id) ?? null }),
+      write: (id: string, _version: string, snapshot: Snapshot): Promise<void> => {
+        stored.set(id, snapshot)
+        return Promise.resolve()
+      },
+      bump: (): Promise<void> => Promise.resolve(),
+      forget: (): Promise<void> => Promise.resolve(),
+    } as unknown as SnapshotCache
+
+    return new AuthzService(repo, cache)
+  }
+
   asUserService(): UserService {
     return {
       findById: (id: string): Promise<UserRecord | null> =>
@@ -90,8 +136,9 @@ export const doublesModule = (doubles: SecurityDoubles): Type => {
       { provide: APP_CONFIG, useValue: TEST_CONFIG },
       { provide: SessionService, useValue: doubles.asSessionService() },
       { provide: UserService, useValue: doubles.asUserService() },
+      { provide: AuthzService, useValue: doubles.asAuthzService() },
     ],
-    exports: [APP_CONFIG, SessionService, UserService],
+    exports: [APP_CONFIG, SessionService, UserService, AuthzService],
   })
   class DoublesModule {}
 

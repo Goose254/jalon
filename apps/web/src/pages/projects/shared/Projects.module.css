@@ -1,0 +1,185 @@
+/* ==== Barre d'outils : filtre à gauche, recherche à droite ==== */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s4);
+  align-items: center;
+  margin: var(--jl-s5) 0 1.25rem;
+}
+
+.grow {
+  flex: 1;
+}
+
+.search {
+  width: 17.5rem;
+  max-width: 100%;
+}
+
+.foot {
+  max-width: 44rem;
+  margin: var(--jl-s4) 0 0;
+  font-size: var(--jl-fs-hint);
+  color: var(--jl-muted);
+}
+
+.busy {
+  opacity: 0.6;
+  transition: opacity var(--jl-dur-fast) var(--jl-ease);
+}
+
+.failure {
+  display: grid;
+  gap: var(--jl-s4);
+  justify-items: start;
+  margin-top: var(--jl-s5);
+}
+
+.chevron {
+  display: inline-flex;
+  color: var(--jl-faint);
+}
+
+/* ==== Cellules de tableau ==== */
+
+.keyCell {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.projectName {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-weight: 600;
+}
+
+.faint {
+  color: var(--jl-muted);
+}
+
+/* ==== Sections de page : cartes empilées ==== */
+
+.stack {
+  display: grid;
+  gap: var(--jl-s5);
+}
+
+.cardBody {
+  display: grid;
+  gap: var(--jl-s4);
+  padding: 0 var(--jl-card-pad) var(--jl-s5);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 10.5rem 1fr;
+  gap: var(--jl-s3) var(--jl-s4);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--jl-muted);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ==== Onglets du projet ==== */
+
+.tabs {
+  margin-bottom: var(--jl-s6);
+}
+
+/* ==== Membres ==== */
+
+.membersHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s4);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--jl-s5);
+}
+
+.membersTitle {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h2);
+  font-weight: 700;
+}
+
+.membersSub {
+  margin: var(--jl-s1) 0 0;
+  color: var(--jl-muted);
+}
+
+.member {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.who {
+  display: grid;
+  min-width: 0;
+}
+
+.whoName {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-weight: 600;
+}
+
+.whoSub {
+  overflow: hidden;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  text-overflow: ellipsis;
+}
+
+.roleSelect {
+  width: 15rem;
+  max-width: 100%;
+}
+
+.alertGap {
+  margin-bottom: var(--jl-s4);
+}
+
+.dialogBody {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.lead {
+  margin: 0;
+}

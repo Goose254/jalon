@@ -36,3 +36,6 @@ class ResizeObserverStub {
 beforeEach((): void => {
   vi.stubGlobal('ResizeObserver', ResizeObserverStub)
 })
+
+// La liste d'options de Mantine fait défiler l'option active dans la vue ; jsdom n'a pas scrollIntoView.
+Element.prototype.scrollIntoView = (): void => {}

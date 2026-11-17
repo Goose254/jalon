@@ -23,7 +23,7 @@ describe('audit des routes au démarrage', () => {
       'GET /api/fixture/public public',
       'POST /api/fixture/authenticated-write authenticated',
       'POST /api/fixture/instance-permission permission',
-      'POST /api/fixture/permission permission',
+      'POST /api/fixture/permission/:projectId permission',
       'POST /api/fixture/public-write public',
     ])
     await app.close()

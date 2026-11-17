@@ -35,13 +35,13 @@ export class MarkedFixtureController {
     return { ok: true }
   }
 
-  @RequirePermission('issue.create', { scope: 'project' })
-  @Post('permission')
+  @RequirePermission('issue.create', { project: 'params.projectId' })
+  @Post('permission/:projectId')
   permission(): { ok: true } {
     return { ok: true }
   }
 
-  @RequirePermission('instance.users.manage', { scope: 'instance' })
+  @RequirePermission('instance.users.manage')
   @Post('instance-permission')
   instancePermission(): { ok: true } {
     return { ok: true }

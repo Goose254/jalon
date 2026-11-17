@@ -1,12 +1,23 @@
-import { ForbiddenException, UnauthorizedException } from '@nestjs/common'
+import {
+  ForbiddenException,
+  NotFoundException,
+  SetMetadata,
+  UnauthorizedException,
+} from '@nestjs/common'
 import type { ExecutionContext } from '@nestjs/common'
 import { describe, expect, it } from 'vitest'
 
+import type { GrantRow } from '../../../src/authz/authz.types.js'
 import { PermissionGuard } from '../../../src/security/permission.guard.js'
 import type { Principal } from '../../../src/security/principal.js'
+import { ROUTE_MARKERS_KEY } from '../../../src/security/route-markers.js'
 import { SessionGuard } from '../../../src/security/session.guard.js'
 import { MarkedFixtureController } from '../../support/route-fixtures.js'
-import { SecurityDoubles, TEST_CONFIG } from '../../support/security-doubles.js'
+import {
+  INSTANCE_ADMIN_GRANT,
+  SecurityDoubles,
+  TEST_CONFIG,
+} from '../../support/security-doubles.js'
 
 type ContextOptions = {
   handler?: () => unknown
@@ -14,6 +25,7 @@ type ContextOptions = {
   remoteAddress?: string | undefined
   broken?: boolean
   headers?: Record<string, string>
+  params?: Record<string, unknown>
   principal?: Principal
 }
 
@@ -23,6 +35,7 @@ const contextOf = ({
   remoteAddress,
   broken = false,
   headers = {},
+  params = {},
   principal,
 }: ContextOptions): ExecutionContext =>
   ({
@@ -35,7 +48,13 @@ const contextOf = ({
     },
     getClass: () => MarkedFixtureController,
     switchToHttp: () => ({
-      getRequest: () => ({ socket: { remoteAddress }, headers, principal, ip: '127.0.0.1' }),
+      getRequest: () => ({
+        socket: { remoteAddress },
+        headers,
+        params,
+        principal,
+        ip: '127.0.0.1',
+      }),
     }),
   }) as unknown as ExecutionContext
 
@@ -159,53 +178,152 @@ describe('SessionGuard', () => {
   })
 })
 
+const PROJECT = '00000000-0000-7000-8000-0000000000aa'
+const OTHER_PROJECT = '00000000-0000-7000-8000-0000000000bb'
+
+const projectGrant = (slug: string, scopeId: string): GrantRow => ({
+  roleSlug: slug,
+  roleScope: 'project',
+  isSystem: true,
+  roleKeys: [],
+  scopeType: 'project',
+  scopeId,
+})
+
+const callerOf = (id: string): Principal => ({ userId: id, sessionId: 's', isInstanceAdmin: false })
+
 describe('PermissionGuard', () => {
-  const guard = new PermissionGuard()
+  const doubles = new SecurityDoubles()
+  doubles.addUser({ id: 'admin' })
+  doubles.addUser({ id: 'member' })
+  doubles.addUser({ id: 'viewer' })
+  doubles.addUser({ id: 'nobody' })
+  doubles.addUser({ id: 'gone', status: 'deactivated' })
+  doubles.addGrant('admin', INSTANCE_ADMIN_GRANT)
+  doubles.addGrant('gone', INSTANCE_ADMIN_GRANT)
+  doubles.addGrant('member', projectGrant('project-member', PROJECT))
+  doubles.addGrant('viewer', projectGrant('project-viewer', PROJECT))
+  const guard = new PermissionGuard(doubles.asAuthzService())
+  const run = (
+    handler: () => unknown,
+    id: string | undefined,
+    params: Record<string, unknown> = {},
+  ): Promise<boolean> =>
+    Promise.resolve(
+      guard.canActivate(
+        contextOf({ handler, params, principal: id === undefined ? undefined : callerOf(id) }),
+      ),
+    )
 
-  it('refuse en 403 un gestionnaire sans marqueur', () => {
-    expect(() => guard.canActivate(contextOf({ handler: proto.helper }))).toThrow(
+  it('refuse en 403 un gestionnaire sans marqueur', async () => {
+    await expect(run(proto.helper, 'admin')).rejects.toThrow(ForbiddenException)
+  })
+
+  it('refuse en 403 une clé inconnue du catalogue : le marqueur est invalide', async () => {
+    class Unknown {
+      @SetMetadata(ROUTE_MARKERS_KEY, [{ kind: 'permission', key: 'inconnue.cle', options: {} }])
+      route(): void {}
+    }
+
+    await expect(run(Unknown.prototype.route, 'admin')).rejects.toThrow(ForbiddenException)
+  })
+
+  it("refuse en 403 une clé de projet sans projet et une clé d'instance avec un projet", async () => {
+    class Mismatch {
+      @SetMetadata(ROUTE_MARKERS_KEY, [{ kind: 'permission', key: 'issue.create', options: {} }])
+      projectWithout(): void {}
+      @SetMetadata(ROUTE_MARKERS_KEY, [
+        {
+          kind: 'permission',
+          key: 'instance.users.manage',
+          options: { project: 'params.projectId' },
+        },
+      ])
+      instanceWith(): void {}
+    }
+
+    await expect(run(Mismatch.prototype.projectWithout, 'admin')).rejects.toThrow(
       ForbiddenException,
+    )
+    await expect(
+      run(Mismatch.prototype.instanceWith, 'admin', { projectId: PROJECT }),
+    ).rejects.toThrow(ForbiddenException)
+  })
+
+  it("refuse en 403 sans principal, et à qui n'a aucun accord ou n'est pas actif", async () => {
+    for (const id of [undefined, 'nobody', 'gone', 'inconnu']) {
+      await expect(run(proto.instancePermission, id)).rejects.toThrow(ForbiddenException)
+    }
+  })
+
+  it("accorde une clé d'instance à qui la tient", async () => {
+    await expect(run(proto.instancePermission, 'admin')).resolves.toBe(true)
+  })
+
+  it('une clé de projet : 404 hors lecture, 403 en lecture sans la clé, accord avec la clé', async () => {
+    const params = { projectId: PROJECT }
+
+    await expect(run(proto.permission, 'nobody', params)).rejects.toThrow(NotFoundException)
+    await expect(run(proto.permission, 'admin', params)).rejects.toThrow(NotFoundException)
+    await expect(run(proto.permission, 'member', { projectId: OTHER_PROJECT })).rejects.toThrow(
+      NotFoundException,
+    )
+    await expect(run(proto.permission, 'viewer', params)).rejects.toThrow(ForbiddenException)
+    await expect(run(proto.permission, 'member', params)).resolves.toBe(true)
+  })
+
+  it('traite un identifiant de projet mal formé comme un projet inconnu', async () => {
+    await expect(run(proto.permission, 'member', { projectId: 'pas-un-id' })).rejects.toThrow(
+      NotFoundException,
     )
   })
 
-  it("refuse en 403 @RequirePermission sans principal ou pour un principal qui n'est pas administrateur", () => {
-    const member: Principal = { userId: 'u', sessionId: 's', isInstanceAdmin: false }
+  it('refuse en 403 quand le paramètre de projet manque de la requête', async () => {
+    for (const params of [{}, { projectId: '' }, { projectId: ['a'] }]) {
+      await expect(run(proto.permission, 'member', params)).rejects.toThrow(ForbiddenException)
+    }
+  })
 
-    expect(() => guard.canActivate(contextOf({ handler: proto.permission }))).toThrow(
+  it('refuse en 403 (et non 500) quand la base des accords est en panne', async () => {
+    const broken = new SecurityDoubles()
+    broken.addUser({ id: 'admin' })
+    broken.addGrant('admin', INSTANCE_ADMIN_GRANT)
+    broken.failGrants = true
+    const failing = new PermissionGuard(broken.asAuthzService())
+
+    await expect(
+      Promise.resolve(
+        failing.canActivate(
+          contextOf({ handler: proto.instancePermission, principal: callerOf('admin') }),
+        ),
+      ),
+    ).rejects.toThrow(ForbiddenException)
+  })
+
+  it("applique @Internal sur l'adresse de la socket seulement", async () => {
+    await expect(
+      Promise.resolve(
+        guard.canActivate(contextOf({ handler: proto.internal, remoteAddress: '127.0.0.1' })),
+      ),
+    ).resolves.toBe(true)
+    await expect(
+      Promise.resolve(
+        guard.canActivate(contextOf({ handler: proto.internal, remoteAddress: '10.0.0.5' })),
+      ),
+    ).rejects.toThrow(UnauthorizedException)
+    await expect(
+      Promise.resolve(
+        guard.canActivate(contextOf({ handler: proto.internal, remoteAddress: undefined })),
+      ),
+    ).rejects.toThrow(UnauthorizedException)
+  })
+
+  it('refuse un contexte non HTTP et une exception interne', async () => {
+    await expect(
+      Promise.resolve(guard.canActivate(contextOf({ type: 'ws', handler: proto.open }))),
+    ).rejects.toThrow(ForbiddenException)
+    await expect(Promise.resolve(guard.canActivate(contextOf({ broken: true })))).rejects.toThrow(
       ForbiddenException,
     )
-    expect(() =>
-      guard.canActivate(contextOf({ handler: proto.permission, principal: member })),
-    ).toThrow(ForbiddenException)
-  })
-
-  it('accorde @RequirePermission("instance.*") au seul administrateur et refuse toute autre clé', () => {
-    const admin: Principal = { userId: 'u', sessionId: 's', isInstanceAdmin: true }
-
-    expect(
-      guard.canActivate(contextOf({ handler: proto.instancePermission, principal: admin })),
-    ).toBe(true)
-    expect(() =>
-      guard.canActivate(contextOf({ handler: proto.permission, principal: admin })),
-    ).toThrow(ForbiddenException)
-  })
-
-  it("applique @Internal sur l'adresse de la socket seulement", () => {
-    expect(
-      guard.canActivate(contextOf({ handler: proto.internal, remoteAddress: '127.0.0.1' })),
-    ).toBe(true)
-    expect(() =>
-      guard.canActivate(contextOf({ handler: proto.internal, remoteAddress: '10.0.0.5' })),
-    ).toThrow(UnauthorizedException)
-    expect(() =>
-      guard.canActivate(contextOf({ handler: proto.internal, remoteAddress: undefined })),
-    ).toThrow(UnauthorizedException)
-  })
-
-  it('refuse un contexte non HTTP et une exception interne', () => {
-    expect(() => guard.canActivate(contextOf({ type: 'ws', handler: proto.open }))).toThrow(
-      ForbiddenException,
-    )
-    expect(() => guard.canActivate(contextOf({ broken: true }))).toThrow(ForbiddenException)
   })
 })

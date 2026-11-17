@@ -1,0 +1,201 @@
+// -- Imports bibliothèques --
+import { PROJECT_ADMIN_ROLE } from '@jalon/shared'
+import { Injectable } from '@nestjs/common'
+
+// -- Imports internes --
+import { PrismaService } from '../database/prisma.service.js'
+
+export type NewProject = {
+  key: string
+  name: string
+  description?: string
+  category?: string | null
+  leadId?: string | null
+}
+
+export type ProjectRecord = {
+  id: string
+  key: string
+  name: string
+  description: string
+  category: string | null
+  leadId: string | null
+  archivedAt: Date | null
+}
+
+/** Un projet avec son responsable résolu, tel que les routes le servent. */
+export type ProjectRow = Omit<ProjectRecord, 'leadId'> & {
+  lead: { id: string; displayName: string } | null
+  createdAt: Date
+}
+
+export type ProjectChange = {
+  name?: string
+  description?: string
+  category?: string | null
+  leadId?: string | null
+}
+
+/** Ligne de la liste d'administration : de quoi reconnaître un projet, rien de son contenu. */
+export type ProjectAdminRow = {
+  id: string
+  key: string
+  name: string
+  lead: { id: string; displayName: string } | null
+  memberCount: number
+  archivedAt: Date | null
+}
+
+const SELECTION = {
+  id: true,
+  key: true,
+  name: true,
+  description: true,
+  category: true,
+  leadId: true,
+  archivedAt: true,
+} as const
+
+const ROW_SELECTION = {
+  id: true,
+  key: true,
+  name: true,
+  description: true,
+  category: true,
+  archivedAt: true,
+  createdAt: true,
+  lead: { select: { id: true, displayName: true } },
+} as const
+
+const isUniqueViolation = (error: unknown): boolean =>
+  typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002'
+
+@Injectable()
+export class ProjectRepo {
+  constructor(private readonly prisma: PrismaService) {}
+
+  create(input: NewProject): Promise<ProjectRecord> {
+    return this.prisma.project.create({
+      data: {
+        key: input.key,
+        name: input.name,
+        description: input.description ?? '',
+        category: input.category ?? null,
+        leadId: input.leadId ?? null,
+      },
+      select: SELECTION,
+    })
+  }
+
+  /** Crée le projet et accorde `project-admin` à son créateur, dans une seule transaction ; `null` quand la clé existe. */
+  async createWithAdmin(input: NewProject, creatorId: string): Promise<ProjectRow | null> {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const project = await tx.project.create({
+          data: {
+            key: input.key,
+            name: input.name,
+            description: input.description ?? '',
+            category: input.category ?? null,
+            leadId: input.leadId ?? null,
+          },
+          select: ROW_SELECTION,
+        })
+        const role = await tx.role.findUniqueOrThrow({
+          where: { slug: PROJECT_ADMIN_ROLE },
+          select: { id: true },
+        })
+        await tx.roleBinding.create({
+          data: {
+            principalType: 'user',
+            principalId: creatorId,
+            roleId: role.id,
+            scopeType: 'project',
+            scopeId: project.id,
+            grantedById: creatorId,
+          },
+        })
+
+        return project
+      })
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        return null
+      }
+      throw error
+    }
+  }
+
+  /** Projets de la liste `readableIds` seulement : le filtre de visibilité est ici, l'appelant ne le contourne pas. */
+  listReadable(
+    readableIds: readonly string[],
+    archived: boolean | undefined,
+  ): Promise<ProjectRow[]> {
+    return this.prisma.project.findMany({
+      where: {
+        id: { in: [...readableIds] },
+        ...(archived === undefined ? {} : { archivedAt: archived ? { not: null } : null }),
+      },
+      select: ROW_SELECTION,
+      orderBy: [{ key: 'asc' }],
+    })
+  }
+
+  /** Un projet par identifiant ; l'appelant a déjà établi que le compte le lit. */
+  findRow(id: string): Promise<ProjectRow | null> {
+    return this.prisma.project.findUnique({ where: { id }, select: ROW_SELECTION })
+  }
+
+  /** Applique les changements de réglages ; `null` quand le projet n'existe plus. */
+  async update(id: string, change: ProjectChange): Promise<ProjectRow | null> {
+    const result = await this.prisma.project.updateManyAndReturn({
+      where: { id },
+      data: change,
+      select: { id: true },
+    })
+
+    return result.length === 0 ? null : this.findRow(id)
+  }
+
+  /** Archive ou restaure ; renvoie `false` quand l'état demandé est déjà celui du projet. */
+  async setArchived(id: string, archived: boolean): Promise<boolean> {
+    const result = await this.prisma.project.updateMany({
+      where: { id, archivedAt: archived ? null : { not: null } },
+      data: { archivedAt: archived ? new Date() : null },
+    })
+
+    return result.count > 0
+  }
+
+  /** Tous les projets pour l'administration de l'instance : identité, responsable, effectif, archivage. */
+  async listForAdministration(): Promise<ProjectAdminRow[]> {
+    const [projects, principals] = await Promise.all([
+      this.prisma.project.findMany({
+        select: {
+          id: true,
+          key: true,
+          name: true,
+          archivedAt: true,
+          lead: { select: { id: true, displayName: true } },
+        },
+        orderBy: [{ key: 'asc' }],
+      }),
+      this.prisma.roleBinding.groupBy({
+        by: ['scopeId', 'principalId'],
+        where: { scopeType: 'project' },
+      }),
+    ])
+    const counts = new Map<string, number>()
+    for (const { scopeId } of principals) {
+      if (scopeId !== null) {
+        counts.set(scopeId, (counts.get(scopeId) ?? 0) + 1)
+      }
+    }
+
+    return projects.map((project) => ({ ...project, memberCount: counts.get(project.id) ?? 0 }))
+  }
+
+  exists(id: string): Promise<boolean> {
+    return this.prisma.project.count({ where: { id } }).then((count) => count > 0)
+  }
+}

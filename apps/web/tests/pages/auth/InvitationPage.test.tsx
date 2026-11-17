@@ -59,9 +59,7 @@ describe("lien d'invitation", () => {
     mockAuthApi({ 'GET /api/auth/me': { body: FAKE_ME }, 'GET /api/auth/invitations/tok': INVITE })
     renderWithProviders(<AppRoutes />, ROUTE)
 
-    expect(
-      await screen.findByRole('heading', { name: "Aucun projet pour l'instant" }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Projets' })).toBeInTheDocument()
   })
 
   it('propose GitLab ou un mot de passe à une invitation quand GitLab est offert', async () => {
@@ -313,9 +311,7 @@ describe("activation avec l'application d'authentification", () => {
     expect(finish).toBeEnabled()
     await userEvent.click(finish)
 
-    expect(
-      await screen.findByRole('heading', { name: "Aucun projet pour l'instant" }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Projets' })).toBeInTheDocument()
     expect(sent['POST /api/auth/enrollment/complete']).toEqual([{ acknowledged: true }])
     await waitFor(() => expect(useAuthStore.getState().user?.email).toBe(FAKE_ME.email))
   })

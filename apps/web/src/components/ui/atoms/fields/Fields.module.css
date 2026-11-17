@@ -64,6 +64,10 @@
   border-color: var(--jl-danger-text);
 }
 
+.input[readonly] {
+  background: var(--jl-surface);
+}
+
 .input:disabled,
 .input[data-disabled] {
   cursor: not-allowed;

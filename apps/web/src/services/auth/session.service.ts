@@ -6,13 +6,12 @@ import type { MeResponse } from '@/types/auth/session.types'
 /** Clé de cache de la session. */
 export const SESSION_QUERY_KEY: readonly string[] = ['auth', 'me']
 
-/** Un administrateur d'instance détient la gestion des utilisateurs ; les autres personnes n'ont aucune permission d'instance. */
 const toAuthUser = (me: MeResponse): AuthUser => ({
   id: me.id,
   email: me.email,
   displayName: me.displayName,
   isInstanceAdmin: me.isInstanceAdmin,
-  instancePermissions: me.isInstanceAdmin ? ['instance.users.manage'] : [],
+  instancePermissions: me.instancePermissions,
 })
 
 /** Demande la session en cours ; un 401 est levé sans redirection : le garde de route décide. */

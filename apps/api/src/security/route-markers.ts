@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
-import type { PermissionKey, PermissionScope } from '@jalon/shared'
+import { isPermissionKey, isValidInScope } from '@jalon/shared'
+import type { PermissionKey } from '@jalon/shared'
 
 /** Clé de métadonnée portant la liste des marqueurs posés sur un gestionnaire de route. */
 export const ROUTE_MARKERS_KEY = 'jalon:route-markers'
@@ -7,8 +8,12 @@ export const ROUTE_MARKERS_KEY = 'jalon:route-markers'
 /** Forme d'un identifiant du registre d'exposition (docs/security/exposure-register.md). */
 const EXPOSURE_ID_PATTERN = /^EXP-\d{2,}$/
 
+/** Forme de l'indication du projet : `params.<nom>` désigne un paramètre du chemin de la route. */
+const PROJECT_SOURCE_PATTERN = /^params\.[A-Za-z][A-Za-z0-9]*$/
+
 export type RoutePermissionOptions = {
-  scope?: PermissionScope
+  /** Paramètre du chemin qui porte l'identifiant du projet, pour une clé de projet (`params.projectId`). */
+  project?: string
 }
 
 export type RouteMarker =
@@ -26,6 +31,26 @@ const MARKER_KINDS: readonly string[] = [
   'internal',
 ] satisfies RouteMarkerKind[]
 
+/** Une clé du catalogue : à l'instance sans indication de projet, sur un projet avec elle ; tout le reste est invalide. */
+const isValidPermission = (key: unknown, options: unknown): boolean => {
+  if (!isPermissionKey(key) || typeof options !== 'object' || options === null) {
+    return false
+  }
+  const { project, ...rest } = options as Record<string, unknown>
+  if (Object.keys(rest).length > 0) {
+    return false
+  }
+  if (project === undefined) {
+    return isValidInScope(key, 'instance')
+  }
+
+  return (
+    typeof project === 'string' &&
+    PROJECT_SOURCE_PATTERN.test(project) &&
+    isValidInScope(key, 'project')
+  )
+}
+
 /** Un marqueur est valide s'il est d'un genre connu et complet ; tout le reste est traité comme absent. */
 export const isRouteMarker = (value: unknown): value is RouteMarker => {
   if (typeof value !== 'object' || value === null) {
@@ -41,7 +66,7 @@ export const isRouteMarker = (value: unknown): value is RouteMarker => {
     )
   }
   if (marker['kind'] === 'permission') {
-    return typeof marker['key'] === 'string'
+    return isValidPermission(marker['key'], marker['options'])
   }
 
   return true
@@ -75,7 +100,10 @@ const addMarker =
     Reflect.defineMetadata(ROUTE_MARKERS_KEY, [...readRawMarkers(handler), marker], handler)
   }
 
-/** Route réservée aux sessions disposant de la permission. */
+/**
+ * Route réservée aux sessions disposant de la permission. Une clé d'instance s'écrit seule ; une clé de
+ * projet porte `{ project: 'params.<nom>' }`, le paramètre du chemin qui désigne le projet.
+ */
 export const RequirePermission = (
   key: PermissionKey,
   options: RoutePermissionOptions = {},

@@ -148,6 +148,14 @@ export const installAdminApi = async (
           email: 'ada.admin@example.com',
           displayName: 'Ada Admin',
           isInstanceAdmin: true,
+          instancePermissions: [
+            'instance.users.manage',
+            'instance.roles.manage',
+            'instance.groups.manage',
+            'instance.audit.read',
+            'instance.projects.create',
+            'instance.projects.administer',
+          ],
           signInMethod: 'local',
         })
       }

@@ -29,6 +29,7 @@ const ME = {
   email: 'camille.laurent@example.com',
   displayName: 'Camille Laurent',
   isInstanceAdmin: false,
+  instancePermissions: [],
 }
 
 const RECOVERY_CODES: string[] = Array.from(

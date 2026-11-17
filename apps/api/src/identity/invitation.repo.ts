@@ -11,6 +11,7 @@ import type {
   NewInvitation,
   NewReset,
 } from './invitation.types.js'
+import { AuthzRepo } from '../authz/authz.repo.js'
 import { PrismaService } from '../database/prisma.service.js'
 
 const SELECTION = {
@@ -46,7 +47,10 @@ const toRow = ({ user, ...rest }: Selected): InvitationRow => ({ ...rest, userSt
 
 @Injectable()
 export class InvitationRepo {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly authz: AuthzRepo,
+  ) {}
 
   /**
    * Pose une invitation : crée le compte invité (ou réutilise celui qui l'est déjà), révoque les
@@ -155,8 +159,9 @@ export class InvitationRepo {
   }
 
   /**
-   * Consomme l'invitation et active le compte d'un seul bloc ; une réinitialisation consomme le lien et
-   * laisse le compte actif tel quel. Faux, sans rien changer, quand l'invitation n'est plus ouverte
+   * Consomme l'invitation et active le compte d'un seul bloc, en lui accordant le rôle d'administrateur de
+   * l'instance quand l'invitation le porte ; une réinitialisation consomme le lien et laisse le compte
+   * actif tel quel. Faux, sans rien changer, quand l'invitation n'est plus ouverte
    * (déjà utilisée, révoquée, expirée) ou le compte n'a plus le statut attendu. Avec une identité, elle
    * est rattachée au compte dans le même bloc ; une identité déjà prise par un autre compte annule tout.
    */
@@ -185,11 +190,14 @@ export class InvitationRepo {
               })
             : await tx.user.updateMany({
                 where: { id: userId, status: 'invited' },
-                data: { status: 'active', isInstanceAdmin: grantsAdmin, lastSignInAt: now },
+                data: { status: 'active', lastSignInAt: now },
               })
         if (activated.count !== 1) {
           // Annule la consommation : l'exception défait la transaction.
           throw new AcceptanceAbortedError()
+        }
+        if (purpose === 'invite' && grantsAdmin) {
+          await this.authz.grantInstanceAdmin(tx, userId, null)
         }
         if (identity !== undefined) {
           await tx.externalIdentity.create({ data: { userId, ...identity } })

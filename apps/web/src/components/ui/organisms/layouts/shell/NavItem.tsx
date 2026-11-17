@@ -35,7 +35,6 @@ export const NavItem = ({ label, icon, to }: NavItemProps): ReactElement => {
   return (
     <NavLink
       to={to}
-      end
       className={classes['navItem']}
     >
       <Icon name={icon} />

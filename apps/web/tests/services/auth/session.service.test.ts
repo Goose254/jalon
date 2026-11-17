@@ -2,14 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiClientError } from '@/services/api/client'
 import { fetchSession, signOut } from '@/services/auth/session.service'
-import { ADMIN_ME, mockSessionFetch, USER_ME } from '@tests/utils/mockSession'
+import { ADMIN_KEYS, ADMIN_ME, mockSessionFetch, USER_ME } from '@tests/utils/mockSession'
 
 afterEach(() => {
   vi.unstubAllGlobals()
 })
 
 describe('fetchSession', () => {
-  it("donne à un administrateur d'instance la gestion des utilisateurs", async () => {
+  it("reprend les permissions d'instance de la réponse", async () => {
     mockSessionFetch(ADMIN_ME)
 
     await expect(fetchSession()).resolves.toEqual({
@@ -17,7 +17,7 @@ describe('fetchSession', () => {
       email: 'camille.laurent@example.com',
       displayName: 'Camille Laurent',
       isInstanceAdmin: true,
-      instancePermissions: ['instance.users.manage'],
+      instancePermissions: ADMIN_KEYS,
     })
   })
 

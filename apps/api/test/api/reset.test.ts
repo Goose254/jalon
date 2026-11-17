@@ -12,6 +12,7 @@ import {
   totpCode,
 } from '../support/accounts.js'
 import type { AccountsContext, SeededAccount } from '../support/accounts.js'
+import { directAdminGrants } from '../support/authz.js'
 import { startAndConfirm } from '../support/enrollment.js'
 import { addPasskey, firstFactorFor, signInWithTotp } from '../support/passkeys.js'
 import { SoftwareAuthenticator } from '../support/software-authenticator.js'
@@ -171,7 +172,10 @@ describe("réinitialisation d'un accès", () => {
       expect(complete.body.email).toBe(EMAIL)
       expect(cookiePair(complete, 'jalon_sid')).not.toBeNull()
       const user = await context.prisma.user.findUniqueOrThrow({ where: { id: account.userId } })
-      expect([user.status, user.isInstanceAdmin]).toEqual(['active', false])
+      expect([user.status, await directAdminGrants(context.prisma, account.userId)]).toEqual([
+        'active',
+        0,
+      ])
       const old = await csrfPost(server(), '/api/auth/login').send({
         email: EMAIL,
         password: PASSWORD,
@@ -204,8 +208,7 @@ describe("réinitialisation d'un accès", () => {
       })
 
       expect(complete.body.isInstanceAdmin).toBe(true)
-      const user = await context.prisma.user.findUniqueOrThrow({ where: { id: admin.userId } })
-      expect(user.isInstanceAdmin).toBe(true)
+      expect(await directAdminGrants(context.prisma, admin.userId)).toBe(1)
     })
 
     it('est à usage unique : le lien ne sert plus une fois la réinitialisation terminée', async () => {

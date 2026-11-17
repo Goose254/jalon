@@ -1,0 +1,30 @@
+.key {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.lead {
+  margin: 0;
+}
+
+.done {
+  display: grid;
+  gap: var(--jl-s3);
+  justify-items: start;
+}
+
+.link {
+  font-weight: 600;
+  color: var(--jl-link);
+  text-underline-offset: 0.2em;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 2px;
+}

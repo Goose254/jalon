@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { MarkedFixtureController } from '../../support/route-fixtures.js'
 import { createSecuredApp } from '../../support/secured-app.js'
-import { SecurityDoubles } from '../../support/security-doubles.js'
+import { INSTANCE_ADMIN_GRANT, SecurityDoubles } from '../../support/security-doubles.js'
 import { TEST_APP_ORIGIN } from '../../support/test-env.js'
 
 const SESSION_ID = 'c'.repeat(43)
@@ -15,6 +15,7 @@ describe('garde CSRF et ordre des gardes', () => {
   beforeAll(async () => {
     const doubles = new SecurityDoubles()
     doubles.addUser({ id: 'admin', isInstanceAdmin: true })
+    doubles.addGrant('admin', INSTANCE_ADMIN_GRANT)
     doubles.addUser({ id: 'member' })
     doubles.addSession('admin', SESSION_ID)
     doubles.addSession('member', 'd'.repeat(43))
@@ -92,12 +93,12 @@ describe('garde CSRF et ordre des gardes', () => {
     expect([admin.status, member.status]).toEqual([201, 403])
   })
 
-  it("refuse en 403 toute autre clé, même pour l'administrateur", async () => {
-    const response = await post('/api/fixture/permission')
+  it("répond 404 pour une clé de projet que l'administrateur d'instance ne tient pas", async () => {
+    const response = await post('/api/fixture/permission/00000000-0000-7000-8000-0000000000aa')
       .set('X-Jalon-CSRF', '1')
       .set('Origin', TEST_APP_ORIGIN)
       .set('Cookie', `jalon_sid=${SESSION_ID}`)
 
-    expect(response.status).toBe(403)
+    expect(response.status).toBe(404)
   })
 })

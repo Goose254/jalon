@@ -52,8 +52,8 @@ test.describe('connexion', () => {
     await expect(page.getByRole('heading', { name: 'Seconde vérification' })).toBeVisible()
     await page.keyboard.type('123456')
 
-    await expect(page).toHaveURL(/\/$/)
-    await expect(page.getByRole('heading', { name: "Aucun projet pour l'instant" })).toBeVisible()
+    await expect(page).toHaveURL(/\/projets$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Projets' })).toBeVisible()
     expect(api.sent['POST /login/totp']).toEqual([{ code: '123456' }])
   })
 
@@ -65,7 +65,7 @@ test.describe('connexion', () => {
     await page.getByLabel('Code de récupération').fill('AAAAA-11111')
     await page.getByRole('button', { name: 'Valider' }).click()
 
-    await expect(page.getByRole('heading', { name: "Aucun projet pour l'instant" })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Projets' })).toBeVisible()
     expect(api.sent['POST /login/recovery']).toEqual([{ code: 'aaaaa-11111' }])
   })
 

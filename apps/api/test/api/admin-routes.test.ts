@@ -51,7 +51,9 @@ describe("routes d'administration", () => {
     const admin = context.app
       .get(RouteAuditService)
       .manifest()
-      .filter((entry) => entry.path.startsWith('/api/admin'))
+      .filter((entry) =>
+        /^\/api\/admin\/(users|invitations|access-requests|audit-events)/.test(entry.path),
+      )
       .map((entry) => `${entry.method} ${entry.path} ${JSON.stringify(entry.marker)}`)
       .sort()
     const expected = ROUTES.map(([method, path, key]) => {

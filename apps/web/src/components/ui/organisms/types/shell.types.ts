@@ -1,9 +1,3 @@
-/** Propriétés de la navigation latérale */
-export type SidebarProps = {
-  /** Détermine si le groupe « Administration » est affiché */
-  showAdministration: boolean
-}
-
 /** Propriétés de la barre du haut */
 export type TopbarProps = {
   /** Libellés du fil d'Ariane */

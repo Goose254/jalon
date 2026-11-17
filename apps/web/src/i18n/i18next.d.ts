@@ -2,6 +2,7 @@ import type account from '@/i18n/locales/fr/account.json'
 import type admin from '@/i18n/locales/fr/admin.json'
 import type auth from '@/i18n/locales/fr/auth.json'
 import type common from '@/i18n/locales/fr/common.json'
+import type projects from '@/i18n/locales/fr/projects.json'
 
 // Clés de traduction typées : une clé inconnue ne compile pas.
 declare module 'i18next' {
@@ -14,6 +15,7 @@ declare module 'i18next' {
       auth: typeof auth
       admin: typeof admin
       account: typeof account
+      projects: typeof projects
     }
   }
 }

@@ -35,8 +35,8 @@ test.describe('invitation', () => {
     await page.getByRole('checkbox').check()
     await finish.click()
 
-    await expect(page).toHaveURL(/\/$/)
-    await expect(page.getByRole('heading', { name: "Aucun projet pour l'instant" })).toBeVisible()
+    await expect(page).toHaveURL(/\/projets$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Projets' })).toBeVisible()
     expect(api.sent['POST /invitations/tok/password']).toEqual([
       { password: 'printemps-bleu-pale' },
     ])

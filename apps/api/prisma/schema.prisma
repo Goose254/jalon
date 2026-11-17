@@ -38,11 +38,26 @@ enum AccessRequestStatus {
   @@map("access_request_status")
 }
 
+enum RoleScope {
+  instance
+  project
+
+  @@map("role_scope")
+}
+
+enum PrincipalType {
+  user
+  group
+
+  @@map("principal_type")
+}
+
 model User {
   id              String     @id @default(uuid(7)) @db.Uuid
   email           String     @unique
   displayName     String     @map("display_name")
   status          UserStatus @default(invited)
+  /// Conservée, plus lue ni écrite : l'administration de l'instance est un rôle accordé (role_binding).
   isInstanceAdmin Boolean    @default(false) @map("is_instance_admin")
   createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -56,6 +71,9 @@ model User {
   invitations           Invitation[]         @relation("InvitationUser")
   invitationsSent       Invitation[]         @relation("InvitationInviter")
   accessRequestsDecided AccessRequest[]
+  groupMemberships      GroupMember[]
+  projectsLed           Project[]
+  bindingsGranted       RoleBinding[]
 
   @@map("user")
 }
@@ -182,4 +200,88 @@ model AuditEvent {
   @@index([actorId])
   @@index([createdAt])
   @@map("audit_event")
+}
+
+/// Les rôles système (`is_system`) ont des clés définies dans le code : la colonne `keys` n'est lue que pour un rôle personnalisé.
+model Role {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  slug      String    @unique
+  name      String
+  scope     RoleScope
+  keys      String[]
+  isSystem  Boolean   @default(false) @map("is_system")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  bindings RoleBinding[]
+
+  @@map("role")
+}
+
+model Group {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  members GroupMember[]
+
+  @@map("group")
+}
+
+model GroupMember {
+  groupId String   @map("group_id") @db.Uuid
+  userId  String   @map("user_id") @db.Uuid
+  addedAt DateTime @default(now()) @map("added_at") @db.Timestamptz(3)
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+  @@map("group_member")
+}
+
+model Project {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  key         String    @unique
+  name        String
+  description String    @default("")
+  category    String?
+  leadId      String?   @map("lead_id") @db.Uuid
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  lead     User?         @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  bindings RoleBinding[]
+
+  @@index([leadId])
+  @@map("project")
+}
+
+/// Un rôle accordé à un compte ou à un groupe, à l'instance (`scope_id` nul) ou sur un projet. Le principal est
+/// polymorphe : un déclencheur supprime ses accords avec le compte ou le groupe. L'unicité traite les valeurs
+/// nulles comme égales (migration), pour qu'un accord d'instance ne puisse pas être doublé.
+model RoleBinding {
+  id            String        @id @default(uuid(7)) @db.Uuid
+  principalType PrincipalType @map("principal_type")
+  principalId   String        @map("principal_id") @db.Uuid
+  roleId        String        @map("role_id") @db.Uuid
+  scopeType     RoleScope     @map("scope_type")
+  scopeId       String?       @map("scope_id") @db.Uuid
+  grantedById   String?       @map("granted_by_id") @db.Uuid
+  /// Vrai quand un administrateur de l'instance s'est accordé lui-même ce rôle sur le projet.
+  selfGranted   Boolean       @default(false) @map("self_granted")
+  grantedAt     DateTime      @default(now()) @map("granted_at") @db.Timestamptz(3)
+
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  project   Project? @relation(fields: [scopeId], references: [id], onDelete: Cascade)
+  grantedBy User?    @relation(fields: [grantedById], references: [id], onDelete: SetNull)
+
+  @@unique([principalType, principalId, roleId, scopeType, scopeId], map: "role_binding_grant_key")
+  @@index([principalType, principalId])
+  @@index([roleId])
+  @@index([scopeId])
+  @@map("role_binding")
 }

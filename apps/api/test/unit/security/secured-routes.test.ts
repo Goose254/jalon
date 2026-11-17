@@ -39,7 +39,7 @@ describe('routes fermées par défaut', () => {
     const server = app.getHttpServer()
     const authenticated = await request(server).get('/api/fixture/authenticated')
     const permission = await request(server)
-      .post('/api/fixture/permission')
+      .post('/api/fixture/permission/00000000-0000-7000-8000-0000000000aa')
       .set('X-Jalon-CSRF', '1')
       .set('Origin', TEST_APP_ORIGIN)
 

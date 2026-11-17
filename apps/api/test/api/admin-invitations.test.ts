@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { createAccountsApp, seedActiveAccount, tokenOfLink } from '../support/accounts.js'
 import type { AccountsContext } from '../support/accounts.js'
 import { call, signedIn } from '../support/admin.js'
+import { directAdminGrants } from '../support/authz.js'
 import { flushTestValkey } from '../support/valkey-test.js'
 
 const NEUTRAL_CONFLICT = { statusCode: 409, message: 'Action impossible dans cet état.' }
@@ -222,11 +223,11 @@ describe("administration : invitations et demandes d'accès", () => {
         status: 'approved',
         decidedBy: { id: admin.userId, displayName: 'Camille Test' },
       })
-      expect([user.status, user.isInstanceAdmin, user.displayName]).toEqual([
-        'active',
-        false,
-        'Alex Gitlab',
-      ])
+      expect([
+        user.status,
+        await directAdminGrants(context.prisma, user.id),
+        user.displayName,
+      ]).toEqual(['active', 0, 'Alex Gitlab'])
       expect(user.passwordCredential).toBeNull()
       expect(user.externalIdentities).toMatchObject([
         { provider: 'gitlab', subject: 's-1', username: 'alex' },

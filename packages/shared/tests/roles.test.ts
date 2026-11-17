@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest'
+
+import { PERMISSION_KEYS, isValidInScope } from '../src/permissions.js'
+import {
+  INSTANCE_ADMIN_ROLE,
+  SYSTEM_ROLES,
+  SYSTEM_ROLE_SLUGS,
+  checkRoleKeys,
+  isRoleScope,
+  isSystemRoleSlug,
+  keysOfSystemRole,
+  keysValidInScope,
+  scopeOfSystemRole,
+} from '../src/roles.js'
+
+describe('rôles système', () => {
+  it('définit les six rôles attendus', () => {
+    expect([...SYSTEM_ROLE_SLUGS]).toEqual([
+      'instance-admin',
+      'project-creator',
+      'project-viewer',
+      'project-member',
+      'project-lead',
+      'project-admin',
+    ])
+    expect(isSystemRoleSlug(INSTANCE_ADMIN_ROLE)).toBe(true)
+    expect(isSystemRoleSlug('toString')).toBe(false)
+    expect(isSystemRoleSlug('inconnu')).toBe(false)
+  })
+
+  it('chaque clé de chaque rôle appartient au catalogue et à la portée du rôle', () => {
+    for (const slug of SYSTEM_ROLE_SLUGS) {
+      const keys = keysOfSystemRole(slug)
+      expect(keys.length).toBeGreaterThan(0)
+      expect(new Set(keys).size).toBe(keys.length)
+      for (const key of keys) {
+        expect(PERMISSION_KEYS).toContain(key)
+        expect(isValidInScope(key, scopeOfSystemRole(slug))).toBe(true)
+      }
+    }
+  })
+
+  it("l'administrateur de l'instance porte toutes les clés d'instance, et elles seulement", () => {
+    expect([...keysOfSystemRole('instance-admin')].sort()).toEqual([
+      'instance.audit.read',
+      'instance.groups.manage',
+      'instance.projects.administer',
+      'instance.projects.create',
+      'instance.roles.manage',
+      'instance.users.manage',
+    ])
+  })
+
+  it('le créateur de projets ne porte que la création', () => {
+    expect([...keysOfSystemRole('project-creator')]).toEqual(['instance.projects.create'])
+  })
+
+  it("l'administrateur du projet porte toutes les clés de projet ; l'observateur ne lit que", () => {
+    expect([...keysOfSystemRole('project-admin')].sort()).toEqual(
+      [...keysValidInScope('project')].sort(),
+    )
+    expect([...keysOfSystemRole('project-viewer')]).toEqual(['project.read'])
+  })
+
+  it('chaque rôle de projet inclut la lecture, et les rôles montent en droits', () => {
+    for (const slug of [
+      'project-viewer',
+      'project-member',
+      'project-lead',
+      'project-admin',
+    ] as const) {
+      expect(keysOfSystemRole(slug)).toContain('project.read')
+    }
+    const member = new Set(keysOfSystemRole('project-member'))
+    expect(keysOfSystemRole('project-lead').filter((key) => !member.has(key))).toEqual([
+      'sprint.manage',
+    ])
+    expect(keysOfSystemRole('project-member')).not.toContain('project.members.manage')
+    expect(keysOfSystemRole('project-lead')).not.toContain('project.settings.manage')
+  })
+
+  it('le catalogue des rôles reste en lecture seule pour les appelants usuels', () => {
+    expect(Object.keys(SYSTEM_ROLES)).toEqual([...SYSTEM_ROLE_SLUGS])
+  })
+})
+
+describe('validation des clés', () => {
+  it('reconnaît les portées de rôle', () => {
+    expect(isRoleScope('instance')).toBe(true)
+    expect(isRoleScope('project')).toBe(true)
+    expect(isRoleScope('space')).toBe(false)
+    expect(isRoleScope(1)).toBe(false)
+  })
+
+  it('sépare les clés valides des clés inconnues ou hors portée, sans doublon', () => {
+    const result = checkRoleKeys('project', [
+      'project.read',
+      'project.read',
+      'instance.users.manage',
+      'inconnue.cle',
+      42,
+      'toString',
+    ])
+
+    expect(result.valid).toEqual(['project.read'])
+    expect(result.rejected).toEqual(['instance.users.manage', 'inconnue.cle', 42, 'toString'])
+  })
+
+  it('accepte une liste vide', () => {
+    expect(checkRoleKeys('instance', [])).toEqual({ valid: [], rejected: [] })
+  })
+})

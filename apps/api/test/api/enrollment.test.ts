@@ -9,6 +9,7 @@ import {
   totpCode,
 } from '../support/accounts.js'
 import type { AccountsContext } from '../support/accounts.js'
+import { directAdminGrants } from '../support/authz.js'
 import {
   startAndConfirm as startAndConfirmFor,
   withPassword as withPasswordFor,
@@ -212,7 +213,8 @@ describe('invitation et enrôlement', () => {
       expect(complete.status).toBe(200)
       expect(complete.body.isInstanceAdmin).toBe(false)
       const user = await context.prisma.user.findUniqueOrThrow({ where: { id: userId } })
-      expect(user).toMatchObject({ status: 'active', isInstanceAdmin: false })
+      expect(user.status).toBe('active')
+      expect(await directAdminGrants(context.prisma, userId)).toBe(0)
       expect(user.lastSignInAt).not.toBeNull()
       expect(
         (await context.prisma.invitation.findUniqueOrThrow({ where: { id } })).acceptedAt,
@@ -234,9 +236,7 @@ describe('invitation et enrôlement', () => {
       })
 
       expect(complete.body.isInstanceAdmin).toBe(true)
-      expect(
-        (await context.prisma.user.findUniqueOrThrow({ where: { id: userId } })).isInstanceAdmin,
-      ).toBe(true)
+      expect(await directAdminGrants(context.prisma, userId)).toBe(1)
     })
 
     it("refuse l'activation quand l'invitation a expiré entre-temps", async () => {

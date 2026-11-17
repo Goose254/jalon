@@ -4,18 +4,39 @@ import { Module } from '@nestjs/common'
 // -- Imports internes --
 import { AdminAccessRequestsController } from './admin-access-requests.controller.js'
 import { AdminAuditController } from './admin-audit.controller.js'
+import { AdminGrantsController } from './admin-grants.controller.js'
+import { AdminGroupsController } from './admin-groups.controller.js'
 import { AdminInvitationsController } from './admin-invitations.controller.js'
+import { AdminProjectsController } from './admin-projects.controller.js'
+import { AdminRolesController } from './admin-roles.controller.js'
 import { AdminUsersController } from './admin-users.controller.js'
 import { AuditReadService } from './audit-read.service.js'
+import { GrantAdminService } from './grant-admin.service.js'
+import { GroupAdminService } from './group-admin.service.js'
+import { ProjectAdminService } from './project-admin.service.js'
+import { RoleAdminService } from './role-admin.service.js'
 import { UserAdminService } from './user-admin.service.js'
+import { ProjectsModule } from '../projects/projects.module.js'
 
 @Module({
-  providers: [UserAdminService, AuditReadService],
+  imports: [ProjectsModule],
+  providers: [
+    UserAdminService,
+    AuditReadService,
+    ProjectAdminService,
+    RoleAdminService,
+    GroupAdminService,
+    GrantAdminService,
+  ],
   controllers: [
     AdminUsersController,
     AdminInvitationsController,
     AdminAccessRequestsController,
     AdminAuditController,
+    AdminProjectsController,
+    AdminRolesController,
+    AdminGroupsController,
+    AdminGrantsController,
   ],
 })
 export class AdminModule {}

@@ -1,0 +1,190 @@
+{
+  "common": {
+    "retry": "Réessayer",
+    "back": "Retour aux projets",
+    "error": {
+      "title": "Impossible de charger les projets",
+      "text": "Une erreur est survenue. Veuillez réessayer."
+    },
+    "forbidden": {
+      "title": "Accès refusé",
+      "text": "Vous n'avez pas accès à cette information."
+    }
+  },
+  "list": {
+    "title": "Projets",
+    "subtitle": "Les projets auxquels vous avez accès.",
+    "create": "Nouveau projet",
+    "filter": {
+      "label": "Afficher les projets",
+      "active": "Actifs",
+      "archived": "Archivés",
+      "all": "Tous"
+    },
+    "search": {
+      "label": "Rechercher un projet",
+      "placeholder": "Nom ou clé du projet"
+    },
+    "table": {
+      "caption": "Projets",
+      "key": "Clé",
+      "name": "Projet",
+      "category": "Catégorie",
+      "lead": "Responsable",
+      "role": "Votre rôle",
+      "open": "Ouvrir le projet",
+      "noCategory": "Sans catégorie",
+      "noLead": "Aucun responsable",
+      "archived": "Archivé"
+    },
+    "role": {
+      "admin": "Administrateur",
+      "lead": "Chef de projet",
+      "member": "Membre",
+      "viewer": "Lecteur"
+    },
+    "empty": {
+      "title": "Aucun projet pour l'instant",
+      "textCreate": "Créez un premier projet pour y réunir votre équipe.",
+      "textJoin": "Vous rejoignez un projet sur invitation d'un administrateur de ce projet.",
+      "filteredTitle": "Aucun résultat",
+      "filteredText": "Aucun projet ne correspond à cette recherche ou à ce filtre."
+    }
+  },
+  "create": {
+    "title": "Nouveau projet",
+    "submit": "Créer le projet",
+    "name": "Nom",
+    "namePlaceholder": "Refonte du portail",
+    "key": "Clé",
+    "keyHint": "De 2 à 10 caractères : majuscules et chiffres, en commençant par une lettre. Elle ne pourra plus changer.",
+    "category": "Catégorie",
+    "categoryHint": "Facultative, en texte libre.",
+    "description": "Description",
+    "lead": "Responsable",
+    "errors": {
+      "name": "Saisissez le nom du projet.",
+      "key": "La clé doit compter de 2 à 10 caractères, majuscules et chiffres, la première étant une lettre.",
+      "key_taken": "Cette clé est déjà utilisée par un autre projet.",
+      "inactive_user": "Ce compte n'est pas actif : choisissez un autre responsable.",
+      "forbidden": "Vous n'avez plus le droit de créer des projets.",
+      "generic": "Le projet n'a pas pu être créé. Veuillez réessayer."
+    },
+    "leadHint": "Sans choix, vous serez le responsable."
+  },
+  "notFound": {
+    "title": "Projet introuvable",
+    "text": "Ce projet n'existe pas ou vous n'y avez pas accès."
+  },
+  "header": {
+    "archived": "Archivé"
+  },
+  "tabs": {
+    "overview": "Aperçu",
+    "settings": "Paramètres",
+    "members": "Membres"
+  },
+  "overview": {
+    "description": "Description",
+    "noDescription": "Ce projet n'a pas encore de description.",
+    "facts": "Informations",
+    "lead": "Responsable",
+    "noLead": "Aucun responsable",
+    "category": "Catégorie",
+    "noCategory": "Sans catégorie",
+    "created": "Création",
+    "archived": "Archivage",
+    "members": "Membres",
+    "membersCount_one": "{{count}} accès accordé",
+    "membersCount_other": "{{count}} accès accordés",
+    "membersUnknown": "Indisponible",
+    "emptyTitle": "Pas encore de tickets ni de tableaux",
+    "emptyText": "Les tickets et les tableaux d'un projet ne sont pas encore disponibles dans Jalon. Cette page rassemble ce que l'on sait déjà du projet."
+  },
+  "settings": {
+    "title": "Informations du projet",
+    "subtitle": "Ces réglages sont visibles de toutes les personnes qui lisent le projet.",
+    "name": "Nom",
+    "category": "Catégorie",
+    "description": "Description",
+    "lead": "Responsable",
+    "leadHint": "Le responsable est la personne à contacter. Il ne donne aucun droit.",
+    "key": "Clé",
+    "keyNote": "La clé identifie le projet dans les liens et les tickets : elle ne change jamais.",
+    "save": "Enregistrer",
+    "saved": "Les réglages sont enregistrés.",
+    "archive": {
+      "title": "Archivage",
+      "textActive": "Un projet archivé quitte la liste des projets actifs. Rien n'est supprimé et il peut être restauré à tout moment.",
+      "textArchived": "Ce projet est archivé. Le restaurer le remet dans la liste des projets actifs.",
+      "archive": "Archiver le projet",
+      "restore": "Restaurer le projet",
+      "archiveTitle": "Archiver « {{name}} » ?",
+      "archiveBody": "Le projet quitte la liste des projets actifs. Ses membres et ses données sont conservés.",
+      "archiveConfirm": "Archiver",
+      "restoreTitle": "Restaurer « {{name}} » ?",
+      "restoreBody": "Le projet revient dans la liste des projets actifs.",
+      "restoreConfirm": "Restaurer"
+    },
+    "errors": {
+      "name": "Saisissez le nom du projet.",
+      "inactive_user": "Ce compte n'est pas actif : choisissez un autre responsable.",
+      "forbidden": "Vous n'avez pas le droit de modifier ce projet.",
+      "notFound": "Ce projet n'est plus accessible.",
+      "generic": "L'action n'a pas abouti. Veuillez réessayer."
+    }
+  },
+  "members": {
+    "title": "Membres",
+    "subtitle": "Les personnes et les groupes qui ont un rôle sur ce projet.",
+    "add": "Ajouter un membre",
+    "hint": "Cette liste montre les accès directs et ceux donnés à des groupes. Retirer un accès direct ne retire pas ce qu'une personne tient par un groupe.",
+    "table": {
+      "caption": "Membres du projet",
+      "member": "Membre",
+      "role": "Rôle",
+      "actions": "Actions",
+      "group": "Groupe",
+      "groupMembers_one": "{{count}} personne",
+      "groupMembers_other": "{{count}} personnes",
+      "inactive": "Inactif",
+      "inactiveNote": "Compte désactivé ou invité : l'accès est conservé mais inutilisable.",
+      "selfGranted": "Auto-accordé",
+      "selfGrantedNote": "Un administrateur de l'instance s'est accordé ce rôle lui-même.",
+      "roleOf": "Rôle de {{name}}",
+      "remove": "Retirer {{name}}",
+      "roleReason": "{{role}} (droits que vous n'avez pas)"
+    },
+    "empty": {
+      "title": "Aucun membre",
+      "text": "Ce projet n'a encore aucun accès accordé."
+    },
+    "addDialog": {
+      "title": "Ajouter un membre",
+      "submit": "Ajouter",
+      "kind": "Type de membre",
+      "user": "Une personne",
+      "group": "Un groupe",
+      "role": "Rôle",
+      "rolesLoading": "Chargement des rôles",
+      "rolesFailed": "Les rôles n'ont pas pu être chargés. Fermez la boîte et réessayez.",
+      "choose": "Choisissez une personne ou un groupe.",
+      "added": "Accès ajouté."
+    },
+    "removeDialog": {
+      "title": "Retirer {{name}} du projet ?",
+      "body": "{{name}} perd le rôle « {{role}} » accordé directement sur ce projet.",
+      "groupBody": "Les personnes de ce groupe perdent le rôle « {{role}} » accordé par ce groupe sur ce projet.",
+      "other": "Un rôle tenu par un autre accès, par exemple via un groupe, reste en place.",
+      "confirm": "Retirer"
+    },
+    "errors": {
+      "last_admin": "Le dernier administrateur du projet ne peut être ni retiré ni rétrogradé. Désignez d'abord un autre administrateur.",
+      "inactive_user": "Ce compte n'est pas actif : il ne peut pas recevoir de rôle.",
+      "already_member": "Cette personne ou ce groupe a déjà un rôle sur ce projet. Changez son rôle dans la liste.",
+      "forbidden": "Vous ne pouvez pas accorder un rôle qui porte des droits que vous n'avez pas.",
+      "notFound": "Cet accès n'existe plus. La liste a été actualisée.",
+      "generic": "L'action n'a pas abouti. Veuillez réessayer."
+    }
+  }
+}

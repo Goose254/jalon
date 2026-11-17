@@ -69,6 +69,17 @@
   margin-bottom: var(--jl-s6);
 }
 
+/* Ligne au-dessus du titre : clé du projet, catégorie, pastilles. */
+.pageEyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+  margin-bottom: var(--jl-s3);
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
 .pageTitle {
   margin: 0;
   font-size: var(--jl-fs-page);

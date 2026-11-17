@@ -46,7 +46,13 @@ export const mockAuthApi = (
 export const sessionRoute =
   (
     state: { open: boolean },
-    me: { id: string; email: string; displayName: string; isInstanceAdmin: boolean },
+    me: {
+      id: string
+      email: string
+      displayName: string
+      isInstanceAdmin: boolean
+      instancePermissions: string[]
+    },
   ): FakeRoute =>
   (): FakeReply =>
     state.open ? { status: 200, body: me } : { status: 401, body: {} }
@@ -57,6 +63,7 @@ export const FAKE_ME = {
   email: 'camille.laurent@example.com',
   displayName: 'Camille Laurent',
   isInstanceAdmin: false,
+  instancePermissions: [] as string[],
 }
 
 /** Dix codes de secours factices. */

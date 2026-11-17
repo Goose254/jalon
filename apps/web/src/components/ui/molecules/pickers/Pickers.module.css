@@ -1,0 +1,105 @@
+/* ==== Sélecteurs de personne et de groupe ==== */
+
+.root {
+  display: grid;
+  gap: var(--jl-s2);
+}
+
+.label {
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  color: var(--jl-text);
+}
+
+/* Choix fait : une ligne à la place du champ, avec de quoi le retirer. */
+.chosen {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  min-height: var(--jl-field-h);
+  padding: 0 var(--jl-s3);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border-strong);
+  border-radius: var(--jl-radius);
+}
+
+.chosen[data-error] {
+  border-color: var(--jl-danger-text);
+}
+
+.item {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.primary {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.secondary {
+  overflow: hidden;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clear {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--jl-btn-h-sm);
+  height: var(--jl-btn-h-sm);
+  color: var(--jl-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--jl-radius);
+}
+
+.clear:hover {
+  color: var(--jl-text);
+  background: var(--jl-raised);
+}
+
+.clear:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 0;
+}
+
+.error {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-danger-text);
+}
+
+/* ==== Liste d'options ==== */
+
+.dropdown {
+  padding: var(--jl-s2);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border-strong);
+  border-radius: var(--jl-radius);
+  box-shadow: var(--jl-shadow);
+}
+
+.option {
+  display: grid;
+  padding: var(--jl-s2) var(--jl-s3);
+  border-radius: var(--jl-radius);
+}
+
+.option[data-combobox-selected],
+.option:hover {
+  background: var(--jl-surface);
+}
+
+.status {
+  padding: var(--jl-s3);
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}

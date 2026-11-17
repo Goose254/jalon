@@ -3,6 +3,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 
 // -- Imports internes --
 import { AuditService } from '../audit/audit.service.js'
+import { AuthzService } from '../authz/authz.service.js'
 import { CredentialSummaryService } from '../credentials/credential-summary.service.js'
 import type { CredentialSummary } from '../credentials/credential.types.js'
 import { InvitationError, InvitationService } from '../identity/invitation.service.js'
@@ -41,6 +42,7 @@ export class UserAdminService {
     private readonly invitations: InvitationService,
     private readonly summaries: CredentialSummaryService,
     private readonly audit: AuditService,
+    private readonly authz: AuthzService,
   ) {}
 
   async list(filter: UserFilter): Promise<{ users: UserListItem[]; counts: StatusCounts }> {
@@ -141,6 +143,7 @@ export class UserAdminService {
     if (result.kind !== 'changed') {
       throw stateConflict()
     }
+    await this.authz.accountChanged(id)
 
     return result.user
   }

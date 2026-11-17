@@ -40,7 +40,11 @@
       "documents": "Documents",
       "administration": "Administration",
       "users": "Utilisateurs",
-      "audit": "Journal d'audit"
+      "audit": "Journal d'audit",
+      "roles": "Rôles",
+      "groups": "Groupes",
+      "grants": "Accords",
+      "allProjects": "Projets de l'instance"
     },
     "topbar": {
       "search": "Rechercher (bientôt disponible)",
@@ -54,7 +58,12 @@
       "users": "Utilisateurs",
       "audit": "Journal d'audit",
       "account": "Mon compte",
-      "security": "Sécurité"
+      "security": "Sécurité",
+      "roles": "Rôles",
+      "groups": "Groupes",
+      "grants": "Accords",
+      "allProjects": "Projets de l'instance",
+      "projects": "Projets"
     },
     "userMenu": {
       "profile": "Profil",
@@ -66,12 +75,36 @@
       "themeAuto": "Système"
     }
   },
-  "home": {
-    "title": "Projets",
-    "emptyTitle": "Aucun projet pour l'instant",
-    "emptyText": "La gestion des projets, des tableaux et des documents n'est pas encore disponible dans Jalon.",
-    "emptyTextAdmin": "La gestion des projets, des tableaux et des documents n'est pas encore disponible dans Jalon. En attendant, vous pouvez inviter vos collègues.",
-    "invite": "Inviter des collègues",
-    "createProject": "Créer un projet"
+  "roles": {
+    "system": {
+      "instance-admin": "Administrateur de l'instance",
+      "project-creator": "Créateur de projets",
+      "project-viewer": "Lecteur",
+      "project-member": "Membre",
+      "project-lead": "Chef de projet",
+      "project-admin": "Administrateur du projet"
+    }
+  },
+  "pickers": {
+    "user": {
+      "label": "Personne",
+      "placeholder": "Rechercher par nom ou adresse",
+      "hint": "Saisissez au moins deux lettres.",
+      "empty": "Aucune personne trouvée.",
+      "loading": "Recherche en cours",
+      "error": "La recherche a échoué. Veuillez réessayer.",
+      "clear": "Retirer la personne choisie"
+    },
+    "group": {
+      "label": "Groupe",
+      "placeholder": "Rechercher un groupe par son nom",
+      "hint": "Saisissez au moins deux lettres.",
+      "empty": "Aucun groupe trouvé.",
+      "loading": "Recherche en cours",
+      "error": "La recherche a échoué. Veuillez réessayer.",
+      "clear": "Retirer le groupe choisi",
+      "members_one": "{{count}} membre",
+      "members_other": "{{count}} membres"
+    }
   }
 }

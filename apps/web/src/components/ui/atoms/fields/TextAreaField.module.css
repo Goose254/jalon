@@ -1,0 +1,9 @@
+/* Zone multiligne : la hauteur suit le contenu, le padding vertical remplace la hauteur fixe du champ. */
+.input {
+  height: auto;
+  min-height: 6.5rem;
+  padding-top: var(--jl-s3);
+  padding-bottom: var(--jl-s3);
+  line-height: 1.5;
+  resize: vertical;
+}

@@ -4,6 +4,7 @@ import { hashToken } from '../../src/crypto/token.js'
 import { InvitationError } from '../../src/identity/invitation.service.js'
 import { createAccountsApp, tokenOfLink } from '../support/accounts.js'
 import type { AccountsContext } from '../support/accounts.js'
+import { directAdminGrants } from '../support/authz.js'
 import { flushTestValkey } from '../support/valkey-test.js'
 
 const EMAIL = 'invitation-service@example.test'
@@ -33,7 +34,8 @@ describe('InvitationService', () => {
     expect(issued.link).toBe(`http://localhost:5180/invitation/${token}`)
     expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/)
     const user = await context.prisma.user.findUniqueOrThrow({ where: { email: EMAIL } })
-    expect(user).toMatchObject({ status: 'invited', isInstanceAdmin: false })
+    expect(user.status).toBe('invited')
+    expect(await directAdminGrants(context.prisma, user.id)).toBe(0)
     const row = await context.prisma.invitation.findUniqueOrThrow({ where: { id: issued.id } })
     expect(row.tokenHash).toBe(hashToken(token))
     expect(JSON.stringify(row)).not.toContain(token)
@@ -112,7 +114,8 @@ describe('InvitationService', () => {
 
     expect(results.filter(Boolean)).toHaveLength(1)
     const user = await context.prisma.user.findUniqueOrThrow({ where: { email: EMAIL } })
-    expect(user).toMatchObject({ status: 'active', isInstanceAdmin: true })
+    expect(user.status).toBe('active')
+    expect(await directAdminGrants(context.prisma, user.id)).toBe(1)
     expect(await context.invitations.findOpenByToken(tokenOfLink(issued.link))).toBeNull()
     expect(await context.invitations.findOpenById(issued.id)).toBeNull()
   })

@@ -9,6 +9,7 @@ import { PrismaService } from '../../src/database/prisma.service.js'
 import { SESSION_IDLE_MS } from '../../src/session/session.constants.js'
 import { SessionService } from '../../src/session/session.service.js'
 import { ValkeyService } from '../../src/valkey/valkey.service.js'
+import { grantInstanceAdmin } from '../support/authz.js'
 import { TEST_APP_ORIGIN } from '../support/test-env.js'
 import { flushTestValkey } from '../support/valkey-test.js'
 
@@ -49,8 +50,9 @@ describe('routes /api/auth', () => {
     status: 'active' | 'deactivated' | 'invited' = 'active',
   ): Promise<void> => {
     const user = await prisma.user.create({
-      data: { email: EMAIL, displayName: 'Camille Test', status, isInstanceAdmin: true },
+      data: { email: EMAIL, displayName: 'Camille Test', status },
     })
+    await grantInstanceAdmin(prisma, user.id)
     userId = user.id
   }
 
@@ -82,6 +84,14 @@ describe('routes /api/auth', () => {
         displayName: 'Camille Test',
         isInstanceAdmin: true,
         signInMethod: 'local',
+        instancePermissions: [
+          'instance.audit.read',
+          'instance.groups.manage',
+          'instance.projects.administer',
+          'instance.projects.create',
+          'instance.roles.manage',
+          'instance.users.manage',
+        ],
       })
       expect(response.text).not.toContain(id)
     })

@@ -142,9 +142,7 @@ describe('connexion, second facteur', () => {
 
     await userEvent.keyboard('123456')
 
-    expect(
-      await screen.findByRole('heading', { name: "Aucun projet pour l'instant" }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Projets' })).toBeInTheDocument()
     await waitFor(() => expect(useAuthStore.getState().user?.email).toBe(FAKE_ME.email))
   })
 
@@ -221,9 +219,7 @@ describe('connexion, second facteur', () => {
     await userEvent.type(screen.getByLabelText('Code de récupération'), 'AAAAA-11111')
     await userEvent.click(screen.getByRole('button', { name: 'Valider' }))
 
-    expect(
-      await screen.findByRole('heading', { name: "Aucun projet pour l'instant" }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Projets' })).toBeInTheDocument()
     expect(sent['POST /api/auth/login/recovery']).toEqual([{ code: 'aaaaa-11111' }])
   })
 
@@ -254,9 +250,7 @@ describe('connexion, second facteur', () => {
     })
     await userEvent.click(screen.getByRole('button', { name: "Utiliser une clé d'accès" }))
 
-    expect(
-      await screen.findByRole('heading', { name: "Aucun projet pour l'instant" }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Projets' })).toBeInTheDocument()
     expect(promptAuthentication).toHaveBeenCalledTimes(1)
   })
 

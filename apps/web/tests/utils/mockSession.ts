@@ -1,11 +1,22 @@
 import { vi } from 'vitest'
 
+/** Clés d'instance d'un administrateur. */
+export const ADMIN_KEYS: string[] = [
+  'instance.users.manage',
+  'instance.roles.manage',
+  'instance.groups.manage',
+  'instance.audit.read',
+  'instance.projects.create',
+  'instance.projects.administer',
+]
+
 /** Réponses de GET /api/auth/me utilisées par les tests. */
 export const ADMIN_ME = {
   id: 'a1',
   email: 'camille.laurent@example.com',
   displayName: 'Camille Laurent',
   isInstanceAdmin: true,
+  instancePermissions: ADMIN_KEYS,
 }
 
 export const USER_ME = {
@@ -13,14 +24,17 @@ export const USER_ME = {
   email: 'julien.moreau@example.com',
   displayName: 'Julien Moreau',
   isInstanceAdmin: false,
+  instancePermissions: [] as string[],
 }
 
 /**
  * Remplace fetch : GET /api/auth/me répond avec `me` (ou 401 si null), POST /api/auth/logout répond 204 et
  * invalide la session. Renvoie le mock pour inspecter les appels.
  */
-export const mockSessionFetch = (me: typeof ADMIN_ME | null): ReturnType<typeof vi.fn> => {
-  let current: typeof ADMIN_ME | null = me
+export const mockSessionFetch = (
+  me: typeof ADMIN_ME | typeof USER_ME | null,
+): ReturnType<typeof vi.fn> => {
+  let current: typeof ADMIN_ME | typeof USER_ME | null = me
   const fetchMock = vi.fn(async (url: string, init?: RequestInit): Promise<Response> => {
     if (url === '/api/auth/logout' && init?.method === 'POST') {
       current = null

@@ -1,6 +1,7 @@
 import type { AuditEvent } from '@/types/admin/audit.types'
 import type { AccessRequest } from '@/types/admin/requests.types'
 import type { AdminUser, UserDetail } from '@/types/admin/users.types'
+import { ADMIN_KEYS } from '@tests/utils/mockSession'
 
 /** Personne connectée dans les tests d'administration. */
 export const SELF_ID: string = '00000000-0000-4000-8000-000000000001'
@@ -10,6 +11,7 @@ export const SELF_ME = {
   email: 'ada.admin@example.com',
   displayName: 'Ada Admin',
   isInstanceAdmin: true,
+  instancePermissions: ADMIN_KEYS,
   signInMethod: 'local',
 }
 

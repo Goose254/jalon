@@ -61,13 +61,19 @@ describe('AppRoutes sans session', () => {
 })
 
 describe('AppRoutes avec session', () => {
-  it("renvoie une personne connectée de /connexion vers l'accueil", async () => {
+  it('renvoie une personne connectée de /connexion vers la liste des projets', async () => {
     mockSessionFetch(USER_ME)
     renderWithProviders(<AppRoutes />, '/connexion')
 
-    expect(
-      await screen.findByRole('heading', { name: "Aucun projet pour l'instant" }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Projets' })).toBeInTheDocument()
+  })
+
+  it("renvoie l'accueil vers /projets", async () => {
+    mockSessionFetch(USER_ME)
+    renderWithProviders(<AppRoutes />, '/')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Projets' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Projets' })).toHaveAttribute('aria-current', 'page')
   })
 
   it("enregistre la personne dans le store d'authentification", async () => {
@@ -77,21 +83,6 @@ describe('AppRoutes avec session', () => {
     await screen.findByRole('heading', { name: 'Projets' })
 
     await waitFor(() => expect(useAuthStore.getState().user?.displayName).toBe('Camille Laurent'))
-  })
-
-  it("propose d'inviter des collègues à un administrateur seulement", async () => {
-    mockSessionFetch(ADMIN_ME)
-    const { unmount } = renderWithProviders(<AppRoutes />, '/')
-
-    expect(await screen.findByRole('button', { name: 'Inviter des collègues' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Créer un projet' })).toBeDisabled()
-    unmount()
-
-    mockSessionFetch(USER_ME)
-    renderWithProviders(<AppRoutes />, '/')
-
-    await screen.findByRole('heading', { name: "Aucun projet pour l'instant" })
-    expect(screen.queryByRole('button', { name: 'Inviter des collègues' })).not.toBeInTheDocument()
   })
 
   it.each([
@@ -104,17 +95,45 @@ describe('AppRoutes avec session', () => {
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
   })
 
-  it.each(['/administration/utilisateurs', '/administration/journal'])(
-    "renvoie %s vers l'accueil pour une personne non administratrice",
+  it.each([
+    '/administration/roles',
+    '/administration/groupes',
+    '/administration/accords',
+    '/administration/projets',
+  ])('ouvre %s à un administrateur, sur sa propre page', async (route: string): Promise<void> => {
+    mockSessionFetch(ADMIN_ME)
+    renderWithProviders(<AppRoutes />, route)
+
+    const heading = await screen.findByRole('heading', { level: 1 })
+
+    expect(heading.textContent).not.toBe('Projets')
+  })
+
+  it.each([
+    '/administration/utilisateurs',
+    '/administration/journal',
+    '/administration/roles',
+    '/administration/groupes',
+    '/administration/accords',
+    '/administration/projets',
+  ])(
+    'renvoie %s vers la liste des projets pour une personne sans la clé',
     async (route: string): Promise<void> => {
       mockSessionFetch(USER_ME)
       renderWithProviders(<AppRoutes />, route)
 
-      expect(
-        await screen.findByRole('heading', { name: "Aucun projet pour l'instant" }),
-      ).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { level: 1, name: 'Projets' })).toBeInTheDocument()
     },
   )
+
+  it("ouvre une page d'administration avec la seule clé qui la commande", async () => {
+    mockSessionFetch({ ...USER_ME, instancePermissions: ['instance.audit.read'] })
+    renderWithProviders(<AppRoutes />, '/administration/journal')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "Journal d'audit" }),
+    ).toBeInTheDocument()
+  })
 
   it('ouvre la sécurité du compte à toute personne connectée', async () => {
     mockSessionFetch(USER_ME)

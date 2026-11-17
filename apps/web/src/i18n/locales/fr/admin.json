@@ -247,5 +247,346 @@
       "enrollment_passkey_confirmed": "Clé d'accès confirmée",
       "enrollment_passkey_failure": "Échec de confirmation de la clé d'accès"
     }
+  },
+  "authz": {
+    "errors": {
+      "last_admin": "Cette action retirerait le dernier administrateur. Nommez d'abord un autre administrateur, puis recommencez.",
+      "role_in_use": "Ce rôle est encore accordé à des personnes ou à des groupes. Retirez ces accords avant de le supprimer.",
+      "system_role": "Un rôle système ne se modifie pas. Dupliquez-le pour obtenir un rôle personnalisé.",
+      "inactive_user": "Ce compte n'est pas actif : un compte invité ou désactivé ne peut pas recevoir d'accès.",
+      "already_granted": "Ce rôle est déjà accordé à ce détenteur.",
+      "already_member": "Cette personne est déjà membre du groupe.",
+      "key_taken": "Cette clé est déjà utilisée.",
+      "name_taken": "Ce nom est déjà utilisé. Choisissez-en un autre.",
+      "forbidden": "Action refusée. Vous n'avez plus les droits nécessaires, ou elle accorderait plus de droits que vous n'en détenez vous-même. Actualisez la page puis réessayez.",
+      "notFound": "Cet élément n'existe plus ou n'est plus accessible. La liste est actualisée.",
+      "generic": "L'action n'a pas abouti. Veuillez réessayer."
+    }
+  },
+  "roles": {
+    "title": "Rôles",
+    "subtitle": "Un rôle est un ensemble de permissions. Les rôles système sont fixés par l'application ; dupliquez-en un pour en faire un rôle personnalisé.",
+    "create": "Nouveau rôle",
+    "system": "Système",
+    "scope": {
+      "instance": "Instance",
+      "project": "Projet"
+    },
+    "tabs": {
+      "instance": "Rôles d'instance",
+      "project": "Rôles de projet"
+    },
+    "table": {
+      "name": "Nom",
+      "keys": "Permissions",
+      "grants": "Accords",
+      "open": "Ouvrir le rôle",
+      "keyCount_one": "{{count}} permission",
+      "keyCount_other": "{{count}} permissions",
+      "grantCount_one": "{{count}} accord",
+      "grantCount_other": "{{count}} accords",
+      "caption": {
+        "instance": "Rôles d'instance",
+        "project": "Rôles de projet"
+      }
+    },
+    "empty": {
+      "title": "Aucun rôle",
+      "text": "Aucun rôle n'existe pour cette portée."
+    }
+  },
+  "newRole": {
+    "title": "Nouveau rôle",
+    "duplicateTitle": "Dupliquer le rôle",
+    "submit": "Créer le rôle",
+    "name": "Nom du rôle",
+    "scope": "Portée du rôle",
+    "copyFrom": "Copier les permissions d'un rôle",
+    "copyHint": "Le nouveau rôle part des mêmes permissions et se modifie ensuite librement.",
+    "noCopy": "Aucune : partir d'un rôle vide",
+    "copyName": "{{name}} (copie)"
+  },
+  "roleEditor": {
+    "label": "Éditeur de rôle",
+    "name": "Nom du rôle",
+    "areaCount": "{{selected}} sur {{total}}",
+    "summary": {
+      "title": "Changements à enregistrer",
+      "keysUnchanged": "Les permissions ne changent pas : seul le nom est modifié.",
+      "added_one": "Permission ajoutée",
+      "added_other": "{{count}} permissions ajoutées",
+      "removed_one": "Permission retirée",
+      "removed_other": "{{count}} permissions retirées"
+    },
+    "systemNote": "Rôle système : ses permissions sont fixées par l'application et ne se modifient pas. Dupliquez-le pour obtenir un rôle personnalisé.",
+    "duplicate": "Dupliquer",
+    "immediate_one": "Le changement s'applique immédiatement à l'accord qui emploie ce rôle, dès l'enregistrement.",
+    "immediate_other": "Le changement s'applique immédiatement à tous les détenteurs de ce rôle ({{count}} accords), personnes et groupes, dès l'enregistrement.",
+    "immediateNone": "Aucun accord n'emploie ce rôle pour l'instant : le changement ne touche personne.",
+    "forbiddenSave": "Enregistrement refusé : vous essayez d'ajouter une permission que vous ne détenez pas vous-même. Décochez-la, ou demandez à une personne qui la détient. Vos propres droits ont peut-être aussi changé : actualisez la page.",
+    "saved": "Rôle enregistré.",
+    "save": "Enregistrer",
+    "revert": "Annuler les modifications",
+    "delete": {
+      "section": "Suppression",
+      "inUse_one": "Ce rôle est encore accordé {{count}} fois : la suppression sera refusée tant que cet accord existe.",
+      "inUse_other": "Ce rôle est encore accordé {{count}} fois : la suppression sera refusée tant que ces accords existent.",
+      "open": "Supprimer le rôle",
+      "title": "Supprimer le rôle {{name}} ?",
+      "confirm": "Supprimer",
+      "text": "Le rôle disparaît définitivement. Un rôle encore accordé ne peut pas être supprimé."
+    },
+    "discard": {
+      "title": "Abandonner les modifications ?",
+      "text": "Les modifications de ce rôle ne sont pas enregistrées. Si vous fermez, elles sont perdues.",
+      "confirm": "Abandonner",
+      "keep": "Continuer l'édition"
+    }
+  },
+  "permissions": {
+    "areas": {
+      "issue": "Tickets",
+      "page": "Pages",
+      "sprint": "Sprints",
+      "project": "Projet",
+      "instance": "Instance"
+    },
+    "keys": {
+      "issue": {
+        "create": {
+          "label": "Créer des tickets",
+          "description": "Ajouter de nouveaux tickets dans le projet."
+        },
+        "edit": {
+          "own": {
+            "label": "Modifier ses propres tickets",
+            "description": "Modifier les tickets dont on est l'auteur."
+          }
+        }
+      },
+      "page": {
+        "edit": {
+          "label": "Modifier les pages",
+          "description": "Créer et modifier les pages de documentation."
+        }
+      },
+      "sprint": {
+        "manage": {
+          "label": "Gérer les sprints",
+          "description": "Créer, démarrer et clôturer les sprints."
+        }
+      },
+      "project": {
+        "read": {
+          "label": "Consulter le projet",
+          "description": "Voir le projet et son contenu."
+        },
+        "settings": {
+          "manage": {
+            "label": "Gérer les paramètres du projet",
+            "description": "Modifier le nom, la description, la catégorie et le responsable."
+          }
+        },
+        "members": {
+          "manage": {
+            "label": "Gérer les membres du projet",
+            "description": "Accorder, changer et retirer des rôles sur le projet."
+          }
+        },
+        "archive": {
+          "label": "Archiver le projet",
+          "description": "Archiver et restaurer le projet."
+        }
+      },
+      "instance": {
+        "users": {
+          "manage": {
+            "label": "Gérer les comptes",
+            "description": "Inviter, désactiver et administrer les comptes de l'instance."
+          }
+        },
+        "roles": {
+          "manage": {
+            "label": "Gérer les rôles et les accords",
+            "description": "Définir les rôles et accorder des rôles d'instance."
+          }
+        },
+        "groups": {
+          "manage": {
+            "label": "Gérer les groupes",
+            "description": "Créer des groupes et gérer leurs membres."
+          }
+        },
+        "audit": {
+          "read": {
+            "label": "Consulter le journal d'audit",
+            "description": "Lire l'historique des événements d'identité."
+          }
+        },
+        "projects": {
+          "create": {
+            "label": "Créer des projets",
+            "description": "Créer un projet et en devenir administrateur."
+          },
+          "administer": {
+            "label": "Administrer les projets de l'instance",
+            "description": "Lister tous les projets et s'accorder un rôle pour y entrer, sans voir leur contenu."
+          }
+        }
+      }
+    }
+  },
+  "groups": {
+    "title": "Groupes",
+    "subtitle": "Un groupe rassemble des personnes : un rôle accordé au groupe vaut pour chacun de ses membres.",
+    "table": {
+      "name": "Groupe",
+      "members": "Membres",
+      "open": "Ouvrir le groupe",
+      "caption": "Groupes de l'instance",
+      "memberCount_one": "{{count}} membre",
+      "memberCount_other": "{{count}} membres"
+    },
+    "empty": {
+      "title": "Aucun groupe",
+      "text": "Créez un groupe pour accorder un rôle à plusieurs personnes à la fois."
+    },
+    "create": {
+      "open": "Nouveau groupe",
+      "title": "Nouveau groupe",
+      "submit": "Créer le groupe",
+      "name": "Nom du groupe"
+    },
+    "rename": {
+      "title": "Renommer le groupe",
+      "submit": "Renommer"
+    },
+    "delete": {
+      "title": "Supprimer le groupe {{name}} ?",
+      "confirm": "Supprimer",
+      "text": "Le groupe disparaît, et ses membres perdent les rôles qu'ils tenaient par lui. Ce qu'ils tiennent par ailleurs reste en vigueur."
+    }
+  },
+  "groupPanel": {
+    "label": "Détail du groupe",
+    "manage": "Gestion du groupe",
+    "rename": "Renommer",
+    "delete": "Supprimer le groupe",
+    "forbiddenAdd": "Ajout refusé : ce groupe porte des rôles dont les droits dépassent les vôtres, et vous ne pouvez pas faire profiter quelqu'un de droits que vous ne détenez pas. Vos droits sur les groupes ont peut-être aussi été retirés : actualisez la page.",
+    "add": "Ajouter au groupe",
+    "addHint": "Choisissez une personne dans la liste pour pouvoir l'ajouter.",
+    "members": {
+      "title_one": "Membre ({{count}})",
+      "title_other": "Membres ({{count}})",
+      "person": "Personne",
+      "status": "État",
+      "remove": "Retirer",
+      "removeLabel": "Retirer {{name}} du groupe",
+      "caption": "Membres du groupe",
+      "empty": "Ce groupe n'a aucun membre pour l'instant."
+    },
+    "grants": {
+      "title_one": "Accord du groupe ({{count}})",
+      "title_other": "Accords du groupe ({{count}})",
+      "role": "Rôle",
+      "scope": "Portée",
+      "since": "Depuis",
+      "instance": "Toute l'instance",
+      "hiddenProject": "Projet non visible",
+      "caption": "Rôles accordés au groupe",
+      "empty": "Ce groupe ne détient aucun rôle : ses membres n'en tirent aucun droit."
+    }
+  },
+  "grants": {
+    "title": "Accords d'instance",
+    "subtitle": "Qui tient quel rôle d'instance, directement ou par un groupe. Un accord à un groupe vaut pour chacun de ses membres.",
+    "add": "Accorder un rôle",
+    "hint": "Retirer un accord direct ne retire pas ce qu'une personne tient par un groupe.",
+    "group": "Groupe",
+    "groupMembers_one": "{{count}} membre hérite de ce rôle",
+    "groupMembers_other": "{{count}} membres héritent de ce rôle",
+    "filter": {
+      "label": "Filtrer par détenteur",
+      "all": "Tous",
+      "user": "Personnes",
+      "group": "Groupes"
+    },
+    "table": {
+      "principal": "Détenteur",
+      "role": "Rôle",
+      "since": "Depuis le",
+      "remove": "Retirer",
+      "removeLabel": "Retirer le rôle {{role}} à {{name}}",
+      "caption": "Rôles d'instance accordés"
+    },
+    "empty": {
+      "title": "Aucun accord",
+      "filtered": "Aucun accord ne correspond à ce filtre.",
+      "none": "Aucun rôle d'instance n'est accordé."
+    },
+    "remove": {
+      "title": "Retirer le rôle {{role}} à {{name}} ?",
+      "confirm": "Retirer",
+      "user": "Cette personne perd ce rôle immédiatement.",
+      "group": "Les membres du groupe perdent ce rôle immédiatement.",
+      "other": "Ce qui est tenu par un autre accord ou par un autre groupe reste en vigueur. Le dernier administrateur de l'instance ne peut pas être retiré."
+    }
+  },
+  "addGrant": {
+    "title": "Accorder un rôle d'instance",
+    "submit": "Accorder",
+    "type": "Détenteur de l'accord",
+    "user": "Une personne",
+    "group": "Un groupe",
+    "role": "Rôle d'instance",
+    "rolePlaceholder": "Choisir un rôle",
+    "groupHint": "Chaque membre du groupe, présent et futur, hérite du rôle.",
+    "missingUser": "Choisissez une personne.",
+    "missingGroup": "Choisissez un groupe.",
+    "missingRole": "Choisissez un rôle.",
+    "forbidden": "Accord refusé : ce rôle contient des permissions que vous ne détenez pas, et vous ne pouvez pas les accorder. Vos droits ont peut-être aussi changé : actualisez la page."
+  },
+  "adminProjects": {
+    "title": "Projets de l'instance",
+    "subtitle": "Tous les projets de l'instance : clé, nom, responsable et effectif. Leur contenu n'est pas visible d'ici ; pour y entrer, accordez-vous un rôle, ce qui est enregistré dans le journal d'audit.",
+    "hint": "Seuls les administrateurs de l'instance voient cette liste.",
+    "search": {
+      "label": "Rechercher un projet",
+      "placeholder": "Clé ou nom"
+    },
+    "table": {
+      "key": "Clé",
+      "name": "Projet",
+      "lead": "Responsable",
+      "noLead": "Aucun",
+      "members": "Membres",
+      "memberCount_one": "{{count}} membre",
+      "memberCount_other": "{{count}} membres",
+      "state": "État",
+      "action": "Accès",
+      "caption": "Projets de l'instance",
+      "grantLabel": "M'accorder l'accès au projet {{name}}"
+    },
+    "state": {
+      "archived": "Archivé",
+      "active": "Actif"
+    },
+    "empty": {
+      "title": "Aucun projet",
+      "text": "Aucun projet ne correspond à cette recherche.",
+      "none": "Aucun projet n'existe encore sur l'instance."
+    },
+    "grant": {
+      "open": "M'accorder l'accès",
+      "title": "M'accorder l'accès au projet {{key}}",
+      "confirm": "M'accorder l'accès",
+      "close": "Fermer",
+      "lead": "Vous recevez un rôle sur le projet {{name}} et pouvez alors en voir le contenu.",
+      "role": "Rôle sur le projet",
+      "audit": "Cet accord est enregistré dans le journal d'audit et visible des administrateurs du projet : il indique que vous vous l'êtes accordé vous-même.",
+      "done": "Accès accordé : vous tenez maintenant le rôle {{role}} sur le projet {{name}}.",
+      "forbidden": "Accès refusé : vous n'avez plus le droit d'administrer les projets de l'instance. Actualisez la page.",
+      "openProject": "Ouvrir le projet {{key}}"
+    }
   }
 }

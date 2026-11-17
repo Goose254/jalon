@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common'
 
 // -- Imports internes --
 import { AuditModule } from '../audit/audit.module.js'
+import { AuthzModule } from '../authz/authz.module.js'
 import { ConfigModule } from '../config/config.module.js'
 import { DatabaseModule } from '../database/database.module.js'
 import { IdentityModule } from '../identity/identity.module.js'
@@ -19,6 +20,7 @@ import { ValkeyModule } from '../valkey/valkey.module.js'
     SessionModule,
     IdentityModule,
     AuditModule,
+    AuthzModule,
     MailModule,
   ],
 })

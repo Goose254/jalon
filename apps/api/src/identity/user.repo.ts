@@ -11,6 +11,8 @@ import type {
   UserRecord,
   UserStatus,
 } from './user.types.js'
+import { AuthzRepo } from '../authz/authz.repo.js'
+import type { Db } from '../authz/authz.repo.js'
 import { PrismaService } from '../database/prisma.service.js'
 
 const SELECTION = {
@@ -18,7 +20,6 @@ const SELECTION = {
   email: true,
   displayName: true,
   status: true,
-  isInstanceAdmin: true,
 } as const
 
 const LIST_SELECTION = {
@@ -35,17 +36,18 @@ const LIST_SELECTION = {
   },
 } as const
 
-const toListItem = ({
-  passwordCredential,
-  externalIdentities,
-  invitations,
-  ...user
-}: {
+type ListRow = {
   passwordCredential: { userId: string } | null
   externalIdentities: { provider: 'gitlab' }[]
   invitations: UserListItem['openLink'][]
-} & Omit<UserListItem, 'signInProviders' | 'openLink'>): UserListItem => ({
+} & Omit<UserListItem, 'signInProviders' | 'openLink' | 'isInstanceAdmin'>
+
+const toListItem = (
+  { passwordCredential, externalIdentities, invitations, ...user }: ListRow,
+  admins: ReadonlySet<string>,
+): UserListItem => ({
   ...user,
+  isInstanceAdmin: admins.has(user.id),
   signInProviders: [
     ...(passwordCredential === null ? [] : (['local'] as const)),
     ...(externalIdentities.length > 0 ? (['gitlab'] as const) : []),
@@ -53,26 +55,38 @@ const toListItem = ({
   openLink: invitations[0] ?? null,
 })
 
+/** Refus interne qui défait la transaction : l'instance resterait sans administrateur actif. */
+class LastAdminError extends Error {}
+
+type CoreRecord = Omit<UserRecord, 'isInstanceAdmin'>
+
+/**
+ * Comptes. L'indicateur `isInstanceAdmin` n'est pas une colonne lue : il est dérivé du rôle
+ * d'administrateur de l'instance, accordé au compte ou à l'un de ses groupes.
+ */
 @Injectable()
 export class UserRepo {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly authz: AuthzRepo,
+  ) {}
 
-  findById(id: string): Promise<UserRecord | null> {
-    return this.prisma.user.findUnique({ where: { id }, select: SELECTION })
+  async findById(id: string): Promise<UserRecord | null> {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: SELECTION })
+
+    return user === null ? null : this.withFlag(user)
   }
 
   /** L'adresse est comparée telle que stockée : l'appelant la passe en minuscules. */
-  findByEmail(email: string): Promise<UserRecord | null> {
-    return this.prisma.user.findUnique({ where: { email }, select: SELECTION })
+  async findByEmail(email: string): Promise<UserRecord | null> {
+    const user = await this.prisma.user.findUnique({ where: { email }, select: SELECTION })
+
+    return user === null ? null : this.withFlag(user)
   }
 
   /** Vrai quand au moins un administrateur d'instance est actif. */
-  async hasActiveInstanceAdmin(): Promise<boolean> {
-    const count = await this.prisma.user.count({
-      where: { isInstanceAdmin: true, status: 'active' },
-    })
-
-    return count > 0
+  hasActiveInstanceAdmin(): Promise<boolean> {
+    return this.authz.hasActiveInstanceAdmin()
   }
 
   async touchLastSignIn(id: string, at: Date): Promise<void> {
@@ -86,7 +100,9 @@ export class UserRepo {
       select: SELECTION,
     })
 
-    return result[0] ?? null
+    const [user] = result
+
+    return user === undefined ? null : this.withFlag(user)
   }
 
   /** Comptes filtrés, les plus récents d'abord ; méthodes de connexion et lien ouvert chargés en une requête par relation. */
@@ -107,13 +123,18 @@ export class UserRepo {
       select: LIST_SELECTION,
     })
 
-    return rows.map(toListItem)
+    const admins = await this.authz.instanceAdminIdsAmong(rows.map((row) => row.id))
+
+    return rows.map((row) => toListItem(row, admins))
   }
 
   async findListItem(id: string): Promise<UserListItem | null> {
     const row = await this.prisma.user.findUnique({ where: { id }, select: LIST_SELECTION })
+    if (row === null) {
+      return null
+    }
 
-    return row === null ? null : toListItem(row)
+    return toListItem(row, await this.authz.instanceAdminIdsAmong([id]))
   }
 
   async countByStatus(): Promise<StatusCounts> {
@@ -133,38 +154,74 @@ export class UserRepo {
     })
   }
 
+  /** Comptes actifs dont le nom ou l'adresse contient le texte, au plus `limit`, par nom : identité minimale seulement. */
+  searchActive(
+    text: string,
+    limit: number,
+  ): Promise<{ id: string; displayName: string; email: string }[]> {
+    return this.prisma.user.findMany({
+      where: {
+        status: 'active',
+        OR: [
+          { email: { contains: text, mode: 'insensitive' } },
+          { displayName: { contains: text, mode: 'insensitive' } },
+        ],
+      },
+      orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+      take: limit,
+      select: { id: true, displayName: true, email: true },
+    })
+  }
+
   /**
    * Applique un changement d'état en refusant ce qui laisserait l'instance sans administrateur actif.
-   * Les administrateurs actifs sont verrouillés pour la durée du contrôle : deux changements
-   * simultanés ne peuvent pas retirer le dernier à eux deux.
+   * Les changements de ce genre sont sérialisés par un verrou de transaction (administrateurs actifs, par
+   * accord direct ou par groupe) : deux changements simultanés ne peuvent pas retirer le dernier à eux deux.
+   * Le contrôle se fait après le changement, dans la même transaction, qui est défaite s'il échoue.
    */
-  changeAccess(id: string, change: UserChange): Promise<UserChangeResult> {
-    return this.prisma.$transaction(async (tx) => {
-      const admins = await tx.$queryRaw<
-        { id: string }[]
-      >`SELECT id FROM "user" WHERE is_instance_admin AND status = 'active' FOR UPDATE`
-      const target = await tx.user.findUnique({ where: { id }, select: SELECTION })
-      if (target === null) {
-        return { kind: 'not_found' }
-      }
-      if ('status' in change) {
-        const expected = change.status === 'active' ? 'deactivated' : 'active'
-        if (target.status !== expected) {
+  async changeAccess(id: string, change: UserChange): Promise<UserChangeResult> {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        await this.authz.lockInstanceAdmins(tx)
+        const target = await tx.user.findUnique({ where: { id }, select: SELECTION })
+        if (target === null) {
+          return { kind: 'not_found' }
+        }
+        if ('status' in change) {
+          const expected = change.status === 'active' ? 'deactivated' : 'active'
+          if (target.status !== expected) {
+            return { kind: 'wrong_state' }
+          }
+        } else if (change.isInstanceAdmin && target.status !== 'active') {
           return { kind: 'wrong_state' }
         }
-      } else if (change.isInstanceAdmin && target.status !== 'active') {
-        return { kind: 'wrong_state' }
-      }
-      const losesAdmin =
-        target.isInstanceAdmin &&
-        target.status === 'active' &&
-        ('status' in change ? change.status === 'deactivated' : !change.isInstanceAdmin)
-      if (losesAdmin && admins.length <= 1) {
+        const wasAdmin =
+          target.status === 'active' && (await this.authz.instanceAdminIdsAmong([id], tx)).has(id)
+        if ('status' in change) {
+          await tx.user.update({ where: { id }, data: { status: change.status } })
+        } else if (change.isInstanceAdmin) {
+          await this.authz.grantInstanceAdmin(tx, id, null)
+        } else {
+          await this.authz.revokeInstanceAdmin(tx, id)
+        }
+        if (wasAdmin && (await this.authz.countActiveInstanceAdmins(tx)) === 0) {
+          throw new LastAdminError()
+        }
+        const user = await tx.user.findUniqueOrThrow({ where: { id }, select: SELECTION })
+
+        return { kind: 'changed', user: await this.withFlag(user, tx) }
+      })
+    } catch (error) {
+      if (error instanceof LastAdminError) {
         return { kind: 'last_admin' }
       }
-      const user = await tx.user.update({ where: { id }, data: change, select: SELECTION })
+      throw error
+    }
+  }
 
-      return { kind: 'changed', user }
-    })
+  private async withFlag(user: CoreRecord, db?: Db): Promise<UserRecord> {
+    const admins = await this.authz.instanceAdminIdsAmong([user.id], db)
+
+    return { ...user, isInstanceAdmin: admins.has(user.id) }
   }
 }

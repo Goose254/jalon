@@ -1,0 +1,19 @@
+/** Compte actif trouvé dans l'annuaire */
+export type DirectoryUser = {
+  /** Identifiant du compte */
+  id: string
+  /** Nom affiché */
+  displayName: string
+  /** Adresse e-mail */
+  email: string
+}
+
+/** Groupe trouvé dans l'annuaire */
+export type DirectoryGroup = {
+  /** Identifiant du groupe */
+  id: string
+  /** Nom du groupe */
+  name: string
+  /** Nombre de membres */
+  memberCount: number
+}

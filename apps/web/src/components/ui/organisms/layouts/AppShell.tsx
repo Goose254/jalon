@@ -11,6 +11,7 @@ import { Sidebar } from '@/components/ui/organisms/layouts/shell/Sidebar'
 import { Topbar } from '@/components/ui/organisms/layouts/shell/Topbar'
 import { useSession } from '@/hooks/useSession'
 import { useSignOut } from '@/hooks/useSignOut'
+import { ROUTES } from '@/router/constants'
 import { MOTION_CLASS } from '@/theme/motion'
 
 /** Identifiant de la zone principale, cible du lien d'évitement. */
@@ -18,7 +19,7 @@ const MAIN_ID: string = 'contenu'
 
 /**
  * Coque de l'application connectée : navigation latérale, barre du haut, zone principale limitée à 960 px.
- * La personne vient de la session ; le groupe « Administration » n'existe que pour un administrateur d'instance.
+ * La personne vient de la session ; le groupe « Administration » suit les permissions d'instance.
  */
 export const AppShell = (): ReactElement => {
   const { t } = useTranslation()
@@ -26,9 +27,13 @@ export const AppShell = (): ReactElement => {
   const signOut: () => Promise<void> = useSignOut()
   const user = useSession().data
 
-  const crumbs: string[] = (CRUMB_KEYS[pathname] ?? []).map((key: string): string =>
-    t(key as 'shell.crumbs.home'),
-  )
+  // Les onglets d'une même page (projet) gardent la page montée : la clé s'arrête au deuxième segment.
+  const pageKey: string = pathname.split('/').slice(0, 3).join('/')
+  const crumbKeys: readonly string[] =
+    CRUMB_KEYS[pathname] ??
+    (pathname.startsWith(`${ROUTES.projects}/`) ? (CRUMB_KEYS[ROUTES.projects] ?? []) : [])
+
+  const crumbs: string[] = crumbKeys.map((key: string): string => t(key as 'shell.crumbs.home'))
 
   return (
     <Box className={classes['shell']}>
@@ -38,7 +43,7 @@ export const AppShell = (): ReactElement => {
       >
         {t('ui.skipToContent')}
       </a>
-      <Sidebar showAdministration={user?.isInstanceAdmin ?? false} />
+      <Sidebar />
       <Topbar
         crumbs={crumbs}
         userName={user?.displayName ?? ''}
@@ -52,7 +57,7 @@ export const AppShell = (): ReactElement => {
         className={classes['main']}
       >
         <Box
-          key={pathname}
+          key={pageKey}
           className={`${classes['page']} ${MOTION_CLASS.rise}`}
         >
           <Outlet />
