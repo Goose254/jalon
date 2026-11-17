@@ -26,7 +26,7 @@ All settings live in the `.env` file of the installation directory. The installe
 
 `jalon update` rewrites `JALON_VERSION`, `JALON_API_IMAGE` and `JALON_WEB_IMAGE`; do not edit them by hand. Setting `JALON_WAIT_TIMEOUT` (seconds, default 180) in the shell that runs `jalon update`, `jalon restore` or `jalon start` changes how long the stack gets to become healthy; it is not an `.env` setting.
 
-Only the proxy publishes ports. `/api` and `/hooks` go to the API, everything else to the web application; the API's health probe (`/healthz`) is not routed.
+Only the proxy publishes ports. `/api`, `/hooks` and `/collab` (the page co-editing WebSocket, upgraded by the proxy) go to the API, everything else to the web application; the API's health probe (`/healthz`) is not routed.
 
 ## Secrets
 
@@ -49,6 +49,21 @@ Only the proxy publishes ports. `/api` and `/hooks` go to the API, everything el
 | `GITLAB_ALLOW_PRIVATE_NETWORKS` | `false` in production, `true` otherwise | `true` or `false`. Whether an administrator may connect Jalon to a GitLab whose address is loopback, link-local or on a private network (RFC 1918, unique local). Set it to `true` for a self-hosted GitLab on a private network; see [`gitlab.md`](gitlab.md) |
 
 Production rules enforced by the API: both cookie names start with `__Host-`, `SESSION_COOKIE_SECURE` is `true`, `APP_ENCRYPTION_KEY` is set, and `OIDC_ISSUER`, when set, uses `https://`. A browser only accepts `__Host-` cookies over HTTPS, which is why a plain-HTTP trial runs with `JALON_NODE_ENV=development` and ordinary names (`jalon_sid`, `jalon_pending`, `SESSION_COOKIE_SECURE=false`).
+
+### Page co-editing
+
+Pages are edited in real time over a WebSocket on `/collab`, served by the API process. These limits protect it; the defaults suit a team of a few hundred people.
+
+| Variable                      | Default           | Meaning                                                                                                                                                                |
+| ----------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `COLLAB_MAX_UPDATE_BYTES`     | `1048576` (1 MiB) | Largest single update a browser may send, 1024 to 67108864. A larger one closes the connection with code 4413                                                          |
+| `COLLAB_MAX_DOCUMENT_BYTES`   | `8388608` (8 MiB) | Largest state of one page document, 1024 to 268435456. An update that would exceed it is refused and the connection closed with code 4413                              |
+| `COLLAB_MAX_OPEN_DOCUMENTS`   | `200`             | Pages open for editing at the same time, 1 to 10000. Each costs about eleven times its stored size in memory. Beyond the ceiling a connection is closed with code 4429 |
+| `COLLAB_STORE_DELAY_MS`       | `3000`            | Delay in milliseconds between the last change and its storage, 50 to 60000. A page is also stored when its last editor leaves and when the API stops                   |
+| `COLLAB_UPGRADES_PER_USER`    | `60`              | Connection attempts per minute for one account, 1 to 10000                                                                                                             |
+| `COLLAB_UPGRADES_PER_ADDRESS` | `240`             | Connection attempts per minute for one client address, 1 to 100000                                                                                                     |
+
+The connection is refused before any WebSocket exists unless the `Origin` header equals `APP_ORIGIN` and the session cookie belongs to a live, fully signed-in session. A proxy in front of the stack must pass WebSocket upgrades on `/collab` and keep idle connections open for a few minutes.
 
 ## Outgoing mail (optional)
 

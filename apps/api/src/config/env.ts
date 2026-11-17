@@ -67,6 +67,32 @@ const envSchema = z
         .max(2_000_000_000)
         .default(25 * 1024 * 1024),
     ),
+    // Co-édition des pages : plafonds de taille (octets), de pages ouvertes en même temps, délai d'enregistrement
+    // après la dernière modification (ms) et ouvertures de connexion par minute et par compte ou par adresse.
+    COLLAB_MAX_UPDATE_BYTES: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1024).max(67_108_864).default(1_048_576),
+    ),
+    COLLAB_MAX_DOCUMENT_BYTES: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1024).max(268_435_456).default(8_388_608),
+    ),
+    COLLAB_MAX_OPEN_DOCUMENTS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(10_000).default(200),
+    ),
+    COLLAB_STORE_DELAY_MS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(50).max(60_000).default(3000),
+    ),
+    COLLAB_UPGRADES_PER_USER: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(10_000).default(60),
+    ),
+    COLLAB_UPGRADES_PER_ADDRESS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(100_000).default(240),
+    ),
   })
   .superRefine((env, context) => {
     // Les deux cookies doivent rester distincts : le cookie d'étape ne doit jamais valoir session.

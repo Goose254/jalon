@@ -20,6 +20,7 @@ const ROW_SELECTION = {
   title: true,
   rank: true,
   contentJson: true,
+  contentFlagged: true,
   archivedAt: true,
   createdAt: true,
   updatedAt: true,
@@ -73,6 +74,16 @@ export class PageReadRepo {
       viewRestricted: viewRestrictors.length > 0,
       editRestricted: editRestrictors.length > 0,
     }
+  }
+
+  /** Vrai quand l'espace est archivé (ou n'existe pas). */
+  async spaceArchived(spaceId: string): Promise<boolean> {
+    const space = await this.prisma.space.findUnique({
+      where: { id: spaceId },
+      select: { archivedAt: true },
+    })
+
+    return space === null || space.archivedAt !== null
   }
 
   /** La clé de l'espace. */

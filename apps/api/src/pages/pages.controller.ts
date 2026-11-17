@@ -1,8 +1,9 @@
 // -- Imports bibliothèques --
-import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common'
 
 // -- Imports internes --
 import { PageArchiveService } from './page-archive.service.js'
+import { PageContentService } from './page-content.service.js'
 import { PageMoveService } from './page-move.service.js'
 import {
   archivePageBody,
@@ -10,6 +11,7 @@ import {
   movePageBody,
   placementOfBody,
   renamePageBody,
+  writeContentBody,
 } from './page.schemas.js'
 import { PageService } from './page.service.js'
 import type { ArchivedPage, PageChild, PageTree, PageView } from './page.types.js'
@@ -21,13 +23,14 @@ import { RequirePermission } from '../security/route-markers.js'
 const SPACE = { space: 'params.spaceId' } as const
 const PAGE = { page: 'params.pageId' } as const
 
-/** Pages d'un espace : arbre, lecture, création, titre, déplacement, archivage. Le contenu ne s'écrit pas ici. */
+/** Pages d'un espace : arbre, lecture, création, titre, contenu, déplacement, archivage. */
 @Controller()
 export class PagesController {
   constructor(
     private readonly pages: PageService,
     private readonly moves: PageMoveService,
     private readonly archives: PageArchiveService,
+    private readonly contents: PageContentService,
   ) {}
 
   @RequirePermission('page.read', SPACE)
@@ -69,7 +72,11 @@ export class PagesController {
     return this.pages.create(
       principal,
       spaceId,
-      { title: input.title, parentId: input.parentId ?? null },
+      {
+        title: input.title,
+        parentId: input.parentId ?? null,
+        ...(input.content === undefined ? {} : { content: input.content }),
+      },
       placementOfBody(input),
     )
   }
@@ -100,6 +107,19 @@ export class PagesController {
     @Body() body: unknown,
   ): Promise<PageView> {
     return this.pages.rename(principal, pageId, parseBody(renamePageBody, body).title)
+  }
+
+  /** Remplace le contenu : l'écriture passe par le document collaboratif, les éditeurs ouverts la reçoivent. */
+  @RequirePermission('page.edit', PAGE)
+  @Put('pages/:pageId/content')
+  writeContent(
+    @CurrentPrincipal() principal: Principal,
+    @Param('pageId') pageId: string,
+    @Body() body: unknown,
+  ): Promise<PageView> {
+    const input = parseBody(writeContentBody, body)
+
+    return this.contents.write(principal, pageId, input.content, input.baseUpdatedAt)
   }
 
   @RequirePermission('page.edit', PAGE)

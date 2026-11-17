@@ -1,9 +1,9 @@
 // -- Imports internes --
-import type { AnyNode, Document } from './types.js'
+import type { PageAnyNode, PageDocument } from './page-types.js'
 import { walk } from './walk.js'
 
 /** Texte d'un nœud en ligne ; un saut de ligne dur devient `\n`, une mention `@libellé`. */
-const inlineText = (node: AnyNode): string => {
+const inlineText = (node: PageAnyNode): string => {
   switch (node.type) {
     case 'text':
       return node.text
@@ -18,8 +18,12 @@ const inlineText = (node: AnyNode): string => {
   }
 }
 
+/** Texte d'une ligne de tableau : les cellules côte à côte, séparées par une tabulation. */
+const rowText = (node: PageAnyNode): string =>
+  node.type === 'tableRow' ? node.content.map(blockText).join('\t') : ''
+
 /** Texte d'un bloc : ses lignes en ligne, ou les textes de ses enfants, un par ligne. */
-const blockText = (node: AnyNode): string => {
+const blockText = (node: PageAnyNode): string => {
   switch (node.type) {
     case 'paragraph':
     case 'heading':
@@ -31,21 +35,28 @@ const blockText = (node: AnyNode): string => {
     case 'blockquote':
     case 'listItem':
     case 'taskItem':
+    case 'callout':
+    case 'tableCell':
+    case 'tableHeader':
     case 'doc':
-      return (node.content as readonly AnyNode[])
+      return (node.content as readonly PageAnyNode[])
         .map(blockText)
         .filter((line) => line !== '')
         .join('\n')
+    case 'table':
+      return node.content.map(rowText).join('\n')
+    case 'image':
+      return node.attrs.alt ?? ''
     default:
       return ''
   }
 }
 
 /** Le texte brut du document, pour la recherche et les notifications : un bloc par ligne, sans mise en forme. */
-export const toPlainText = (document: Document): string => blockText(document).trim()
+export const toPlainText = (document: PageDocument): string => blockText(document).trim()
 
 /** Valeurs distinctes d'un attribut de nœud, dans l'ordre de première apparition. */
-const collect = (document: Document, pick: (node: AnyNode) => string | null): string[] => {
+const collect = (document: PageDocument, pick: (node: PageAnyNode) => string | null): string[] => {
   const found = new Set<string>()
   walk(document, (node) => {
     const value = pick(node)
@@ -58,9 +69,9 @@ const collect = (document: Document, pick: (node: AnyNode) => string | null): st
 }
 
 /** Identifiants des comptes mentionnés, sans doublon. */
-export const mentionedUserIds = (document: Document): string[] =>
+export const mentionedUserIds = (document: PageDocument): string[] =>
   collect(document, (node) => (node.type === 'mention' ? node.attrs.userId : null))
 
 /** Clés des tickets cités, sans doublon. */
-export const referencedIssueKeys = (document: Document): string[] =>
+export const referencedIssueKeys = (document: PageDocument): string[] =>
   collect(document, (node) => (node.type === 'issueRef' ? node.attrs.key : null))

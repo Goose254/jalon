@@ -73,6 +73,8 @@ export class SpaceService {
   async setArchived(caller: AuthzCaller, spaceId: string, archived: boolean): Promise<SpaceView> {
     await this.requireStandalone(spaceId)
     if (await this.spaces.setArchived(spaceId, archived)) {
+      // Les connexions d'édition ouvertes sur ses pages passent en lecture.
+      await this.authz.bumpVersion()
       await this.audit.record({
         actorId: caller.userId,
         action: archived ? 'space.archive' : 'space.restore',

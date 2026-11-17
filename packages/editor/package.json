@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./extensions": {
+      "types": "./dist/extensions/index.d.ts",
+      "default": "./dist/extensions/index.js"
     }
   },
   "scripts": {
@@ -18,6 +22,12 @@
   },
   "dependencies": {
     "@jalon/shared": "workspace:*",
+    "@tiptap/core": "3.34.0",
+    "@tiptap/extension-link": "3.34.0",
+    "@tiptap/extension-task-item": "3.34.0",
+    "@tiptap/extension-task-list": "3.34.0",
+    "@tiptap/pm": "3.34.0",
+    "@tiptap/starter-kit": "3.34.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

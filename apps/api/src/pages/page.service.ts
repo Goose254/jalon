@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import type { PageDocument } from '@jalon/editor'
 import {
   ForbiddenException,
   Injectable,
@@ -12,6 +13,7 @@ import { PageWriteRepo } from './page-write.repo.js'
 import type { PageChild, PagePlacement, PageRow, PageTree, PageView } from './page.types.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
+import { PageContentWriter } from '../collab/page-content-writer.js'
 
 /** Pages : lecture de l'arbre, d'une page et de ses enfants, création et changement de titre. */
 @Injectable()
@@ -20,6 +22,7 @@ export class PageService {
     private readonly reads: PageReadRepo,
     private readonly writes: PageWriteRepo,
     private readonly authz: AuthzService,
+    private readonly writer: PageContentWriter,
   ) {}
 
   /** L'arbre visible de l'espace, borné ; la garde a déjà établi que l'appelant lit l'espace. */
@@ -54,13 +57,14 @@ export class PageService {
   }
 
   /**
-   * Crée une page vide à la racine de l'espace ou sous un parent. Sous un parent, l'appelant doit le lire et
-   * pouvoir y ajouter : un parent caché répond comme un parent inconnu.
+   * Crée une page à la racine de l'espace ou sous un parent, vide ou avec son contenu de départ (écrit par le document
+   * collaboratif). Sous un parent, l'appelant doit le lire et pouvoir y ajouter : un parent caché répond comme un
+   * parent inconnu.
    */
   async create(
     caller: AuthzCaller,
     spaceId: string,
-    input: { title: string; parentId: string | null },
+    input: { title: string; parentId: string | null; content?: PageDocument },
     placement: PagePlacement,
   ): Promise<PageView> {
     if (input.parentId !== null) {
@@ -68,13 +72,17 @@ export class PageService {
       await this.requireLive(input.parentId)
     }
     await this.assertAnchorVisible(caller, placement)
+    const { content, ...page } = input
     const result = await this.writes.create(
       spaceId,
-      { ...input, authorId: caller.userId },
+      { ...page, authorId: caller.userId },
       placement,
     )
     if (result.kind === 'invalid') {
       throw new BadRequestException('Requête invalide.')
+    }
+    if (content !== undefined) {
+      await this.writer.applyContent(result.id, caller, content)
     }
 
     return this.get(caller, result.id)

@@ -871,6 +871,10 @@ model Page {
   title                 String
   /// Document riche, stocké tel quel.
   contentJson           Json      @map("content_json")
+  /// Texte brut du contenu, pour la recherche ; dérivé avec le JSON à chaque enregistrement.
+  contentText           String    @default("") @map("content_text")
+  /// Vrai quand le dernier état collaboratif ne donne pas un document valide : le JSON gardé est le dernier valide.
+  contentFlagged        Boolean   @default(false) @map("content_flagged")
   authorId              String?   @map("author_id") @db.Uuid
   lastEditorId          String?   @map("last_editor_id") @db.Uuid
   /// Posé sur tout le sous-arbre au même instant : restaurer une page ne relève que ce qu'elle a archivé avec elle.
@@ -888,11 +892,24 @@ model Page {
   author       User?             @relation("PageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   lastEditor   User?             @relation("PageEditor", fields: [lastEditorId], references: [id], onDelete: SetNull)
   restrictions PageRestriction[]
+  ydoc         PageYdoc?
 
   @@index([spaceId, parentId, rank])
   @@index([parentId])
   @@index([spaceId, archivedAt])
   @@map("page")
+}
+
+/// L'état Yjs du contenu d'une page, source de vérité du contenu tant que la page est ouverte en co-édition ;
+/// `content_json` en est dérivé à chaque enregistrement.
+model PageYdoc {
+  pageId    String   @id @map("page_id") @db.Uuid
+  state     Bytes
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@map("page_ydoc")
 }
 
 /// Un compte ou un groupe de la liste d'une restriction. Le principal est polymorphe : un déclencheur supprime ses

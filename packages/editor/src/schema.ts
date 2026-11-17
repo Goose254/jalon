@@ -1,6 +1,7 @@
 /*
- * Le schéma Zod d'un document. Chaque objet est strict : un attribut inconnu est un refus, jamais une valeur
- * ignorée. Le schéma ne contrôle pas les bornes de taille ni de profondeur, que `parseDocument` vérifie avant lui.
+ * Les schémas Zod d'un document de ticket et d'un document de page. Chaque objet est strict : un attribut inconnu
+ * est un refus, jamais une valeur ignorée. Les deux partagent leurs briques ; la page y ajoute ses nœuds. Le schéma
+ * ne contrôle pas les bornes de taille ni de profondeur, que `parseDocument` vérifie avant lui.
  */
 
 // -- Imports bibliothèques --
@@ -10,7 +11,12 @@ import { z } from 'zod'
 // -- Imports internes --
 import { MARKS_MAX } from './limits.js'
 import { isSafeHref } from './link.js'
-import type { BlockNode, Document, InlineNode, Mark } from './types.js'
+import { pageBlockSchemas, pageInlineSchemas } from './page-schema.js'
+import type { PageDocument } from './page-types.js'
+import type { Document, Mark } from './types.js'
+
+type Member = z.ZodObject
+type Members = [Member, ...Member[]]
 
 const markSchema: z.ZodType<Mark> = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('bold') }),
@@ -36,7 +42,7 @@ const marksSchema = z
 
 const text = z.string().min(1)
 
-const inlineSchema: z.ZodType<InlineNode> = z.discriminatedUnion('type', [
+const inlineMembers: Member[] = [
   z.strictObject({ type: z.literal('text'), text, marks: marksSchema.optional() }),
   z.strictObject({ type: z.literal('hardBreak') }),
   z.strictObject({
@@ -47,18 +53,7 @@ const inlineSchema: z.ZodType<InlineNode> = z.discriminatedUnion('type', [
     type: z.literal('issueRef'),
     attrs: z.strictObject({ key: z.string().refine((key) => parseIssueKey(key) !== null) }),
   }),
-])
-
-const paragraph = z.strictObject({
-  type: z.literal('paragraph'),
-  content: z.array(inlineSchema).optional(),
-})
-
-const heading = z.strictObject({
-  type: z.literal('heading'),
-  attrs: z.strictObject({ level: z.union([z.literal(1), z.literal(2), z.literal(3)]) }),
-  content: z.array(inlineSchema).optional(),
-})
+]
 
 const codeBlock = z.strictObject({
   type: z.literal('codeBlock'),
@@ -76,9 +71,61 @@ const codeBlock = z.strictObject({
 
 const horizontalRule = z.strictObject({ type: z.literal('horizontalRule') })
 
-// Récursion : `blockSchema` est défini en premier, ses membres se résolvent au premier appel.
-const blockSchema: z.ZodType<BlockNode> = z.lazy(() =>
-  z.discriminatedUnion('type', [
+/**
+ * Structure complète d'un document. Avec `page`, les nœuds propres aux pages s'ajoutent aux blocs et aux nœuds en
+ * ligne ; sans, la structure est celle d'un ticket et refuse ces nœuds.
+ */
+const createStructure = (page: boolean): z.ZodType<unknown> => {
+  const inline = z.discriminatedUnion(
+    'type',
+    (page ? [...inlineMembers, ...pageInlineSchemas()] : inlineMembers) as Members,
+  )
+  const paragraph = z.strictObject({
+    type: z.literal('paragraph'),
+    content: z.array(inline).optional(),
+  })
+  const heading = z.strictObject({
+    type: z.literal('heading'),
+    attrs: z.strictObject({ level: z.union([z.literal(1), z.literal(2), z.literal(3)]) }),
+    content: z.array(inline).optional(),
+  })
+
+  // Récursion : `block` est défini en premier, ses membres se résolvent au premier appel.
+  const block: z.ZodType<unknown> = z.lazy(() => z.discriminatedUnion('type', members as Members))
+
+  const listItem = z.strictObject({
+    type: z.literal('listItem'),
+    content: z.tuple([paragraph], block),
+  })
+  const taskItem = z.strictObject({
+    type: z.literal('taskItem'),
+    attrs: z.strictObject({ checked: z.boolean().optional() }).optional(),
+    content: z.tuple([paragraph], block),
+  })
+  const bulletList = z.strictObject({
+    type: z.literal('bulletList'),
+    content: z.array(listItem).min(1),
+  })
+  const orderedList = z.strictObject({
+    type: z.literal('orderedList'),
+    attrs: z
+      .strictObject({
+        start: z.number().int().min(1).max(999_999).optional(),
+        type: z.enum(['1', 'a', 'A', 'i', 'I']).nullable().optional(),
+      })
+      .optional(),
+    content: z.array(listItem).min(1),
+  })
+  const taskList = z.strictObject({
+    type: z.literal('taskList'),
+    content: z.array(taskItem).min(1),
+  })
+  const blockquote = z.strictObject({
+    type: z.literal('blockquote'),
+    content: z.array(block).min(1),
+  })
+
+  const members: Member[] = [
     paragraph,
     heading,
     bulletList,
@@ -87,48 +134,14 @@ const blockSchema: z.ZodType<BlockNode> = z.lazy(() =>
     blockquote,
     codeBlock,
     horizontalRule,
-  ]),
-)
+    ...(page ? pageBlockSchemas(block) : []),
+  ]
 
-const listItem = z.strictObject({
-  type: z.literal('listItem'),
-  content: z.tuple([paragraph], blockSchema),
-})
+  return z.strictObject({ type: z.literal('doc'), content: z.array(block) })
+}
 
-const taskItem = z.strictObject({
-  type: z.literal('taskItem'),
-  attrs: z.strictObject({ checked: z.boolean().optional() }).optional(),
-  content: z.tuple([paragraph], blockSchema),
-})
+/** Structure d'un document de ticket : les types, les attributs et les contenus admis, sans les bornes de taille. */
+export const documentStructure = createStructure(false) as unknown as z.ZodType<Document>
 
-const bulletList = z.strictObject({
-  type: z.literal('bulletList'),
-  content: z.array(listItem).min(1),
-})
-
-const orderedList = z.strictObject({
-  type: z.literal('orderedList'),
-  attrs: z
-    .strictObject({
-      start: z.number().int().min(1).max(999_999).optional(),
-      type: z.enum(['1', 'a', 'A', 'i', 'I']).nullable().optional(),
-    })
-    .optional(),
-  content: z.array(listItem).min(1),
-})
-
-const taskList = z.strictObject({
-  type: z.literal('taskList'),
-  content: z.array(taskItem).min(1),
-})
-
-const blockquote = z.strictObject({
-  type: z.literal('blockquote'),
-  content: z.array(blockSchema).min(1),
-})
-
-/** Structure d'un document : les types, les attributs et les contenus admis, sans les bornes de taille. */
-export const documentStructure: z.ZodType<Document> = z.strictObject({
-  type: z.literal('doc'),
-  content: z.array(blockSchema),
-})
+/** Structure d'un document de page : celle d'un ticket, plus tableaux, images, encadrés et références de page. */
+export const pageDocumentStructure = createStructure(true) as unknown as z.ZodType<PageDocument>

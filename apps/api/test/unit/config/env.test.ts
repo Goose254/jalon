@@ -28,7 +28,35 @@ describe('parseEnv', () => {
       TRUSTED_PROXY_HOPS: 0,
       ATTACHMENTS_PATH: '../../var/attachments',
       ATTACHMENT_MAX_BYTES: 25 * 1024 * 1024,
+      COLLAB_MAX_UPDATE_BYTES: 1_048_576,
+      COLLAB_MAX_DOCUMENT_BYTES: 8_388_608,
+      COLLAB_MAX_OPEN_DOCUMENTS: 200,
+      COLLAB_STORE_DELAY_MS: 3000,
+      COLLAB_UPGRADES_PER_USER: 60,
+      COLLAB_UPGRADES_PER_ADDRESS: 240,
     })
+  })
+
+  it('lit les plafonds de co-édition, une valeur vide valant la valeur par défaut, et refuse une valeur hors bornes', () => {
+    const parsed = parseEnv({
+      ...valid,
+      COLLAB_MAX_OPEN_DOCUMENTS: '5',
+      COLLAB_STORE_DELAY_MS: '',
+    })
+
+    expect(parsed.COLLAB_MAX_OPEN_DOCUMENTS).toBe(5)
+    expect(parsed.COLLAB_STORE_DELAY_MS).toBe(3000)
+    for (const name of [
+      'COLLAB_MAX_UPDATE_BYTES',
+      'COLLAB_MAX_DOCUMENT_BYTES',
+      'COLLAB_MAX_OPEN_DOCUMENTS',
+      'COLLAB_STORE_DELAY_MS',
+      'COLLAB_UPGRADES_PER_USER',
+      'COLLAB_UPGRADES_PER_ADDRESS',
+    ]) {
+      expect(() => parseEnv({ ...valid, [name]: '0' }), name).toThrow(new RegExp(name))
+      expect(() => parseEnv({ ...valid, [name]: 'abc' }), name).toThrow(new RegExp(name))
+    }
   })
 
   it('refuse une variable manquante en la nommant', () => {

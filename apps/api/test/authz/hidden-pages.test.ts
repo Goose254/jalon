@@ -85,6 +85,8 @@ describe('évaluation des droits : espaces et pages cachés', () => {
       ['get', `/api/pages/${pageId}`],
       ['get', `/api/pages/${pageId}/children`],
       ['patch', `/api/pages/${pageId}`, { title: 'Autre' }],
+      ['put', `/api/pages/${pageId}/content`, { content: { type: 'doc', content: [] } }],
+      ['post', `/api/pages/${pageId}/collab-ticket`, {}],
       ['post', `/api/pages/${pageId}/move`, { parentId: null }],
       ['post', `/api/pages/${pageId}/archive`, {}],
       ['post', `/api/pages/${pageId}/restore`, {}],

@@ -19,9 +19,10 @@
 	encode zstd gzip
 	header -Server
 
-	# Only /api and /hooks reach the API. /healthz has no route to it: it falls through to the web server, which
-	# answers 404, and the API refuses it off the loopback interface anyway.
-	@backend path /api /api/* /hooks /hooks/*
+	# Only /api, /hooks and /collab reach the API. /collab is the co-editing WebSocket: reverse_proxy passes the
+	# upgrade through. /healthz has no route to it: it falls through to the web server, which answers 404, and the
+	# API refuses it off the loopback interface anyway.
+	@backend path /api /api/* /hooks /hooks/* /collab /collab/*
 	handle @backend {
 		reverse_proxy api:3000
 	}

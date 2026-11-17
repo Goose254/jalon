@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { pageDocumentSchema } from '@jalon/editor'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -7,11 +8,27 @@ import { atMostOnePlacement, placementFields, placementOf } from '../planning/ra
 
 const title = z.string().trim().min(1).max(200)
 
-/** Créer une page : son titre, son parent (la racine par défaut) et, au choix, sa place parmi ses sœurs (en dernier par défaut). */
+/**
+ * Créer une page : son titre, son parent (la racine par défaut), son contenu (vide par défaut) et, au choix, sa place
+ * parmi ses sœurs (en dernier par défaut).
+ */
 export const createPageBody = z
-  .object({ title, parentId: z.uuid().nullable().optional(), ...placementFields })
+  .object({
+    title,
+    parentId: z.uuid().nullable().optional(),
+    content: pageDocumentSchema.optional(),
+    ...placementFields,
+  })
   .strict()
   .refine(atMostOnePlacement)
+
+/** Remplacer le contenu d'une page ; `baseUpdatedAt` (la date lue avec la page) refuse l'écriture si la page a changé depuis. */
+export const writeContentBody = z
+  .object({
+    content: pageDocumentSchema,
+    baseUpdatedAt: z.iso.datetime({ offset: true }).optional(),
+  })
+  .strict()
 
 export const renamePageBody = z.object({ title }).strict()
 

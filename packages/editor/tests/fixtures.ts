@@ -96,3 +96,58 @@ export const nestedLists = (levels: number): unknown => {
 
   return { type: 'doc', content: [inner] }
 }
+
+export const ATTACHMENT_ID = '0199a000-0000-7000-8000-0000000000a1'
+export const PAGE_ID = '0199a000-0000-7000-8000-0000000000b1'
+
+const para = (text: string): { type: 'paragraph'; content: { type: 'text'; text: string }[] } => ({
+  type: 'paragraph',
+  content: [{ type: 'text', text }],
+})
+
+/** Un document de page qui emploie chaque nœud propre aux pages, dans la forme que produit Tiptap. */
+export const pageDocument = (): unknown => ({
+  type: 'doc',
+  content: [
+    {
+      type: 'table',
+      content: [
+        {
+          type: 'tableRow',
+          content: [
+            {
+              type: 'tableHeader',
+              attrs: { colspan: 1, rowspan: 1, colwidth: null },
+              content: [para('Nom')],
+            },
+            {
+              type: 'tableHeader',
+              attrs: { colspan: 1, rowspan: 1, colwidth: [120] },
+              content: [para('Rôle')],
+            },
+          ],
+        },
+        {
+          type: 'tableRow',
+          content: [
+            {
+              type: 'tableCell',
+              attrs: { colspan: 1, rowspan: 1, colwidth: null },
+              content: [para('Alice')],
+            },
+            { type: 'tableCell', content: [para('Lead')] },
+          ],
+        },
+      ],
+    },
+    { type: 'image', attrs: { attachmentId: ATTACHMENT_ID, alt: 'schéma', width: 480 } },
+    { type: 'callout', attrs: { kind: 'warning' }, content: [para('Attention')] },
+    {
+      type: 'paragraph',
+      content: [
+        { type: 'text', text: 'voir ' },
+        { type: 'pageRef', attrs: { pageId: PAGE_ID } },
+      ],
+    },
+  ],
+})

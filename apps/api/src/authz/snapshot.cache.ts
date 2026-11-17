@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 // -- Imports internes --
 import type { Snapshot } from './authz.types.js'
+import { announceRevocation } from '../valkey/revocation.js'
 import { ValkeyService } from '../valkey/valkey.service.js'
 
 const VERSION_KEY = 'jalon:authz:version'
@@ -70,9 +71,10 @@ export class SnapshotCache {
     )
   }
 
-  /** Relève la version : tous les jeux écrits jusqu'ici cessent de valoir. */
+  /** Relève la version : tous les jeux écrits jusqu'ici cessent de valoir. Les connexions ouvertes sont réévaluées. */
   async bump(): Promise<void> {
     await this.valkey.client.incr(VERSION_KEY)
+    await announceRevocation(this.valkey)
   }
 
   /** Supprime le jeu d'un compte. */

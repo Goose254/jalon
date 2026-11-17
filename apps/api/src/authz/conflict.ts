@@ -62,6 +62,8 @@ const CONFLICTS = {
     'Ce déplacement retire des restrictions héritées : confirmer pour les lever.',
   page_not_archived: "Cette page n'est pas archivée.",
   page_parent_archived: "Le parent de cette page est archivé : le restaurer d'abord.",
+  page_stale: 'Cette page a changé depuis sa lecture.',
+  space_archived: 'Cet espace est archivé : ses pages ne se modifient plus.',
   restriction_empty: 'Une restriction garde au moins un compte actif.',
   restriction_lockout: 'La personne qui restreint la lecture reste sur la liste.',
 } as const

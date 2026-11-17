@@ -65,8 +65,8 @@ describe("chaque écriture sur un espace ou une page laisse l'événement prévu
     )
     const base = `/api/spaces/${space.id}`
     await step('space.update', false, () => send(context, admin, 'patch', base, { name: 'W2' }))
-    await step('space.archive', false, () => send(context, admin, 'post', `${base}/archive`))
-    await step('space.restore', false, () => send(context, admin, 'post', `${base}/restore`))
+    await step('space.archive', true, () => send(context, admin, 'post', `${base}/archive`))
+    await step('space.restore', true, () => send(context, admin, 'post', `${base}/restore`))
     const member = await step('space.member_add', true, () =>
       send(context, admin, 'post', `${base}/members`, {
         principalType: 'user',

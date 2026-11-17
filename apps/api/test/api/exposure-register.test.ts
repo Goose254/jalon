@@ -1,3 +1,4 @@
+import { COLLAB_PATH } from '@jalon/shared'
 import type { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -73,8 +74,17 @@ describe("registre d'exposition", () => {
 
   it('ne connaît que des porteuses prévues', () => {
     for (const row of readLiveRegister()) {
-      expect(['web', 'api:public', 'api:internal'], row.id).toContain(row.carriedBy)
+      expect(['web', 'api:public', 'api:internal', 'api:upgrade'], row.id).toContain(row.carriedBy)
     }
+  })
+
+  it("liste l'ouverture de la WebSocket de co-édition sur le chemin que le code écoute, et sur lui seul", () => {
+    const upgrades = readLiveRegister().filter((row) => row.carriedBy === 'api:upgrade')
+
+    expect(upgrades).toEqual([
+      { id: 'EXP-08', carriedBy: 'api:upgrade', route: `GET ${COLLAB_PATH}` },
+    ])
+    expect(manifest.some((entry) => entry.path === COLLAB_PATH)).toBe(false)
   })
 })
 

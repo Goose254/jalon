@@ -30,6 +30,8 @@ export type PageRow = {
   title: string
   rank: string
   content: unknown
+  /** Vrai quand le dernier état collaboratif ne donne pas un document valide : `content` est alors le dernier valide. */
+  contentFlagged: boolean
   author: PersonRef | null
   lastEditor: PersonRef | null
   archivedAt: Date | null

@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { SESSION_ABSOLUTE_MS, SESSION_IDLE_MS } from './session.constants.js'
 import type { CreateSessionInput, Session, SessionData, SessionSummary } from './session.types.js'
 import { generateToken, hashToken } from '../crypto/token.js'
+import { announceRevocation } from '../valkey/revocation.js'
 import { ValkeyService } from '../valkey/valkey.service.js'
 
 /** 32 octets aléatoires en base64url : 43 caractères, rien d'autre n'est un identifiant. */
@@ -109,6 +110,9 @@ export class SessionService {
       pipeline.srem(userIndexKey(data.userId), hashToken(id))
     }
     await pipeline.exec()
+    if (data !== null) {
+      await announceRevocation(this.valkey, data.userId)
+    }
   }
 
   /** Détruit toutes les sessions d'un utilisateur et renvoie leur nombre. */
@@ -120,6 +124,7 @@ export class SessionService {
     }
     pipeline.del(userIndexKey(userId))
     await pipeline.exec()
+    await announceRevocation(this.valkey, userId)
 
     return hashes.length
   }
@@ -139,6 +144,7 @@ export class SessionService {
     }
     pipeline.srem(userIndexKey(userId), ...hashes)
     await pipeline.exec()
+    await announceRevocation(this.valkey, userId)
 
     return hashes.length
   }
@@ -159,6 +165,7 @@ export class SessionService {
       .del(`${SESSION_KEY_PREFIX}${ref}`)
       .srem(userIndexKey(userId), ref)
       .exec()
+    await announceRevocation(this.valkey, userId)
 
     return results?.[0]?.[1] === 1
   }

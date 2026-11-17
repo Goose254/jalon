@@ -77,6 +77,12 @@ services:
       ATTACHMENTS_PATH: ${JALON_ATTACHMENTS_PATH:-/var/lib/jalon/attachments}
       ATTACHMENT_MAX_BYTES: ${ATTACHMENT_MAX_BYTES:-26214400}
       GITLAB_ALLOW_PRIVATE_NETWORKS: ${GITLAB_ALLOW_PRIVATE_NETWORKS:-}
+      COLLAB_MAX_UPDATE_BYTES: ${COLLAB_MAX_UPDATE_BYTES:-}
+      COLLAB_MAX_DOCUMENT_BYTES: ${COLLAB_MAX_DOCUMENT_BYTES:-}
+      COLLAB_MAX_OPEN_DOCUMENTS: ${COLLAB_MAX_OPEN_DOCUMENTS:-}
+      COLLAB_STORE_DELAY_MS: ${COLLAB_STORE_DELAY_MS:-}
+      COLLAB_UPGRADES_PER_USER: ${COLLAB_UPGRADES_PER_USER:-}
+      COLLAB_UPGRADES_PER_ADDRESS: ${COLLAB_UPGRADES_PER_ADDRESS:-}
     read_only: true
     # HOME is /tmp in the image.
     tmpfs:
@@ -102,10 +108,10 @@ services:
       - 'traefik.enable=true'
       - 'traefik.docker.network=traefik-public'
 
-      # /api and /hooks, and only those, go to the api. /healthz has no rule to the api: it falls into the web rule,
+      # /api, /hooks and /collab (the co-editing WebSocket), and only those, go to the api. /healthz has no rule to the api: it falls into the web rule,
       # which answers 404, and the api refuses it off the loopback interface anyway.
       # High explicit priority: it must beat the web router (priority 1) whatever the rule lengths.
-      - 'traefik.http.routers.jalon-api.rule=Host(`${JALON_HOST:?JALON_HOST is required}`) && (PathPrefix(`/api`) || PathPrefix(`/hooks`))'
+      - 'traefik.http.routers.jalon-api.rule=Host(`${JALON_HOST:?JALON_HOST is required}`) && (PathPrefix(`/api`) || PathPrefix(`/hooks`) || PathPrefix(`/collab`))'
       - 'traefik.http.routers.jalon-api.entrypoints=websecure'
       - 'traefik.http.routers.jalon-api.tls=true'
       - 'traefik.http.routers.jalon-api.tls.certresolver=letsencrypt'
