@@ -10,6 +10,10 @@ const REASONS: readonly TicketErrorKey[] = [
   'required_field_missing',
   'attachment_limit',
   'link_exists',
+  'version_archived',
+  'sprint_closed',
+  'epic_in_sprint',
+  'sprints_disabled',
 ]
 
 /**

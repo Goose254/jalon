@@ -1,6 +1,6 @@
 // -- Imports bibliothèques --
 import type { Document } from '@jalon/editor'
-import type { IssuePriority, IssueStatusCategory } from '@jalon/shared'
+import type { IssuePriority, IssueStatusCategory, SprintState, VersionState } from '@jalon/shared'
 
 /** Référence à un compte */
 export type UserRef = {
@@ -34,6 +34,20 @@ export type IssueParentRef = {
   title: string
 }
 
+/** Sprint d'un ticket */
+export type IssueSprintRef = {
+  id: string
+  name: string
+  state: SprintState
+}
+
+/** Version corrigée d'un ticket */
+export type IssueVersionRef = {
+  id: string
+  name: string
+  state: VersionState
+}
+
 /** Valeur d'un choix servie avec son libellé */
 export type ChoiceValue = {
   id: string
@@ -60,6 +74,14 @@ export type Issue = {
   parent: IssueParentRef | null
   /** Échéance au format `AAAA-MM-JJ` */
   dueDate: string | null
+  /** Début au format `AAAA-MM-JJ` ; les epics s'en servent pour la feuille de route */
+  startDate: string | null
+  /** Rang du ticket dans son projet, ordonnable comme un texte */
+  rank: string
+  /** Points d'histoire ; nuls tant que le ticket n'est pas estimé */
+  points: number | null
+  sprint: IssueSprintRef | null
+  fixVersion: IssueVersionRef | null
   labels: string[]
   /** Valeurs des champs personnalisés par clé de champ */
   custom: Record<string, CustomValue>
@@ -82,7 +104,8 @@ export type IssuePage = {
 }
 
 /** Tris offerts à la liste */
-export type IssueSort = 'created' | 'updated' | 'priority' | 'dueDate' | 'number'
+export type IssueSort =
+  'created' | 'updated' | 'priority' | 'dueDate' | 'number' | 'rank' | 'points'
 
 /** Sens d'un tri */
 export type SortOrder = 'asc' | 'desc'
@@ -110,6 +133,12 @@ export type IssueFilters = {
   dueBefore?: string
   /** Échéance au moins égale à cette date (`AAAA-MM-JJ`) */
   dueAfter?: string
+  /** Sprints du projet, ou `none` pour un ticket sans sprint */
+  sprint?: string[]
+  /** Versions du projet, ou `none` pour un ticket sans version */
+  version?: string[]
+  /** Vrai : tickets estimés ; faux : tickets sans estimation */
+  hasPoints?: boolean
   watching?: boolean
   q?: string
   sort?: IssueSort
@@ -127,6 +156,10 @@ export type CreateIssueInput = {
   assigneeId?: string | null
   parentId?: string | null
   dueDate?: string | null
+  startDate?: string | null
+  points?: number | null
+  sprintId?: string | null
+  fixVersionId?: string | null
   labels?: string[]
   custom?: Record<string, unknown>
 }
@@ -140,6 +173,10 @@ export type IssuePatch = {
   assigneeId?: string | null
   parentId?: string | null
   dueDate?: string | null
+  startDate?: string | null
+  points?: number | null
+  sprintId?: string | null
+  fixVersionId?: string | null
   labels?: string[]
   custom?: Record<string, unknown>
 }

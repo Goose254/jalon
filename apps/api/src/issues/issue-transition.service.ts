@@ -1,6 +1,11 @@
 // -- Imports bibliothèques --
 import type { IssueStatusCategory } from '@jalon/shared'
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 
 // -- Imports internes --
 import { IssueWriteRepo } from './issue-write.repo.js'
@@ -120,6 +125,44 @@ export class IssueTransitionService {
         throw conflictWith('stale', { current: await this.issues.findById(projectId, issue.id) })
       default:
         throw conflict('transition_not_allowed')
+    }
+  }
+
+  /**
+   * Le changement de statut qui mène `issue` au statut `targetId`, pour une écriture qui le porte avec autre chose (le
+   * déplacement d'une carte). Un statut inconnu du projet est une requête invalide ; aucune transition du statut
+   * courant (ou de tous) vers la cible : 409 `transition_not_allowed` ; il en existe mais aucune que l'appelant peut
+   * emprunter : 403. La version et l'écriture restent à la charge de l'appelant.
+   */
+  async routeTo(
+    caller: AuthzCaller,
+    projectId: string,
+    issue: IssueView,
+    targetId: string,
+  ): Promise<{ from: { id: string; name: string }; to: { id: string; name: string } }> {
+    const target = await this.statuses.find(projectId, targetId)
+    if (target === null) {
+      throw new BadRequestException('Requête invalide.')
+    }
+    const [keys, roleIds, leaving] = await Promise.all([
+      this.authz.keysAt(caller, { projectId }),
+      this.bindings.roleIdsOnProject(caller.userId, projectId),
+      this.transitions.leavingStatus(projectId, issue.status.id),
+    ])
+    const existing = leaving.filter(
+      (transition) =>
+        transition.toStatusId === target.id && this.leavesFrom(transition, issue.status.id),
+    )
+    if (existing.length === 0) {
+      throw conflict('transition_not_allowed')
+    }
+    if (!existing.some((transition) => mayTake(transition, keys, roleIds))) {
+      throw new ForbiddenException()
+    }
+
+    return {
+      from: { id: issue.status.id, name: issue.status.name },
+      to: { id: target.id, name: target.name },
     }
   }
 

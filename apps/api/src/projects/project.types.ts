@@ -11,5 +11,7 @@ export type ProjectView = {
   lead: { id: string; displayName: string } | null
   archivedAt: Date | null
   createdAt: Date
+  /** Vrai quand le projet planifie par sprints. */
+  sprintsEnabled: boolean
   permissions: PermissionKey[]
 }

@@ -59,3 +59,75 @@ export const assertType = async (
 
   return { id: type.id, name: type.name }
 }
+
+/**
+ * Vérifie, sous le verrou du projet, que le ticket `selfId` (`null` en création) peut aller dans le sprint `sprintId`
+ * ou en sortir (`null`) : les sprints sont activés, le sprint du projet n'est pas clos, et le ticket n'est pas dans un
+ * sprint clos, que rien ne modifie plus.
+ */
+export const assertSprint = async (
+  tx: Prisma.TransactionClient,
+  projectId: string,
+  selfId: string | null,
+  sprintId: string | null,
+): Promise<{ id: string; name: string } | null> => {
+  if (selfId !== null) {
+    const current = await tx.issue.findFirst({
+      where: { id: selfId, projectId },
+      select: { sprint: { select: { state: true } } },
+    })
+    if (current?.sprint?.state === 'closed') {
+      throw new RejectedError('sprint_closed')
+    }
+  }
+  if (sprintId === null) {
+    return null
+  }
+  const sprint = await tx.sprint.findFirst({
+    where: { id: sprintId, projectId },
+    select: { id: true, name: true, state: true, project: { select: { sprintsEnabled: true } } },
+  })
+  if (sprint === null) {
+    throw new RejectedError('unknown_sprint')
+  }
+  if (!sprint.project.sprintsEnabled) {
+    throw new RejectedError('sprints_disabled')
+  }
+  if (sprint.state === 'closed') {
+    throw new RejectedError('sprint_closed')
+  }
+
+  return { id: sprint.id, name: sprint.name }
+}
+
+/** Vérifie que `versionId` est une version du projet qui peut encore recevoir des tickets. */
+export const assertFixVersion = async (
+  tx: Prisma.TransactionClient,
+  projectId: string,
+  versionId: string,
+): Promise<{ id: string; name: string }> => {
+  const version = await tx.version.findFirst({
+    where: { id: versionId, projectId },
+    select: { id: true, name: true, state: true },
+  })
+  if (version === null) {
+    throw new RejectedError('unknown_version')
+  }
+  if (version.state === 'archived') {
+    throw new RejectedError('version_archived')
+  }
+
+  return { id: version.id, name: version.name }
+}
+
+/** Un epic ne reste pas dans un sprint : à appeler une fois le type et le sprint du ticket écrits. */
+export const assertNotEpicInSprint = async (
+  tx: Prisma.TransactionClient,
+  id: string,
+): Promise<void> => {
+  if (
+    (await tx.issue.count({ where: { id, sprintId: { not: null }, type: { isEpic: true } } })) > 0
+  ) {
+    throw new RejectedError('epic_in_sprint')
+  }
+}

@@ -270,6 +270,10 @@
   margin: 0 auto;
 }
 
+.pageWide {
+  max-width: none;
+}
+
 /* Lien d'évitement : visible au focus seulement. */
 .skip {
   position: absolute;

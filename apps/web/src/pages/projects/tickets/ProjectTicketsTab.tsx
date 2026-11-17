@@ -52,6 +52,7 @@ export const ProjectTicketsTab = (): ReactElement => {
     fields: fields.data ?? [],
     people,
     projects: [],
+    sprintsEnabled: project.sprintsEnabled,
     canShare: project.permissions.includes('project.settings.manage'),
     defaultSort: 'number',
     filters,

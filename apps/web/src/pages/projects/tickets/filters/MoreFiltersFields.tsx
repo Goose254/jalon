@@ -14,6 +14,7 @@ import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import { useEpicsQuery } from '@/hooks/issues/useEpicsQuery'
 import { CustomFilterInput } from '@/pages/projects/tickets/filters/CustomFilterInput'
 import classes from '@/pages/projects/tickets/filters/Filters.module.css'
+import { PlanningFilters } from '@/pages/projects/tickets/filters/PlanningFilters'
 import {
   CATEGORY_CHOICES,
   MANY_VALUE,
@@ -56,9 +57,9 @@ const toggled = <Value extends string>(
 ]
 
 /**
- * Filtres que la barre légère ne montre pas : priorité, avancement, déclarant, epic, étiquettes, échéances,
- * « que je suis », projets (sur tous les projets) et champs personnalisés (d'un projet). Chaque changement part
- * dans l'adresse aussitôt : la liste derrière le panneau suit.
+ * Filtres que la barre légère ne montre pas : priorité, avancement, déclarant, epic, version, sprint, estimation,
+ * étiquettes, échéances, « que je suis », projets (sur tous les projets) et champs personnalisés (d'un projet).
+ * Chaque changement part dans l'adresse aussitôt : la liste derrière le panneau suit.
  */
 export const MoreFiltersFields = ({ scope, onClose }: MoreFiltersFieldsProps): ReactElement => {
   const { t } = useTranslation('tickets')
@@ -144,6 +145,7 @@ export const MoreFiltersFields = ({ scope, onClose }: MoreFiltersFieldsProps): R
           }
         />
       )}
+      {scope.projectId !== null && <PlanningFilters scope={scope} />}
       <LabelsInput
         labels={filters.label ?? []}
         onChange={(label: string[]): void => patch({ label })}

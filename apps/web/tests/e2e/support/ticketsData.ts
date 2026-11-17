@@ -53,6 +53,11 @@ export type MockIssue = {
   assignee: { id: string; displayName: string } | null
   parent: { id: string; key: string; number: number; title: string } | null
   dueDate: string | null
+  startDate: string | null
+  rank: string
+  points: number | null
+  sprint: { id: string; name: string; state: 'planned' | 'active' | 'closed' } | null
+  fixVersion: { id: string; name: string; state: 'unreleased' | 'released' | 'archived' } | null
   labels: string[]
   custom: Record<string, unknown>
   version: number
@@ -204,6 +209,11 @@ export const issue = (
   assignee: null,
   parent: null,
   dueDate: null,
+  startDate: null,
+  rank: `0|${String(number).padStart(6, '0')}`,
+  points: null,
+  sprint: null,
+  fixVersion: null,
   labels: [],
   custom: {},
   version: 1,

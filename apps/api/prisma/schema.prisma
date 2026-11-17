@@ -63,6 +63,29 @@ enum IssuePriority {
   @@map("issue_priority")
 }
 
+enum SprintState {
+  planned
+  active
+  closed
+
+  @@map("sprint_state")
+}
+
+enum SprintSnapshotPhase {
+  start
+  end
+
+  @@map("sprint_snapshot_phase")
+}
+
+enum VersionState {
+  unreleased
+  released
+  archived
+
+  @@map("version_state")
+}
+
 enum PrincipalType {
   user
   group
@@ -276,15 +299,17 @@ model GroupMember {
 }
 
 model Project {
-  id          String    @id @default(uuid(7)) @db.Uuid
-  key         String    @unique
-  name        String
-  description String    @default("")
-  category    String?
-  leadId      String?   @map("lead_id") @db.Uuid
-  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id             String    @id @default(uuid(7)) @db.Uuid
+  key            String    @unique
+  name           String
+  description    String    @default("")
+  category       String?
+  leadId         String?   @map("lead_id") @db.Uuid
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+  /// Vrai quand le projet planifie par sprints ; faux, il suit un flux continu (backlog et tableau).
+  sprintsEnabled Boolean   @default(false) @map("sprints_enabled")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   lead          User?                @relation(fields: [leadId], references: [id], onDelete: SetNull)
   bindings      RoleBinding[]
@@ -296,6 +321,8 @@ model Project {
   customFields  CustomField[]
   issueCounter  ProjectIssueCounter?
   savedFilters  SavedFilter[]
+  sprints       Sprint[]
+  versions      Version[]
 
   @@index([leadId])
   @@map("project")
@@ -408,42 +435,53 @@ model WorkflowTransitionRole {
 }
 
 model Issue {
-  id          String        @id @default(uuid(7)) @db.Uuid
-  projectId   String        @map("project_id") @db.Uuid
-  number      Int
-  typeId      String        @map("type_id") @db.Uuid
-  statusId    String        @map("status_id") @db.Uuid
-  priority    IssuePriority @default(medium)
-  title       String
+  id           String        @id @default(uuid(7)) @db.Uuid
+  projectId    String        @map("project_id") @db.Uuid
+  number       Int
+  typeId       String        @map("type_id") @db.Uuid
+  statusId     String        @map("status_id") @db.Uuid
+  priority     IssuePriority @default(medium)
+  title        String
   /// Document riche, stocké tel quel et jamais interprété par l'API.
-  description Json?
-  reporterId  String?       @map("reporter_id") @db.Uuid
-  assigneeId  String?       @map("assignee_id") @db.Uuid
-  parentId    String?       @map("parent_id") @db.Uuid
-  dueDate     DateTime?     @map("due_date") @db.Date
+  description  Json?
+  reporterId   String?       @map("reporter_id") @db.Uuid
+  assigneeId   String?       @map("assignee_id") @db.Uuid
+  parentId     String?       @map("parent_id") @db.Uuid
+  dueDate      DateTime?     @map("due_date") @db.Date
+  startDate    DateTime?     @map("start_date") @db.Date
+  /// Position dans le projet : une clé de tri en octets (collation "C" posée par la migration), insérable entre deux voisines.
+  rank         String        @default("")
+  /// Estimation en points d'histoire : de 0 à 999, une décimale au plus.
+  points       Decimal?      @db.Decimal(4, 1)
+  sprintId     String?       @map("sprint_id") @db.Uuid
+  /// Version corrigée : la version livrée qui contient ce ticket.
+  fixVersionId String?       @map("version_id") @db.Uuid
   /// Valeurs des champs personnalisés, par identifiant de champ.
-  custom      Json          @default("{}")
+  custom       Json          @default("{}")
   /// Compteur d'écritures : une écriture qui porte une version périmée est refusée.
-  version     Int           @default(1)
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  version      Int           @default(1)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  project       Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  type          IssueType         @relation(fields: [typeId], references: [id], onDelete: NoAction)
-  status        IssueStatus       @relation(fields: [statusId], references: [id], onDelete: NoAction)
-  reporter      User?             @relation("IssueReporter", fields: [reporterId], references: [id], onDelete: SetNull)
-  assignee      User?             @relation("IssueAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
-  parent        Issue?            @relation("IssueParent", fields: [parentId], references: [id], onDelete: SetNull)
-  children      Issue[]           @relation("IssueParent")
-  labels        IssueLabel[]
-  changes       IssueChange[]
-  comments      IssueComment[]
-  attachments   IssueAttachment[]
-  linksFrom     IssueLink[]       @relation("IssueLinkSource")
-  linksTo       IssueLink[]       @relation("IssueLinkTarget")
-  watchers      IssueWatcher[]
-  notifications Notification[]
-  search        IssueSearch?
+  project         Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type            IssueType             @relation(fields: [typeId], references: [id], onDelete: NoAction)
+  status          IssueStatus           @relation(fields: [statusId], references: [id], onDelete: NoAction)
+  reporter        User?                 @relation("IssueReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  assignee        User?                 @relation("IssueAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  parent          Issue?                @relation("IssueParent", fields: [parentId], references: [id], onDelete: SetNull)
+  children        Issue[]               @relation("IssueParent")
+  sprint          Sprint?               @relation(fields: [sprintId], references: [id], onDelete: SetNull)
+  fixVersion      Version?              @relation(fields: [fixVersionId], references: [id], onDelete: NoAction)
+  sprintSnapshots SprintIssueSnapshot[]
+  labels          IssueLabel[]
+  changes         IssueChange[]
+  comments        IssueComment[]
+  attachments     IssueAttachment[]
+  linksFrom       IssueLink[]           @relation("IssueLinkSource")
+  linksTo         IssueLink[]           @relation("IssueLinkTarget")
+  watchers        IssueWatcher[]
+  notifications   Notification[]
+  search          IssueSearch?
 
   @@unique([projectId, number])
   @@index([projectId, statusId])
@@ -456,6 +494,10 @@ model Issue {
   @@index([typeId])
   @@index([statusId])
   @@index([parentId])
+  @@index([projectId, rank])
+  @@index([projectId, statusId, rank])
+  @@index([projectId, sprintId, rank])
+  @@index([fixVersionId])
   @@map("issue")
 }
 
@@ -700,4 +742,85 @@ model IssueSearch {
   @@index([projectId])
   @@index([tsv], type: Gin)
   @@map("issue_search")
+}
+
+/// Une entité créée par un import depuis une source externe : un import relancé ne recrée pas ce qui a une ligne ici.
+/// `entity_id` désigne une ligne de la table propre à `kind` ; ce n'est pas une clé étrangère, car le genre varie.
+model ExternalRef {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  source     String
+  kind       String
+  externalId String   @map("external_id")
+  entityId   String   @map("entity_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([source, kind, externalId])
+  @@index([entityId])
+  @@map("external_ref")
+}
+
+/// Un sprint : planifié, actif (un seul par projet, garanti par un index unique partiel de la migration) ou clos.
+model Sprint {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  projectId   String      @map("project_id") @db.Uuid
+  name        String
+  goal        String      @default("")
+  state       SprintState @default(planned)
+  /// Ordre des sprints planifiés.
+  position    Int         @default(0)
+  startDate   DateTime?   @map("start_date") @db.Date
+  endDate     DateTime?   @map("end_date") @db.Date
+  startedAt   DateTime?   @map("started_at") @db.Timestamptz(3)
+  completedAt DateTime?   @map("completed_at") @db.Timestamptz(3)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project   Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  issues    Issue[]
+  snapshots SprintIssueSnapshot[]
+
+  @@index([projectId, state, position])
+  @@map("sprint")
+}
+
+/// Ce que contenait un sprint au démarrage et à la clôture : le rapport se lit ici, plus dans les tickets, qui changent ensuite.
+model SprintIssueSnapshot {
+  id       String              @id @default(uuid(7)) @db.Uuid
+  sprintId String              @map("sprint_id") @db.Uuid
+  phase    SprintSnapshotPhase
+  issueId  String?             @map("issue_id") @db.Uuid
+  /// Clé et titre au moment de la prise : le ticket peut être supprimé ou renommé ensuite.
+  issueKey String              @map("issue_key")
+  title    String
+  points   Decimal?            @db.Decimal(4, 1)
+  done     Boolean
+
+  sprint Sprint @relation(fields: [sprintId], references: [id], onDelete: Cascade)
+  issue  Issue? @relation(fields: [issueId], references: [id], onDelete: SetNull)
+
+  @@index([sprintId, phase])
+  @@index([issueId])
+  @@map("sprint_issue_snapshot")
+}
+
+/// Une version (livraison) du projet : son nom est unique à la casse près.
+model Version {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  projectId   String       @map("project_id") @db.Uuid
+  name        String
+  nameKey     String       @map("name_key")
+  description String       @default("")
+  startDate   DateTime?    @map("start_date") @db.Date
+  releaseDate DateTime?    @map("release_date") @db.Date
+  state       VersionState @default(unreleased)
+  releasedAt  DateTime?    @map("released_at") @db.Timestamptz(3)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  issues  Issue[]
+
+  @@unique([projectId, nameKey])
+  @@index([projectId, state])
+  @@map("version")
 }

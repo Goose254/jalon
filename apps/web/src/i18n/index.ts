@@ -7,8 +7,10 @@ import account from '@/i18n/locales/fr/account.json'
 import admin from '@/i18n/locales/fr/admin.json'
 import auth from '@/i18n/locales/fr/auth.json'
 import common from '@/i18n/locales/fr/common.json'
+import planning from '@/i18n/locales/fr/planning.json'
 import projectSettings from '@/i18n/locales/fr/projectSettings.json'
 import projects from '@/i18n/locales/fr/projects.json'
+import releases from '@/i18n/locales/fr/releases.json'
 import tickets from '@/i18n/locales/fr/tickets.json'
 
 export const DEFAULT_LANGUAGE: string = 'fr'
@@ -16,7 +18,8 @@ export const DEFAULT_NAMESPACE: string = 'common'
 
 // Un espace de noms par zone de l'application : `common` (coquille, primitives), `auth` (connexion,
 // invitation, activation), `admin` (administration), `account` (sécurité du compte), `projects` (projets),
-// `projectSettings` (workflow et champs d'un projet), `tickets` (liste, création et fiche d'un ticket).
+// `projectSettings` (workflow et champs d'un projet), `tickets` (liste, création et fiche d'un ticket),
+// `releases` (versions, epics et feuille de route), `planning` (tableau, backlog et sprints).
 export const NAMESPACES: readonly string[] = [
   DEFAULT_NAMESPACE,
   'auth',
@@ -25,6 +28,8 @@ export const NAMESPACES: readonly string[] = [
   'projects',
   'projectSettings',
   'tickets',
+  'releases',
+  'planning',
 ]
 
 // L'interface n'existe qu'en français : aucune détection de langue ni chargement différé.
@@ -34,7 +39,17 @@ void i18n.use(initReactI18next).init({
   defaultNS: DEFAULT_NAMESPACE,
   ns: [...NAMESPACES],
   resources: {
-    [DEFAULT_LANGUAGE]: { common, auth, admin, account, projects, projectSettings, tickets },
+    [DEFAULT_LANGUAGE]: {
+      common,
+      auth,
+      admin,
+      account,
+      projects,
+      projectSettings,
+      tickets,
+      releases,
+      planning,
+    },
   },
   interpolation: { escapeValue: false },
 })

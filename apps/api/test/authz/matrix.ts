@@ -2,6 +2,7 @@ import type { PermissionKey } from '@jalon/shared'
 
 import { CONTENT_MATRIX } from './matrix.content.js'
 import { FIELD_ROWS } from './matrix.fields.js'
+import { PLANNING_ROWS } from './matrix.planning.js'
 import { SEARCH_ROWS } from './matrix.search.js'
 import { PERSONAS } from './world.js'
 import type { Persona } from './world.js'
@@ -234,6 +235,9 @@ export const MATRIX: Record<string, Row> = {
 
   // Champs personnalisés : lignes dans matrix.fields.ts.
   ...FIELD_ROWS,
+
+  // Classement, backlog, tableau, sprints, versions, epics et feuille de route : lignes dans matrix.planning.ts.
+  ...PLANNING_ROWS,
 
   // Liste sur tous les projets, recherche, filtres enregistrés, notifications : lignes dans matrix.search.ts.
   ...SEARCH_ROWS,

@@ -17,6 +17,7 @@ const projectSchema = z.object({
   lead: z.object({ id: z.string(), displayName: z.string() }).nullable(),
   archivedAt: z.string().nullable(),
   createdAt: z.string(),
+  sprintsEnabled: z.boolean(),
   permissions: permissionKeys,
 })
 

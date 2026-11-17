@@ -28,6 +28,7 @@ export type ProjectRecord = {
 export type ProjectRow = Omit<ProjectRecord, 'leadId'> & {
   lead: { id: string; displayName: string } | null
   createdAt: Date
+  sprintsEnabled: boolean
 }
 
 export type ProjectChange = {
@@ -65,6 +66,7 @@ const ROW_SELECTION = {
   category: true,
   archivedAt: true,
   createdAt: true,
+  sprintsEnabled: true,
   lead: { select: { id: true, displayName: true } },
 } as const
 

@@ -44,6 +44,33 @@ describe('filtersFromSearch', () => {
   })
 })
 
+describe('filtres de planification', () => {
+  it('lit la version, le sprint, l estimation et les tris par rang et par points', () => {
+    expect(
+      parse('version=v1&version=none&sprint=none&hasPoints=false&sort=points&order=asc'),
+    ).toEqual({
+      version: ['v1', 'none'],
+      sprint: ['none'],
+      hasPoints: false,
+      sort: 'points',
+      order: 'asc',
+    })
+    expect(parse('hasPoints=true&sort=rank').hasPoints).toBe(true)
+    expect(parse('hasPoints=peut-etre')).toEqual({})
+  })
+
+  it('garde hasPoints=false dans l adresse et la requête, contrairement aux autres cases décochées', () => {
+    expect(compactFilters({ hasPoints: false, watching: false })).toEqual({ hasPoints: false })
+    expect(
+      writeFilters(new URLSearchParams(''), { hasPoints: false, version: ['none'] }).toString(),
+    ).toBe('hasPoints=false&version=none')
+    expect(requestParams({ hasPoints: false, sprint: ['s1'] })).toEqual({
+      hasPoints: 'false',
+      sprint: ['s1'],
+    })
+  })
+})
+
 describe('writeFilters', () => {
   it("remplace les filtres de l'adresse et garde les autres paramètres", () => {
     const next = writeFilters(new URLSearchParams('vue=created&status=old&cf.a=1'), {

@@ -11,7 +11,7 @@ import { Sidebar } from '@/components/ui/organisms/layouts/shell/Sidebar'
 import { Topbar } from '@/components/ui/organisms/layouts/shell/Topbar'
 import { useSession } from '@/hooks/useSession'
 import { useSignOut } from '@/hooks/useSignOut'
-import { ROUTES } from '@/router/constants'
+import { PROJECT_TABS, ROUTES } from '@/router/constants'
 import { MOTION_CLASS } from '@/theme/motion'
 
 /** Identifiant de la zone principale, cible du lien d'évitement. */
@@ -32,6 +32,11 @@ export const AppShell = (): ReactElement => {
   const crumbKeys: readonly string[] =
     CRUMB_KEYS[pathname] ??
     (pathname.startsWith(`${ROUTES.projects}/`) ? (CRUMB_KEYS[ROUTES.projects] ?? []) : [])
+
+  // Le tableau et la feuille de route d'un projet débordent les 960 px : ils ont besoin de la largeur de la fenêtre.
+  const wide: boolean = new RegExp(
+    `^${ROUTES.projects}/[^/]+/(${PROJECT_TABS.board}|${PROJECT_TABS.roadmap})$`,
+  ).test(pathname)
 
   const crumbs: string[] = crumbKeys.map((key: string): string => t(key as 'shell.crumbs.home'))
 
@@ -58,7 +63,7 @@ export const AppShell = (): ReactElement => {
       >
         <Box
           key={pageKey}
-          className={`${classes['page']} ${MOTION_CLASS.rise}`}
+          className={`${classes['page']} ${wide ? classes['pageWide'] : ''} ${MOTION_CLASS.rise}`}
         >
           <Outlet />
         </Box>

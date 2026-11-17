@@ -12,6 +12,8 @@ export const ISSUE_SORTS: readonly IssueSort[] = [
   'priority',
   'dueDate',
   'number',
+  'rank',
+  'points',
 ]
 
 /** Préfixe des paramètres d'adresse qui portent un champ personnalisé. */
@@ -20,7 +22,16 @@ const CUSTOM_PREFIX: string = 'cf.'
 const DATE_PATTERN: RegExp = /^\d{4}-\d{2}-\d{2}$/
 
 /** Filtres qui admettent plusieurs valeurs : le paramètre se répète. */
-const LIST_NAMES = ['status', 'type', 'assignee', 'reporter', 'label', 'project'] as const
+const LIST_NAMES = [
+  'status',
+  'type',
+  'assignee',
+  'reporter',
+  'label',
+  'project',
+  'sprint',
+  'version',
+] as const
 
 /** Noms des paramètres d'adresse qui portent un filtre ou un tri, hors champs personnalisés. */
 export const FILTER_PARAM_NAMES: readonly string[] = [
@@ -31,6 +42,7 @@ export const FILTER_PARAM_NAMES: readonly string[] = [
   'dueBefore',
   'dueAfter',
   'watching',
+  'hasPoints',
   'q',
   'sort',
   'order',
@@ -74,6 +86,10 @@ export const filtersFromSearch = (search: URLSearchParams): IssueFilters => {
   }
   if (search.get('watching') === 'true') {
     filters.watching = true
+  }
+  const estimate: string | null = search.get('hasPoints')
+  if (estimate === 'true' || estimate === 'false') {
+    filters.hasPoints = estimate === 'true'
   }
   const text: string = (search.get('q') ?? '').trim()
   if (text !== '') {
@@ -135,10 +151,11 @@ export const requestParams = (filters: IssueFilters): ApiClientParams => {
   return params
 }
 
-const isEmpty = (value: unknown): boolean =>
+const isEmpty = (value: unknown, name: string): boolean =>
   value === undefined ||
   value === '' ||
-  value === false ||
+  // `hasPoints=false` (les tickets sans estimation) est un filtre, contrairement aux autres cases décochées.
+  (value === false && name !== 'hasPoints') ||
   (Array.isArray(value) && value.length === 0) ||
   (typeof value === 'object' &&
     value !== null &&
@@ -148,7 +165,9 @@ const isEmpty = (value: unknown): boolean =>
 /** Filtres sans valeur vide : une liste vide, un texte vide ou un `false` ne filtrent rien. */
 export const compactFilters = (filters: IssueFilters): IssueFilters =>
   Object.fromEntries(
-    Object.entries(filters).filter(([, value]: [string, unknown]): boolean => !isEmpty(value)),
+    Object.entries(filters).filter(
+      ([name, value]: [string, unknown]): boolean => !isEmpty(value, name),
+    ),
   ) as IssueFilters
 
 /** Filtres modifiés par un patch ; une valeur vide ou absente du patch retire le filtre. */

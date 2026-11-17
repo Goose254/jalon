@@ -24,6 +24,7 @@ import {
   updateIssue,
 } from '@/services/issues/issues.service'
 import { unwatchIssue, watchIssue } from '@/services/issues/related.service'
+import { RELEASE_KEYS } from '@/services/releases/releaseKeys'
 import { useAuthStore } from '@/store/useAuthStore'
 import type { AuthState } from '@/types/auth/auth.types'
 import type { CreateIssueInput, Issue } from '@/types/issues/issues.types'
@@ -42,11 +43,12 @@ const refreshFromStale = (client: QueryClient, projectId: string, error: Error):
   }
 }
 
-/** Recharge ce que le projet affiche et les listes sur tous les projets, qui montrent les mêmes tickets. */
+/** Recharge ce que le projet affiche, les listes sur tous les projets et les totaux des versions et des epics, qui comptent les mêmes tickets. */
 const invalidateLists = async (client: QueryClient, projectId: string): Promise<void> => {
   await Promise.all([
     client.invalidateQueries({ queryKey: ISSUE_KEYS.project(projectId) }),
     client.invalidateQueries({ queryKey: ISSUE_KEYS.cross }),
+    client.invalidateQueries({ queryKey: RELEASE_KEYS.all(projectId) }),
   ])
 }
 

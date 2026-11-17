@@ -1,0 +1,235 @@
+{
+  "tabs": {
+    "versions": "Versions",
+    "epics": "Epics",
+    "roadmap": "Feuille de route"
+  },
+  "common": {
+    "loading": "Chargement",
+    "save": "Enregistrer",
+    "create": "Créer",
+    "noDate": "Non datée"
+  },
+  "states": {
+    "unreleased": "À venir",
+    "released": "Publiée",
+    "archived": "Archivée"
+  },
+  "progress": {
+    "label": "Avancement : {{percent}} %",
+    "noIssues": "Aucun ticket",
+    "issues_one": "{{count}} ticket terminé sur {{total}}",
+    "issues_other": "{{count}} tickets terminés sur {{total}}",
+    "points_one": "{{done}} point terminé sur {{total}}",
+    "points_other": "{{done}} points terminés sur {{total}}",
+    "noPoints": "Aucun point estimé"
+  },
+  "errors": {
+    "forbidden": "Vous n'avez pas le droit de faire cela sur les versions de ce projet.",
+    "notFound": "Cette version n'existe plus ou n'est plus accessible.",
+    "name_taken": "Une version porte déjà ce nom dans ce projet.",
+    "version_in_use": "Des tickets sont encore dans cette version : retirez-les ou déplacez-les avant de la supprimer.",
+    "unfinished_tickets": "Des tickets ne sont pas terminés : choisissez ce qu'il en advient, puis publiez de nouveau.",
+    "version_archived": "Une version archivée ne reçoit plus de ticket et ne se modifie plus.",
+    "version_state": "Cette version n'est pas dans un état qui permet cette action. La liste vient d'être actualisée.",
+    "invalid": "Une valeur est refusée. Vérifiez les champs et réessayez.",
+    "generic": "L'opération a échoué. Veuillez réessayer.",
+    "loadTitle": "Impossible de charger les données",
+    "loadText": "Une erreur est survenue. Veuillez réessayer."
+  },
+  "versions": {
+    "title": "Versions",
+    "subtitle": "Les livraisons du projet, ce qui est prêt et ce qui reste à faire.",
+    "create": "Nouvelle version",
+    "caption": "Versions : {{group}}",
+    "columns": {
+      "name": "Version",
+      "dates": "Dates",
+      "progress": "Avancement",
+      "actions": "Actions"
+    },
+    "groups": {
+      "upcoming": "À venir",
+      "released": "Publiées",
+      "archived": "Archivées"
+    },
+    "groupCount": "{{label}} ({{count}})",
+    "expand": "Afficher les versions : {{group}}",
+    "collapse": "Masquer les versions : {{group}}",
+    "empty": {
+      "title": "Aucune version",
+      "textCreate": "Créez la première version pour regrouper les tickets d'une livraison.",
+      "text": "Les versions de ce projet apparaîtront ici.",
+      "group": "Aucune version dans ce groupe."
+    },
+    "dates": {
+      "range": "Du {{start}} au {{end}}",
+      "from": "À partir du {{start}}",
+      "planned": "Sortie prévue le {{date}}",
+      "released": "Publiée le {{date}}",
+      "none": "Aucune date"
+    },
+    "actions": {
+      "label": "Actions sur la version {{name}}",
+      "edit": "Modifier",
+      "release": "Publier",
+      "archive": "Archiver",
+      "delete": "Supprimer"
+    },
+    "form": {
+      "createTitle": "Nouvelle version",
+      "editTitle": "Modifier la version",
+      "name": "Nom",
+      "nameMissing": "Le nom est obligatoire.",
+      "description": "Description",
+      "startDate": "Date de début",
+      "releaseDate": "Sortie prévue",
+      "datesOrder": "La sortie prévue ne peut pas précéder la date de début."
+    },
+    "release": {
+      "title": "Publier {{name}}",
+      "confirm": "Publier la version",
+      "summary": "Ce que contient la version",
+      "finished": "Terminés : {{issues}}, {{points}}",
+      "unfinished": "Non terminés : {{issues}}, {{points}}",
+      "issues_one": "{{count}} ticket",
+      "issues_other": "{{count}} tickets",
+      "points_one": "{{value}} point",
+      "points_other": "{{value}} points",
+      "unfinishedList": "Tickets non terminés",
+      "more_one": "et {{count}} autre",
+      "more_other": "et {{count}} autres",
+      "allDone": "Tous les tickets de la version sont terminés.",
+      "empty": "Cette version ne contient aucun ticket.",
+      "date": "Date de publication",
+      "dateHint": "Aujourd'hui par défaut.",
+      "treatment": "Que faire des tickets non terminés ?",
+      "keep": "Les garder dans cette version",
+      "move": "Les déplacer vers une autre version",
+      "clear": "Les retirer de toute version",
+      "moveTo": "Version de destination",
+      "moveToChoose": "Choisir une version",
+      "moveToMissing": "Choisissez la version de destination.",
+      "noTarget": "Aucune autre version à venir : créez-en une pour y déplacer les tickets.",
+      "treatmentMissing": "Choisissez ce qu'il en advient."
+    },
+    "archive": {
+      "title": "Archiver {{name}} ?",
+      "text": "Une version archivée ne reçoit plus de ticket et ne se modifie plus. Ses tickets gardent leur version.",
+      "confirm": "Archiver"
+    },
+    "delete": {
+      "title": "Supprimer {{name}} ?",
+      "text": "Seule une version sans ticket peut être supprimée. La suppression est définitive.",
+      "confirm": "Supprimer"
+    },
+    "page": {
+      "back": "Versions",
+      "notFoundTitle": "Version introuvable",
+      "notFoundText": "Cette version n'existe pas, ou vous n'y avez pas accès.",
+      "description": "Description",
+      "noDescription": "Cette version n'a pas de description.",
+      "startDate": "Début",
+      "releaseDate": "Sortie prévue",
+      "releasedAt": "Publiée le",
+      "progress": "Avancement",
+      "tickets": "Tickets de la version",
+      "ticketsCaption": "Tickets de la version {{name}}",
+      "noTickets": "Aucun ticket dans cette version.",
+      "noTicketsText": "Placez des tickets dans cette version depuis leur fiche."
+    },
+    "notes": {
+      "title": "Notes de version",
+      "copy": "Copier en Markdown",
+      "copied": "Copié",
+      "copyFailed": "La copie a échoué : sélectionnez le texte à la main.",
+      "empty": "Aucun ticket à lister.",
+      "group": "{{type}}",
+      "groupCount_one": "{{count}} ticket",
+      "groupCount_other": "{{count}} tickets",
+      "beyond_one": "et {{count}} autre ticket de ce type",
+      "beyond_other": "et {{count}} autres tickets de ce type",
+      "list": "Tickets de type {{type}}"
+    }
+  },
+  "epics": {
+    "title": "Epics",
+    "subtitle": "Les grands chantiers du projet et leur avancement.",
+    "caption": "Epics du projet",
+    "columns": {
+      "title": "Epic",
+      "status": "Statut",
+      "assignee": "Responsable",
+      "dates": "Dates",
+      "progress": "Avancement"
+    },
+    "empty": {
+      "title": "Aucun epic",
+      "text": "Créez un ticket de type epic pour suivre un grand chantier ici."
+    },
+    "dates": {
+      "range": "Du {{start}} au {{end}}",
+      "from": "Début le {{start}}",
+      "due": "Échéance le {{date}}",
+      "none": "Non datés",
+      "inverted": "Le début est après l'échéance : corrigez les dates de cet epic."
+    },
+    "progress": {
+      "none": "Aucun ticket enfant",
+      "children_one": "{{count}} ticket enfant terminé sur {{total}}",
+      "children_other": "{{count}} tickets enfants terminés sur {{total}}",
+      "breakdown": "Terminés : {{done}}, en cours : {{inProgress}}, à faire : {{todo}}",
+      "noPoints": "Aucun point estimé",
+      "points_one": "{{done}} point terminé sur {{total}}",
+      "points_other": "{{done}} points terminés sur {{total}}"
+    },
+    "beyond_one": "{{count}} epic de plus n'est pas affiché.",
+    "beyond_other": "{{count}} epics de plus ne sont pas affichés."
+  },
+  "roadmap": {
+    "title": "Feuille de route",
+    "subtitle": "Les epics et les versions sur une ligne de temps, en lecture seule.",
+    "toolbar": "Réglages de la feuille de route",
+    "zoom": "Échelle",
+    "quarter": "Trimestre",
+    "year": "Année",
+    "today": "Aujourd'hui",
+    "todayLine": "Aujourd'hui, le {{date}}",
+    "timeline": "Ligne de temps des epics et des versions. Flèches gauche et droite pour faire défiler.",
+    "epicHeader": "Epic",
+    "versionsRow": "Versions",
+    "noVersions": "Aucune version datée",
+    "bar": "{{key}} {{title}}, du {{start}} au {{end}}",
+    "markerStart": "{{key}} {{title}}, début le {{date}}",
+    "markerDue": "{{key}} {{title}}, échéance le {{date}}",
+    "barProgress": "{{done}} sur {{total}} tickets terminés",
+    "inverted": "Début après l'échéance",
+    "outside": "Hors de la période affichée",
+    "startOnly": "Début seulement",
+    "dueOnly": "Échéance seulement",
+    "versionFlag": "Version {{name}}, sortie le {{date}}",
+    "unscheduled": {
+      "title": "À planifier",
+      "epics": "Epics sans date",
+      "versions": "Versions sans date de sortie",
+      "none": "Rien à planifier."
+    },
+    "list": {
+      "title": "Vue en liste",
+      "text": "Les mêmes données sous forme de tableaux.",
+      "epics": "Epics",
+      "versions": "Versions",
+      "epicsCaption": "Epics de la feuille de route",
+      "versionsCaption": "Versions de la feuille de route",
+      "name": "Version",
+      "state": "État",
+      "releaseDate": "Sortie"
+    },
+    "empty": {
+      "title": "Rien à afficher",
+      "text": "Datez des epics ou des versions pour les voir sur la ligne de temps."
+    },
+    "beyond_one": "{{count}} epic de plus n'est pas affiché.",
+    "beyond_other": "{{count}} epics de plus ne sont pas affichés."
+  }
+}

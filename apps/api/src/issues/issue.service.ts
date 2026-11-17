@@ -74,11 +74,16 @@ export class IssueService {
   /** Crée le ticket au nom de l'appelant ; désigner un autre responsable que soi demande `issue.assign`. */
   async create(caller: AuthzCaller, projectId: string, body: CreateIssueBody): Promise<IssueView> {
     const assigneeId = body.assigneeId ?? null
-    if (assigneeId !== null) {
+    if (assigneeId !== null || body.sprintId != null) {
       const keys = await this.authz.keysAt(caller, { projectId })
-      if (assigneeId !== caller.userId && !keys.has('issue.assign')) {
+      if (assigneeId !== null && assigneeId !== caller.userId && !keys.has('issue.assign')) {
         throw new ForbiddenException()
       }
+      if (body.sprintId != null && !keys.has('sprint.manage')) {
+        throw new ForbiddenException()
+      }
+    }
+    if (assigneeId !== null) {
       await this.refs.assignee(projectId, assigneeId)
     }
     const custom = await this.values.forCreate(projectId, body.typeId, body.custom)
@@ -93,6 +98,10 @@ export class IssueService {
         assigneeId,
         parentId: body.parentId ?? null,
         dueDate: body.dueDate ?? null,
+        startDate: body.startDate ?? null,
+        points: body.points ?? null,
+        sprintId: body.sprintId ?? null,
+        fixVersionId: body.fixVersionId ?? null,
         labels: body.labels ?? [],
         custom,
         reporterId: caller.userId,

@@ -8,6 +8,11 @@ import { conflict } from '../authz/conflict.js'
 
 /** Réponse d'un refus de structure : une référence inconnue est une requête invalide, une règle violée un conflit. */
 export const rejection = (reason: WriteRejection): HttpException =>
-  reason === 'unknown_type' || reason === 'unknown_parent' || reason === 'unknown_field'
+  reason === 'unknown_type' ||
+  reason === 'unknown_parent' ||
+  reason === 'unknown_field' ||
+  reason === 'unknown_sprint' ||
+  reason === 'unknown_version' ||
+  reason === 'unknown_anchor'
     ? new BadRequestException('Requête invalide.')
     : conflict(reason)

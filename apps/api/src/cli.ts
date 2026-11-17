@@ -5,11 +5,35 @@ import { NestFactory } from '@nestjs/core'
 import { adminInvite } from './cli/admin-invite.js'
 import { adminReset } from './cli/admin-reset.js'
 import { CliModule } from './cli/cli.module.js'
+import { IMPORT_USAGE, UsageError, parseImportArgs } from './cli/import-jira-args.js'
+import { importJira } from './cli/import-jira.js'
 
-const USAGE = 'Usage : cli admin:invite <courriel> | cli admin:reset <courriel>'
+const USAGE = `Usage : cli admin:invite <courriel> | cli admin:reset <courriel>\n${IMPORT_USAGE}`
+
+const print = (line: string): void => console.log(line)
 
 const run = async (): Promise<number> => {
-  const [command, email, ...extra] = process.argv.slice(2)
+  const [command, ...args] = process.argv.slice(2)
+  if (command === 'import:jira') {
+    let invocation
+    try {
+      invocation = parseImportArgs(args, process.env)
+    } catch (error) {
+      if (error instanceof UsageError) {
+        console.error(`${error.message}\n${IMPORT_USAGE}`)
+
+        return 2
+      }
+      throw error
+    }
+    const app = await NestFactory.createApplicationContext(CliModule, { logger: ['error', 'warn'] })
+    try {
+      return await importJira(app, invocation, print)
+    } finally {
+      await app.close()
+    }
+  }
+  const [email, ...extra] = args
   const handler =
     command === 'admin:invite' ? adminInvite : command === 'admin:reset' ? adminReset : null
   if (handler === null || email === undefined || extra.length > 0) {
@@ -19,7 +43,7 @@ const run = async (): Promise<number> => {
 
   const app = await NestFactory.createApplicationContext(CliModule, { logger: ['error', 'warn'] })
   try {
-    return await handler(app, email, (line) => console.log(line))
+    return await handler(app, email, print)
   } finally {
     await app.close()
   }

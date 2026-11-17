@@ -1,6 +1,11 @@
 // -- Imports bibliothèques --
 import { documentSchema } from '@jalon/editor'
-import { ISSUE_PRIORITIES, ISSUE_STATUS_CATEGORIES } from '@jalon/shared'
+import {
+  ISSUE_PRIORITIES,
+  ISSUE_STATUS_CATEGORIES,
+  SPRINT_STATES,
+  VERSION_STATES,
+} from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -18,7 +23,8 @@ const choice = z.object({ id: z.string(), label: z.string() })
 
 const customValue = z.union([z.string(), z.number(), choice, z.array(choice)])
 
-const issueSchema = z.object({
+/** Forme d'un ticket tel que l'API le sert ; les listes de versions et d'epics la reprennent. */
+export const issueSchema = z.object({
   id: z.string(),
   key: z.string(),
   number: z.number(),
@@ -40,6 +46,13 @@ const issueSchema = z.object({
     .object({ id: z.string(), key: z.string(), number: z.number(), title: z.string() })
     .nullable(),
   dueDate: z.string().nullable(),
+  startDate: z.string().nullable(),
+  rank: z.string(),
+  points: z.number().nullable(),
+  sprint: z.object({ id: z.string(), name: z.string(), state: z.enum(SPRINT_STATES) }).nullable(),
+  fixVersion: z
+    .object({ id: z.string(), name: z.string(), state: z.enum(VERSION_STATES) })
+    .nullable(),
   labels: z.array(z.string()),
   custom: z.record(z.string(), customValue),
   version: z.number(),

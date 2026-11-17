@@ -1,0 +1,48 @@
+// -- Imports bibliothèques --
+import type { IssueStatusCategory } from '@jalon/shared'
+
+// -- Imports internes --
+import type { PlanningIssue, RankPlacement } from '@/types/planning/planning.types'
+import type { Sprint } from '@/types/planning/sprints.types'
+
+/** Colonne du tableau : un statut et ses tickets dans l'ordre du rang */
+export type BoardColumn = {
+  status: { id: string; name: string; category: IssueStatusCategory; position: number }
+  issues: PlanningIssue[]
+  /** Tickets de la colonne qui satisfont les filtres, au-delà de ceux servis compris */
+  total: number
+  points: number
+  /** Tickets de la colonne que la réponse ne contient pas */
+  beyond: number
+}
+
+/** Tableau du projet */
+export type Board = {
+  sprintsEnabled: boolean
+  /** Sprint actif dont le tableau montre les tickets ; nul sans sprints ou sans sprint actif */
+  sprint: Sprint | null
+  columns: BoardColumn[]
+}
+
+/** Filtres du tableau, portés par l'adresse ; `me` désigne la personne connectée, `none` l'absence de valeur */
+export type BoardFilters = {
+  /** Identifiant de compte, `me` ou `none` */
+  assignee?: string
+  /** Identifiant d'epic ou `none` */
+  epic?: string
+  type?: string
+  label?: string
+  q?: string
+}
+
+/** Regroupement des cartes en lignes */
+export type BoardLaneMode = 'none' | 'epic' | 'assignee'
+
+/** Mouvement d'une carte : la colonne visée et la place dans cette colonne */
+export type BoardMoveInput = {
+  issueId: string
+  version: number
+  statusId: string
+  /** Sans place, la carte va en bas de la colonne */
+  placement?: RankPlacement
+}

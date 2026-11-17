@@ -46,6 +46,7 @@ const PROJECT_LEAD_KEYS = [
   'issue.edit.any',
   'issue.assign',
   'sprint.manage',
+  'project.versions.manage',
 ] as const satisfies readonly PermissionKey[]
 
 export const SYSTEM_ROLES = {

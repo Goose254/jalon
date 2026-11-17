@@ -4,6 +4,7 @@ import type { Page, Route } from '@playwright/test'
 import { listIssues } from '@tests/e2e/support/issueList'
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { project } from '@tests/e2e/support/projectsData'
+import { installReleasesApi, type ReleasesApiState } from '@tests/e2e/support/releasesApi'
 import {
   FIELDS,
   seedOtherIssues,
@@ -67,6 +68,11 @@ export type TicketsApiState = {
   hiddenKeys: string[]
   /** Nombre maximal de pièces jointes ; le dépasser donne `attachment_limit` */
   attachmentLimit: number
+  /** Versions et sprints que `fixVersionId` et `sprintId` peuvent désigner */
+  planningRefs: {
+    versions: { id: string; name: string; state: 'unreleased' | 'released' | 'archived' }[]
+    sprints: { id: string; name: string; state: 'planned' | 'active' | 'closed' }[]
+  }
 }
 
 const json = (route: Route, body: unknown, status: number = 200): Promise<void> =>
@@ -107,6 +113,7 @@ export const installTicketsApi = async (
     staleNext: false,
     hiddenKeys: [],
     attachmentLimit: 50,
+    planningRefs: { versions: [], sprints: [] },
     ...over,
   }
   let counter = 100
@@ -199,6 +206,10 @@ export const installTicketsApi = async (
             custom: body!['custom'] ?? {},
             labels: body!['labels'] ?? [],
             dueDate: body!['dueDate'] ?? null,
+            points: body!['points'] ?? null,
+            fixVersion:
+              state.planningRefs.versions.find((v) => v.id === body!['fixVersionId']) ?? null,
+            sprint: state.planningRefs.sprints.find((v) => v.id === body!['sprintId']) ?? null,
           }
           state.issues.unshift(created)
 
@@ -242,6 +253,23 @@ export const installTicketsApi = async (
               target.parent = null
             } else if (field === 'custom') {
               target.custom = { ...target.custom, ...(value as object) }
+            } else if (field === 'fixVersionId' || field === 'sprintId') {
+              const sprint = field === 'sprintId'
+              const refs = sprint ? state.planningRefs.sprints : state.planningRefs.versions
+              const found = refs.find((ref) => ref.id === value) ?? null
+              const kept = sprint ? target.sprint : target.fixVersion
+              if (sprint) {
+                target.sprint = found as MockIssue['sprint']
+              } else {
+                target.fixVersion = found as MockIssue['fixVersion']
+              }
+              log(
+                n,
+                sprint ? 'sprint' : 'fixVersion',
+                kept === null ? null : { id: kept.id, name: kept.name },
+                found === null ? null : { id: found.id, name: found.name },
+              )
+              continue
             } else {
               ;(target as any)[field] = value
             }
@@ -451,4 +479,40 @@ export const installTicketScreens = async (
   })
 
   return installTicketsApi(page, over)
+}
+
+/** Permissions d'un membre qui gère aussi les versions et les sprints. */
+export const PLANNER_PERMISSIONS: string[] = [
+  ...WORKER_PERMISSIONS,
+  'project.versions.manage',
+  'sprint.manage',
+]
+
+/**
+ * Faux serveurs de projets, de tickets et de planification ensemble : les versions, les epics, la feuille de route
+ * et les sprints du projet, la personne connectée ayant les permissions données.
+ */
+export const installPlanningScreens = async (
+  page: Page,
+  permissions: string[] = PLANNER_PERMISSIONS,
+  sprintsEnabled: boolean = true,
+): Promise<{ tickets: TicketsApiState; releases: ReleasesApiState }> => {
+  await installProjectsApi(page, {
+    projects: [
+      project(PROJECT_IDS.alpha, 'ALP', 'Refonte du portail', {
+        category: 'Interne',
+        permissions,
+        sprintsEnabled,
+      }),
+    ],
+  })
+  const releases = await installReleasesApi(page)
+  const tickets = await installTicketsApi(page, {
+    planningRefs: {
+      versions: releases.versions.map(({ id, name, state }) => ({ id, name, state })),
+      sprints: releases.sprints,
+    },
+  })
+
+  return { tickets, releases }
 }

@@ -11,6 +11,8 @@ const SORTERS: Record<string, Sorter> = {
   priority: (issue) => PRIORITY_RANK[issue.priority] ?? 0,
   dueDate: (issue) => issue.dueDate,
   number: (issue) => issue.number,
+  rank: (issue) => issue.rank,
+  points: (issue) => issue.points,
 }
 
 const compare = (a: number | string, b: number | string): number => (a < b ? -1 : a > b ? 1 : 0)
@@ -55,6 +57,16 @@ export const listIssues = (
         (issue.dueDate !== null && issue.dueDate <= params.get('dueBefore')!)) &&
       (params.get('dueAfter') === null ||
         (issue.dueDate !== null && issue.dueDate >= params.get('dueAfter')!)) &&
+      (many('version').length === 0 ||
+        many('version').some((value) =>
+          value === 'none' ? issue.fixVersion === null : issue.fixVersion?.id === value,
+        )) &&
+      (many('sprint').length === 0 ||
+        many('sprint').some((value) =>
+          value === 'none' ? issue.sprint === null : issue.sprint?.id === value,
+        )) &&
+      (params.get('hasPoints') === null ||
+        (params.get('hasPoints') === 'true') === (issue.points !== null)) &&
       (params.get('watching') !== 'true' || issue.watching) &&
       issue.title.toLowerCase().includes(text) &&
       custom.every(([name, value]) => {

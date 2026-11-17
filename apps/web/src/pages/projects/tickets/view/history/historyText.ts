@@ -2,10 +2,11 @@
 import type { TFunction } from 'i18next'
 
 // -- Imports internes --
+import { formatPoints } from '@/pages/projects/tickets/shared/points.utils'
 import type { HistoryLine } from '@/pages/projects/tickets/view/view.types'
 import type { FieldDefinition } from '@/types/issues/definitions.types'
 import type { HistoryChange } from '@/types/issues/issues.types'
-import { formatLongDate } from '@/utils/date.utils'
+import { formatCalendarDate } from '@/utils/calendarDate.utils'
 
 type Loose = Record<string, unknown>
 
@@ -36,8 +37,11 @@ const valueOf = (t: TFunction<'tickets'>, field: string, value: unknown): string
   if (field === 'priority' && typeof value === 'string') {
     return t(`priority.${value as 'low'}`)
   }
-  if (field === 'dueDate' && typeof value === 'string') {
-    return formatLongDate(`${value}T12:00:00`)
+  if ((field === 'dueDate' || field === 'startDate') && typeof value === 'string') {
+    return formatCalendarDate(value)
+  }
+  if (field === 'points' && typeof value === 'number') {
+    return formatPoints(value)
   }
 
   return plain(value)
@@ -50,6 +54,10 @@ const KNOWN: readonly string[] = [
   'assignee',
   'parent',
   'dueDate',
+  'startDate',
+  'points',
+  'sprint',
+  'fixVersion',
   'labels',
   'status',
 ]

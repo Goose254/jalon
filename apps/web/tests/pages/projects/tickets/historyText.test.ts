@@ -55,6 +55,28 @@ describe('describeChange', () => {
   })
 
   it('retombe sur une phrase générique pour un champ inconnu', () => {
-    expect(describeChange(t, change('sprint', null, 1), fields).summary).toBe('a modifié sprint')
+    expect(describeChange(t, change('rank', null, 1), fields).summary).toBe('a modifié rank')
+  })
+
+  it('dit les champs de planification en français', () => {
+    expect(describeChange(t, change('points', 3, 5.5), fields)).toEqual({
+      summary: 'a changé les points',
+      detail: 'De « 3 » à « 5,5 »',
+    })
+    expect(describeChange(t, change('points', null, 0), fields).detail).toBe('Défini sur « 0 »')
+    expect(describeChange(t, change('fixVersion', null, { id: 'v', name: '1.2' }), fields)).toEqual(
+      { summary: 'a changé la version', detail: 'Défini sur « 1.2 »' },
+    )
+    expect(
+      describeChange(
+        t,
+        change('sprint', { id: 's1', name: 'Sprint 3' }, { id: 's2', name: 'Sprint 4' }),
+        fields,
+      ).detail,
+    ).toBe('De « Sprint 3 » à « Sprint 4 »')
+    expect(describeChange(t, change('startDate', null, '2026-03-03'), fields)).toEqual({
+      summary: 'a changé la date de début',
+      detail: 'Défini sur « 3 mars 2026 »',
+    })
   })
 })

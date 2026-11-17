@@ -2,6 +2,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 
 // -- Imports internes --
+import { PlanningRefsRepo } from './issue-planning-refs.repo.js'
 import { IssueRepo } from './issue.repo.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { UserRepo } from '../identity/user.repo.js'
@@ -19,6 +20,7 @@ export class IssueRefsService {
     private readonly authz: AuthzService,
     private readonly types: IssueTypeRepo,
     private readonly issues: IssueRepo,
+    private readonly planning: PlanningRefsRepo,
   ) {}
 
   /** Un responsable est un compte actif qui lit le projet : sans cela, le ticket lui serait invisible. */
@@ -53,5 +55,23 @@ export class IssueRefsService {
     }
 
     return { id: parent.id, name: parent.key }
+  }
+
+  async sprint(projectId: string, sprintId: string): Promise<Ref> {
+    const sprint = await this.planning.sprint(projectId, sprintId)
+    if (sprint === null) {
+      throw invalid()
+    }
+
+    return sprint
+  }
+
+  async fixVersion(projectId: string, versionId: string): Promise<Ref> {
+    const version = await this.planning.fixVersion(projectId, versionId)
+    if (version === null) {
+      throw invalid()
+    }
+
+    return version
   }
 }

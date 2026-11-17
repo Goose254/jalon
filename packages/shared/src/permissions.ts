@@ -26,6 +26,7 @@ export const PERMISSIONS = {
   'project.archive': ['project'],
   'project.workflow.manage': ['project'],
   'project.fields.manage': ['project'],
+  'project.versions.manage': ['project'],
   'instance.users.manage': ['instance'],
   'instance.roles.manage': ['instance'],
   'instance.groups.manage': ['instance'],

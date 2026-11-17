@@ -109,6 +109,14 @@ export class IssueUpdateService {
       resolved.parent =
         body.parentId == null ? null : await this.refs.parent(projectId, body.parentId)
     }
+    if (changed.includes('sprint')) {
+      resolved.sprint =
+        body.sprintId == null ? null : await this.refs.sprint(projectId, body.sprintId)
+    }
+    if (changed.includes('fixVersion')) {
+      resolved.fixVersion =
+        body.fixVersionId == null ? null : await this.refs.fixVersion(projectId, body.fixVersionId)
+    }
 
     return resolved
   }

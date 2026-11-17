@@ -12,9 +12,13 @@ import { CustomFieldRow } from '@/pages/projects/tickets/view/side/CustomFieldRo
 import { DueDateRow } from '@/pages/projects/tickets/view/side/DueDateRow'
 import { LabelsRow } from '@/pages/projects/tickets/view/side/LabelsRow'
 import { ParentRow } from '@/pages/projects/tickets/view/side/ParentRow'
+import { PointsRow } from '@/pages/projects/tickets/view/side/PointsRow'
 import { PriorityRow } from '@/pages/projects/tickets/view/side/PriorityRow'
+import { SprintRow } from '@/pages/projects/tickets/view/side/SprintRow'
+import { StartDateRow } from '@/pages/projects/tickets/view/side/StartDateRow'
 import { StatusRow } from '@/pages/projects/tickets/view/side/StatusRow'
 import { TypeRow } from '@/pages/projects/tickets/view/side/TypeRow'
+import { VersionRow } from '@/pages/projects/tickets/view/side/VersionRow'
 import type { TicketSectionProps } from '@/pages/projects/tickets/view/view.types'
 import type { FieldDefinition } from '@/types/issues/definitions.types'
 import { formatDateTime, formatRelative } from '@/utils/date.utils'
@@ -44,7 +48,11 @@ export const TicketSide = ({ context }: TicketSectionProps): ReactElement => {
         <PriorityRow context={context} />
         <TypeRow context={context} />
         <ParentRow context={context} />
+        {issue.type.isEpic && <StartDateRow context={context} />}
         <DueDateRow context={context} />
+        <PointsRow context={context} />
+        <VersionRow context={context} />
+        <SprintRow context={context} />
         <LabelsRow context={context} />
       </dl>
       {custom.length > 0 && (

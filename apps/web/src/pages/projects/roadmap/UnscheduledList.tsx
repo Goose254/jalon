@@ -1,0 +1,72 @@
+// -- Imports bibliothèques --
+import type { ReactElement } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { Box } from '@mantine/core'
+
+// -- Imports internes --
+import classes from '@/pages/projects/roadmap/Roadmap.module.css'
+import type { UnscheduledListProps } from '@/pages/projects/roadmap/roadmap.types'
+import { ticketPath, versionPath } from '@/router/constants'
+import type { Epic, Version } from '@/types/releases/releases.types'
+
+/** « À planifier » : les epics sans aucune date et les versions sans date de sortie, qui n'ont pas de place sur la ligne de temps. */
+export const UnscheduledList = ({
+  projectId,
+  epics,
+  versions,
+}: UnscheduledListProps): ReactElement => {
+  const { t } = useTranslation('releases')
+  const nothing: boolean = epics.length === 0 && versions.length === 0
+
+  return (
+    <Box
+      component="aside"
+      className={classes['unscheduled']}
+      aria-labelledby="roadmap-unscheduled"
+    >
+      <h3
+        id="roadmap-unscheduled"
+        className={classes['unscheduledTitle']}
+      >
+        {t('roadmap.unscheduled.title')}
+      </h3>
+      {nothing && <p className={classes['note']}>{t('roadmap.unscheduled.none')}</p>}
+      {epics.length > 0 && (
+        <>
+          <h4 className={classes['unscheduledSub']}>{t('roadmap.unscheduled.epics')}</h4>
+          <ul className={classes['unscheduledList']}>
+            {epics.map((epic: Epic): ReactElement => (
+              <li key={epic.id}>
+                <span className={classes['labelKey']}>{epic.key}</span>
+                <Link
+                  to={ticketPath(projectId, epic.number)}
+                  className={classes['labelLink']}
+                >
+                  {epic.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {versions.length > 0 && (
+        <>
+          <h4 className={classes['unscheduledSub']}>{t('roadmap.unscheduled.versions')}</h4>
+          <ul className={classes['unscheduledList']}>
+            {versions.map((version: Version): ReactElement => (
+              <li key={version.id}>
+                <Link
+                  to={versionPath(projectId, version.id)}
+                  className={classes['labelLink']}
+                >
+                  {version.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Box>
+  )
+}

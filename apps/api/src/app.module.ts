@@ -23,6 +23,7 @@ import { LinksModule } from './links/links.module.js'
 import { MailModule } from './mail/mail.module.js'
 import { NotificationsModule } from './notifications/notifications.module.js'
 import { PendingModule } from './pending/pending.module.js'
+import { PlanningModule } from './planning/planning.module.js'
 import { ProjectsModule } from './projects/projects.module.js'
 import { RateLimitModule } from './rate-limit/rate-limit.module.js'
 import { SearchModule } from './search/search.module.js'
@@ -55,6 +56,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     WorkflowModule,
     FieldsModule,
     IssuesModule,
+    PlanningModule,
     CommentsModule,
     AttachmentsModule,
     LinksModule,

@@ -17,6 +17,12 @@ export type PriorityMarkProps = {
   priority: IssuePriority
 }
 
+/** Propriétés de la pastille de points d'histoire */
+export type PointsBadgeProps = {
+  /** Points du ticket ; `null` quand il n'est pas estimé */
+  points: number | null
+}
+
 /** Propriétés de la pastille de statut */
 export type StatusPillProps = {
   status: IssueStatusRef
@@ -40,6 +46,10 @@ export type TicketErrorKey =
   | 'required_field_missing'
   | 'attachment_limit'
   | 'link_exists'
+  | 'version_archived'
+  | 'sprint_closed'
+  | 'epic_in_sprint'
+  | 'sprints_disabled'
   | 'tooLarge'
   | 'invalid'
   | 'generic'

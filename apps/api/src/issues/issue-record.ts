@@ -16,6 +16,9 @@ export const ISSUE_SELECT = {
   title: true,
   description: true,
   dueDate: true,
+  startDate: true,
+  rank: true,
+  points: true,
   custom: true,
   version: true,
   createdAt: true,
@@ -26,6 +29,8 @@ export const ISSUE_SELECT = {
   reporter: { select: { id: true, displayName: true } },
   assignee: { select: { id: true, displayName: true } },
   parent: { select: { id: true, number: true, title: true } },
+  sprint: { select: { id: true, name: true, state: true } },
+  fixVersion: { select: { id: true, name: true, state: true } },
   labels: { select: { label: { select: { name: true } } } },
   _count: {
     select: {
@@ -47,6 +52,10 @@ type IssueRow = {
   title: string
   description: unknown
   dueDate: Date | null
+  startDate: Date | null
+  rank: string
+  /** Décimal de la base : `toNumber` le rend en nombre. */
+  points: { toNumber: () => number } | null
   custom: unknown
   version: number
   createdAt: Date
@@ -57,6 +66,8 @@ type IssueRow = {
   reporter: IssueView['reporter']
   assignee: IssueView['assignee']
   parent: { id: string; number: number; title: string } | null
+  sprint: IssueView['sprint']
+  fixVersion: IssueView['fixVersion']
   labels: { label: { name: string } }[]
   _count: {
     children: number
@@ -92,6 +103,11 @@ export const toIssueView = (row: IssueRow, fields: readonly CustomFieldView[]): 
       ? null
       : { ...row.parent, key: formatIssueKey(row.project.key, row.parent.number) },
   dueDate: row.dueDate === null ? null : dateOnly(row.dueDate),
+  startDate: row.startDate === null ? null : dateOnly(row.startDate),
+  rank: row.rank,
+  points: row.points === null ? null : row.points.toNumber(),
+  sprint: row.sprint,
+  fixVersion: row.fixVersion,
   labels: row.labels
     .map((entry) => entry.label.name)
     .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())),

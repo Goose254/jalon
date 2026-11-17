@@ -10,7 +10,7 @@ import { useCreateTicketForm } from '@/pages/projects/tickets/create/useCreateTi
 import type { CreateTicketDialogProps } from '@/pages/projects/tickets/list/list.types'
 import { TicketError } from '@/pages/projects/tickets/shared/TicketError'
 
-/** Création d'un ticket : type, titre, description, priorité, responsable, epic parent, échéance, étiquettes et champs du type. */
+/** Création d'un ticket : type, titre, description, priorité, responsable, epic parent, échéance, planification (points, version, sprint), étiquettes et champs du type. */
 export const CreateTicketDialog = ({
   project,
   opened,
@@ -39,6 +39,7 @@ export const CreateTicketDialog = ({
       onCancel={close}
     >
       <TicketFormFields
+        project={project}
         form={state.form}
         errors={state.errors}
         workflow={workflow}

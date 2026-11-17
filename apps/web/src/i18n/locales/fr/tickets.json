@@ -11,6 +11,10 @@
     "in_progress": "En cours",
     "done": "Terminé"
   },
+  "points": {
+    "label_one": "{{count}} point",
+    "label_other": "{{count}} points"
+  },
   "errors": {
     "forbidden": "Vous n'avez pas le droit de faire cela sur ce ticket.",
     "notFound": "Ce ticket n'existe plus ou n'est plus accessible.",
@@ -26,7 +30,11 @@
     "generic": "L'opération a échoué. Veuillez réessayer.",
     "load": "Impossible de charger les tickets",
     "loadText": "Une erreur est survenue. Veuillez réessayer.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "version_archived": "Une version archivée ne reçoit plus de ticket.",
+    "sprint_closed": "Un sprint clos ne change plus.",
+    "epic_in_sprint": "Un epic ne se met pas dans un sprint.",
+    "sprints_disabled": "Les sprints ne sont pas activés sur ce projet."
   },
   "notFound": {
     "title": "Ticket introuvable",
@@ -74,7 +82,9 @@
       "status": "Statut",
       "priority": "Priorité",
       "assignee": "Responsable",
-      "updated": "Modifié"
+      "updated": "Modifié",
+      "points": "Points",
+      "version": "Version"
     },
     "unassigned": "Non assigné",
     "loadMore": "Charger plus",
@@ -92,7 +102,9 @@
       "updated": "Dernière modification",
       "priority": "Priorité",
       "dueDate": "Échéance",
-      "number": "Numéro"
+      "number": "Numéro",
+      "rank": "Rang",
+      "points": "Points"
     },
     "panel": {
       "title": "Plus de filtres",
@@ -110,7 +122,17 @@
       "custom": "Champs personnalisés",
       "anyValue": "Toutes les valeurs",
       "done": "Afficher les résultats",
-      "clear": "Tout effacer"
+      "clear": "Tout effacer",
+      "version": "Version",
+      "anyVersion": "Toutes les versions",
+      "noVersion": "Sans version",
+      "sprint": "Sprint",
+      "anySprint": "Tous les sprints",
+      "noSprint": "Sans sprint",
+      "estimate": "Estimé ou non",
+      "anyEstimate": "Tous les tickets",
+      "estimated": "Estimés",
+      "notEstimated": "Non estimés"
     },
     "chips": {
       "status": "Statut : {{value}}",
@@ -129,7 +151,15 @@
       "custom": "{{field}} : {{value}}",
       "unknownPerson": "Un compte",
       "unknownEpic": "Un epic",
-      "noEpic": "Sans epic"
+      "noEpic": "Sans epic",
+      "version": "Version : {{value}}",
+      "sprint": "Sprint : {{value}}",
+      "estimated": "Estimés",
+      "notEstimated": "Non estimés",
+      "noVersion": "Sans version",
+      "noSprint": "Sans sprint",
+      "unknownVersion": "Une version",
+      "unknownSprint": "Un sprint"
     },
     "saved": {
       "menu": "Filtres enregistrés",
@@ -210,7 +240,24 @@
     "unknownReporter": "Compte supprimé",
     "children": "Tickets enfants",
     "childCount_one": "{{count}} ticket",
-    "childCount_other": "{{count}} tickets"
+    "childCount_other": "{{count}} tickets",
+    "startDate": "Date de début",
+    "noStartDate": "Aucune date de début",
+    "points": "Points",
+    "noPoints": "Non estimé",
+    "pointsHint": "De 0 à 999, une décimale au plus.",
+    "pointsInvalid": "Les points vont de 0 à 999, avec une décimale au plus.",
+    "version": "Version",
+    "noVersion": "Aucune version",
+    "sprint": "Sprint",
+    "noSprint": "Aucun sprint",
+    "versionReleased": "{{name}} (publiée)",
+    "versionArchived": "{{name}} (archivée)",
+    "sprintActive": "{{name}} (actif)",
+    "sprintPlanned": "{{name}} (planifié)",
+    "sprintClosed": "{{name}} (clos)",
+    "pointsValue_one": "{{value}} point",
+    "pointsValue_other": "{{value}} points"
   },
   "description": {
     "title": "Description",
@@ -299,7 +346,11 @@
       "parent": "a changé l'epic parent",
       "dueDate": "a changé l'échéance",
       "labels": "a modifié les étiquettes",
-      "status": "a changé le statut"
+      "status": "a changé le statut",
+      "startDate": "a changé la date de début",
+      "points": "a changé les points",
+      "sprint": "a changé le sprint",
+      "fixVersion": "a changé la version"
     },
     "detail": {
       "change": "De « {{before}} » à « {{after}} »",
@@ -384,5 +435,13 @@
     "filteredTitle": "Aucun résultat",
     "filteredText": "Aucun ticket ne correspond à ces filtres.",
     "loadFailed": "Impossible de charger vos tickets"
+  },
+  "epicChildren": {
+    "title": "Tickets de l'epic",
+    "caption": "Tickets enfants de l'epic {{key}}",
+    "none": "Cet epic n'a pas encore de ticket enfant.",
+    "all": "Voir ces tickets dans la liste",
+    "loading": "Chargement des tickets de l'epic",
+    "failed": "Les tickets de l'epic n'ont pas pu être chargés."
   }
 }

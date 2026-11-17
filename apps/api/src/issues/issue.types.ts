@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { IssuePriority, IssueStatusCategory } from '@jalon/shared'
+import type { IssuePriority, IssueStatusCategory, SprintState, VersionState } from '@jalon/shared'
 
 // -- Imports internes --
 import type { IssueCursor } from './issue-cursor.js'
@@ -29,6 +29,15 @@ export type IssueView = {
   parent: { id: string; key: string; number: number; title: string } | null
   /** Date au format `AAAA-MM-JJ`. */
   dueDate: string | null
+  /** Début prévu, au même format ; l'échéance et le début bornent un epic sur la feuille de route. */
+  startDate: string | null
+  /** Clé de tri du ticket dans le projet : le backlog et chaque colonne du tableau suivent cet ordre. */
+  rank: string
+  /** Points d'histoire, de 0 à 999 avec une décimale au plus. */
+  points: number | null
+  sprint: { id: string; name: string; state: SprintState } | null
+  /** Version corrigée : la version livrée qui contient le ticket (`version` est déjà le compteur d'écritures). */
+  fixVersion: { id: string; name: string; state: VersionState } | null
   labels: string[]
   custom: JsonObject
   /** Incrémentée à chaque changement ; toute écriture sur le ticket la reprend. */
@@ -53,6 +62,10 @@ export type NewIssue = {
   assigneeId: string | null
   parentId: string | null
   dueDate: string | null
+  startDate?: string | null
+  points?: number | null
+  sprintId?: string | null
+  fixVersionId?: string | null
   labels: string[]
   /** Valeurs rangées des champs personnalisés et leurs lignes d'historique. */
   custom?: CustomWrite
@@ -68,6 +81,10 @@ export type IssueFields = {
   assigneeId?: string | null
   parentId?: string | null
   dueDate?: string | null
+  startDate?: string | null
+  points?: number | null
+  sprintId?: string | null
+  fixVersionId?: string | null
 }
 
 /** Une ligne d'historique à écrire : le champ, sa valeur avant et sa valeur après. */
@@ -97,7 +114,18 @@ export type ListQuery = {
 
 /** Refus de structure d'une écriture : un type ou un parent inconnu du projet, ou la règle d'un seul niveau. */
 export type WriteRejection =
-  'unknown_type' | 'unknown_parent' | 'invalid_parent' | 'epic_has_children' | 'unknown_field'
+  | 'unknown_type'
+  | 'unknown_parent'
+  | 'invalid_parent'
+  | 'epic_has_children'
+  | 'unknown_field'
+  | 'unknown_sprint'
+  | 'unknown_version'
+  | 'unknown_anchor'
+  | 'sprints_disabled'
+  | 'sprint_closed'
+  | 'epic_in_sprint'
+  | 'version_archived'
 
 export type CreateResult =
   { kind: 'created'; issue: IssueView } | { kind: 'rejected'; reason: WriteRejection }

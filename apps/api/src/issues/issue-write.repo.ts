@@ -3,26 +3,26 @@ import { formatIssueKey } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
+import { claimIssue, readIssue } from './issue-claim.repo.js'
 import { assertFieldsActive } from './issue-custom.repo.js'
 import { toChangeData, toData, toDate } from './issue-data.repo.js'
 import { replaceLabels } from './issue-labels.repo.js'
-import { ISSUE_SELECT, toIssueView } from './issue-record.js'
-import { RejectedError, assertParent, assertType } from './issue-structure.repo.js'
-import type {
-  ChangeRow,
-  CreateResult,
-  IssueFields,
-  IssueView,
-  NewIssue,
-  WriteResult,
-} from './issue.types.js'
+import {
+  RejectedError,
+  assertFixVersion,
+  assertNotEpicInSprint,
+  assertParent,
+  assertSprint,
+  assertType,
+} from './issue-structure.repo.js'
+import type { ChangeRow, CreateResult, IssueFields, NewIssue, WriteResult } from './issue.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
-import { loadDefinitions } from '../fields/field-definitions.repo.js'
 import type { StoredCustom } from '../fields/fields.types.js'
 import { insertNotifications } from '../notifications/notification.repo.js'
 import { EMPTY_PLAN } from '../notifications/notification.types.js'
 import type { NotificationPlan } from '../notifications/notification.types.js'
+import { nextRank } from '../planning/rank/rank.repo.js'
 import { indexDescription, indexTitle } from '../search/search-index.repo.js'
 import { addWatchers } from '../watchers/watcher.repo.js'
 import { lockProject, nextIssueNumber } from '../workflow/project-counter.repo.js'
@@ -61,6 +61,12 @@ export class IssueWriteRepo {
           }))
         const custom = input.custom ?? { stored: {}, rows: [] }
         await assertFieldsActive(tx, projectId, Object.keys(custom.stored))
+        const sprint =
+          input.sprintId == null ? null : await assertSprint(tx, projectId, null, input.sprintId)
+        const fixVersion =
+          input.fixVersionId == null
+            ? null
+            : await assertFixVersion(tx, projectId, input.fixVersionId)
         const created = await tx.issue.create({
           data: {
             projectId,
@@ -76,10 +82,16 @@ export class IssueWriteRepo {
               ? {}
               : { description: input.description as Prisma.InputJsonObject }),
             ...(input.dueDate === null ? {} : { dueDate: toDate(input.dueDate) }),
+            ...(input.startDate == null ? {} : { startDate: toDate(input.startDate) }),
+            ...(input.points == null ? {} : { points: input.points }),
+            sprintId: input.sprintId ?? null,
+            fixVersionId: input.fixVersionId ?? null,
+            rank: await nextRank(tx, projectId),
             custom: custom.stored as Prisma.InputJsonObject,
           },
           select: { id: true },
         })
+        await assertNotEpicInSprint(tx, created.id)
         await replaceLabels(tx, projectId, created.id, input.labels)
         await addWatchers(tx, created.id, [input.reporterId, input.assigneeId])
         await tx.issueChange.create({
@@ -90,12 +102,18 @@ export class IssueWriteRepo {
           }),
         })
         await tx.issueChange.createMany({
-          data: custom.rows.map((row) => toChangeData(created.id, input.reporterId, row)),
+          data: [
+            ...(sprint === null ? [] : [{ field: 'sprint', before: null, after: sprint }]),
+            ...(fixVersion === null
+              ? []
+              : [{ field: 'fixVersion', before: null, after: fixVersion }]),
+            ...custom.rows,
+          ].map((row) => toChangeData(created.id, input.reporterId, row)),
         })
         await indexDescription(tx, projectId, created.id, input.title, input.description)
         await insertNotifications(tx, created.id, input.reporterId, notifications)
 
-        return { kind: 'created', issue: await this.read(tx, created.id) }
+        return { kind: 'created', issue: await readIssue(tx, created.id) }
       })
     } catch (error) {
       if (error instanceof RejectedError) {
@@ -125,15 +143,30 @@ export class IssueWriteRepo {
     const { fields, labels, custom, rows, actorId, notifications = EMPTY_PLAN } = change
     try {
       return await this.prisma.$transaction(async (tx): Promise<WriteResult> => {
-        if (fields.parentId !== undefined || fields.typeId !== undefined || custom !== undefined) {
+        if (
+          fields.parentId !== undefined ||
+          fields.typeId !== undefined ||
+          fields.sprintId !== undefined ||
+          fields.fixVersionId !== undefined ||
+          custom !== undefined
+        ) {
           await lockProject(tx, projectId)
         }
-        const claimed = await this.claim(tx, projectId, id, version, toData(fields, custom))
+        if (fields.sprintId !== undefined) {
+          await assertSprint(tx, projectId, id, fields.sprintId)
+        }
+        if (fields.fixVersionId != null) {
+          await assertFixVersion(tx, projectId, fields.fixVersionId)
+        }
+        const claimed = await claimIssue(tx, projectId, id, version, toData(fields, custom))
         if (claimed !== 'claimed') {
           return { kind: claimed }
         }
         if (fields.typeId !== undefined) {
           await assertType(tx, projectId, id, fields.typeId)
+        }
+        if (fields.typeId !== undefined || fields.sprintId != null) {
+          await assertNotEpicInSprint(tx, id)
         }
         if (fields.parentId !== undefined && fields.parentId !== null) {
           await assertParent(tx, projectId, id, fields.parentId)
@@ -154,7 +187,7 @@ export class IssueWriteRepo {
           )
         }
         await tx.issueChange.createMany({ data: rows.map((row) => toChangeData(id, actorId, row)) })
-        const issue = await this.read(tx, id)
+        const issue = await readIssue(tx, id)
         if (fields.title !== undefined) {
           await indexTitle(tx, projectId, id, fields.title)
         }
@@ -187,7 +220,7 @@ export class IssueWriteRepo {
   ): Promise<WriteResult | { kind: 'status_gone' }> {
     try {
       return await this.prisma.$transaction(async (tx): Promise<WriteResult> => {
-        const claimed = await this.claim(tx, projectId, id, version, { statusId: move.to.id })
+        const claimed = await claimIssue(tx, projectId, id, version, { statusId: move.to.id })
         if (claimed !== 'claimed') {
           return { kind: claimed }
         }
@@ -200,7 +233,7 @@ export class IssueWriteRepo {
         })
         await insertNotifications(tx, id, move.actorId, move.notifications ?? EMPTY_PLAN)
 
-        return { kind: 'done', issue: await this.read(tx, id) }
+        return { kind: 'done', issue: await readIssue(tx, id) }
       })
     } catch (error) {
       // Le statut de destination a été supprimé entre la lecture et l'écriture.
@@ -256,30 +289,5 @@ export class IssueWriteRepo {
 
       return files.map((file) => file.storageKey)
     })
-  }
-
-  /** Prend le ticket si la version correspond ; sinon dit s'il existe encore (version périmée) ou non. */
-  private async claim(
-    tx: Prisma.TransactionClient,
-    projectId: string,
-    id: string,
-    version: number,
-    data: Prisma.IssueUncheckedUpdateManyInput,
-  ): Promise<'claimed' | 'stale' | 'not_found'> {
-    const result = await tx.issue.updateMany({
-      where: { id, projectId, version },
-      data: { ...data, version: { increment: 1 } },
-    })
-    if (result.count > 0) {
-      return 'claimed'
-    }
-
-    return (await tx.issue.count({ where: { id, projectId } })) > 0 ? 'stale' : 'not_found'
-  }
-
-  private async read(tx: Prisma.TransactionClient, id: string): Promise<IssueView> {
-    const row = await tx.issue.findUniqueOrThrow({ where: { id }, select: ISSUE_SELECT })
-
-    return toIssueView(row, await loadDefinitions(tx, row.projectId))
   }
 }

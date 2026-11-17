@@ -3,13 +3,26 @@ import type { UpdateIssueBody } from './issue.schemas.js'
 import type { ChangeRow, IssueFields, IssueView } from './issue.types.js'
 
 export type FieldName =
-  'title' | 'description' | 'type' | 'priority' | 'assignee' | 'parent' | 'dueDate' | 'labels'
+  | 'title'
+  | 'description'
+  | 'type'
+  | 'priority'
+  | 'assignee'
+  | 'parent'
+  | 'dueDate'
+  | 'startDate'
+  | 'points'
+  | 'sprint'
+  | 'fixVersion'
+  | 'labels'
 
 /** Références résolues des champs qui en portent : le nom sert à l'historique, jamais à la décision. */
 export type ResolvedRefs = {
   type?: { id: string; name: string }
   assignee?: { id: string; name: string } | null
   parent?: { id: string; name: string } | null
+  sprint?: { id: string; name: string } | null
+  fixVersion?: { id: string; name: string } | null
 }
 
 const sameLabels = (a: readonly string[], b: readonly string[]): boolean => {
@@ -45,6 +58,18 @@ export const changedFields = (current: IssueView, body: UpdateIssueBody): FieldN
   if (body.dueDate !== undefined && body.dueDate !== current.dueDate) {
     changed.push('dueDate')
   }
+  if (body.startDate !== undefined && body.startDate !== current.startDate) {
+    changed.push('startDate')
+  }
+  if (body.points !== undefined && body.points !== current.points) {
+    changed.push('points')
+  }
+  if (body.sprintId !== undefined && body.sprintId !== (current.sprint?.id ?? null)) {
+    changed.push('sprint')
+  }
+  if (body.fixVersionId !== undefined && body.fixVersionId !== (current.fixVersion?.id ?? null)) {
+    changed.push('fixVersion')
+  }
   if (body.labels !== undefined && !sameLabels(current.labels, body.labels)) {
     changed.push('labels')
   }
@@ -67,6 +92,14 @@ export const toFields = (body: UpdateIssueBody, changed: readonly FieldName[]): 
     : {}),
   ...(changed.includes('parent') && body.parentId !== undefined ? { parentId: body.parentId } : {}),
   ...(changed.includes('dueDate') && body.dueDate !== undefined ? { dueDate: body.dueDate } : {}),
+  ...(changed.includes('startDate') && body.startDate !== undefined
+    ? { startDate: body.startDate }
+    : {}),
+  ...(changed.includes('points') && body.points !== undefined ? { points: body.points } : {}),
+  ...(changed.includes('sprint') && body.sprintId !== undefined ? { sprintId: body.sprintId } : {}),
+  ...(changed.includes('fixVersion') && body.fixVersionId !== undefined
+    ? { fixVersionId: body.fixVersionId }
+    : {}),
 })
 
 /** Une ligne d'historique par champ changé : avant et après, la description en entier des deux côtés. */
@@ -107,6 +140,25 @@ export const buildChanges = (
         }
       case 'dueDate':
         return { field, before: current.dueDate, after: body.dueDate ?? null }
+      case 'startDate':
+        return { field, before: current.startDate, after: body.startDate ?? null }
+      case 'points':
+        return { field, before: current.points, after: body.points ?? null }
+      case 'sprint':
+        return {
+          field,
+          before: current.sprint && { id: current.sprint.id, name: current.sprint.name },
+          after: resolved.sprint ?? null,
+        }
+      case 'fixVersion':
+        return {
+          field,
+          before: current.fixVersion && {
+            id: current.fixVersion.id,
+            name: current.fixVersion.name,
+          },
+          after: resolved.fixVersion ?? null,
+        }
       case 'labels':
         return { field, before: current.labels, after: body.labels ?? [] }
     }

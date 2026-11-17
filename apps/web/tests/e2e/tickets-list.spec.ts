@@ -17,7 +17,7 @@ test.describe('liste des tickets', () => {
     const tabs = page.getByRole('tab')
     await expect(tabs.first()).toHaveText('Tickets')
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
-    await expect(tabs.nth(1)).toHaveText('Aperçu')
+    await expect(page.getByRole('tab', { name: 'Aperçu' })).toBeVisible()
     await expect(table(page).getByRole('row')).toHaveCount(5)
     await expect(table(page)).toContainText('ALP-4')
     await expect(table(page)).toContainText('Très haute')

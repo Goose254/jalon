@@ -11,6 +11,7 @@ import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import { RichTextEditor } from '@/components/ui/organisms/editor/RichTextEditor'
 import type { EditorSnapshot } from '@/components/ui/organisms/types/editor.types'
 import classes from '@/pages/projects/tickets/create/Create.module.css'
+import { PlanningFormFields } from '@/pages/projects/tickets/create/PlanningFormFields'
 import type { TicketFormFieldsProps } from '@/pages/projects/tickets/create/create.types'
 import { CustomFieldInput } from '@/pages/projects/tickets/shared/CustomFieldInput'
 import { LabelsInput } from '@/pages/projects/tickets/shared/LabelsInput'
@@ -21,6 +22,7 @@ import type { Issue, UserRef } from '@/types/issues/issues.types'
 
 /** Champs du formulaire de création : socle commun, puis les champs personnalisés du type choisi. */
 export const TicketFormFields = ({
+  project,
   form,
   errors,
   workflow,
@@ -141,6 +143,15 @@ export const TicketFormFields = ({
           }
         />
       </Box>
+      <PlanningFormFields
+        project={project}
+        isEpic={type?.isEpic === true}
+        points={form.points}
+        fixVersionId={form.fixVersionId}
+        sprintId={form.sprintId}
+        error={errors['points']}
+        onChange={onChange}
+      />
       <LabelsInput
         labels={form.labels}
         onChange={(labels: string[]): void => onChange({ labels })}

@@ -4,6 +4,7 @@ import type { SavedFilter } from '@/types/filters/filters.types'
 import type { FieldDefinition, Workflow } from '@/types/issues/definitions.types'
 import type { Issue, IssueFilters, UserRef } from '@/types/issues/issues.types'
 import type { Project } from '@/types/projects/projects.types'
+import type { SprintChoice, Version } from '@/types/releases/releases.types'
 
 /** Ce que les contrôles de filtres savent de la liste qu'ils pilotent */
 export type FilterScope = {
@@ -17,6 +18,8 @@ export type FilterScope = {
   people: readonly UserRef[]
   /** Projets lisibles, pour la liste sur tous les projets */
   projects: readonly Project[]
+  /** Vrai quand le projet travaille par sprints : le filtre par sprint n'existe qu'alors */
+  sprintsEnabled?: boolean
   /** Vrai quand la personne gère les réglages du projet : elle peut partager et modifier un filtre partagé */
   canShare: boolean
   /** Tri de départ de la liste, quand l'adresse n'en porte pas */
@@ -67,6 +70,8 @@ export type ChipLookup = {
   people: readonly UserRef[]
   projects: readonly Project[]
   epics: readonly Issue[]
+  versions: readonly Version[]
+  sprints: readonly SprintChoice[]
 }
 
 /** Texte traduit : clé de l'espace des tickets et valeurs à insérer */

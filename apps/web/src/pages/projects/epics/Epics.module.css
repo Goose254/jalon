@@ -1,0 +1,74 @@
+/* ==== Tableau des epics ==== */
+
+.epic {
+  display: grid;
+  gap: 2px;
+  min-width: 10rem;
+}
+
+.key {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+  color: var(--jl-muted);
+  letter-spacing: 0.02em;
+}
+
+.titleLink {
+  font-weight: 600;
+  color: var(--jl-text);
+  text-decoration: none;
+}
+
+.titleLink:hover {
+  text-decoration: underline;
+}
+
+.dates {
+  display: grid;
+  gap: var(--jl-s1);
+  min-width: 9rem;
+  font-size: var(--jl-fs-small);
+}
+
+.muted {
+  color: var(--jl-muted);
+}
+
+.warn {
+  display: inline-flex;
+  gap: var(--jl-s1);
+  align-items: flex-start;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-warn-text);
+}
+
+.warn svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.progress {
+  display: grid;
+  gap: var(--jl-s1);
+  min-width: 12rem;
+}
+
+.progressText {
+  font-size: var(--jl-fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-text);
+}
+
+.progressSub {
+  font-size: var(--jl-fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-muted);
+}

@@ -18,6 +18,8 @@ import {
   customBody,
   missingRequired,
 } from '@/pages/projects/tickets/shared/custom.utils'
+import type { PointsInput } from '@/pages/projects/tickets/shared/planning.types'
+import { parsePoints } from '@/pages/projects/tickets/shared/points.utils'
 import { ticketPath } from '@/router/constants'
 import { parseMissingFields } from '@/schemas/issues/issues.schemas'
 import { ApiClientError } from '@/services/api/client'
@@ -37,6 +39,9 @@ const initialForm = (types: readonly IssueType[]): TicketForm => ({
   assigneeId: '',
   parentId: '',
   dueDate: '',
+  points: '',
+  fixVersionId: '',
+  sprintId: '',
   labels: [],
   custom: {},
 })
@@ -88,6 +93,10 @@ export const useCreateTicketForm = ({
     for (const key of missingRequired(applicable, form.custom)) {
       found[key] = t('fields.required')
     }
+    const points: PointsInput = parsePoints(form.points)
+    if (!points.valid) {
+      found['points'] = t('fields.pointsInvalid')
+    }
     setFailure(null)
     setErrors(found)
     if (Object.keys(found).length > 0) {
@@ -108,6 +117,9 @@ export const useCreateTicketForm = ({
       ...(form.assigneeId === '' ? {} : { assigneeId: form.assigneeId }),
       ...(form.parentId === '' || isEpic ? {} : { parentId: form.parentId }),
       ...(form.dueDate === '' ? {} : { dueDate: form.dueDate }),
+      ...(points.value === null ? {} : { points: points.value }),
+      ...(form.fixVersionId === '' ? {} : { fixVersionId: form.fixVersionId }),
+      ...(form.sprintId === '' || isEpic ? {} : { sprintId: form.sprintId }),
       ...(form.labels.length === 0 ? {} : { labels: form.labels }),
       custom: customBody(applicable, form.custom),
     }

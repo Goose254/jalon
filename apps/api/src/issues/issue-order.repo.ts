@@ -19,6 +19,10 @@ export const orderOf = (
       return [{ dueDate: { sort: order, nulls: 'last' } }, { id: order }]
     case 'priority':
       return [{ priority: order }, { id: order }]
+    case 'rank':
+      return [{ rank: order }, { id: order }]
+    case 'points':
+      return [{ points: { sort: order, nulls: 'last' } }, { id: order }]
     default:
       return [{ [COLUMNS[sort]]: order }, { id: order }]
   }
@@ -47,6 +51,21 @@ export const afterCursor = (
       const date = new Date(`${cursor.value as string}T00:00:00.000Z`)
 
       return { OR: [{ dueDate: { [beyond]: date } }, { dueDate: date, ...tie }, { dueDate: null }] }
+    }
+    case 'rank':
+      return {
+        OR: [
+          { rank: { [beyond]: cursor.value as string } },
+          { rank: cursor.value as string, ...tie },
+        ],
+      }
+    case 'points': {
+      if (cursor.value === null) {
+        return { points: null, ...tie }
+      }
+      const points = cursor.value as number
+
+      return { OR: [{ points: { [beyond]: points } }, { points, ...tie }, { points: null }] }
     }
     case 'number':
       return {

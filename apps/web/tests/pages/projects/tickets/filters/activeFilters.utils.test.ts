@@ -35,6 +35,19 @@ const LOOKUP: ChipLookup = {
   people: [{ id: 'p1', displayName: 'Sam Durand' }],
   projects: [],
   epics: [],
+  versions: [
+    {
+      id: 'v1',
+      name: '1.2',
+      description: '',
+      startDate: null,
+      releaseDate: null,
+      state: 'unreleased',
+      releasedAt: null,
+      totals: { issues: 0, points: 0, doneIssues: 0, donePoints: 0 },
+    },
+  ],
+  sprints: [{ id: 'sp1', name: 'Sprint 4', state: 'active' }],
 }
 
 const text = (key: string, values?: Record<string, string>): string =>
@@ -67,6 +80,25 @@ describe('buildChips', () => {
   })
 })
 
+describe('buildChips : planification', () => {
+  it('nomme la version et le sprint, ou dit « sans »', () => {
+    const chips = buildChips({ version: ['v1', 'none'], sprint: ['sp1', 'none'] }, LOOKUP, text)
+
+    expect(chips.map((chip) => chip.text)).toEqual([
+      'list.chips.sprint|Sprint 4',
+      'list.chips.sprint|list.chips.noSprint',
+      'list.chips.version|1.2',
+      'list.chips.version|list.chips.noVersion',
+    ])
+    expect(chips[2]?.remove).toEqual({ version: ['none'] })
+  })
+
+  it('garde une pastille pour les tickets sans estimation, comme pour les estimés', () => {
+    expect(buildChips({ hasPoints: false }, LOOKUP, text)[0]?.text).toBe('list.chips.notEstimated')
+    expect(buildChips({ hasPoints: true }, LOOKUP, text)[0]?.text).toBe('list.chips.estimated')
+  })
+})
+
 describe('moreFiltersCount', () => {
   it('compte les filtres du panneau, pas ceux de la barre', () => {
     expect(
@@ -78,5 +110,9 @@ describe('moreFiltersCount', () => {
         watching: true,
       }),
     ).toBe(4)
+  })
+
+  it('compte la version, le sprint et l estimation', () => {
+    expect(moreFiltersCount({ version: ['v1'], sprint: ['none'], hasPoints: false })).toBe(3)
   })
 })

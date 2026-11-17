@@ -27,6 +27,12 @@ export const toData = (
   ...(fields.dueDate === undefined
     ? {}
     : { dueDate: fields.dueDate === null ? null : toDate(fields.dueDate) }),
+  ...(fields.startDate === undefined
+    ? {}
+    : { startDate: fields.startDate === null ? null : toDate(fields.startDate) }),
+  ...(fields.points === undefined ? {} : { points: fields.points }),
+  ...(fields.sprintId === undefined ? {} : { sprintId: fields.sprintId }),
+  ...(fields.fixVersionId === undefined ? {} : { fixVersionId: fields.fixVersionId }),
 })
 
 export const toChangeData = (

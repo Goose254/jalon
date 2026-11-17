@@ -27,6 +27,8 @@ export type Project = {
   archivedAt: string | null
   /** Date de création */
   createdAt: string
+  /** Vrai quand le projet travaille par sprints */
+  sprintsEnabled: boolean
   /** Permissions de la personne connectée sur ce projet */
   permissions: readonly PermissionKey[]
 }

@@ -179,11 +179,33 @@ export type SelectRowProps = {
   onSave: (value: string) => Promise<boolean>
 }
 
-/** Propriétés de l'éditeur de l'échéance */
-export type DueDateEditorProps = {
+/** Propriétés de la ligne d'une date de la colonne latérale */
+export type DateRowProps = {
+  label: string
+  /** Texte affiché quand il n'y a pas de date */
+  emptyText: string
+  /** Date au format `AAAA-MM-JJ` ; nulle sans date */
+  value: string | null
+  editable: boolean
+  saving: boolean
+  /** Enregistre la date, ou `null` pour l'effacer ; vrai quand le serveur l'a acceptée */
+  onSave: (value: string | null) => Promise<boolean>
+}
+
+/** Propriétés de l'éditeur d'une date */
+export type DateEditorProps = {
+  label: string
   value: string
   saving: boolean
   onSave: (value: string) => Promise<boolean>
+  close: () => void
+}
+
+/** Propriétés de l'éditeur des points */
+export type PointsEditorProps = {
+  value: number | null
+  saving: boolean
+  onSave: (value: number | null) => Promise<boolean>
   close: () => void
 }
 

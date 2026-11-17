@@ -28,6 +28,20 @@ const CONFLICTS = {
   limit_reached: "Le nombre maximal de champs ou d'options actifs est atteint.",
   filter_limit: 'Le nombre maximal de filtres enregistrés est atteint.',
   required_field_missing: "Des champs obligatoires du nouveau type n'ont pas de valeur.",
+  sprints_disabled: 'Les sprints ne sont pas activés sur ce projet.',
+  sprints_in_use: 'Un sprint est actif ou des tickets sont dans un sprint planifié.',
+  sprint_closed: 'Un sprint clos ne change plus.',
+  sprint_not_planned: "Ce sprint n'est pas planifié.",
+  sprint_not_active: "Ce sprint n'est pas actif.",
+  sprint_not_closed: "Ce sprint n'est pas clos : il n'a pas encore de rapport.",
+  sprint_already_active: 'Un sprint est déjà actif sur ce projet.',
+  invalid_destination:
+    'Les tickets non terminés vont au backlog ou dans un sprint planifié du même projet.',
+  epic_in_sprint: 'Un epic ne se met pas dans un sprint.',
+  version_in_use: 'Des tickets sont encore dans cette version.',
+  version_archived: 'Une version archivée ne reçoit plus de ticket.',
+  version_state: "Cette version n'est pas dans un état qui permet cette action.",
+  unfinished_tickets: "Des tickets ne sont pas terminés : indiquer ce qu'il en advient.",
 } as const
 
 export type ConflictReason = keyof typeof CONFLICTS

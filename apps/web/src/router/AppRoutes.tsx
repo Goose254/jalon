@@ -15,14 +15,19 @@ import { InvitationPage } from '@/pages/auth/InvitationPage'
 import { SignInPage } from '@/pages/auth/SignInPage'
 import { ProjectPage } from '@/pages/projects/ProjectPage'
 import { ProjectsPage } from '@/pages/projects/ProjectsPage'
+import { ProjectEpicsTab } from '@/pages/projects/epics/ProjectEpicsTab'
 import { ProjectMembersTab } from '@/pages/projects/members/ProjectMembersTab'
 import { ProjectOverviewTab } from '@/pages/projects/overview/ProjectOverviewTab'
+import { LazyBacklogTab, LazyBoardTab } from '@/pages/projects/planning/LazyPlanningTabs'
+import { ProjectRoadmapTab } from '@/pages/projects/roadmap/ProjectRoadmapTab'
 import { ProjectSettingsTab } from '@/pages/projects/settings/ProjectSettingsTab'
 import { ProjectFieldsTab } from '@/pages/projects/settings/fields/ProjectFieldsTab'
 import { ProjectWorkflowTab } from '@/pages/projects/settings/workflow/ProjectWorkflowTab'
 import { ProjectTicketsTab } from '@/pages/projects/tickets/ProjectTicketsTab'
 import { ShortLinkPage } from '@/pages/projects/tickets/ShortLinkPage'
 import { TicketPage } from '@/pages/projects/tickets/view/TicketPage'
+import { ProjectVersionsTab } from '@/pages/projects/versions/ProjectVersionsTab'
+import { VersionPage } from '@/pages/projects/versions/VersionPage'
 import { MyTicketsPage } from '@/pages/tickets/MyTicketsPage'
 import { PROJECT_TABS, ROUTES } from '@/router/constants'
 import { RedirectIfSignedIn } from '@/router/guards/RedirectIfSignedIn'
@@ -102,6 +107,14 @@ export const AppRoutes = (): ReactElement => {
               element={<TicketPage />}
             />
             <Route
+              path={PROJECT_TABS.board}
+              element={<LazyBoardTab />}
+            />
+            <Route
+              path={PROJECT_TABS.backlog}
+              element={<LazyBacklogTab />}
+            />
+            <Route
               path={PROJECT_TABS.overview}
               element={<ProjectOverviewTab />}
             />
@@ -120,6 +133,22 @@ export const AppRoutes = (): ReactElement => {
             <Route
               path={PROJECT_TABS.fields}
               element={<ProjectFieldsTab />}
+            />
+            <Route
+              path={PROJECT_TABS.versions}
+              element={<ProjectVersionsTab />}
+            />
+            <Route
+              path={`${PROJECT_TABS.versions}/:versionId`}
+              element={<VersionPage />}
+            />
+            <Route
+              path={PROJECT_TABS.epics}
+              element={<ProjectEpicsTab />}
+            />
+            <Route
+              path={PROJECT_TABS.roadmap}
+              element={<ProjectRoadmapTab />}
             />
           </Route>
           <Route

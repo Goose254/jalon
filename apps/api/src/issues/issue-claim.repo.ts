@@ -1,0 +1,31 @@
+// -- Imports internes --
+import { ISSUE_SELECT, toIssueView } from './issue-record.js'
+import type { IssueView } from './issue.types.js'
+import type { Prisma } from '../database/generated/client.js'
+import { loadDefinitions } from '../fields/field-definitions.repo.js'
+
+/** Prend le ticket si la version correspond ; sinon dit s'il existe encore (version périmée) ou non. */
+export const claimIssue = async (
+  tx: Prisma.TransactionClient,
+  projectId: string,
+  id: string,
+  version: number,
+  data: Prisma.IssueUncheckedUpdateManyInput,
+): Promise<'claimed' | 'stale' | 'not_found'> => {
+  const result = await tx.issue.updateMany({
+    where: { id, projectId, version },
+    data: { ...data, version: { increment: 1 } },
+  })
+  if (result.count > 0) {
+    return 'claimed'
+  }
+
+  return (await tx.issue.count({ where: { id, projectId } })) > 0 ? 'stale' : 'not_found'
+}
+
+/** Le ticket tel que les routes le servent, lu dans la transaction. */
+export const readIssue = async (tx: Prisma.TransactionClient, id: string): Promise<IssueView> => {
+  const row = await tx.issue.findUniqueOrThrow({ where: { id }, select: ISSUE_SELECT })
+
+  return toIssueView(row, await loadDefinitions(tx, row.projectId))
+}

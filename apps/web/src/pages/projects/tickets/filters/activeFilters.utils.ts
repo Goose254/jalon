@@ -14,10 +14,20 @@ import type {
 } from '@/types/issues/definitions.types'
 import type { Issue, IssueFilters, UserRef } from '@/types/issues/issues.types'
 import type { Project } from '@/types/projects/projects.types'
+import type { SprintChoice, Version } from '@/types/releases/releases.types'
 import { formatShortDate } from '@/utils/date.utils'
 
 type ListName =
-  'status' | 'type' | 'priority' | 'assignee' | 'reporter' | 'label' | 'category' | 'project'
+  | 'status'
+  | 'type'
+  | 'priority'
+  | 'assignee'
+  | 'reporter'
+  | 'label'
+  | 'category'
+  | 'project'
+  | 'sprint'
+  | 'version'
 
 const LIST_NAMES: readonly ListName[] = [
   'status',
@@ -28,6 +38,8 @@ const LIST_NAMES: readonly ListName[] = [
   'label',
   'category',
   'project',
+  'sprint',
+  'version',
 ]
 
 /** Nombre de catégories : toutes à la fois ne restreignent rien. */
@@ -72,6 +84,16 @@ const listValueText = (
 
       return project === undefined ? value : `${project.key} ${project.name}`
     }
+    case 'version':
+      return value === NONE_VALUE
+        ? text('list.chips.noVersion')
+        : (lookup.versions.find((version: Version): boolean => version.id === value)?.name ??
+            text('list.chips.unknownVersion'))
+    case 'sprint':
+      return value === NONE_VALUE
+        ? text('list.chips.noSprint')
+        : (lookup.sprints.find((sprint: SprintChoice): boolean => sprint.id === value)?.name ??
+            text('list.chips.unknownSprint'))
     default:
       return value
   }
@@ -126,6 +148,13 @@ export const buildChips = (
       })
     }
   }
+  if (filters.hasPoints !== undefined) {
+    chips.push({
+      key: 'hasPoints',
+      text: text(filters.hasPoints ? 'list.chips.estimated' : 'list.chips.notEstimated'),
+      remove: { hasPoints: undefined },
+    })
+  }
   if (filters.watching === true) {
     chips.push({
       key: 'watching',
@@ -170,6 +199,9 @@ export const moreFiltersCount = (filters: IssueFilters, hidden: readonly string[
     'dueAfter',
     'watching',
     'project',
+    'sprint',
+    'version',
+    'hasPoints',
   ]
   const own: number = names.filter(
     (name: keyof IssueFilters): boolean => !hidden.includes(name) && filters[name] !== undefined,

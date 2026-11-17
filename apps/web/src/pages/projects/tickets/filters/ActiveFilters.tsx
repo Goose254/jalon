@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
+import { useSprintChoicesQuery, useVersionsQuery } from '@/hooks/releases/useReleaseQueries'
 import classes from '@/pages/projects/tickets/filters/Filters.module.css'
 import { buildChips } from '@/pages/projects/tickets/filters/activeFilters.utils'
 import type {
@@ -18,16 +19,28 @@ import ticketClasses from '@/pages/projects/tickets/shared/Tickets.module.css'
 /** Résumé des filtres actifs : une pastille par valeur, retirable d'un clic, et « Tout effacer ». */
 export const ActiveFilters = ({ scope, epics }: ActiveFiltersProps): ReactElement | null => {
   const { t } = useTranslation('tickets')
+  const explicit = scope.filters.explicit
+  const projectId: string = scope.projectId ?? ''
+  const versions = useVersionsQuery(
+    projectId,
+    scope.projectId !== null && explicit.version !== undefined,
+  )
+  const sprints = useSprintChoicesQuery(
+    projectId,
+    scope.projectId !== null && scope.sprintsEnabled === true && explicit.sprint !== undefined,
+  )
   const text: ChipText = (key: string, values?: Record<string, string>): string =>
     t(key as 'list.chips.status', { ...values } as { value: string })
   const chips: FilterChip[] = buildChips(
-    scope.filters.explicit,
+    explicit,
     {
       workflow: scope.workflow,
       fields: scope.fields,
       people: scope.people,
       projects: scope.projects,
       epics,
+      versions: versions.data ?? [],
+      sprints: sprints.data ?? [],
     },
     text,
   )

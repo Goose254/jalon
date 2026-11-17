@@ -112,8 +112,30 @@
 
 /* ==== Onglets du projet ==== */
 
+/* Trop d'onglets pour la largeur : la barre défile à l'horizontale, une ombre aux bords annonce ce qui dépasse. */
 .tabs {
   margin-bottom: var(--jl-s6);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  background:
+    linear-gradient(to right, var(--jl-bg) 30%, transparent) left center / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--jl-bg) 30%, transparent) right center / 2rem 100% no-repeat local,
+    linear-gradient(to right, var(--jl-border-strong), transparent) left center / 0.75rem 100%
+      no-repeat scroll,
+    linear-gradient(to left, var(--jl-border-strong), transparent) right center / 0.75rem 100%
+      no-repeat scroll;
+}
+
+.tabs [role='tablist'] {
+  flex-wrap: nowrap;
+  width: max-content;
+  min-width: 100%;
+}
+
+.tabs [role='tab'] {
+  flex: none;
+  white-space: nowrap;
 }
 
 /* ==== Membres ==== */

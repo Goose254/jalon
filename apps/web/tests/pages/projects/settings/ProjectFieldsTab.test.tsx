@@ -17,6 +17,7 @@ const PROJECT = {
   lead: null,
   archivedAt: null,
   createdAt: '2026-04-02T09:00:00.000Z',
+  sprintsEnabled: false,
   permissions: ['project.read', 'project.fields.manage'],
 }
 

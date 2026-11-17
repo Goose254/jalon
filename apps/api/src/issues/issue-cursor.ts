@@ -21,6 +21,10 @@ export const sortValue = (issue: IssueView, sort: IssueSort): IssueCursor['value
       return issue.priority
     case 'dueDate':
       return issue.dueDate
+    case 'rank':
+      return issue.rank
+    case 'points':
+      return issue.points
   }
 }
 
@@ -41,6 +45,10 @@ const validValue = (sort: IssueSort, value: unknown): value is IssueCursor['valu
       return ISSUE_PRIORITIES.some((priority) => priority === value)
     case 'dueDate':
       return value === null || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
+    case 'rank':
+      return typeof value === 'string' && value.length > 0 && value.length <= 200
+    case 'points':
+      return value === null || (typeof value === 'number' && Number.isFinite(value))
   }
 }
 

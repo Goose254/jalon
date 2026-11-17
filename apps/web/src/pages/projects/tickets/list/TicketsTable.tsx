@@ -13,6 +13,7 @@ import { ProjectCell } from '@/pages/projects/tickets/list/ProjectCell'
 import type { TicketsTableProps } from '@/pages/projects/tickets/list/list.types'
 import { projectOf } from '@/pages/projects/tickets/list/projectCell.utils'
 import { PersonLabel } from '@/pages/projects/tickets/shared/PersonLabel'
+import { PointsBadge } from '@/pages/projects/tickets/shared/PointsBadge'
 import { PriorityMark } from '@/pages/projects/tickets/shared/PriorityMark'
 import { StatusPill } from '@/pages/projects/tickets/shared/StatusPill'
 import classes from '@/pages/projects/tickets/shared/Tickets.module.css'
@@ -22,8 +23,9 @@ import type { Issue } from '@/types/issues/issues.types'
 import { formatRelative } from '@/utils/date.utils'
 
 /**
- * Tableau des tickets : clé, type, titre, statut, priorité, responsable et dernière modification ; une ligne ouvre
- * le ticket. Avec `projects`, une colonne nomme le projet de chaque ticket (liste sur tous les projets).
+ * Tableau des tickets : clé, type, titre, statut, priorité, responsable, version et points (dans une liste de
+ * projet) et dernière modification ; une ligne ouvre le ticket. Avec `projects`, une colonne nomme le projet de
+ * chaque ticket (liste sur tous les projets).
  */
 export const TicketsTable = ({
   issues,
@@ -98,6 +100,26 @@ export const TicketsTable = ({
       header: t('list.columns.assignee'),
       render: (issue: Issue): ReactElement => <PersonLabel person={issue.assignee} />,
     },
+    ...(projects === undefined
+      ? [
+          {
+            key: 'version',
+            header: t('list.columns.version'),
+            nowrap: true,
+            muted: true,
+            render: (issue: Issue): ReactElement => (
+              <span className={classes['versionCell']}>{issue.fixVersion?.name}</span>
+            ),
+          },
+          {
+            key: 'points',
+            header: t('list.columns.points'),
+            nowrap: true,
+            align: 'right' as const,
+            render: (issue: Issue): ReactElement => <PointsBadge points={issue.points} />,
+          },
+        ]
+      : []),
     {
       key: 'updated',
       header: t('list.columns.updated'),

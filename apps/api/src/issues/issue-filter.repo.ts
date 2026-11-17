@@ -9,6 +9,21 @@ const startOfDay = (date: string): Date => new Date(`${date}T00:00:00.000Z`)
 const replaceMe = (values: readonly string[], userId: string): string[] =>
   values.map((value) => (value === 'me' ? userId : value))
 
+/** Les identifiants de la colonne, ou son absence quand la liste contient `none`. */
+const orNone = (
+  column: 'sprintId' | 'fixVersionId',
+  values: readonly string[],
+): Prisma.IssueWhereInput => {
+  const ids = values.filter((value) => value !== 'none')
+
+  return {
+    OR: [
+      ...(ids.length > 0 ? [{ [column]: { in: ids } }] : []),
+      ...(values.includes('none') ? [{ [column]: null }] : []),
+    ],
+  }
+}
+
 /** Conditions Prisma d'un filtre de liste pour l'appelant `userId` : toutes doivent tenir. */
 export const filterWhere = (
   filter: IssueFilter,
@@ -57,6 +72,15 @@ export const filterWhere = (
   }
   if (filter.watching === true) {
     where.push({ watchers: { some: { userId } } })
+  }
+  if (filter.sprint !== undefined) {
+    where.push(orNone('sprintId', filter.sprint))
+  }
+  if (filter.version !== undefined) {
+    where.push(orNone('fixVersionId', filter.version))
+  }
+  if (filter.hasPoints !== undefined) {
+    where.push({ points: filter.hasPoints ? { not: null } : null })
   }
   if (filter.q !== undefined) {
     where.push({ title: { contains: filter.q, mode: 'insensitive' } })

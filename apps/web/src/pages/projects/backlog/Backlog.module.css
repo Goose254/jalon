@@ -1,0 +1,395 @@
+/* ==== Backlog ==== */
+
+.backlog {
+  display: grid;
+  gap: var(--jl-s5);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.toolbarGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+.notice {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.noticeText {
+  flex: 1;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+/* ==== Section des sprints ==== */
+
+.sprintsBar {
+  display: grid;
+  gap: var(--jl-s3);
+}
+
+.sprintsHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3) var(--jl-s5);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sprintsIntro {
+  flex: 1;
+  min-width: 16rem;
+}
+
+.sprintsTitle {
+  margin: 0 0 var(--jl-s1);
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h3);
+  font-weight: 700;
+}
+
+/* ==== Groupe ==== */
+
+.group {
+  display: grid;
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+  transition:
+    background-color var(--jl-dur-fast) var(--jl-ease),
+    border-color var(--jl-dur-fast) var(--jl-ease),
+    opacity var(--jl-dur-fast) var(--jl-ease);
+}
+
+.group[data-droppable='true'] {
+  border-style: dashed;
+  border-color: var(--jl-border-strong);
+}
+
+.group[data-over='true'] {
+  background: var(--jl-accent-soft);
+  border-color: var(--jl-accent);
+}
+
+.group[data-blocked='true'] {
+  opacity: 0.55;
+}
+
+.groupHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2) var(--jl-s4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--jl-s3) var(--jl-s4);
+}
+
+.groupTitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2) var(--jl-s3);
+  align-items: center;
+  min-width: 0;
+}
+
+.groupName {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h3);
+  font-weight: 700;
+}
+
+.groupMeta {
+  font-size: var(--jl-fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-muted);
+}
+
+.groupActions {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.goal {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--jl-s2) var(--jl-s2);
+  margin: 0;
+  list-style: none;
+}
+
+.empty {
+  padding: var(--jl-s4);
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  text-align: center;
+}
+
+.more {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  padding: var(--jl-s2) var(--jl-s4) var(--jl-s3);
+}
+
+/* ==== Ligne ==== */
+
+.row {
+  position: relative;
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--jl-s1) var(--jl-s3) var(--jl-s1) var(--jl-s1);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+  margin-top: var(--jl-s1);
+  user-select: none;
+  transition:
+    border-color var(--jl-dur-fast) var(--jl-ease),
+    opacity var(--jl-dur-fast) var(--jl-ease);
+}
+
+.row:hover {
+  border-color: var(--jl-border-strong);
+}
+
+.row[data-dragging='true'] {
+  opacity: 0.35;
+}
+
+.row[data-pending='true'] {
+  opacity: 0.7;
+  border-style: dashed;
+}
+
+.row[data-drop]::before {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 3px;
+  content: '';
+  background: var(--jl-accent);
+  border-radius: 2px;
+}
+
+.row[data-drop='before']::before {
+  top: calc(var(--jl-s1) * -1.5);
+}
+
+.row[data-drop='after']::before {
+  bottom: calc(var(--jl-s1) * -1.5);
+}
+
+.rowOverlay {
+  box-shadow: var(--jl-shadow);
+}
+
+.rowKey {
+  flex: none;
+  min-width: 4.5rem;
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--jl-muted);
+}
+
+.rowTitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowTitle a {
+  color: var(--jl-text);
+}
+
+.rowMeta {
+  display: flex;
+  flex: none;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+.avatar {
+  display: inline-flex;
+}
+
+.rowActions {
+  display: flex;
+  flex: none;
+  gap: 0;
+  align-items: center;
+}
+
+.iconButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: var(--jl-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--jl-radius);
+}
+
+.iconButton:hover:not(:disabled) {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+.iconButton:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.handle {
+  cursor: grab;
+}
+
+.handle:disabled {
+  cursor: default;
+}
+
+/* Les boutons de classement se montrent au survol et au focus ; sans survol possible, toujours. */
+.rowActions .iconButton {
+  opacity: 0;
+}
+
+.row:hover .rowActions .iconButton:not(:disabled),
+.row:focus-within .rowActions .iconButton:not(:disabled) {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .rowActions .iconButton {
+    opacity: 1;
+  }
+}
+
+/* ==== Fenêtres de sprint ==== */
+
+.dialogBody {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--jl-s2) var(--jl-s5);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts dt {
+  color: var(--jl-muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--jl-s3);
+}
+
+.closed {
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.closedSummary {
+  padding: var(--jl-s3) var(--jl-s4);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.closedList {
+  display: grid;
+  gap: var(--jl-s2);
+  padding: 0 var(--jl-s4) var(--jl-s3);
+  margin: 0;
+  list-style: none;
+}
+
+.closedItem {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ==== Rapport ==== */
+
+.tally {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--jl-s3);
+  margin: 0;
+}
+
+.tallyItem {
+  display: grid;
+  gap: var(--jl-s1);
+  padding: var(--jl-s3);
+  background: var(--jl-surface);
+  border-radius: var(--jl-radius);
+}
+
+.tallyItem dt {
+  font-size: var(--jl-fs-label);
+  color: var(--jl-muted);
+}
+
+.tallyItem dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.tallyPoints {
+  display: block;
+  font-weight: 500;
+  color: var(--jl-muted);
+}

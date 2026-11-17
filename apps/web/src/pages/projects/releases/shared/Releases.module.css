@@ -1,0 +1,86 @@
+/* ==== Avancement ==== */
+
+.progress {
+  display: grid;
+  gap: var(--jl-s1);
+  min-width: 11rem;
+}
+
+.bar {
+  display: block;
+  height: 0.5rem;
+  overflow: hidden;
+  background: var(--jl-neutral-bg);
+  border-radius: 0.25rem;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--jl-primary);
+  border-radius: 0.25rem;
+  transition: width var(--jl-dur) var(--jl-ease);
+}
+
+.progressText {
+  font-size: var(--jl-fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-text);
+}
+
+.progressSub {
+  font-size: var(--jl-fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-muted);
+}
+
+/* ==== En-tête d'onglet ==== */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s4);
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--jl-s5);
+}
+
+.headTitle {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h2);
+  font-weight: 700;
+}
+
+.headSub {
+  margin: var(--jl-s1) 0 0;
+  color: var(--jl-muted);
+}
+
+.stack {
+  display: grid;
+  gap: var(--jl-s5);
+}
+
+.muted {
+  color: var(--jl-muted);
+}
+
+.warn {
+  display: inline-flex;
+  gap: var(--jl-s1);
+  align-items: center;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-warn-text);
+}
+
+.warn svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}

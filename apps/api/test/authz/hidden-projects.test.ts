@@ -105,6 +105,31 @@ describe('évaluation des droits : existence des projets', () => {
         ['post', `/fields/${UNKNOWN}/options/${UNKNOWN}/archive`],
         ['post', `/fields/${UNKNOWN}/options/${UNKNOWN}/restore`],
         ['delete', `/fields/${UNKNOWN}/options/${UNKNOWN}`],
+        ['post', '/issues/rank'],
+        ['get', '/backlog'],
+        ['get', '/board'],
+        ['post', '/board/move'],
+        ['get', '/sprints'],
+        ['post', '/sprints'],
+        ['put', '/sprints/enabled'],
+        ['put', '/sprints/order'],
+        ['patch', `/sprints/${UNKNOWN}`],
+        ['delete', `/sprints/${UNKNOWN}`],
+        ['post', `/sprints/${UNKNOWN}/issues`],
+        ['post', `/sprints/${UNKNOWN}/issues/remove`],
+        ['post', `/sprints/${UNKNOWN}/start`],
+        ['post', `/sprints/${UNKNOWN}/complete`],
+        ['get', `/sprints/${UNKNOWN}/report`],
+        ['get', '/versions'],
+        ['post', '/versions'],
+        ['patch', `/versions/${UNKNOWN}`],
+        ['post', `/versions/${UNKNOWN}/release`],
+        ['post', `/versions/${UNKNOWN}/archive`],
+        ['delete', `/versions/${UNKNOWN}`],
+        ['get', `/versions/${UNKNOWN}/issues`],
+        ['get', `/versions/${UNKNOWN}/summary`],
+        ['get', '/epics'],
+        ['get', '/roadmap'],
       ] as const
 
       for (const persona of callers) {
@@ -117,7 +142,7 @@ describe('évaluation des droits : existence des projets', () => {
           }
         }
       }
-    })
+    }, 60_000)
 
     it("une clé de ticket illisible, d'un projet inconnu ou d'un numéro absent répond le même 404", async () => {
       const keys = [

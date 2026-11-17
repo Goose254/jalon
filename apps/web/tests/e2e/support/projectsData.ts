@@ -26,6 +26,7 @@ export type MockProject = {
   lead: { id: string; displayName: string } | null
   archivedAt: string | null
   createdAt: string
+  sprintsEnabled: boolean
   permissions: string[]
 }
 
@@ -82,6 +83,7 @@ export const project = (
   lead: { id: ME_ID, displayName: 'Ada Admin' },
   archivedAt: null,
   createdAt: '2026-04-02T09:00:00.000Z',
+  sprintsEnabled: false,
   permissions: ALL_PROJECT_KEYS,
   ...over,
 })

@@ -76,6 +76,7 @@ describe('rôles système', () => {
       'issue.edit.any',
       'issue.assign',
       'sprint.manage',
+      'project.versions.manage',
     ])
     expect(keysOfSystemRole('project-member')).not.toContain('project.members.manage')
     expect(keysOfSystemRole('project-lead')).not.toContain('project.settings.manage')

@@ -1,0 +1,301 @@
+/* ==== Formulaires et boîtes de dialogue ==== */
+
+.form {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--jl-s4);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.summary {
+  display: grid;
+  gap: var(--jl-s2);
+  padding: var(--jl-s4);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.summaryTitle,
+.summarySub {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+}
+
+.summarySub {
+  margin-top: var(--jl-s2);
+  color: var(--jl-muted);
+}
+
+.summaryList {
+  display: grid;
+  gap: var(--jl-s1);
+  padding: 0;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.openList {
+  display: grid;
+  gap: var(--jl-s2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.openList li {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  min-width: 0;
+}
+
+.openTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.key {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ==== Groupes de versions ==== */
+
+.group {
+  display: grid;
+  gap: var(--jl-s3);
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: var(--jl-fs-h3);
+}
+
+.groupToggle {
+  display: inline-flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  padding: var(--jl-s1) var(--jl-s2) var(--jl-s1) 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--jl-text);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--jl-s1);
+}
+
+.groupToggle:hover {
+  color: var(--jl-link);
+}
+
+.chevron {
+  display: inline-flex;
+  color: var(--jl-faint);
+  transition: transform var(--jl-dur-fast) var(--jl-ease);
+}
+
+.chevron[data-open] {
+  transform: rotate(90deg);
+}
+
+.groupEmpty {
+  margin: 0;
+  color: var(--jl-muted);
+}
+
+/* ==== Cellules du tableau ==== */
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.nameLink {
+  font-weight: 600;
+  color: var(--jl-text);
+  text-decoration: none;
+}
+
+.nameLink:hover {
+  text-decoration: underline;
+}
+
+.dates {
+  display: grid;
+  gap: 2px;
+  font-size: var(--jl-fs-small);
+}
+
+.datesSub {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.rowActions {
+  display: inline-flex;
+  justify-content: flex-end;
+}
+
+/* ==== Page d'une version ==== */
+
+.back {
+  display: inline-flex;
+  gap: var(--jl-s1);
+  align-items: center;
+  margin-bottom: var(--jl-s4);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  color: var(--jl-link);
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.back svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  transform: rotate(180deg);
+}
+
+.pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s4);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--jl-s5);
+}
+
+.pageTitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h2);
+  font-weight: 700;
+}
+
+.pageActions {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 10.5rem 1fr;
+  gap: var(--jl-s3) var(--jl-s4);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--jl-muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.description {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* ==== Notes de version ==== */
+
+.notesHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+.notesGroup {
+  display: grid;
+  gap: var(--jl-s2);
+}
+
+.notesType {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  margin: 0;
+  font-size: var(--jl-fs-body);
+}
+
+.notesCount {
+  font-size: var(--jl-fs-caption);
+  font-weight: 400;
+  color: var(--jl-muted);
+}
+
+.notesList {
+  display: grid;
+  gap: var(--jl-s2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.notesList li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+.notesTitle {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.ticketsSection {
+  display: grid;
+  gap: var(--jl-s3);
+}
+
+.sectionTitle {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: baseline;
+  margin: 0;
+  font-size: var(--jl-fs-h3);
+}
+
+/* Pile des sections de la page : une colonne qui ne s'élargit pas au contenu d'un tableau. */
+.pageStack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--jl-s5);
+}

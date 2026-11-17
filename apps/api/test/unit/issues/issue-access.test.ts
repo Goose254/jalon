@@ -42,6 +42,24 @@ describe('droits de modification', () => {
     ).toBe(false)
     expect(mayChange(keys(), ME, issue('a', null), [], undefined)).toBe(true)
   })
+
+  it('le sprint relève de sprint.manage, pas de la modification du ticket', () => {
+    const edit = keys('issue.edit.any')
+    expect(mayChange(edit, ME, issue('a', null), ['sprint'], undefined)).toBe(false)
+    expect(mayChange(keys('sprint.manage'), ME, issue('a', null), ['sprint'], undefined)).toBe(true)
+    expect(
+      mayChange(keys('sprint.manage'), ME, issue('a', null), ['sprint', 'title'], undefined),
+    ).toBe(false)
+    expect(
+      mayChange(
+        keys('sprint.manage', 'issue.edit.any'),
+        ME,
+        issue('a', null),
+        ['sprint', 'title'],
+        undefined,
+      ),
+    ).toBe(true)
+  })
 })
 
 describe('droit de passage', () => {

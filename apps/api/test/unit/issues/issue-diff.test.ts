@@ -18,6 +18,11 @@ const current: IssueView = {
   assignee: { id: 'u2', displayName: 'Deux' },
   parent: { id: 'e1', key: 'AB-9', number: 9, title: 'Epic' },
   dueDate: '2027-01-01',
+  startDate: null,
+  rank: 'a0',
+  points: 5,
+  sprint: { id: 'sp1', name: 'Sprint 1', state: 'planned' },
+  fixVersion: null,
   labels: ['Front', 'api'],
   custom: {},
   version: 3,
@@ -100,5 +105,44 @@ describe('différences entre un ticket et une écriture', () => {
       parentId: 'e2',
       dueDate: null,
     })
+  })
+
+  it('les points, le début, le sprint et la version corrigée sont des champs comme les autres', () => {
+    const body: UpdateIssueBody = {
+      version: 3,
+      points: null,
+      startDate: '2027-02-01',
+      sprintId: null,
+      fixVersionId: 'v1',
+    }
+    const changed = changedFields(current, body)
+
+    expect(changed).toEqual(['startDate', 'points', 'sprint', 'fixVersion'])
+    expect(toFields(body, changed)).toEqual({
+      startDate: '2027-02-01',
+      points: null,
+      sprintId: null,
+      fixVersionId: 'v1',
+    })
+    expect(buildChanges(current, body, { fixVersion: { id: 'v1', name: '1.0' } }, changed)).toEqual(
+      [
+        { field: 'startDate', before: null, after: '2027-02-01' },
+        { field: 'points', before: 5, after: null },
+        { field: 'sprint', before: { id: 'sp1', name: 'Sprint 1' }, after: null },
+        { field: 'fixVersion', before: null, after: { id: 'v1', name: '1.0' } },
+      ],
+    )
+  })
+
+  it('ne retient pas des valeurs inchangées', () => {
+    expect(
+      changedFields(current, {
+        version: 3,
+        points: 5,
+        sprintId: 'sp1',
+        fixVersionId: null,
+        startDate: null,
+      }),
+    ).toEqual([])
   })
 })

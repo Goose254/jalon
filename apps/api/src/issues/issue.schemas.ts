@@ -5,6 +5,7 @@ import {
   ISSUE_LABEL_MAX_LENGTH,
   ISSUE_PRIORITIES,
   ISSUE_TITLE_MAX,
+  isValidPoints,
 } from '@jalon/shared'
 import { z } from 'zod'
 
@@ -34,6 +35,9 @@ const labels = z
 
 const dueDate = z.iso.date()
 
+/** Points d'histoire : de 0 à 999, une décimale au plus. */
+export const points = z.number().refine(isValidPoints)
+
 /** Valeurs des champs personnalisés par clé de champ ; chaque valeur est jugée contre la définition du champ. */
 const custom = z
   .record(z.string().min(1).max(60), z.json())
@@ -47,6 +51,10 @@ const fields = {
   assigneeId: z.uuid().nullable(),
   parentId: z.uuid().nullable(),
   dueDate: dueDate.nullable(),
+  startDate: dueDate.nullable(),
+  points: points.nullable(),
+  sprintId: z.uuid().nullable(),
+  fixVersionId: z.uuid().nullable(),
   labels,
   custom,
 }
@@ -60,6 +68,10 @@ export const createIssueBody = z
     assigneeId: fields.assigneeId.optional(),
     parentId: fields.parentId.optional(),
     dueDate: fields.dueDate.optional(),
+    startDate: fields.startDate.optional(),
+    points: fields.points.optional(),
+    sprintId: fields.sprintId.optional(),
+    fixVersionId: fields.fixVersionId.optional(),
     labels: fields.labels.optional(),
     custom: fields.custom.optional(),
   })

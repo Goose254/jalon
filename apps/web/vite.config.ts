@@ -34,6 +34,12 @@ export default defineConfig(({ mode }) => {
                 includeDependenciesRecursively: false,
                 test: /node_modules[\\/](@tiptap|prosemirror-[^\\/]+|orderedmap|rope-sequence|w3c-keyname|crelt|linkifyjs|@remirror|markdown-it|entities|mdurl|uc\.micro|linkify-it)[\\/]/,
               },
+              // Le glisser-déposer du tableau et du backlog : chargé avec ces deux pages seulement.
+              {
+                name: 'planning',
+                includeDependenciesRecursively: false,
+                test: /node_modules[\\/]@dnd-kit[\\/]/,
+              },
               { name: 'mantine', test: /node_modules[\\/]@mantine[\\/]/ },
               { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
               { name: 'vendor', test: /node_modules/ },

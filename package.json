@@ -12,7 +12,7 @@
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
     "tsc": "pnpm --filter @jalon/editor... build && pnpm -r tsc",
-    "lint": "eslint .",
+    "lint": "node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm -r test",

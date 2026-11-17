@@ -167,3 +167,31 @@
   display: inline-block;
   min-width: max-content;
 }
+
+/* ==== Points d'histoire ==== */
+
+.points {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.25rem;
+  padding: 0 var(--jl-s2);
+  font-size: var(--jl-fs-badge);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--jl-neutral-text);
+  white-space: nowrap;
+  background: var(--jl-neutral-bg);
+  border-radius: 0.625rem;
+}
+
+/* Version d'un ticket dans une liste : le nom, coupé s'il est long. */
+.versionCell {
+  display: inline-block;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}

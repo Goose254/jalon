@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { ReactElement } from 'react'
+import { useEffect, useRef, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, type NavigateFunction } from 'react-router'
 import { Box } from '@mantine/core'
@@ -15,12 +15,19 @@ import { PROJECT_TABS, projectPath } from '@/router/constants'
 export const ProjectTabs = ({ project, children }: ProjectTabsProps): ReactElement => {
   const { t } = useTranslation('projects')
   const { t: tSettings } = useTranslation('projectSettings')
+  const { t: tPlanning } = useTranslation('planning')
+  const { t: tReleases } = useTranslation('releases')
   const { pathname } = useLocation()
   const navigate: NavigateFunction = useNavigate()
   const segment: string = pathname.split('/')[3] ?? PROJECT_TABS.tickets
 
   const items: CounterTabItem[] = [
     { value: PROJECT_TABS.tickets, label: t('tabs.tickets') },
+    { value: PROJECT_TABS.board, label: tPlanning('tabs.board') },
+    { value: PROJECT_TABS.backlog, label: tPlanning('tabs.backlog') },
+    { value: PROJECT_TABS.versions, label: tReleases('tabs.versions') },
+    { value: PROJECT_TABS.epics, label: tReleases('tabs.epics') },
+    { value: PROJECT_TABS.roadmap, label: tReleases('tabs.roadmap') },
     { value: PROJECT_TABS.overview, label: t('tabs.overview') },
     ...(project.permissions.includes('project.settings.manage')
       ? [{ value: PROJECT_TABS.settings, label: t('tabs.settings') }]
@@ -37,10 +44,21 @@ export const ProjectTabs = ({ project, children }: ProjectTabsProps): ReactEleme
   const active: string = items.some((item: CounterTabItem): boolean => item.value === segment)
     ? segment
     : PROJECT_TABS.tickets
+  const bar = useRef<HTMLDivElement>(null)
+
+  // L'onglet courant reste visible quand la barre défile.
+  useEffect((): void => {
+    bar.current
+      ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [active])
 
   return (
     <>
-      <Box className={classes['tabs']}>
+      <Box
+        ref={bar}
+        className={classes['tabs']}
+      >
         <CounterTabs
           items={items}
           value={active}

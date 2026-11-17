@@ -8,7 +8,15 @@ import {
 import { z } from 'zod'
 
 /** Tris offerts à la liste ; `number` est celui du projet, `created` le plus neutre entre projets. */
-export const ISSUE_SORTS = ['created', 'updated', 'priority', 'dueDate', 'number'] as const
+export const ISSUE_SORTS = [
+  'created',
+  'updated',
+  'priority',
+  'dueDate',
+  'number',
+  'rank',
+  'points',
+] as const
 
 export type IssueSort = (typeof ISSUE_SORTS)[number]
 
@@ -56,6 +64,12 @@ export const issueFilterSchema = z
     dueAfter: z.iso.date(),
     updatedAfter: instant,
     watching: z.boolean(),
+    /** Un sprint du projet, ou `none` pour un ticket sans sprint. */
+    sprint: list(z.union([z.uuid(), z.literal('none')])),
+    /** Une version corrigée du projet, ou `none` pour un ticket sans version. */
+    version: list(z.union([z.uuid(), z.literal('none')])),
+    /** Vrai pour les tickets estimés, faux pour les autres. */
+    hasPoints: z.boolean(),
     q: text(200),
     sort: z.enum(ISSUE_SORTS),
     order: z.enum(['asc', 'desc']),
@@ -79,6 +93,8 @@ const LIST_PARAMS = [
   'label',
   'category',
   'project',
+  'sprint',
+  'version',
 ]
 
 /** Paramètres de pagination, étrangers au filtre. */
@@ -103,7 +119,7 @@ export const filterFromQuery = (query: Record<string, unknown>): Record<string, 
       custom[name.slice(CUSTOM_PREFIX.length)] = value
     } else if (LIST_PARAMS.includes(name)) {
       filter[name] = toList(value)
-    } else if (name === 'watching') {
+    } else if (name === 'watching' || name === 'hasPoints') {
       filter[name] = value === 'true' ? true : value === 'false' ? false : value
     } else {
       filter[name] = value

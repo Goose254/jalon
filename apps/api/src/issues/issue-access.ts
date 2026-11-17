@@ -23,8 +23,8 @@ export const mayAssign = (
 ): boolean => keys.has('issue.assign') || (assigneeId === userId && editable)
 
 /**
- * Vrai quand l'appelant a le droit de changer chacun de ces champs : le responsable relève de l'assignation, tous les
- * autres de la modification du ticket.
+ * Vrai quand l'appelant a le droit de changer chacun de ces champs : le responsable relève de l'assignation, le sprint
+ * de la gestion des sprints, tous les autres de la modification du ticket.
  */
 export const mayChange = (
   keys: ReadonlySet<PermissionKey>,
@@ -34,7 +34,10 @@ export const mayChange = (
   assigneeId: string | null | undefined,
 ): boolean => {
   const editable = mayEdit(keys, userId, issue)
-  if (fields.some((field) => field !== 'assignee') && !editable) {
+  if (fields.some((field) => field !== 'assignee' && field !== 'sprint') && !editable) {
+    return false
+  }
+  if (fields.includes('sprint') && !keys.has('sprint.manage')) {
     return false
   }
 

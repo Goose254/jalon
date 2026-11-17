@@ -3,6 +3,7 @@ import type { EditorSnapshot, IssueSuggestion } from '@/components/ui/organisms/
 import type { CustomInput } from '@/pages/projects/tickets/shared/shared.types'
 import type { FieldDefinition, Workflow } from '@/types/issues/definitions.types'
 import type { Issue, UserRef } from '@/types/issues/issues.types'
+import type { Project } from '@/types/projects/projects.types'
 
 /** Valeurs du formulaire de création */
 export type TicketForm = {
@@ -13,6 +14,10 @@ export type TicketForm = {
   assigneeId: string
   parentId: string
   dueDate: string
+  /** Points tels que saisis ; vide pour « non estimé » */
+  points: string
+  fixVersionId: string
+  sprintId: string
   labels: string[]
   custom: Record<string, CustomInput>
 }
@@ -22,6 +27,7 @@ export type TicketFormErrors = Record<string, string>
 
 /** Propriétés du formulaire de création */
 export type TicketFormFieldsProps = {
+  project: Project
   form: TicketForm
   errors: TicketFormErrors
   workflow: Workflow

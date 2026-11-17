@@ -1,0 +1,277 @@
+{
+  "tabs": {
+    "board": "Tableau",
+    "backlog": "Backlog"
+  },
+  "errors": {
+    "forbidden": "Vous n'avez pas le droit de faire cela.",
+    "notFound": "Cet élément n'existe plus ou n'est plus accessible.",
+    "stale": "Ce ticket a été modifié entre-temps.",
+    "transition_not_allowed": "Le workflow ne permet pas ce changement de statut.",
+    "name_taken": "Ce nom est déjà utilisé.",
+    "sprints_disabled": "Les sprints ne sont pas activés sur ce projet.",
+    "sprints_in_use": "Un sprint est actif ou des tickets sont encore dans un sprint planifié : les sprints ne peuvent pas être désactivés.",
+    "sprint_closed": "Un sprint clos ne change plus.",
+    "sprint_not_planned": "Ce sprint n'est pas planifié.",
+    "sprint_not_active": "Ce sprint n'est pas actif.",
+    "sprint_not_closed": "Ce sprint n'est pas clos : il n'a pas encore de rapport.",
+    "sprint_already_active": "Un sprint est déjà actif sur ce projet : terminez-le avant d'en démarrer un autre.",
+    "invalid_destination": "Les tickets non terminés vont au backlog ou dans un sprint planifié du projet.",
+    "epic_in_sprint": "Un epic ne se met pas dans un sprint.",
+    "invalid": "Une valeur est refusée. Vérifiez la saisie et réessayez.",
+    "generic": "L'opération a échoué. Veuillez réessayer.",
+    "loadTitle": "Impossible de charger les données",
+    "loadText": "Une erreur est survenue. Veuillez réessayer.",
+    "retry": "Réessayer"
+  },
+  "board": {
+    "columnsLabel": "Colonnes du tableau",
+    "filters": {
+      "label": "Filtres du tableau",
+      "assignee": "Responsable",
+      "anyone": "Tout le monde",
+      "me": "Moi",
+      "unassigned": "Non assigné",
+      "epic": "Epic",
+      "anyEpic": "Tous les epics",
+      "noEpic": "Sans epic",
+      "type": "Type",
+      "anyType": "Tous les types",
+      "labelField": "Étiquette",
+      "search": "Titre",
+      "searchPlaceholder": "Rechercher",
+      "clear": "Effacer les filtres"
+    },
+    "lanes": {
+      "label": "Regrouper les cartes",
+      "none": "Aucun",
+      "epic": "Par epic",
+      "assignee": "Par responsable"
+    },
+    "lane": {
+      "noEpic": "Sans epic",
+      "unassigned": "Non assigné",
+      "count_one": "{{count}} ticket",
+      "count_other": "{{count}} tickets"
+    },
+    "sprint": {
+      "label": "Sprint actif",
+      "none": "Aucun sprint n'est actif : le tableau ne montre aucun ticket.",
+      "toBacklog": "Planifier un sprint dans le backlog",
+      "dates": "du {{start}} au {{end}}",
+      "progress": "Avancement du sprint",
+      "done_one": "{{done}} terminé sur {{total}}",
+      "done_other": "{{done}} terminés sur {{total}}"
+    },
+    "column": {
+      "count_one": "{{count}} ticket",
+      "count_other": "{{count}} tickets",
+      "points_one": "{{count}} point",
+      "points_other": "{{count}} points",
+      "beyond_one": "{{count}} ticket de plus n'est pas affiché.",
+      "beyond_other": "{{count}} tickets de plus ne sont pas affichés.",
+      "seeList": "Voir dans la liste"
+    },
+    "cell": {
+      "blocked": "Déplacement non autorisé",
+      "empty": "Aucun ticket"
+    },
+    "card": {
+      "grab": "Prendre {{key}} pour le déplacer",
+      "move": "Déplacer {{key}}",
+      "moveShort": "Déplacer",
+      "assignee": "Assigné à {{name}}",
+      "pending": "Enregistrement en cours"
+    },
+    "move": {
+      "title": "Déplacer {{key}}",
+      "hint": "Statut actuel : {{status}}. Choisissez le statut visé.",
+      "loading": "Lecture des statuts permis",
+      "failed": "Les statuts permis n'ont pas pu être lus.",
+      "notAllowed": "{{name}} (non autorisé)",
+      "close": "Fermer"
+    },
+    "drag": {
+      "instructions": "Pour prendre un ticket, appuyez sur Espace. Les flèches choisissent une colonne ou une place, Espace dépose le ticket, Échap annule.",
+      "start": "Ticket {{key}} pris.",
+      "over": "{{key}} : {{target}}.",
+      "column": "colonne {{name}}",
+      "card": "avant ou après {{key}}, colonne {{name}}",
+      "nowhere": "{{key}} : aucune colonne visée.",
+      "dropped": "{{key}} déposé : {{target}}.",
+      "cancelled": "Déplacement de {{key}} annulé.",
+      "origin": "{{key}} : place d'origine."
+    },
+    "refused": {
+      "forbidden": "Vous ne pouvez pas déplacer {{key}} vers « {{status}} ». Le ticket est resté à sa place.",
+      "notFound": "{{key}} n'existe plus ou n'est plus accessible.",
+      "stale": "{{key}} a été modifié par quelqu'un d'autre. Le tableau a été rechargé : recommencez le déplacement.",
+      "transition_not_allowed": "Le workflow ne permet pas de passer {{key}} vers « {{status}} ». Le ticket est resté à sa place.",
+      "invalid": "Le déplacement de {{key}} a été refusé. Le ticket est resté à sa place.",
+      "generic": "Le déplacement de {{key}} a échoué. Le ticket est resté à sa place.",
+      "sprint_closed": "{{key}} est dans un sprint clos : il ne change plus.",
+      "dismiss": "Fermer"
+    }
+  },
+  "backlog": {
+    "create": "Nouveau ticket",
+    "readOnly": "Vous ne pouvez pas classer les tickets de ce projet : la liste est en lecture seule.",
+    "refused": {
+      "forbidden": "Vous n'avez pas le droit de faire cela avec {{key}}. Le ticket est resté à sa place.",
+      "notFound": "{{key}} n'existe plus ou n'est plus accessible.",
+      "stale": "{{key}} a été modifié par quelqu'un d'autre. Le backlog a été rechargé : recommencez.",
+      "sprint_closed": "{{key}} est dans un sprint clos : il ne change plus.",
+      "sprints_disabled": "Les sprints ne sont plus activés sur ce projet. Le backlog a été rechargé.",
+      "epic_in_sprint": "{{key}} est un epic : il ne se met pas dans un sprint.",
+      "generic": "Le déplacement de {{key}} a échoué. Le ticket est resté à sa place.",
+      "reorder": "L'ordre des sprints n'a pas pu être changé.",
+      "dismiss": "Fermer"
+    },
+    "drag": {
+      "instructions": "Pour prendre un ticket, appuyez sur Espace. Les flèches choisissent une place ou un sprint, Espace dépose le ticket, Échap annule.",
+      "start": "Ticket {{key}} pris.",
+      "over": "{{key}} : {{target}}.",
+      "nowhere": "{{key}} : aucun groupe visé.",
+      "dropped": "{{key}} déposé dans {{target}}.",
+      "cancelled": "Déplacement de {{key}} annulé.",
+      "origin": "{{key}} : place d'origine."
+    },
+    "group": {
+      "backlog": "Backlog",
+      "emptyBacklog": "Le backlog est vide.",
+      "emptySprint": "Aucun ticket dans ce sprint : glissez-en un ici.",
+      "more": "Charger plus",
+      "shown": "{{shown}} affichés sur {{total}}",
+      "dates": "du {{start}} au {{end}}",
+      "noDates": "Sans dates"
+    },
+    "row": {
+      "grab": "Prendre {{key}} pour le classer",
+      "up": "Monter",
+      "down": "Descendre",
+      "top": "En haut",
+      "bottom": "En bas",
+      "upNamed": "Monter {{key}}",
+      "downNamed": "Descendre {{key}}",
+      "topNamed": "Mettre {{key}} en haut",
+      "bottomNamed": "Mettre {{key}} en bas",
+      "moveTo": "Déplacer {{key}} vers",
+      "moveToTarget": "Déplacer vers {{name}}"
+    },
+    "sprint": {
+      "state": {
+        "planned": "Planifié",
+        "active": "Actif",
+        "closed": "Clos"
+      },
+      "start": "Démarrer",
+      "complete": "Terminer",
+      "menu": {
+        "label": "Actions du sprint {{name}}",
+        "edit": "Modifier {{name}}",
+        "up": "Monter {{name}}",
+        "down": "Descendre {{name}}",
+        "delete": "Supprimer {{name}}"
+      }
+    }
+  },
+  "sprints": {
+    "title": "Sprints",
+    "onText": "Les tickets se planifient par sprint : un seul sprint est actif à la fois et le tableau montre ses tickets.",
+    "offText": "Les sprints sont désactivés : le projet travaille en flux continu, avec un backlog classé et un tableau de tous les tickets.",
+    "create": "Nouveau sprint",
+    "enable": "Activer les sprints",
+    "disable": "Désactiver les sprints",
+    "form": {
+      "createTitle": "Nouveau sprint",
+      "editTitle": "Modifier le sprint",
+      "create": "Créer",
+      "save": "Enregistrer",
+      "name": "Nom",
+      "nameMissing": "Donnez un nom au sprint.",
+      "goal": "Objectif",
+      "start": "Début",
+      "end": "Fin",
+      "datesWrong": "La fin doit venir après le début."
+    },
+    "start": {
+      "title": "Démarrer {{name}}",
+      "confirm": "Démarrer",
+      "text": "Les tickets du sprint sont comptés comme engagés. Les deux dates sont obligatoires.",
+      "alreadyActive": "Le sprint « {{name}} » est déjà actif. Terminez-le avant d'en démarrer un autre.",
+      "required": "Cette date est obligatoire."
+    },
+    "complete": {
+      "title": "Terminer {{name}}",
+      "confirm": "Terminer le sprint",
+      "done": "Terminés",
+      "notDone": "Non terminés",
+      "toBacklog": "Le backlog",
+      "destination": "Destination des tickets non terminés",
+      "destinationHint": "Le sprint clos ne change plus : ces tickets vont ailleurs.",
+      "allDone": "Tous les tickets du sprint sont terminés."
+    },
+    "delete": {
+      "title": "Supprimer {{name}}",
+      "confirm": "Supprimer",
+      "text_one": "Le sprint est supprimé et son ticket retourne au backlog.",
+      "text_other": "Le sprint est supprimé et ses {{count}} tickets retournent au backlog."
+    },
+    "toggle": {
+      "enableTitle": "Activer les sprints",
+      "disableTitle": "Désactiver les sprints",
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "enableText": "Le backlog se range par sprint et par backlog, un sprint se démarre puis se termine avec son rapport, et le tableau ne montre plus que les tickets du sprint actif.",
+      "disableText": "Le projet revient au flux continu : un backlog classé et un tableau de tous les tickets. Les sprints déjà clos et leurs rapports sont conservés.",
+      "blockedActive": "Un sprint est actif : terminez-le avant de désactiver les sprints.",
+      "blockedPlanned_one": "Un sprint planifié contient des tickets : videz-le ou supprimez-le d'abord.",
+      "blockedPlanned_other": "{{count}} sprints planifiés contiennent des tickets : videz-les ou supprimez-les d'abord."
+    },
+    "closed": {
+      "title_one": "Sprint clos ({{count}})",
+      "title_other": "Sprints clos ({{count}})",
+      "on": "clos le {{date}}",
+      "report": "Rapport",
+      "reportNamed": "Rapport du sprint {{name}}",
+      "totals_one": "{{done}} terminé sur {{total}}",
+      "totals_other": "{{done}} terminés sur {{total}}"
+    },
+    "report": {
+      "title": "Rapport de {{name}}",
+      "loading": "Lecture du rapport",
+      "caption": "Tickets du sprint",
+      "tickets_one": "{{count}} ticket",
+      "tickets_other": "{{count}} tickets",
+      "points_one": "{{count}} point",
+      "points_other": "{{count}} points",
+      "beyond_one": "{{count}} ticket de plus n'est pas listé.",
+      "beyond_other": "{{count}} tickets de plus ne sont pas listés.",
+      "columns": {
+        "key": "Ticket",
+        "title": "Titre",
+        "points": "Points",
+        "state": "Bilan"
+      },
+      "state": {
+        "done": "Terminé",
+        "carried": "Reporté",
+        "removed": "Retiré",
+        "added": "Ajouté en cours"
+      },
+      "tally": {
+        "committed": "Engagés au démarrage",
+        "completed": "Terminés",
+        "carriedOver": "Reportés",
+        "added": "Ajoutés en cours",
+        "removed": "Retirés en cours"
+      }
+    }
+  },
+  "counts": {
+    "tickets_one": "{{count}} ticket",
+    "tickets_other": "{{count}} tickets",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points"
+  }
+}
