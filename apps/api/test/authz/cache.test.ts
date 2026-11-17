@@ -200,6 +200,7 @@ describe('évaluation des droits : cache, invalidation et pannes', () => {
           instanceRoles: [],
           instance: [],
           projects: { [world.projectA.id]: keys },
+          spaces: {},
         })
 
       await context.valkey.client.set(key, entry(['project.read', 'project.archive'], '0'))

@@ -1,7 +1,9 @@
 import type { PermissionKey } from '@jalon/shared'
 
 import { CONTENT_MATRIX } from './matrix.content.js'
+import { DOCUMENT_ROWS } from './matrix.documents.js'
 import { FIELD_ROWS } from './matrix.fields.js'
+import { GITLAB_ROWS } from './matrix.gitlab.js'
 import { PLANNING_ROWS } from './matrix.planning.js'
 import { SEARCH_ROWS } from './matrix.search.js'
 import { PERSONAS } from './world.js'
@@ -42,6 +44,8 @@ const INSTANCE_HOLDERS: Record<InstanceKey, readonly Persona[]> = {
   'instance.audit.read': ['instanceAdmin', 'customAuditor'],
   'instance.projects.create': ['instanceAdmin', 'projectCreator'],
   'instance.projects.administer': ['instanceAdmin'],
+  'instance.integrations.manage': ['instanceAdmin'],
+  'instance.spaces.create': ['instanceAdmin', 'spaceCreator'],
 }
 
 /** Profils qui lisent le projet A : les autres ne savent pas qu'il existe. */
@@ -241,6 +245,12 @@ export const MATRIX: Record<string, Row> = {
 
   // Liste sur tous les projets, recherche, filtres enregistrés, notifications : lignes dans matrix.search.ts.
   ...SEARCH_ROWS,
+
+  // Lien avec GitLab : connexions, liens, règles, développement des tickets : lignes dans matrix.gitlab.ts.
+  ...GITLAB_ROWS,
+
+  // Espaces documentaires et pages : lignes dans matrix.documents.ts.
+  ...DOCUMENT_ROWS,
 
   'GET /api/admin/projects': instanceKey(ADMINISTER, 200),
   'POST /api/admin/projects/:projectId/self-grant': instanceKey(ADMINISTER, 400),

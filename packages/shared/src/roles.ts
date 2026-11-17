@@ -9,7 +9,7 @@ import { PERMISSION_KEYS, isPermissionKey, isValidInScope } from './permissions.
 import type { PermissionKey } from './permissions.js'
 
 /** Portées où un rôle peut être accordé. */
-export const ROLE_SCOPES = ['instance', 'project'] as const
+export const ROLE_SCOPES = ['instance', 'project', 'space'] as const
 
 export type RoleScope = (typeof ROLE_SCOPES)[number]
 
@@ -27,9 +27,15 @@ export const INSTANCE_ADMIN_ROLE = 'instance-admin'
 /** Identifiant stable du rôle d'administrateur d'un projet. */
 export const PROJECT_ADMIN_ROLE = 'project-admin'
 
+/** Identifiant stable du rôle d'administrateur d'un espace documentaire. */
+export const SPACE_ADMIN_ROLE = 'space-admin'
+
 type SystemRoleDefinition = { scope: RoleScope; keys: readonly PermissionKey[] }
 
-const PROJECT_VIEWER_KEYS = ['project.read'] as const satisfies readonly PermissionKey[]
+const PROJECT_VIEWER_KEYS = [
+  'project.read',
+  'page.read',
+] as const satisfies readonly PermissionKey[]
 
 const PROJECT_MEMBER_KEYS = [
   ...PROJECT_VIEWER_KEYS,
@@ -38,7 +44,9 @@ const PROJECT_MEMBER_KEYS = [
   'issue.transition',
   'issue.comment',
   'issue.attach',
+  'page.create',
   'page.edit',
+  'page.comment',
 ] as const satisfies readonly PermissionKey[]
 
 const PROJECT_LEAD_KEYS = [
@@ -47,6 +55,17 @@ const PROJECT_LEAD_KEYS = [
   'issue.assign',
   'sprint.manage',
   'project.versions.manage',
+  'page.delete',
+  'page.comment.moderate',
+] as const satisfies readonly PermissionKey[]
+
+const SPACE_VIEWER_KEYS = ['page.read'] as const satisfies readonly PermissionKey[]
+
+const SPACE_MEMBER_KEYS = [
+  ...SPACE_VIEWER_KEYS,
+  'page.create',
+  'page.edit',
+  'page.comment',
 ] as const satisfies readonly PermissionKey[]
 
 export const SYSTEM_ROLES = {
@@ -56,6 +75,10 @@ export const SYSTEM_ROLES = {
   'project-member': { scope: 'project', keys: PROJECT_MEMBER_KEYS },
   'project-lead': { scope: 'project', keys: PROJECT_LEAD_KEYS },
   'project-admin': { scope: 'project', keys: keysValidInScope('project') },
+  'space-creator': { scope: 'instance', keys: ['instance.spaces.create'] },
+  'space-viewer': { scope: 'space', keys: SPACE_VIEWER_KEYS },
+  'space-member': { scope: 'space', keys: SPACE_MEMBER_KEYS },
+  'space-admin': { scope: 'space', keys: keysValidInScope('space') },
 } as const satisfies Record<string, SystemRoleDefinition>
 
 export type SystemRoleSlug = keyof typeof SYSTEM_ROLES

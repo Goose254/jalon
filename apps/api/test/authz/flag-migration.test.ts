@@ -73,7 +73,7 @@ describe("migration de l'indicateur administrateur et modèle d'accords", () => 
     expect(await directAdminGrants(context.prisma, fresh.id)).toBe(1)
   })
 
-  it('insère les six rôles système, sans clés en base', async () => {
+  it('insère les rôles système, sans clés en base', async () => {
     const roles = await context.prisma.role.findMany({ where: { isSystem: true } })
 
     expect(roles.map((role) => role.slug).sort()).toEqual([...SYSTEM_ROLE_SLUGS].sort())
@@ -85,6 +85,10 @@ describe("migration de l'indicateur administrateur et modèle d'accords", () => 
       'project-member': 'project',
       'project-lead': 'project',
       'project-admin': 'project',
+      'space-creator': 'instance',
+      'space-viewer': 'space',
+      'space-member': 'space',
+      'space-admin': 'space',
     })
   })
 

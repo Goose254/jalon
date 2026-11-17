@@ -12,6 +12,10 @@ const SYSTEM_ROLE_KEYS: Record<SystemRoleSlug, `roles.system.${SystemRoleSlug}`>
   'project-member': 'roles.system.project-member',
   'project-lead': 'roles.system.project-lead',
   'project-admin': 'roles.system.project-admin',
+  'space-creator': 'roles.system.space-creator',
+  'space-viewer': 'roles.system.space-viewer',
+  'space-member': 'roles.system.space-member',
+  'space-admin': 'roles.system.space-admin',
 }
 
 /** Forme minimale d'un rôle reçu de l'API. */

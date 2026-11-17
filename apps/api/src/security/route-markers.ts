@@ -8,12 +8,16 @@ export const ROUTE_MARKERS_KEY = 'jalon:route-markers'
 /** Forme d'un identifiant du registre d'exposition (docs/security/exposure-register.md). */
 const EXPOSURE_ID_PATTERN = /^EXP-\d{2,}$/
 
-/** Forme de l'indication du projet : `params.<nom>` désigne un paramètre du chemin de la route. */
+/** Forme de l'indication de la ressource : `params.<nom>` désigne un paramètre du chemin de la route. */
 const PROJECT_SOURCE_PATTERN = /^params\.[A-Za-z][A-Za-z0-9]*$/
 
 export type RoutePermissionOptions = {
   /** Paramètre du chemin qui porte l'identifiant du projet, pour une clé de projet (`params.projectId`). */
   project?: string
+  /** Paramètre du chemin qui porte l'identifiant de l'espace, pour une clé valide sur un espace (`params.spaceId`). */
+  space?: string
+  /** Paramètre du chemin qui porte l'identifiant de la page, pour une clé valide sur un projet et un espace (`params.pageId`). */
+  page?: string
 }
 
 export type RouteMarker =
@@ -31,24 +35,33 @@ const MARKER_KINDS: readonly string[] = [
   'internal',
 ] satisfies RouteMarkerKind[]
 
-/** Une clé du catalogue : à l'instance sans indication de projet, sur un projet avec elle ; tout le reste est invalide. */
+const isSource = (value: unknown): boolean =>
+  typeof value === 'string' && PROJECT_SOURCE_PATTERN.test(value)
+
+/**
+ * Une clé du catalogue : à l'instance sans indication, sur un projet, un espace ou une page avec elle ; tout le
+ * reste est invalide. Une page vit dans un projet ou un espace autonome : sa clé doit être valide sur les deux.
+ */
 const isValidPermission = (key: unknown, options: unknown): boolean => {
   if (!isPermissionKey(key) || typeof options !== 'object' || options === null) {
     return false
   }
-  const { project, ...rest } = options as Record<string, unknown>
-  if (Object.keys(rest).length > 0) {
+  const { project, space, page, ...rest } = options as Record<string, unknown>
+  const given = [project, space, page].filter((source) => source !== undefined)
+  if (Object.keys(rest).length > 0 || given.length > 1) {
     return false
   }
-  if (project === undefined) {
+  if (given.length === 0) {
     return isValidInScope(key, 'instance')
   }
+  if (!isSource(given[0])) {
+    return false
+  }
+  if (project !== undefined) {
+    return isValidInScope(key, 'project')
+  }
 
-  return (
-    typeof project === 'string' &&
-    PROJECT_SOURCE_PATTERN.test(project) &&
-    isValidInScope(key, 'project')
-  )
+  return isValidInScope(key, 'space') && (space !== undefined || isValidInScope(key, 'project'))
 }
 
 /** Un marqueur est valide s'il est d'un genre connu et complet ; tout le reste est traité comme absent. */
@@ -102,7 +115,8 @@ const addMarker =
 
 /**
  * Route réservée aux sessions disposant de la permission. Une clé d'instance s'écrit seule ; une clé de
- * projet porte `{ project: 'params.<nom>' }`, le paramètre du chemin qui désigne le projet.
+ * projet porte `{ project: 'params.<nom>' }`, le paramètre du chemin qui désigne le projet ; de même
+ * `{ space: ... }` pour un espace et `{ page: ... }` pour une page (restrictions comprises).
  */
 export const RequirePermission = (
   key: PermissionKey,

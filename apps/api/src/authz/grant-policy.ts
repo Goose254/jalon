@@ -6,7 +6,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common'
 // -- Imports internes --
 import { AuthzService } from './authz.service.js'
 import type { AuthzCaller } from './authz.service.js'
-import type { ProjectResource } from './authz.types.js'
+import type { ProjectResource, SpaceResource } from './authz.types.js'
 import { missingKeys } from './role-keys.js'
 
 /**
@@ -18,10 +18,11 @@ export class GrantPolicy {
   constructor(private readonly authz: AuthzService) {}
 
   /**
-   * Clés tenues à la portée : celles d'instance, ou l'union de ses clés sur les projets qu'il lit (un rôle de
-   * projet est un modèle commun à tous les projets, sans projet précis). Qui administre les projets de
-   * l'instance peut s'accorder n'importe quel rôle de projet (accord marqué et journalisé) : toutes les clés
-   * de projet lui sont comptées, sans quoi il ne pourrait définir aucun rôle de projet avant d'y être entré.
+   * Clés tenues à la portée : celles d'instance, ou l'union de ses clés sur les projets (ou les espaces) qu'il
+   * lit (un rôle de projet est un modèle commun à tous les projets, sans projet précis). Qui administre les
+   * projets de l'instance peut s'accorder n'importe quel rôle de projet ou d'espace (accord marqué et
+   * journalisé) : toutes les clés de la portée lui sont comptées, sans quoi il ne pourrait définir aucun rôle
+   * avant d'y être entré.
    */
   async heldAtScope(caller: AuthzCaller, scope: RoleScope): Promise<ReadonlySet<PermissionKey>> {
     const snapshot = await this.authz.snapshotFor(caller.userId)
@@ -29,11 +30,11 @@ export class GrantPolicy {
       return snapshot.instance
     }
     if (snapshot.instance.has('instance.projects.administer')) {
-      return new Set(keysValidInScope('project'))
+      return new Set(keysValidInScope(scope))
     }
     const union = new Set<PermissionKey>()
-    for (const keys of snapshot.projects.values()) {
-      if (keys.has('project.read')) {
+    for (const keys of (scope === 'project' ? snapshot.projects : snapshot.spaces).values()) {
+      if (keys.has(scope === 'project' ? 'project.read' : 'page.read')) {
         keys.forEach((key) => union.add(key))
       }
     }
@@ -45,7 +46,7 @@ export class GrantPolicy {
   async assertCanGrant(
     caller: AuthzCaller,
     keys: readonly PermissionKey[],
-    resource?: ProjectResource,
+    resource?: ProjectResource | SpaceResource,
   ): Promise<void> {
     if (missingKeys(await this.authz.keysAt(caller, resource), keys).length > 0) {
       throw new ForbiddenException()

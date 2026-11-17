@@ -14,11 +14,18 @@ import { flushTestValkey } from '../support/valkey-test.js'
 
 const UNKNOWN_ID = '00000000-0000-7000-8000-000000000009'
 
-/** Valeurs bien formées pour les paramètres des routes ; `projectId` désigne le projet A du monde et `number` son ticket. */
-const paramValue = (name: string, world: World, method: string): string => {
+/** Valeurs bien formées pour les paramètres des routes ; `projectId` désigne le projet A du monde, `number` son ticket, `spaceId` et `pageId` l'espace S et ses pages. */
+const paramValue = (name: string, world: World, method: string, path: string): string => {
   switch (name) {
     case 'projectId':
       return world.projectA.id
+    case 'spaceId':
+      return world.spaceS.id
+    case 'pageId':
+      // L'archivage et la restauration visent la page que la matrice archive puis restaure.
+      return /\/(archive|restore)$/.test(path) ? world.pageToArchive.id : world.pageS.id
+    case 'kind':
+      return 'view'
     case 'key':
       return `MXA-${world.issueA.number}`
     case 'number':
@@ -62,7 +69,7 @@ describe('matrice des droits', () => {
 
   const send = async (entry: RouteManifestEntry, persona: Persona): Promise<number> => {
     const path = entry.path.replace(/:([A-Za-z]+)/g, (_match, name: string) =>
-      paramValue(name, world, entry.method),
+      paramValue(name, world, entry.method, entry.path),
     )
     const test = request(context.server())
       [entry.method.toLowerCase() as 'get'](path)
@@ -110,6 +117,18 @@ describe('matrice des droits', () => {
       if (entry.marker?.kind === 'permission' && entry.marker.options.project !== undefined) {
         const name = entry.marker.options.project.replace('params.', '')
         expect(entry.path, keyOf(entry)).toContain(`:${name}`)
+      }
+    }
+  })
+
+  it("le paramètre d'espace ou de page d'une clé d'espace ou de page figure dans le chemin de la route", () => {
+    for (const entry of manifest) {
+      if (entry.marker?.kind === 'permission') {
+        for (const source of [entry.marker.options.space, entry.marker.options.page]) {
+          if (source !== undefined) {
+            expect(entry.path, keyOf(entry)).toContain(`:${source.replace('params.', '')}`)
+          }
+        }
       }
     }
   })

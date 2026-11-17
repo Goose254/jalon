@@ -54,7 +54,10 @@ describe('administration : rôles et catalogue', () => {
     expect(list.status).toBe(200)
     expect(bySlug['instance-admin']).toMatchObject({ scope: 'instance', isSystem: true })
     expect(bySlug['instance-admin'].keys).toContain('instance.roles.manage')
-    expect(bySlug['project-viewer']).toMatchObject({ scope: 'project', keys: ['project.read'] })
+    expect(bySlug['project-viewer']).toMatchObject({
+      scope: 'project',
+      keys: ['project.read', 'page.read'],
+    })
     expect(bySlug[custom.body.slug]).toMatchObject({
       isSystem: false,
       keys: ['instance.audit.read'],

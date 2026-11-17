@@ -6,6 +6,7 @@ import { AuthzRepo } from '../../src/authz/authz.repo.js'
 import { AuthzService } from '../../src/authz/authz.service.js'
 import type { GrantRow, Snapshot } from '../../src/authz/authz.types.js'
 import { SnapshotCache } from '../../src/authz/snapshot.cache.js'
+import { SpaceAccessRepo } from '../../src/authz/space-access.repo.js'
 import { APP_CONFIG } from '../../src/config/config.module.js'
 import type { Env } from '../../src/config/env.js'
 import { UserService } from '../../src/identity/user.service.js'
@@ -119,7 +120,7 @@ export class SecurityDoubles {
       forget: (): Promise<void> => Promise.resolve(),
     } as unknown as SnapshotCache
 
-    return new AuthzService(repo, cache)
+    return new AuthzService(repo, cache, {} as unknown as SpaceAccessRepo)
   }
 
   asUserService(): UserService {

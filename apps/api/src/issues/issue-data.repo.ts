@@ -35,9 +35,10 @@ export const toData = (
   ...(fields.fixVersionId === undefined ? {} : { fixVersionId: fields.fixVersionId }),
 })
 
+/** Une ligne d'historique ; `actorId` est nul quand le changement vient du système (une règle d'automatisation). */
 export const toChangeData = (
   issueId: string,
-  actorId: string,
+  actorId: string | null,
   change: ChangeRow,
 ): Prisma.IssueChangeCreateManyInput => ({
   issueId,

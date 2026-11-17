@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import type { RoleScope } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -28,7 +29,7 @@ const toRole = (role: {
   id: string
   slug: string
   name: string
-  scope: 'instance' | 'project'
+  scope: RoleScope
   isSystem: boolean
   keys: string[]
 }): BindingRole => ({
@@ -52,15 +53,25 @@ export type ChangeResult =
   | { kind: 'duplicate' }
   | { kind: 'last_holder' }
 
-/** Où vit l'accord : l'instance, ou un projet. Toute lecture et toute écriture d'un accord est bornée par cette portée. */
-export type BindingScope = { type: 'instance' } | { type: 'project'; id: string }
+/** Où vit l'accord : l'instance, un projet ou un espace. Toute lecture et toute écriture d'un accord est bornée par cette portée. */
+export type BindingScope =
+  { type: 'instance' } | { type: 'project'; id: string } | { type: 'space'; id: string }
 
 const whereScope = (
   scope: BindingScope,
-): { scopeType: 'instance'; scopeId: null } | { scopeType: 'project'; scopeId: string } =>
+):
+  { scopeType: 'instance'; scopeId: null } | { scopeType: 'project' | 'space'; scopeId: string } =>
   scope.type === 'instance'
     ? { scopeType: 'instance', scopeId: null }
-    : { scopeType: 'project', scopeId: scope.id }
+    : { scopeType: scope.type, scopeId: scope.id }
+
+const guardOf = (
+  scope: BindingScope,
+): { instance: boolean; projects: boolean; spaces: boolean } => ({
+  instance: scope.type === 'instance',
+  projects: scope.type === 'project',
+  spaces: scope.type === 'space',
+})
 
 /** Accords (rôle donné à un compte ou à un groupe) : lectures par portée et écritures gardées par le dernier administrateur. */
 @Injectable()
@@ -169,17 +180,33 @@ export class BindingRepo {
       },
       orderBy: [{ grantedAt: 'asc' }, { id: 'asc' }],
     })
-    const projects = await this.prisma.project.findMany({
-      where: { id: { in: rows.flatMap((row) => (row.scopeId === null ? [] : [row.scopeId])) } },
-      select: { id: true, key: true, name: true },
-    })
+    const scopeIds = (type: RoleScope): string[] =>
+      rows.flatMap((row) => (row.scopeId !== null && row.scopeType === type ? [row.scopeId] : []))
+    const [projects, spaces] = await Promise.all([
+      this.prisma.project.findMany({
+        where: { id: { in: scopeIds('project') } },
+        select: { id: true, key: true, name: true },
+      }),
+      this.prisma.space.findMany({
+        where: { id: { in: scopeIds('space') } },
+        select: { id: true, key: true, name: true },
+      }),
+    ])
     const projectById = new Map(projects.map((project) => [project.id, project]))
+    const spaceById = new Map(spaces.map((space) => [space.id, space]))
 
     return rows.map((row) => ({
       id: row.id,
       role: toRole(row.role),
       scopeType: row.scopeType,
-      project: row.scopeId === null ? null : (projectById.get(row.scopeId) ?? null),
+      project:
+        row.scopeType === 'project' && row.scopeId !== null
+          ? (projectById.get(row.scopeId) ?? null)
+          : null,
+      space:
+        row.scopeType === 'space' && row.scopeId !== null
+          ? (spaceById.get(row.scopeId) ?? null)
+          : null,
       grantedAt: row.grantedAt,
     }))
   }
@@ -218,7 +245,7 @@ export class BindingRepo {
   async changeRole(scope: BindingScope, bindingId: string, roleId: string): Promise<ChangeResult> {
     try {
       const result = await this.authz.withLastHolderGuard(
-        { instance: scope.type === 'instance', projects: scope.type === 'project' },
+        guardOf(scope),
         async (tx): Promise<ChangeResult> => {
           const found = await tx.roleBinding.findFirst({
             where: { id: bindingId, ...whereScope(scope) },
@@ -261,7 +288,7 @@ export class BindingRepo {
   /** Retire un accord de la portée ; le dernier administrateur (de l'instance ou du projet) reste en place. */
   async remove(scope: BindingScope, bindingId: string): Promise<RemoveResult> {
     const result = await this.authz.withLastHolderGuard(
-      { instance: scope.type === 'instance', projects: scope.type === 'project' },
+      guardOf(scope),
       async (tx): Promise<RemoveResult> => {
         const found = await tx.roleBinding.findFirst({
           where: { id: bindingId, ...whereScope(scope) },

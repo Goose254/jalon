@@ -1,10 +1,12 @@
 import { RoleRepo } from '../../src/authz/role.repo.js'
 import { IssueWriteRepo } from '../../src/issues/issue-write.repo.js'
+import { PageWriteRepo } from '../../src/pages/page-write.repo.js'
 import { ProjectRepo } from '../../src/projects/project.repo.js'
 import type { ProjectRecord } from '../../src/projects/project.repo.js'
 import { SessionService } from '../../src/session/session.service.js'
+import { SpaceRepo } from '../../src/spaces/space.repo.js'
 import type { AccountsContext } from '../support/accounts.js'
-import { grantRole } from '../support/authz.js'
+import { grantRole, grantSpaceRole } from '../support/authz.js'
 
 /** Les profils que la matrice enchaîne, de l'anonyme à l'administrateur de l'instance. */
 export const PERSONAS = [
@@ -23,6 +25,10 @@ export const PERSONAS = [
   'customManagerA',
   'workflowManagerA',
   'customRolesManager',
+  'spaceViewer',
+  'spaceMember',
+  'spaceAdmin',
+  'spaceCreator',
 ] as const
 
 export type Persona = (typeof PERSONAS)[number]
@@ -32,6 +38,11 @@ export type World = {
   projectB: ProjectRecord
   /** Le premier ticket du projet A (`MXA-1`), déclaré par `memberA`. */
   issueA: { id: string; number: number }
+  /** L'espace autonome du monde : `spaceViewer`, `spaceMember` et `spaceAdmin` y tiennent leur rôle. */
+  spaceS: { id: string; key: string }
+  /** Une page sans restriction de l'espace S, et une autre que la matrice archive puis restaure. */
+  pageS: { id: string }
+  pageToArchive: { id: string }
   userIds: Record<Exclude<Persona, 'anonymous'>, string>
   /** Cookie d'une session neuve du profil ; `undefined` pour l'anonyme. Chaque appel ouvre une session. */
   cookieOf: (persona: Persona) => Promise<string | undefined>
@@ -40,6 +51,7 @@ export type World = {
 
 const EMAIL_SUFFIX = '@matrix.example.test'
 const PROJECT_KEYS = ['MXA', 'MXB']
+const SPACE_KEYS = ['MXS']
 const GROUP_NAME = 'matrix-group'
 const CUSTOM_ROLE = 'matrix-auditor'
 const MANAGER_ROLE = 'matrix-manager'
@@ -50,6 +62,7 @@ const purge = async (context: AccountsContext): Promise<void> => {
   const { prisma } = context
   await prisma.user.deleteMany({ where: { email: { endsWith: EMAIL_SUFFIX } } })
   await prisma.group.deleteMany({ where: { name: GROUP_NAME } })
+  await prisma.space.deleteMany({ where: { key: { in: SPACE_KEYS } } })
   await prisma.project.deleteMany({ where: { key: { in: PROJECT_KEYS } } })
   await prisma.role.deleteMany({
     where: { slug: { in: [CUSTOM_ROLE, MANAGER_ROLE, ROLES_ROLE, WORKFLOW_ROLE] } },
@@ -150,12 +163,39 @@ export const seedWorld = async (context: AccountsContext): Promise<World> => {
     throw new Error('Le ticket du monde de la matrice doit se créer.')
   }
 
+  await grantRole(prisma, as('spaceCreator'), 'space-creator')
+  const space = await new SpaceRepo(prisma).createWithAdmin(
+    { key: 'MXS', name: 'Espace S' },
+    userIds.spaceAdmin,
+  )
+  if (space === null) {
+    throw new Error("L'espace du monde de la matrice doit se créer.")
+  }
+  await grantSpaceRole(prisma, as('spaceViewer'), 'space-viewer', space.id)
+  await grantSpaceRole(prisma, as('spaceMember'), 'space-member', space.id)
+  const pages = new PageWriteRepo(prisma)
+  const pageIds: string[] = []
+  for (const title of ['Page de la matrice', 'Page archivée par la matrice']) {
+    const page = await pages.create(
+      space.id,
+      { title, parentId: null, authorId: userIds.spaceAdmin },
+      { at: 'bottom' },
+    )
+    if (page.kind !== 'created') {
+      throw new Error('Les pages du monde de la matrice doivent se créer.')
+    }
+    pageIds.push(page.id)
+  }
+
   const sessions = context.app.get(SessionService)
 
   return {
     projectA,
     projectB,
     issueA: { id: created.issue.id, number: created.issue.number },
+    spaceS: { id: space.id, key: space.key },
+    pageS: { id: pageIds[0] as string },
+    pageToArchive: { id: pageIds[1] as string },
     userIds,
     cookieOf: async (persona) => {
       if (persona === 'anonymous') {

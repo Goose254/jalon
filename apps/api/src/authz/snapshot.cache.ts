@@ -18,6 +18,7 @@ const entrySchema = z.object({
   instanceRoles: z.array(z.string()),
   instance: z.array(z.string()),
   projects: z.record(z.string(), z.array(z.string())),
+  spaces: z.record(z.string(), z.array(z.string())),
 })
 
 const snapshotKey = (userId: string): string => `${SNAPSHOT_PREFIX}${userId}`
@@ -59,6 +60,7 @@ export class SnapshotCache {
       instanceRoles: [...snapshot.instanceRoles],
       instance: [...snapshot.instance],
       projects: Object.fromEntries([...snapshot.projects].map(([id, keys]) => [id, [...keys]])),
+      spaces: Object.fromEntries([...snapshot.spaces].map(([id, keys]) => [id, [...keys]])),
     }
     await this.valkey.client.set(
       snapshotKey(userId),
@@ -105,6 +107,9 @@ const decode = (raw: string | null, version: string): Snapshot | null => {
           id,
           new Set(onlyKeys(keys, 'project')),
         ]),
+      ),
+      spaces: new Map(
+        Object.entries(entry.spaces).map(([id, keys]) => [id, new Set(onlyKeys(keys, 'space'))]),
       ),
     }
   } catch {

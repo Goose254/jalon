@@ -4,6 +4,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 // -- Imports internes --
 import { VersionIssuesRepo } from './version-issues.repo.js'
 import type { VersionIssuePage } from './version-issues.repo.js'
+import { VersionReleaseHooks } from './version-release.hooks.js'
 import { VersionRepo } from './version.repo.js'
 import type { CreateVersionBody, ReleaseVersionBody, UpdateVersionBody } from './version.schemas.js'
 import type { VersionSummary, VersionView } from './version.types.js'
@@ -18,6 +19,7 @@ export class VersionService {
     private readonly versions: VersionRepo,
     private readonly tickets: VersionIssuesRepo,
     private readonly viewer: IssueViewerService,
+    private readonly hooks: VersionReleaseHooks,
   ) {}
 
   async list(projectId: string): Promise<{ versions: VersionView[] }> {
@@ -37,13 +39,21 @@ export class VersionService {
     return guarded(() => this.versions.update(projectId, caller.userId, id, body))
   }
 
-  release(
+  async release(
     caller: AuthzCaller,
     projectId: string,
     id: string,
     body: ReleaseVersionBody,
   ): Promise<VersionView> {
-    return guarded(() => this.versions.release(projectId, caller.userId, id, body))
+    const released = await guarded(() => this.versions.release(projectId, caller.userId, id, body))
+    await this.hooks.notify({
+      projectId,
+      versionId: released.id,
+      name: released.name,
+      releaseDate: released.releaseDate,
+    })
+
+    return released
   }
 
   archive(caller: AuthzCaller, projectId: string, id: string): Promise<VersionView> {

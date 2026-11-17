@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { INSTANCE_ADMIN_ROLE, PROJECT_ADMIN_ROLE } from '@jalon/shared'
+import { INSTANCE_ADMIN_ROLE, PROJECT_ADMIN_ROLE, SPACE_ADMIN_ROLE } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -34,14 +34,26 @@ const PROJECTS_WITH_ADMIN = Prisma.sql`SELECT DISTINCT b."scope_id" AS "id"
         OR (b."principal_type" = 'group' AND EXISTS (
           SELECT 1 FROM "group_member" m WHERE m."group_id" = b."principal_id" AND m."user_id" = u."id"))))`
 
+/** Clé du verrou consultatif qui sérialise tout changement pouvant retirer le dernier administrateur d'un espace. */
+const SPACE_ADMIN_LOCK_KEY = 4_242_003
+
+/** Identifiants des espaces autonomes qui ont au moins un compte actif administrateur (accord direct ou par groupe). */
+const SPACES_WITH_ADMIN = Prisma.sql`SELECT DISTINCT b."scope_id" AS "id"
+  FROM "role_binding" b JOIN "role" r ON r."id" = b."role_id"
+  WHERE r."slug" = ${SPACE_ADMIN_ROLE} AND b."scope_type" = 'space' AND EXISTS (
+    SELECT 1 FROM "user" u WHERE u."status" = 'active'
+      AND ((b."principal_type" = 'user' AND b."principal_id" = u."id")
+        OR (b."principal_type" = 'group' AND EXISTS (
+          SELECT 1 FROM "group_member" m WHERE m."group_id" = b."principal_id" AND m."user_id" = u."id"))))`
+
 /** Refus interne qui défait la transaction : un administrateur de l'instance ou d'un projet disparaîtrait. */
 class LastHolderError extends Error {}
 
 /** Résultat d'une écriture défaite parce qu'elle retirait le dernier administrateur. */
 export const LAST_HOLDER = 'last_holder' as const
 
-/** Ce qu'une écriture peut retirer : un administrateur de l'instance, ou celui d'un projet. */
-export type HolderGuard = { instance?: boolean; projects?: boolean }
+/** Ce qu'une écriture peut retirer : un administrateur de l'instance, d'un projet ou d'un espace. */
+export type HolderGuard = { instance?: boolean; projects?: boolean; spaces?: boolean }
 
 /** Lectures et écritures de la base qui servent l'évaluation des droits. */
 @Injectable()
@@ -168,8 +180,8 @@ export class AuthzRepo {
 
   /**
    * Exécute une écriture qui peut retirer un administrateur, sous les verrous des cas concernés (l'instance
-   * d'abord, puis les projets : un seul ordre, pas d'interblocage). Les administrateurs sont comptés avant et
-   * après, dans la même transaction : si l'instance ou un projet qui en avait un n'en a plus, tout est défait
+   * d'abord, puis les projets, puis les espaces : un seul ordre, pas d'interblocage). Les administrateurs sont
+   * comptés avant et après, dans la même transaction : si l'instance, un projet ou un espace qui en avait un n'en a plus, tout est défait
    * et le résultat est `LAST_HOLDER`.
    */
   async withLastHolderGuard<T>(
@@ -184,10 +196,15 @@ export class AuthzRepo {
         if (guard.projects === true) {
           await tx.$executeRaw`SELECT pg_advisory_xact_lock(${Prisma.raw(String(PROJECT_ADMIN_LOCK_KEY))})`
         }
+        if (guard.spaces === true) {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(${Prisma.raw(String(SPACE_ADMIN_LOCK_KEY))})`
+        }
         const instanceBefore =
           guard.instance === true ? await this.countActiveInstanceAdmins(tx) : 0
         const projectsBefore =
           guard.projects === true ? await this.projectsWithAdmin(tx) : new Set<string>()
+        const spacesBefore =
+          guard.spaces === true ? await this.spacesWithAdmin(tx) : new Set<string>()
         const result = await change(tx)
         if (instanceBefore > 0 && (await this.countActiveInstanceAdmins(tx)) === 0) {
           throw new LastHolderError()
@@ -195,6 +212,13 @@ export class AuthzRepo {
         if (projectsBefore.size > 0) {
           const after = await this.projectsWithAdmin(tx)
           if ([...projectsBefore].some((id) => !after.has(id))) {
+            throw new LastHolderError()
+          }
+        }
+
+        if (spacesBefore.size > 0) {
+          const after = await this.spacesWithAdmin(tx)
+          if ([...spacesBefore].some((id) => !after.has(id))) {
             throw new LastHolderError()
           }
         }
@@ -207,6 +231,12 @@ export class AuthzRepo {
       }
       throw error
     }
+  }
+
+  private async spacesWithAdmin(tx: Prisma.TransactionClient): Promise<Set<string>> {
+    const rows = await tx.$queryRaw<{ id: string }[]>(SPACES_WITH_ADMIN)
+
+    return new Set(rows.map((row) => row.id))
   }
 
   private async projectsWithAdmin(tx: Prisma.TransactionClient): Promise<Set<string>> {

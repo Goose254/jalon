@@ -114,7 +114,7 @@ export class VersionRepo {
    */
   async release(
     projectId: string,
-    actorId: string,
+    actorId: string | null,
     id: string,
     body: ReleaseVersionBody,
   ): Promise<VersionView> {

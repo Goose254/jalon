@@ -87,9 +87,11 @@ describe('routes /api/auth', () => {
         instancePermissions: [
           'instance.audit.read',
           'instance.groups.manage',
+          'instance.integrations.manage',
           'instance.projects.administer',
           'instance.projects.create',
           'instance.roles.manage',
+          'instance.spaces.create',
           'instance.users.manage',
         ],
       })

@@ -76,6 +76,7 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       ATTACHMENTS_PATH: ${JALON_ATTACHMENTS_PATH:-/var/lib/jalon/attachments}
       ATTACHMENT_MAX_BYTES: ${ATTACHMENT_MAX_BYTES:-26214400}
+      GITLAB_ALLOW_PRIVATE_NETWORKS: ${GITLAB_ALLOW_PRIVATE_NETWORKS:-}
     read_only: true
     # HOME is /tmp in the image.
     tmpfs:

@@ -22,7 +22,7 @@ Jalon is at an early stage. The foundations are built and tested; the project fe
 | Roles and permissions per project                                                                              | Planned |
 | Projects, issues, workflows, backlog, sprints, boards, versions                                                | Planned |
 | Documents with real-time co-editing                                                                            | Planned |
-| Two-way GitLab integration (branches, merge requests, pipelines, releases)                                     | Planned |
+| Two-way GitLab integration ([guide](docs/gitlab.md)): branches, merge requests, pipelines, releases           | API built, screens to come |
 | Import from Jira Cloud ([guide](docs/import-jira.md)) and Confluence                                           | Jira working, Confluence planned |
 
 The interface is in French for now. Its strings live in translation files, so other languages can be added.

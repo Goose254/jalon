@@ -9,7 +9,7 @@ type Ref = { id: string; name: string }
  */
 export const moveTickets = async (
   tx: Prisma.TransactionClient,
-  actorId: string,
+  actorId: string | null,
   column: 'sprintId' | 'fixVersionId',
   rows: readonly { id: string; before: Ref | null }[],
   to: Ref | null,

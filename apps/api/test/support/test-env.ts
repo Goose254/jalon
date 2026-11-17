@@ -4,13 +4,29 @@ import { join } from 'node:path'
 export const TEST_APP_ORIGIN = 'http://localhost:5180'
 
 /** Dossier des pièces jointes des tests, sous le dossier temporaire du système. */
-export const TEST_ATTACHMENTS_PATH = join(tmpdir(), 'jalon-test-attachments')
+export const TEST_ATTACHMENTS_PATH = join(
+  tmpdir(),
+  `jalon-test-attachments-${process.env['TEST_VALKEY_DATABASE'] ?? '15'}`,
+)
 
 /** Clé de chiffrement des tests : 32 octets fixes, sans valeur ailleurs. */
 export const TEST_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString('base64')
 
-/** Base Valkey réservée aux tests : les clés y sont vidées sans toucher aux données de développement. */
-const TEST_VALKEY_DATABASE = '15'
+/**
+ * Base Valkey réservée aux tests : les clés y sont vidées sans toucher aux données de développement.
+ * `TEST_VALKEY_DATABASE` (9 à 15) permet à deux suites de tourner en même temps, chacune avec sa base
+ * PostgreSQL (`TEST_DATABASE_URL`) et son dossier de pièces jointes.
+ */
+const DEFAULT_TEST_VALKEY_DATABASE = '15'
+
+const testValkeyDatabase = (): string => {
+  const value = process.env['TEST_VALKEY_DATABASE'] ?? DEFAULT_TEST_VALKEY_DATABASE
+  if (!/^(9|1[0-5])$/.test(value)) {
+    throw new Error(`TEST_VALKEY_DATABASE doit valoir de 9 à 15 (reçu : "${value}").`)
+  }
+
+  return value
+}
 
 /** Variables de l'API pour les tests : la base ciblée est toujours celle de test. */
 export const loadTestEnv = (): Record<string, string> => {
@@ -30,7 +46,7 @@ export const loadTestEnv = (): Record<string, string> => {
   }
 
   const valkeyUrl = new URL(process.env['VALKEY_URL'] ?? 'redis://localhost:6390')
-  valkeyUrl.pathname = `/${TEST_VALKEY_DATABASE}`
+  valkeyUrl.pathname = `/${testValkeyDatabase()}`
 
   return {
     NODE_ENV: 'test',

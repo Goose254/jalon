@@ -99,7 +99,7 @@ export class GroupRepo {
   /** Supprime le groupe et, avec lui, ses accords ; refusé quand cela retirerait le dernier administrateur. */
   async delete(id: string): Promise<Exclude<GroupChange, 'name_taken'>> {
     const result = await this.authz.withLastHolderGuard(
-      { instance: true, projects: true },
+      { instance: true, projects: true, spaces: true },
       async (tx) => (await tx.group.deleteMany({ where: { id } })).count,
     )
     if (result === LAST_HOLDER) {
@@ -119,10 +119,10 @@ export class GroupRepo {
     return result.count > 0
   }
 
-  /** Retire un membre ; refusé quand le groupe porte le dernier administrateur de l'instance ou d'un projet. */
+  /** Retire un membre ; refusé quand le groupe porte le dernier administrateur de l'instance, d'un projet ou d'un espace. */
   async removeMember(groupId: string, userId: string): Promise<Exclude<GroupChange, 'name_taken'>> {
     const result = await this.authz.withLastHolderGuard(
-      { instance: true, projects: true },
+      { instance: true, projects: true, spaces: true },
       async (tx) => (await tx.groupMember.deleteMany({ where: { groupId, userId } })).count,
     )
     if (result === LAST_HOLDER) {

@@ -6,9 +6,19 @@ import { Injectable, Logger } from '@nestjs/common'
 // -- Imports internes --
 import { AuthzRepo } from './authz.repo.js'
 import { EMPTY_SNAPSHOT } from './authz.types.js'
-import type { Decision, ProjectResource, Snapshot } from './authz.types.js'
+import type {
+  Decision,
+  PageResource,
+  ProjectResource,
+  Snapshot,
+  SpaceResource,
+} from './authz.types.js'
 import { buildSnapshot } from './snapshot.build.js'
 import { SnapshotCache } from './snapshot.cache.js'
+import { SpaceAccessRepo } from './space-access.repo.js'
+
+/** Clés qui exigent aussi de figurer sur la liste d'édition d'une page dont une restriction d'édition pèse. */
+const EDIT_GATED: ReadonlySet<PermissionKey> = new Set(['page.create', 'page.edit', 'page.delete'])
 
 /** L'appelant, réduit à ce que l'évaluation lit : son compte. */
 export type AuthzCaller = { userId: string }
@@ -26,6 +36,7 @@ export class AuthzService {
   constructor(
     private readonly repo: AuthzRepo,
     private readonly cache: SnapshotCache,
+    private readonly spaces: SpaceAccessRepo,
   ) {}
 
   async snapshotFor(userId: string): Promise<Snapshot> {
@@ -89,23 +100,151 @@ export class AuthzService {
     return [...projects].filter(([, keys]) => keys.has('project.read')).map(([id]) => id)
   }
 
-  /** Clés de l'appelant à l'instance ou, avec un projet, sur ce projet (vide quand il ne le lit pas). */
+  /**
+   * Clés de l'appelant à l'instance ou, avec un projet ou un espace, sur cette ressource (vide quand il ne la
+   * lit pas).
+   */
   async keysAt(
     caller: AuthzCaller,
-    resource?: ProjectResource,
+    resource?: ProjectResource | SpaceResource,
   ): Promise<ReadonlySet<PermissionKey>> {
     const snapshot = await this.snapshotFor(caller.userId)
     if (resource === undefined) {
       return snapshot.instance
+    }
+    if ('spaceId' in resource) {
+      return (await this.spaceKeys(snapshot, resource)) ?? new Set()
     }
     const held = snapshot.projects.get(resource.projectId)
 
     return held?.has('project.read') === true ? held : new Set()
   }
 
+  /**
+   * Verdict pour une clé sur un espace. La base de connaissances d'un projet suit le projet : elle exige de lire
+   * le projet et `page.read`, et ses clés sont celles du projet. Un espace autonome exige `page.read` sur lui.
+   */
+  async checkSpace(
+    caller: AuthzCaller,
+    key: PermissionKey,
+    resource: SpaceResource,
+  ): Promise<Decision> {
+    if (!isPermissionKey(key)) {
+      return 'forbidden'
+    }
+    const held = await this.spaceKeys(await this.snapshotFor(caller.userId), resource)
+    if (held === null) {
+      return 'hidden'
+    }
+
+    return held.has(key) ? 'allow' : 'forbidden'
+  }
+
+  /** Verdict pour une clé sur une page : son espace d'abord, puis les restrictions qui pèsent sur elle. */
+  async checkPage(
+    caller: AuthzCaller,
+    key: PermissionKey,
+    resource: PageResource,
+  ): Promise<Decision> {
+    if (!isPermissionKey(key)) {
+      return 'forbidden'
+    }
+    const held = await this.pageKeys(caller, resource)
+    if (held === null) {
+      return 'hidden'
+    }
+
+    return held.has(key) ? 'allow' : 'forbidden'
+  }
+
+  /**
+   * Clés de l'appelant sur une page, ou `null` quand elle est cachée (inconnue, espace illisible, ou une
+   * restriction de lecture, de la page ou d'un ancêtre, qui ne le liste pas). Une restriction d'édition qui ne
+   * le liste pas retire les clés d'écriture. Aucune exception pour l'administrateur de l'instance.
+   */
+  async pageKeys(
+    caller: AuthzCaller,
+    resource: PageResource,
+  ): Promise<ReadonlySet<PermissionKey> | null> {
+    const snapshot = await this.snapshotFor(caller.userId)
+    if (snapshot.projects.size === 0 && snapshot.spaces.size === 0) {
+      return null
+    }
+    const access = await this.spaces.pageAccess(resource.pageId)
+    if (access === null) {
+      return null
+    }
+    const held = this.containerKeys(snapshot, access.spaceId, access.projectId)
+    if (held === null) {
+      return null
+    }
+    if (access.viewRestrictors.length > 0) {
+      const listed = await this.spaces.listedOn(caller.userId, access.viewRestrictors, 'view')
+      if (listed.size !== access.viewRestrictors.length) {
+        return null
+      }
+    }
+    if (access.editRestrictors.length > 0) {
+      const listed = await this.spaces.listedOn(caller.userId, access.editRestrictors, 'edit')
+      if (listed.size !== access.editRestrictors.length) {
+        return new Set([...held].filter((key) => !EDIT_GATED.has(key)))
+      }
+    }
+
+    return held
+  }
+
+  /** Les projets dont la base de connaissances et les espaces autonomes que l'appelant lit : la base des listes d'espaces. */
+  async readableSpaceScope(
+    caller: AuthzCaller,
+  ): Promise<{ projectIds: string[]; spaceIds: string[] }> {
+    const { projects, spaces } = await this.snapshotFor(caller.userId)
+    const reads = (keys: ReadonlySet<PermissionKey>): boolean => keys.has('page.read')
+
+    return {
+      projectIds: [...projects]
+        .filter(([, keys]) => keys.has('project.read') && reads(keys))
+        .map(([id]) => id),
+      spaceIds: [...spaces].filter(([, keys]) => reads(keys)).map(([id]) => id),
+    }
+  }
+
   /** Clés d'instance de l'appelant, triées : ce que l'interface en montre. */
   async instancePermissions(caller: AuthzCaller): Promise<PermissionKey[]> {
     return [...(await this.keysAt(caller))].sort()
+  }
+
+  private containerKeys(
+    snapshot: Snapshot,
+    spaceId: string,
+    projectId: string | null,
+  ): ReadonlySet<PermissionKey> | null {
+    if (projectId !== null) {
+      const held = snapshot.projects.get(projectId)
+
+      return held?.has('project.read') === true && held.has('page.read') ? held : null
+    }
+    const held = snapshot.spaces.get(spaceId)
+
+    return held?.has('page.read') === true ? held : null
+  }
+
+  private async spaceKeys(
+    snapshot: Snapshot,
+    resource: SpaceResource,
+  ): Promise<ReadonlySet<PermissionKey> | null> {
+    if (snapshot.projects.size === 0 && snapshot.spaces.size === 0) {
+      return null
+    }
+    const projectId =
+      resource.projectId === undefined
+        ? (await this.spaces.containerOf(resource.spaceId))?.projectId
+        : resource.projectId
+    if (projectId === undefined) {
+      return null
+    }
+
+    return this.containerKeys(snapshot, resource.spaceId, projectId)
   }
 
   /** Invalide tous les jeux de clés ; à appeler après la validation de toute écriture de rôle, d'accord ou de groupe. */

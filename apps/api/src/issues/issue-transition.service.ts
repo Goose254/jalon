@@ -10,7 +10,7 @@ import {
 // -- Imports internes --
 import { IssueWriteRepo } from './issue-write.repo.js'
 import { IssueRepo } from './issue.repo.js'
-import type { IssueView } from './issue.types.js'
+import type { IssueView, JsonObject } from './issue.types.js'
 import { mayTake } from './transition-access.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
@@ -20,6 +20,10 @@ import { NotificationService } from '../notifications/notification.service.js'
 import { IssueStatusRepo } from '../workflow/issue-status.repo.js'
 import { TransitionRepo } from '../workflow/transition.repo.js'
 import type { TransitionView } from '../workflow/workflow.types.js'
+
+/** Issue d'un déplacement par une règle d'automatisation. */
+export type RuleOutcome =
+  'moved' | 'ticket_missing' | 'already_there' | 'from_done' | 'no_transition' | 'stale'
 
 /** Un passage offert à l'appelant depuis le statut courant du ticket. */
 export type AvailableTransition = {
@@ -164,6 +168,58 @@ export class IssueTransitionService {
       from: { id: issue.status.id, name: issue.status.name },
       to: { id: target.id, name: target.name },
     }
+  }
+
+  /**
+   * Fait passer le ticket au statut cible pour une règle d'automatisation. Il n'y a pas d'appelant : la règle est
+   * l'autorisation, donc ni clé ni rôle de transition à tenir, mais une transition doit exister depuis le statut courant.
+   * Un ticket dans un statut terminé ne bouge que si la règle le permet. L'historique garde un auteur nul et `source`.
+   * Rend ce qui s'est passé ; une version périmée est relue une fois.
+   */
+  async performForRule(
+    projectId: string,
+    number: number,
+    input: { targetStatusId: string; fromDone: boolean; source: JsonObject },
+  ): Promise<RuleOutcome> {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const issue = await this.issues.findByNumber(projectId, number)
+      if (issue === null) {
+        return 'ticket_missing'
+      }
+      if (issue.status.id === input.targetStatusId) {
+        return 'already_there'
+      }
+      if (issue.status.category === 'done' && !input.fromDone) {
+        return 'from_done'
+      }
+      const target = await this.statuses.find(projectId, input.targetStatusId)
+      const leaving = await this.transitions.leavingStatus(projectId, issue.status.id)
+      if (
+        target === null ||
+        !leaving.some(
+          (transition) =>
+            transition.toStatusId === target.id && this.leavesFrom(transition, issue.status.id),
+        )
+      ) {
+        return 'no_transition'
+      }
+      const plan = await this.notifications.forStatusChange(projectId, issue.id, null)
+      const result = await this.writes.moveToStatus(projectId, issue.id, issue.version, {
+        from: { id: issue.status.id, name: issue.status.name },
+        to: { id: target.id, name: target.name },
+        actorId: null,
+        source: input.source,
+        notifications: plan,
+      })
+      if (result.kind === 'done') {
+        return 'moved'
+      }
+      if (result.kind !== 'stale') {
+        return 'ticket_missing'
+      }
+    }
+
+    return 'stale'
   }
 
   private leavesFrom(transition: TransitionView, statusId: string): boolean {

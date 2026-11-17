@@ -16,7 +16,7 @@ import { PrismaService } from '../database/prisma.service.js'
 export const insertNotifications = async (
   tx: Prisma.TransactionClient,
   issueId: string,
-  actorId: string,
+  actorId: string | null,
   plan: NotificationPlan,
 ): Promise<void> => {
   if (plan.recipients.length > 0) {

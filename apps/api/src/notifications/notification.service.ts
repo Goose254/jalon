@@ -78,7 +78,7 @@ export class NotificationService {
   async forStatusChange(
     projectId: string,
     issueId: string,
-    actorId: string,
+    actorId: string | null,
   ): Promise<NotificationPlan> {
     const watchers = await this.repo.watcherIds(issueId)
 
@@ -162,7 +162,7 @@ export class NotificationService {
   /** Une notification par compte : la première raison de la liste l'emporte ; l'auteur et qui ne lit pas le projet sont écartés. */
   private async plan(
     projectId: string,
-    actorId: string,
+    actorId: string | null,
     candidates: readonly [string | null, NotificationKind][],
   ): Promise<NotificationPlan> {
     const kinds = new Map<string, NotificationKind>()

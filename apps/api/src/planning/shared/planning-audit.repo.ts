@@ -7,7 +7,7 @@ import type { Prisma } from '../../database/generated/client.js'
  */
 export const recordPlanning = async (
   tx: Prisma.TransactionClient,
-  actorId: string,
+  actorId: string | null,
   action: string,
   targetType: 'sprint' | 'version' | 'project',
   targetId: string,

@@ -9,6 +9,7 @@ import { GrantPolicy } from './grant-policy.js'
 import { GroupRepo } from './group.repo.js'
 import { RoleRepo } from './role.repo.js'
 import { SnapshotCache } from './snapshot.cache.js'
+import { SpaceAccessRepo } from './space-access.repo.js'
 
 @Global()
 @Module({
@@ -18,6 +19,7 @@ import { SnapshotCache } from './snapshot.cache.js'
     BindingRepo,
     GroupRepo,
     SnapshotCache,
+    SpaceAccessRepo,
     AuthzService,
     GrantPolicy,
   ],

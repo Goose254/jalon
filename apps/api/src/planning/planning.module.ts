@@ -22,6 +22,7 @@ import { SprintRepo } from './sprints/sprint.repo.js'
 import { SprintService } from './sprints/sprint.service.js'
 import { SprintsController } from './sprints/sprints.controller.js'
 import { VersionIssuesRepo } from './versions/version-issues.repo.js'
+import { VersionReleaseHooks } from './versions/version-release.hooks.js'
 import { VersionRepo } from './versions/version.repo.js'
 import { VersionService } from './versions/version.service.js'
 import { VersionsController } from './versions/versions.controller.js'
@@ -47,6 +48,7 @@ import { NotificationsModule } from '../notifications/notifications.module.js'
     VersionRepo,
     VersionIssuesRepo,
     VersionService,
+    VersionReleaseHooks,
     EpicRepo,
     RoadmapService,
   ],
@@ -58,5 +60,7 @@ import { NotificationsModule } from '../notifications/notifications.module.js'
     VersionsController,
     EpicsController,
   ],
+  // Le lien GitLab livre les versions et écoute leur livraison.
+  exports: [VersionRepo, VersionReleaseHooks],
 })
 export class PlanningModule {}

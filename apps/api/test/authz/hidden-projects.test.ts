@@ -130,6 +130,22 @@ describe('évaluation des droits : existence des projets', () => {
         ['get', `/versions/${UNKNOWN}/summary`],
         ['get', '/epics'],
         ['get', '/roadmap'],
+        ['get', '/gitlab/connections'],
+        ['get', '/gitlab/links'],
+        ['post', '/gitlab/links'],
+        ['patch', `/gitlab/links/${UNKNOWN}`],
+        ['delete', `/gitlab/links/${UNKNOWN}`],
+        ['get', `/gitlab/links/${UNKNOWN}/health`],
+        ['post', `/gitlab/links/${UNKNOWN}/reconcile`],
+        ['get', '/gitlab/events/dead'],
+        ['post', `/gitlab/events/${UNKNOWN}/replay`],
+        ['get', '/gitlab/automations'],
+        ['post', '/gitlab/automations'],
+        ['patch', `/gitlab/automations/${UNKNOWN}`],
+        ['delete', `/gitlab/automations/${UNKNOWN}`],
+        ['get', '/issues/1/development'],
+        ['post', '/issues/1/development/branches'],
+        ['post', '/issues/1/development/merge-requests'],
       ] as const
 
       for (const persona of callers) {

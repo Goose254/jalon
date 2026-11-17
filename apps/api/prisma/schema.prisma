@@ -41,6 +41,7 @@ enum AccessRequestStatus {
 enum RoleScope {
   instance
   project
+  space
 
   @@map("role_scope")
 }
@@ -129,6 +130,9 @@ model User {
   notificationsReceived Notification[]       @relation("NotificationRecipient")
   notificationsCaused   Notification[]       @relation("NotificationActor")
   savedFilters          SavedFilter[]
+  spacesCreated         Space[]
+  pagesAuthored         Page[]               @relation("PageAuthor")
+  pagesEdited           Page[]               @relation("PageEditor")
 
   @@map("user")
 }
@@ -311,25 +315,28 @@ model Project {
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  lead          User?                @relation(fields: [leadId], references: [id], onDelete: SetNull)
-  bindings      RoleBinding[]
-  issueTypes    IssueType[]
-  issueStatuses IssueStatus[]
-  transitions   WorkflowTransition[]
-  issues        Issue[]
-  labels        Label[]
-  customFields  CustomField[]
-  issueCounter  ProjectIssueCounter?
-  savedFilters  SavedFilter[]
-  sprints       Sprint[]
-  versions      Version[]
+  lead              User?                @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  issueTypes        IssueType[]
+  issueStatuses     IssueStatus[]
+  transitions       WorkflowTransition[]
+  issues            Issue[]
+  labels            Label[]
+  customFields      CustomField[]
+  issueCounter      ProjectIssueCounter?
+  savedFilters      SavedFilter[]
+  sprints           Sprint[]
+  versions          Version[]
+  space             Space?
+  gitlabLinks       GitlabLink[]
+  gitlabAutomations GitlabAutomation[]
 
   @@index([leadId])
   @@map("project")
 }
 
-/// Un rôle accordé à un compte ou à un groupe, à l'instance (`scope_id` nul) ou sur un projet. Le principal est
-/// polymorphe : un déclencheur supprime ses accords avec le compte ou le groupe. L'unicité traite les valeurs
+/// Un rôle accordé à un compte ou à un groupe, à l'instance (`scope_id` nul), sur un projet ou sur un espace
+/// documentaire. Le principal et la portée sont polymorphes, sans clé étrangère : des déclencheurs suppriment les
+/// accords avec le compte, le groupe, le projet ou l'espace. L'unicité traite les valeurs
 /// nulles comme égales (migration), pour qu'un accord d'instance ne puisse pas être doublé.
 model RoleBinding {
   id            String        @id @default(uuid(7)) @db.Uuid
@@ -343,9 +350,8 @@ model RoleBinding {
   selfGranted   Boolean       @default(false) @map("self_granted")
   grantedAt     DateTime      @default(now()) @map("granted_at") @db.Timestamptz(3)
 
-  role      Role     @relation(fields: [roleId], references: [id], onDelete: Restrict)
-  project   Project? @relation(fields: [scopeId], references: [id], onDelete: Cascade)
-  grantedBy User?    @relation(fields: [grantedById], references: [id], onDelete: SetNull)
+  role      Role  @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  grantedBy User? @relation(fields: [grantedById], references: [id], onDelete: SetNull)
 
   @@unique([principalType, principalId, roleId, scopeType, scopeId], map: "role_binding_grant_key")
   @@index([principalType, principalId])
@@ -390,10 +396,11 @@ model IssueStatus {
   position  Int                 @default(0)
   createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  project         Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  issues          Issue[]
-  transitionsFrom WorkflowTransition[] @relation("TransitionFrom")
-  transitionsTo   WorkflowTransition[] @relation("TransitionTo")
+  project           Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  issues            Issue[]
+  transitionsFrom   WorkflowTransition[] @relation("TransitionFrom")
+  transitionsTo     WorkflowTransition[] @relation("TransitionTo")
+  gitlabAutomations GitlabAutomation[]
 
   @@unique([projectId, name])
   @@map("issue_status")
@@ -823,4 +830,307 @@ model Version {
   @@unique([projectId, nameKey])
   @@index([projectId, state])
   @@map("version")
+}
+
+enum PageRestrictionKind {
+  view
+  edit
+
+  @@map("page_restriction_kind")
+}
+
+/// Un espace documentaire. Celui d'un projet (`project_id` renseigné) porte la clé du projet et suit ses accords ;
+/// un espace autonome a les siens (portée `space`). La clé est unique sur les deux sortes, qui partagent un espace de noms.
+model Space {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  key         String    @unique
+  name        String
+  description String    @default("")
+  projectId   String?   @unique @map("project_id") @db.Uuid
+  createdById String?   @map("created_by_id") @db.Uuid
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  pages     Page[]
+
+  @@map("space")
+}
+
+/// Une page de l'arbre d'un espace. Les restrictions d'une page valent pour son sous-arbre : `*_restrictors` liste
+/// les pages (elle-même comprise) qui portent une restriction de ce genre, de la plus haute à la plus proche, et
+/// `*_restriction_root_id` est la plus proche. Les deux sont recalculées dans la transaction qui change une
+/// restriction ou déplace une page ; le rang est comparé octet par octet (collation "C", posée par la migration).
+model Page {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  spaceId               String    @map("space_id") @db.Uuid
+  parentId              String?   @map("parent_id") @db.Uuid
+  rank                  String    @default("")
+  title                 String
+  /// Document riche, stocké tel quel.
+  contentJson           Json      @map("content_json")
+  authorId              String?   @map("author_id") @db.Uuid
+  lastEditorId          String?   @map("last_editor_id") @db.Uuid
+  /// Posé sur tout le sous-arbre au même instant : restaurer une page ne relève que ce qu'elle a archivé avec elle.
+  archivedAt            DateTime? @map("archived_at") @db.Timestamptz(3)
+  viewRestrictionRootId String?   @map("view_restriction_root_id") @db.Uuid
+  editRestrictionRootId String?   @map("edit_restriction_root_id") @db.Uuid
+  viewRestrictors       String[]  @default([]) @map("view_restrictors") @db.Uuid
+  editRestrictors       String[]  @default([]) @map("edit_restrictors") @db.Uuid
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  space        Space             @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  parent       Page?             @relation("PageTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children     Page[]            @relation("PageTree")
+  author       User?             @relation("PageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  lastEditor   User?             @relation("PageEditor", fields: [lastEditorId], references: [id], onDelete: SetNull)
+  restrictions PageRestriction[]
+
+  @@index([spaceId, parentId, rank])
+  @@index([parentId])
+  @@index([spaceId, archivedAt])
+  @@map("page")
+}
+
+/// Un compte ou un groupe de la liste d'une restriction. Le principal est polymorphe : un déclencheur supprime ses
+/// lignes avec le compte ou le groupe.
+model PageRestriction {
+  pageId        String              @map("page_id") @db.Uuid
+  kind          PageRestrictionKind
+  principalType PrincipalType       @map("principal_type")
+  principalId   String              @map("principal_id") @db.Uuid
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@id([pageId, kind, principalType, principalId])
+  @@index([principalType, principalId, kind])
+  @@map("page_restriction")
+}
+
+enum GitlabEventState {
+  pending
+  processing
+  done
+  dead
+
+  @@map("gitlab_event_state")
+}
+
+enum GitlabAutomationTrigger {
+  merge_request_opened
+  merge_request_merged
+  merge_request_closed
+
+  @@map("gitlab_automation_trigger")
+}
+
+/// Une instance GitLab que l'application peut joindre : son adresse (origine seule), le jeton du robot chiffré et
+/// l'identité du robot lue à la connexion. Le jeton ne sort jamais ; seuls ses quatre derniers caractères s'affichent.
+model GitlabConnection {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  name           String
+  baseUrl        String    @map("base_url")
+  tokenSealed    String    @map("token_sealed")
+  tokenHint      String    @map("token_hint")
+  tokenExpiresAt DateTime? @map("token_expires_at") @db.Timestamptz(3)
+  /// Portées du jeton quand GitLab les expose ; nul sinon.
+  scopes         Json?
+  botUserId      Int       @map("bot_user_id")
+  botUsername    String    @map("bot_username")
+  botName        String    @map("bot_name")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  links GitlabLink[]
+
+  @@map("gitlab_connection")
+}
+
+/// Un projet Jalon relié à un projet GitLab d'une connexion, par son identifiant numérique. Le secret du webhook est
+/// propre au lien et chiffré ; `reconciled_at` est la date jusqu'à laquelle la réconciliation a relu GitLab.
+model GitlabLink {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  projectId        String    @map("project_id") @db.Uuid
+  connectionId     String    @map("connection_id") @db.Uuid
+  gitlabProjectId  Int       @map("gitlab_project_id")
+  path             String
+  name             String
+  webUrl           String    @map("web_url")
+  defaultBranch    String?   @map("default_branch")
+  hookId           Int?      @map("hook_id")
+  hookSecretSealed String    @map("hook_secret_sealed")
+  enabled          Boolean   @default(true)
+  syncReleasesIn   Boolean   @default(false) @map("sync_releases_in")
+  syncReleasesOut  Boolean   @default(false) @map("sync_releases_out")
+  reconciledAt     DateTime? @map("reconciled_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project       Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  connection    GitlabConnection     @relation(fields: [connectionId], references: [id], onDelete: Restrict)
+  events        GitlabEvent[]
+  branches      GitlabBranch[]
+  commits       GitlabCommit[]
+  mergeRequests GitlabMergeRequest[]
+  pipelines     GitlabPipeline[]
+  releases      GitlabRelease[]
+  rules         GitlabAutomation[]
+
+  @@unique([projectId, connectionId, gitlabProjectId])
+  @@index([connectionId])
+  @@map("gitlab_link")
+}
+
+/// Un événement reçu d'un webhook, gardé tel quel : la file de traitement. `delivery_id` rend la réception idempotente.
+/// `last_error` est un code court, jamais un extrait du contenu.
+model GitlabEvent {
+  id            String           @id @default(uuid(7)) @db.Uuid
+  linkId        String           @map("link_id") @db.Uuid
+  deliveryId    String           @map("delivery_id")
+  kind          String
+  payload       Json
+  state         GitlabEventState @default(pending)
+  attempts      Int              @default(0)
+  nextAttemptAt DateTime         @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  claimedAt     DateTime?        @map("claimed_at") @db.Timestamptz(3)
+  lastError     String?          @map("last_error")
+  receivedAt    DateTime         @default(now()) @map("received_at") @db.Timestamptz(3)
+  processedAt   DateTime?        @map("processed_at") @db.Timestamptz(3)
+
+  link GitlabLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, deliveryId])
+  @@index([state, nextAttemptAt])
+  @@index([linkId, state, receivedAt])
+  @@map("gitlab_event")
+}
+
+/// Branche d'un projet GitLab qui porte la clé de tickets du projet Jalon ; `issue_numbers` sont ces numéros.
+/// `state_at` est l'instant de l'événement qui a écrit l'état : un événement plus ancien ne l'écrase pas.
+model GitlabBranch {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  linkId        String   @map("link_id") @db.Uuid
+  name          String
+  issueNumbers  Int[]    @map("issue_numbers")
+  deleted       Boolean  @default(false)
+  /// Nombre total de commits du dernier envoi (GitLab n'en détaille que 20).
+  lastPushTotal Int?     @map("last_push_total")
+  webUrl        String?  @map("web_url")
+  stateAt       DateTime @map("state_at") @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  link GitlabLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, name])
+  @@map("gitlab_branch")
+}
+
+model GitlabCommit {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  linkId       String   @map("link_id") @db.Uuid
+  sha          String
+  title        String
+  authorName   String   @map("author_name")
+  committedAt  DateTime @map("committed_at") @db.Timestamptz(3)
+  branch       String?
+  url          String?
+  issueNumbers Int[]    @map("issue_numbers")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  link GitlabLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, sha])
+  @@index([linkId, committedAt])
+  @@map("gitlab_commit")
+}
+
+model GitlabMergeRequest {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  linkId          String    @map("link_id") @db.Uuid
+  iid             Int
+  title           String
+  state           String
+  sourceBranch    String    @map("source_branch")
+  targetBranch    String    @map("target_branch")
+  url             String?
+  issueNumbers    Int[]     @map("issue_numbers")
+  mergedAt        DateTime? @map("merged_at") @db.Timestamptz(3)
+  /// Date de mise à jour côté GitLab : un événement plus ancien n'écrase pas un état plus récent.
+  remoteUpdatedAt DateTime  @map("remote_updated_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  link GitlabLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, iid])
+  @@map("gitlab_merge_request")
+}
+
+model GitlabPipeline {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  linkId          String   @map("link_id") @db.Uuid
+  pipelineId      BigInt   @map("pipeline_id")
+  ref             String
+  sha             String
+  status          String
+  tag             Boolean  @default(false)
+  mergeRequestIid Int?     @map("merge_request_iid")
+  url             String?
+  stateAt         DateTime @map("state_at") @db.Timestamptz(3)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  link GitlabLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, pipelineId])
+  @@index([linkId, ref, stateAt])
+  @@index([linkId, mergeRequestIid, stateAt])
+  @@map("gitlab_pipeline")
+}
+
+model GitlabRelease {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  linkId       String    @map("link_id") @db.Uuid
+  tagName      String    @map("tag_name")
+  name         String
+  url          String?
+  releasedAt   DateTime? @map("released_at") @db.Timestamptz(3)
+  issueNumbers Int[]     @map("issue_numbers")
+  deleted      Boolean   @default(false)
+  stateAt      DateTime  @map("state_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  link GitlabLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, tagName])
+  @@map("gitlab_release")
+}
+
+/// Règle d'un projet : quand une demande de fusion du lien est ouverte, fusionnée ou fermée (vers une branche cible qui
+/// suit le motif), le ticket passe au statut cible. `from_done` autorise à le sortir d'un statut terminé.
+model GitlabAutomation {
+  id                  String                  @id @default(uuid(7)) @db.Uuid
+  projectId           String                  @map("project_id") @db.Uuid
+  linkId              String                  @map("link_id") @db.Uuid
+  trigger             GitlabAutomationTrigger
+  targetBranchPattern String?                 @map("target_branch_pattern")
+  targetStatusId      String                  @map("target_status_id") @db.Uuid
+  fromDone            Boolean                 @default(false) @map("from_done")
+  enabled             Boolean                 @default(true)
+  createdAt           DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project      Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  link         GitlabLink  @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  targetStatus IssueStatus @relation(fields: [targetStatusId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([linkId, trigger])
+  @@map("gitlab_automation")
 }

@@ -21,6 +21,25 @@ export const grantRole = async (
   })
 }
 
+/** Accorde un rôle d'espace à un compte ou à un groupe sur un espace autonome. */
+export const grantSpaceRole = async (
+  prisma: PrismaService,
+  principal: { type: 'user' | 'group'; id: string },
+  slug: SystemRoleSlug | string,
+  spaceId: string,
+): Promise<void> => {
+  const role = await prisma.role.findUniqueOrThrow({ where: { slug } })
+  await prisma.roleBinding.create({
+    data: {
+      principalType: principal.type,
+      principalId: principal.id,
+      roleId: role.id,
+      scopeType: 'space',
+      scopeId: spaceId,
+    },
+  })
+}
+
 /** Fait du compte un administrateur de l'instance par un accord direct. */
 export const grantInstanceAdmin = (prisma: PrismaService, userId: string): Promise<void> =>
   grantRole(prisma, { type: 'user', id: userId }, 'instance-admin')

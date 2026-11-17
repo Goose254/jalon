@@ -29,7 +29,7 @@ describe('construction du jeu de clés', () => {
       row({ roleSlug: 'project-viewer', roleKeys: ['project.archive', 'project.members.manage'] }),
     ])
 
-    expect([...(snapshot.projects.get(PROJECT) ?? [])]).toEqual(['project.read'])
+    expect([...(snapshot.projects.get(PROJECT) ?? [])]).toEqual(['project.read', 'page.read'])
     expect(dropped).toEqual([])
   })
 
@@ -123,5 +123,33 @@ describe('construction du jeu de clés', () => {
     expect(snapshot.projects.get(PROJECT)?.has('sprint.manage')).toBe(true)
     expect(snapshot.instanceRoles.has('instance-admin')).toBe(true)
     expect(snapshot.instance.has('instance.users.manage')).toBe(true)
+  })
+
+  it("un accord d'espace alimente les clés de l'espace, sans toucher aux projets", () => {
+    const SPACE = '00000000-0000-7000-8000-0000000000cc'
+    const { snapshot, dropped } = build([
+      row({ roleSlug: 'space-member', roleScope: 'space', scopeType: 'space', scopeId: SPACE }),
+      row({ roleSlug: 'space-viewer', roleScope: 'space', scopeType: 'space', scopeId: SPACE }),
+    ])
+
+    expect([...(snapshot.spaces.get(SPACE) ?? [])].sort()).toEqual([
+      'page.comment',
+      'page.create',
+      'page.edit',
+      'page.read',
+    ])
+    expect(snapshot.projects.size).toBe(0)
+    expect(dropped).toEqual([])
+  })
+
+  it("un accord d'espace sans espace, ou de portée différente de son rôle, est écarté", () => {
+    const { snapshot, dropped } = build([
+      row({ roleSlug: 'space-admin', roleScope: 'space', scopeType: 'space', scopeId: null }),
+      row({ roleSlug: 'space-admin', roleScope: 'space', scopeType: 'project', scopeId: PROJECT }),
+    ])
+
+    expect(snapshot.spaces.size).toBe(0)
+    expect(snapshot.projects.size).toBe(0)
+    expect(dropped).toHaveLength(2)
   })
 })

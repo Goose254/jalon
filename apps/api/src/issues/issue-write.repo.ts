@@ -15,7 +15,14 @@ import {
   assertSprint,
   assertType,
 } from './issue-structure.repo.js'
-import type { ChangeRow, CreateResult, IssueFields, NewIssue, WriteResult } from './issue.types.js'
+import type {
+  ChangeRow,
+  CreateResult,
+  IssueFields,
+  JsonObject,
+  NewIssue,
+  WriteResult,
+} from './issue.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
 import type { StoredCustom } from '../fields/fields.types.js'
@@ -214,7 +221,10 @@ export class IssueWriteRepo {
     move: {
       from: { id: string; name: string }
       to: { id: string; name: string }
-      actorId: string
+      /** Nul quand le système déplace le ticket pour une règle d'automatisation. */
+      actorId: string | null
+      /** Ce qui a causé le déplacement quand ce n'est pas une personne (la demande de fusion GitLab, par exemple). */
+      source?: JsonObject
       notifications?: NotificationPlan
     },
   ): Promise<WriteResult | { kind: 'status_gone' }> {
@@ -228,7 +238,7 @@ export class IssueWriteRepo {
           data: toChangeData(id, move.actorId, {
             field: 'status',
             before: move.from,
-            after: move.to,
+            after: move.source === undefined ? move.to : { ...move.to, source: move.source },
           }),
         })
         await insertNotifications(tx, id, move.actorId, move.notifications ?? EMPTY_PLAN)

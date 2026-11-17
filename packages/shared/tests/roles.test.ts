@@ -14,7 +14,7 @@ import {
 } from '../src/roles.js'
 
 describe('rôles système', () => {
-  it('définit les six rôles attendus', () => {
+  it('définit les dix rôles attendus', () => {
     expect([...SYSTEM_ROLE_SLUGS]).toEqual([
       'instance-admin',
       'project-creator',
@@ -22,6 +22,10 @@ describe('rôles système', () => {
       'project-member',
       'project-lead',
       'project-admin',
+      'space-creator',
+      'space-viewer',
+      'space-member',
+      'space-admin',
     ])
     expect(isSystemRoleSlug(INSTANCE_ADMIN_ROLE)).toBe(true)
     expect(isSystemRoleSlug('toString')).toBe(false)
@@ -44,9 +48,11 @@ describe('rôles système', () => {
     expect([...keysOfSystemRole('instance-admin')].sort()).toEqual([
       'instance.audit.read',
       'instance.groups.manage',
+      'instance.integrations.manage',
       'instance.projects.administer',
       'instance.projects.create',
       'instance.roles.manage',
+      'instance.spaces.create',
       'instance.users.manage',
     ])
   })
@@ -59,7 +65,7 @@ describe('rôles système', () => {
     expect([...keysOfSystemRole('project-admin')].sort()).toEqual(
       [...keysValidInScope('project')].sort(),
     )
-    expect([...keysOfSystemRole('project-viewer')]).toEqual(['project.read'])
+    expect([...keysOfSystemRole('project-viewer')]).toEqual(['project.read', 'page.read'])
   })
 
   it('chaque rôle de projet inclut la lecture, et les rôles montent en droits', () => {
@@ -77,6 +83,8 @@ describe('rôles système', () => {
       'issue.assign',
       'sprint.manage',
       'project.versions.manage',
+      'page.delete',
+      'page.comment.moderate',
     ])
     expect(keysOfSystemRole('project-member')).not.toContain('project.members.manage')
     expect(keysOfSystemRole('project-lead')).not.toContain('project.settings.manage')
@@ -100,6 +108,16 @@ describe('rôles système', () => {
     )
   })
 
+  it("les rôles d'espace montent en droits : l'observateur lit, l'administrateur porte toutes les clés d'espace", () => {
+    expect([...keysOfSystemRole('space-creator')]).toEqual(['instance.spaces.create'])
+    expect([...keysOfSystemRole('space-viewer')]).toEqual(['page.read'])
+    expect(keysOfSystemRole('space-member')).not.toContain('page.restrict')
+    expect(keysOfSystemRole('space-member')).not.toContain('space.members.manage')
+    expect([...keysOfSystemRole('space-admin')].sort()).toEqual(
+      [...keysValidInScope('space')].sort(),
+    )
+  })
+
   it('le catalogue des rôles reste en lecture seule pour les appelants usuels', () => {
     expect(Object.keys(SYSTEM_ROLES)).toEqual([...SYSTEM_ROLE_SLUGS])
   })
@@ -109,7 +127,8 @@ describe('validation des clés', () => {
   it('reconnaît les portées de rôle', () => {
     expect(isRoleScope('instance')).toBe(true)
     expect(isRoleScope('project')).toBe(true)
-    expect(isRoleScope('space')).toBe(false)
+    expect(isRoleScope('space')).toBe(true)
+    expect(isRoleScope('page')).toBe(false)
     expect(isRoleScope(1)).toBe(false)
   })
 

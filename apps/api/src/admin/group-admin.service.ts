@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import type { RoleScope } from '@jalon/shared'
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 
 // -- Imports internes --
@@ -11,12 +12,13 @@ import { GrantPolicy } from '../authz/grant-policy.js'
 import { GroupRepo } from '../authz/group.repo.js'
 import type { GroupMemberRecord, GroupRecord } from '../authz/group.repo.js'
 
-/** Accord d'un groupe ; le projet n'est nommé qu'à qui l'administre ou le lit. */
+/** Accord d'un groupe ; le projet n'est nommé qu'à qui l'administre ou le lit, l'espace qu'à qui administre les projets. */
 export type GroupGrantView = {
   id: string
   role: { id: string; slug: string; name: string; isSystem: boolean }
-  scope: 'instance' | 'project'
+  scope: RoleScope
   project: { id: string; key: string; name: string } | null
+  space: { id: string; key: string; name: string } | null
   grantedAt: Date
 }
 
@@ -67,6 +69,7 @@ export class GroupAdminService {
           grant.project !== null && (seesAll || readable.includes(grant.project.id))
             ? grant.project
             : null,
+        space: seesAll ? grant.space : null,
         grantedAt: grant.grantedAt,
       })),
     }
@@ -126,7 +129,11 @@ export class GroupAdminService {
       await this.policy.assertCanGrant(
         caller,
         grant.role.keys,
-        grant.project === null ? undefined : { projectId: grant.project.id },
+        grant.space === null
+          ? grant.project === null
+            ? undefined
+            : { projectId: grant.project.id }
+          : { spaceId: grant.space.id, projectId: null },
       )
     }
     const state = await this.bindings.principalState('user', userId)

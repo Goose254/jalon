@@ -53,7 +53,7 @@ describe("pas d'escalade de privilèges : on n'accorde, ne change et ne définit
           slug: 'custom-esmgr',
           name: 'Suite gestion',
           scope: 'project',
-          keys: ['project.read', 'project.members.manage'],
+          keys: ['project.read', 'page.read', 'project.members.manage'],
         },
       })
       const path = `/api/projects/${projectId}/members`
@@ -88,7 +88,7 @@ describe("pas d'escalade de privilèges : on n'accorde, ne change et ne définit
           slug: 'custom-esmgr2',
           name: 'Suite gestion 2',
           scope: 'project',
-          keys: ['project.read', 'project.members.manage'],
+          keys: ['project.read', 'page.read', 'project.members.manage'],
         },
       })
       const own = await send(context, admin, 'post', path, {

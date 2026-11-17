@@ -16,7 +16,10 @@ import type { GrantRow, Snapshot } from './authz.types.js'
  * ou un accord de projet sans projet est écarté. Un rôle personnalisé perd les clés inconnues ou hors portée.
  */
 const keysOf = (row: GrantRow, drop: (reason: string) => void): readonly PermissionKey[] | null => {
-  if (row.scopeType !== row.roleScope || (row.scopeType === 'project') !== (row.scopeId !== null)) {
+  if (
+    row.scopeType !== row.roleScope ||
+    (row.scopeType === 'instance') !== (row.scopeId === null)
+  ) {
     drop(`accord incohérent pour le rôle ${row.roleSlug}`)
     return null
   }
@@ -44,6 +47,7 @@ export const buildSnapshot = (
   const instanceRoles = new Set<string>()
   const instance = new Set<PermissionKey>()
   const projects = new Map<string, Set<PermissionKey>>()
+  const spaces = new Map<string, Set<PermissionKey>>()
 
   for (const row of rows) {
     const keys = keysOf(row, drop)
@@ -54,11 +58,12 @@ export const buildSnapshot = (
       instanceRoles.add(row.roleSlug)
       keys.forEach((key) => instance.add(key))
     } else if (row.scopeId !== null) {
-      const held = projects.get(row.scopeId) ?? new Set<PermissionKey>()
+      const byScope = row.scopeType === 'project' ? projects : spaces
+      const held = byScope.get(row.scopeId) ?? new Set<PermissionKey>()
       keys.forEach((key) => held.add(key))
-      projects.set(row.scopeId, held)
+      byScope.set(row.scopeId, held)
     }
   }
 
-  return { instanceRoles, instance, projects }
+  return { instanceRoles, instance, projects, spaces }
 }

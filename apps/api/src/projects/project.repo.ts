@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { PrismaService } from '../database/prisma.service.js'
+import { createKnowledgeBase } from '../spaces/knowledge-base.repo.js'
 import { seedProjectWorkflow } from '../workflow/workflow-seed.repo.js'
 
 export type NewProject = {
@@ -77,7 +78,7 @@ const isUniqueViolation = (error: unknown): boolean =>
 export class ProjectRepo {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Crée le projet avec son workflow par défaut, sans accord : les appelants accordent les rôles eux-mêmes. */
+  /** Crée le projet avec son workflow par défaut et sa base de connaissances, sans accord : les appelants accordent les rôles eux-mêmes. */
   create(input: NewProject): Promise<ProjectRecord> {
     return this.prisma.$transaction(async (tx) => {
       const project = await tx.project.create({
@@ -91,12 +92,13 @@ export class ProjectRepo {
         select: SELECTION,
       })
       await seedProjectWorkflow(tx, project.id)
+      await createKnowledgeBase(tx, project)
 
       return project
     })
   }
 
-  /** Crée le projet avec son workflow par défaut et accorde `project-admin` à son créateur, dans une seule transaction ; `null` quand la clé existe. */
+  /** Crée le projet avec son workflow par défaut et sa base de connaissances, et accorde `project-admin` à son créateur, dans une seule transaction ; `null` quand la clé existe. */
   async createWithAdmin(input: NewProject, creatorId: string): Promise<ProjectRow | null> {
     try {
       return await this.prisma.$transaction(async (tx) => {
@@ -111,6 +113,7 @@ export class ProjectRepo {
           select: ROW_SELECTION,
         })
         await seedProjectWorkflow(tx, project.id)
+        await createKnowledgeBase(tx, project)
         const role = await tx.role.findUniqueOrThrow({
           where: { slug: PROJECT_ADMIN_ROLE },
           select: { id: true },
@@ -158,23 +161,36 @@ export class ProjectRepo {
 
   /** Applique les changements de réglages ; `null` quand le projet n'existe plus. */
   async update(id: string, change: ProjectChange): Promise<ProjectRow | null> {
-    const result = await this.prisma.project.updateManyAndReturn({
-      where: { id },
-      data: change,
-      select: { id: true },
+    const result = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.project.updateManyAndReturn({
+        where: { id },
+        data: change,
+        select: { id: true },
+      })
+      if (updated.length > 0 && change.name !== undefined) {
+        await tx.space.updateMany({ where: { projectId: id }, data: { name: change.name } })
+      }
+
+      return updated
     })
 
     return result.length === 0 ? null : this.findRow(id)
   }
 
-  /** Archive ou restaure ; renvoie `false` quand l'état demandé est déjà celui du projet. */
-  async setArchived(id: string, archived: boolean): Promise<boolean> {
-    const result = await this.prisma.project.updateMany({
-      where: { id, archivedAt: archived ? null : { not: null } },
-      data: { archivedAt: archived ? new Date() : null },
-    })
+  /** Archive ou restaure, base de connaissances comprise ; renvoie `false` quand l'état demandé est déjà celui du projet. */
+  setArchived(id: string, archived: boolean): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const archivedAt = archived ? new Date() : null
+      const result = await tx.project.updateMany({
+        where: { id, archivedAt: archived ? null : { not: null } },
+        data: { archivedAt },
+      })
+      if (result.count > 0) {
+        await tx.space.updateMany({ where: { projectId: id }, data: { archivedAt } })
+      }
 
-    return result.count > 0
+      return result.count > 0
+    })
   }
 
   /** Tous les projets pour l'administration de l'instance : identité, responsable, effectif, archivage. */

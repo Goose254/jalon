@@ -32,12 +32,13 @@ export type BindingRow = {
   grantedAt: Date
 }
 
-/** Accord d'un groupe, avec le projet qu'il vise quand il y en a un. */
+/** Accord d'un groupe, avec le projet ou l'espace qu'il vise quand il y en a un. */
 export type GroupGrantRow = {
   id: string
   role: BindingRole
   scopeType: RoleScope
   project: { id: string; key: string; name: string } | null
+  space: { id: string; key: string; name: string } | null
   grantedAt: Date
 }
 

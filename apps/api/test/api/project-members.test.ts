@@ -202,7 +202,7 @@ describe('projets : membres', () => {
         slug: 'custom-suite2',
         name: 'Suite gestion',
         scope: 'project',
-        keys: ['project.read', 'project.members.manage'],
+        keys: ['project.read', 'page.read', 'project.members.manage'],
       },
     })
     await add({ principalType: 'user', principalId: manager.id, role: custom.id })
@@ -233,7 +233,7 @@ describe('projets : membres', () => {
     })
     expect(
       asOwner.body.roles.find((r: { slug: string }) => r.slug === 'project-viewer').keys,
-    ).toEqual(['project.read'])
+    ).toEqual(['project.read', 'page.read'])
   })
 
   it('ouvre les rôles à qui gère le workflow, et les refuse à un lecteur sans clé de gestion', async () => {
@@ -242,7 +242,7 @@ describe('projets : membres', () => {
         slug: 'custom-suite3',
         name: 'Suite workflow',
         scope: 'project',
-        keys: ['project.read', 'project.workflow.manage'],
+        keys: ['project.read', 'page.read', 'project.workflow.manage'],
       },
     })
     const workflow = await person(context, `workflow${SUFFIX}`)

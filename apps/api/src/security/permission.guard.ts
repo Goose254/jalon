@@ -13,19 +13,20 @@ import type { Request } from 'express'
 // -- Imports internes --
 import { isLoopbackAddress } from './loopback.js'
 import { principalOf } from './principal.js'
+import type { Principal } from './principal.js'
 import { resolveMarker } from './route-markers.js'
 import type { RouteMarker } from './route-markers.js'
 import { AuthzService } from '../authz/authz.service.js'
-import type { ProjectResource } from '../authz/authz.types.js'
+import type { Decision } from '../authz/authz.types.js'
 
 const PARAMS_PREFIX = 'params.'
 
 /**
  * Troisième garde global, qui applique le marqueur de la route. Une route sans marqueur valide est
  * refusée en 403 avec une trace d'erreur. `@RequirePermission` interroge l'évaluateur de droits : une clé
- * de projet résout le projet depuis le paramètre du chemin, répond 404 (le même corps que pour un projet
- * inexistant) à qui ne peut pas le lire et 403 à qui le lit sans avoir la clé. Toute erreur de l'évaluateur,
- * ou un paramètre de projet absent de la requête, est un refus. `@Internal` ne regarde que l'adresse de la
+ * de projet, d'espace ou de page résout la ressource depuis le paramètre du chemin, répond 404 (le même corps
+ * que pour une ressource inexistante) à qui ne peut pas la lire et 403 à qui la lit sans avoir la clé. Toute
+ * erreur de l'évaluateur, ou un paramètre de ressource absent de la requête, est un refus. `@Internal` ne regarde que l'adresse de la
  * socket : les en-têtes de relais (X-Forwarded-For et autres) et `request.ip` sont ignorés.
  */
 @Injectable()
@@ -77,7 +78,7 @@ export class PermissionGuard implements CanActivate {
     if (principal === undefined) {
       throw new ForbiddenException()
     }
-    switch (await this.authz.check(principal, marker.key, this.projectOf(request, marker))) {
+    switch (await this.decide(request, principal, marker)) {
       case 'allow':
         return
       case 'hidden':
@@ -87,21 +88,36 @@ export class PermissionGuard implements CanActivate {
     }
   }
 
-  /** Le projet visé par la route : `undefined` pour une clé d'instance, un refus si le paramètre manque. */
-  private projectOf(
+  private decide(
     request: Request,
+    principal: Principal,
     marker: Extract<RouteMarker, { kind: 'permission' }>,
-  ): ProjectResource | undefined {
-    const source = marker.options.project
-    if (source === undefined) {
-      return undefined
+  ): Promise<Decision> {
+    const { project, space, page } = marker.options
+    if (space !== undefined) {
+      return this.authz.checkSpace(principal, marker.key, {
+        spaceId: this.paramOf(request, space),
+      })
     }
-    const projectId: unknown = request.params[source.slice(PARAMS_PREFIX.length)]
-    if (typeof projectId !== 'string' || projectId === '') {
-      this.logger.error(`Paramètre de projet absent : ${source}`)
+    if (page !== undefined) {
+      return this.authz.checkPage(principal, marker.key, { pageId: this.paramOf(request, page) })
+    }
+
+    return this.authz.check(
+      principal,
+      marker.key,
+      project === undefined ? undefined : { projectId: this.paramOf(request, project) },
+    )
+  }
+
+  /** La valeur du paramètre du chemin que désigne l'indication ; un refus si elle manque. */
+  private paramOf(request: Request, source: string): string {
+    const value: unknown = request.params[source.slice(PARAMS_PREFIX.length)]
+    if (typeof value !== 'string' || value === '') {
+      this.logger.error(`Paramètre de ressource absent : ${source}`)
       throw new ForbiddenException()
     }
 
-    return { projectId }
+    return value
   }
 }
