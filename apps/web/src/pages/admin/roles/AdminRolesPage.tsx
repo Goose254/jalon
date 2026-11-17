@@ -17,7 +17,7 @@ import { AdminFailure } from '@/pages/admin/shared/AdminFailure'
 import { TableSkeleton } from '@/pages/admin/shared/TableSkeleton'
 import type { AdminRole, RoleScope } from '@/types/admin/authz.types'
 
-const SCOPES: readonly RoleScope[] = ['instance', 'project']
+const SCOPES: readonly RoleScope[] = ['instance', 'project', 'space']
 
 /** Rôles les plus larges d'abord : les rôles système, puis les rôles personnalisés par nom. */
 const bySystemThenName = (a: AdminRole, b: AdminRole): number =>

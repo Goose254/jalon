@@ -1,5 +1,5 @@
-/** Portée d'un rôle : l'instance entière ou un projet */
-export type RoleScope = 'instance' | 'project'
+/** Portée d'un rôle : l'instance entière, un projet ou un espace documentaire */
+export type RoleScope = 'instance' | 'project' | 'space'
 
 /** Rôle tel que l'administration le sert, avec ses clés et le nombre d'accords qui l'emploient */
 export type AdminRole = {

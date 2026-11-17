@@ -1,3 +1,4 @@
+import { ROLE_SCOPES } from '@jalon/shared'
 import { describe, expect, it } from 'vitest'
 import { ZodError } from 'zod'
 
@@ -9,6 +10,12 @@ describe('schémas des accès', () => {
     expect(parseRoles({ roles: ROLES })).toHaveLength(3)
     expect(parseGroupDetail(GROUP_DETAIL).grants[0]?.project).toBeNull()
     expect(parseAdminProjects({ projects: [PROJECT_ALPHA] })[0]?.key).toBe('ALPHA')
+  })
+
+  it('accepte chaque portée de rôle du catalogue partagé, espace compris', () => {
+    const roles = ROLE_SCOPES.map((scope, index) => ({ ...ROLES[0], id: `role-${index}`, scope }))
+
+    expect(parseRoles({ roles }).map((role) => role.scope)).toEqual([...ROLE_SCOPES])
   })
 
   it("refuse une réponse qui n'a pas la forme attendue", () => {

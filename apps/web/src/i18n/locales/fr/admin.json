@@ -270,11 +270,13 @@
     "system": "Système",
     "scope": {
       "instance": "Instance",
-      "project": "Projet"
+      "project": "Projet",
+      "space": "Espace"
     },
     "tabs": {
       "instance": "Rôles d'instance",
-      "project": "Rôles de projet"
+      "project": "Rôles de projet",
+      "space": "Rôles d'espace"
     },
     "table": {
       "name": "Nom",
@@ -287,7 +289,8 @@
       "grantCount_other": "{{count}} accords",
       "caption": {
         "instance": "Rôles d'instance",
-        "project": "Rôles de projet"
+        "project": "Rôles de projet",
+        "space": "Rôles d'espace"
       }
     },
     "empty": {

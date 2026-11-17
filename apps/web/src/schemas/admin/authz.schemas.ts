@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { ROLE_SCOPES } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -12,7 +13,7 @@ import type {
   PermissionArea,
 } from '@/types/admin/authz.types'
 
-const scopeSchema = z.enum(['instance', 'project'])
+const scopeSchema = z.enum(ROLE_SCOPES)
 
 const bindingRoleSchema = z.object({
   id: z.string(),

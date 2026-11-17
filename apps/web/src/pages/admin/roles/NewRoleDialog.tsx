@@ -15,7 +15,7 @@ import { AccessError } from '@/pages/admin/shared/AccessError'
 import type { AdminRole, NewRoleInput, RoleScope } from '@/types/admin/authz.types'
 import { roleLabel } from '@/utils/roleLabels'
 
-const SCOPES: readonly RoleScope[] = ['instance', 'project']
+const SCOPES: readonly RoleScope[] = ['instance', 'project', 'space']
 
 /** Création d'un rôle : un nom, une portée, et au besoin la copie d'un rôle existant de cette portée. */
 export const NewRoleDialog = ({ creation, roles, onClose }: NewRoleDialogProps): ReactElement => {

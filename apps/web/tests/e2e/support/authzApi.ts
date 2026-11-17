@@ -15,7 +15,7 @@ type MockRole = {
   id: string
   slug: string
   name: string
-  scope: 'instance' | 'project'
+  scope: 'instance' | 'project' | 'space'
   isSystem: boolean
   keys: string[]
   grantCount: number
