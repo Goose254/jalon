@@ -16,6 +16,7 @@ import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { BindingRepo } from '../authz/binding.repo.js'
 import { conflict, conflictWith } from '../authz/conflict.js'
+import { toNotificationSource } from '../notifications/notification-source.js'
 import { NotificationService } from '../notifications/notification.service.js'
 import { IssueStatusRepo } from '../workflow/issue-status.repo.js'
 import { TransitionRepo } from '../workflow/transition.repo.js'
@@ -203,7 +204,12 @@ export class IssueTransitionService {
       ) {
         return 'no_transition'
       }
-      const plan = await this.notifications.forStatusChange(projectId, issue.id, null)
+      const plan = await this.notifications.forStatusChange(
+        projectId,
+        issue.id,
+        null,
+        toNotificationSource(input.source, target.name),
+      )
       const result = await this.writes.moveToStatus(projectId, issue.id, issue.version, {
         from: { id: issue.status.id, name: issue.status.name },
         to: { id: target.id, name: target.name },

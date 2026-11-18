@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 
 import {
   installNotificationsApi,
@@ -6,6 +6,7 @@ import {
   type NotificationsApiState,
 } from '@tests/e2e/support/notificationsApi'
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { expect, test } from '@tests/e2e/support/test'
 import { installTicketScreens } from '@tests/e2e/support/ticketsApi'
 
 const TICKETS = `/projets/${PROJECT_IDS.alpha}/tickets`
@@ -25,6 +26,45 @@ const bell = (page: Page, name: RegExp | string = /^Notifications/) =>
   page.getByRole('button', { name })
 
 test.describe('cloche des notifications', () => {
+  test("dit quelle merge request GitLab a déplacé le ticket quand personne ne l'a fait", async ({
+    page,
+  }) => {
+    await open(page, {
+      notifications: [
+        {
+          id: 'n0000000-0000-4000-8000-000000000009',
+          kind: 'status_changed',
+          issue: {
+            key: 'ALP-2',
+            title: 'Page de connexion',
+            projectId: PROJECT_IDS.alpha,
+            number: 2,
+          },
+          actor: null,
+          source: {
+            system: 'gitlab',
+            toStatus: 'Terminé',
+            mergeRequest: {
+              iid: 12,
+              title: 'ALP-2 Page de connexion',
+              repository: 'equipe/portail',
+            },
+          },
+          createdAt: new Date(Date.now() - 60_000).toISOString(),
+          read: false,
+        },
+      ],
+    })
+    await bell(page).click()
+
+    const item = page.getByRole('dialog', { name: 'Notifications' }).getByRole('listitem')
+    await expect(item).toContainText(
+      'Déplacé vers Terminé par la merge request !12 (equipe/portail)',
+    )
+    await expect(item.locator('svg')).toHaveCount(1)
+    await expect(item).not.toContainText('changé automatiquement')
+  })
+
   test('annonce le nombre de non lues en toutes lettres et en badge', async ({ page }) => {
     await open(page)
 

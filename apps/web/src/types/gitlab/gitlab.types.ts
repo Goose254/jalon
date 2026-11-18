@@ -211,6 +211,8 @@ export type DevelopmentLink = {
   id: string
   repository: string
   enabled: boolean
+  /** Branche par défaut du dépôt, connue après la première lecture du projet GitLab */
+  defaultBranch: string | null
 }
 
 /** Panneau de développement d'un ticket */

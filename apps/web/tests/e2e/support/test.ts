@@ -1,0 +1,39 @@
+import { expect, test as base } from '@playwright/test'
+
+/** Chemins que le faux serveur doit tous couvrir : l'API et la co-édition. */
+const BACKEND_PATH = /^\/(api\/|collab(\/|$))/
+
+/**
+ * `test` de Playwright, avec un filet : une requête vers l'API ou la co-édition qu'aucun faux serveur du test n'a
+ * prise reçoit un 501, et le test échoue en nommant le chemin. Rien ne traverse ainsi le proxy du serveur de
+ * développement vers une vraie API. Les routes de page l'emportent sur celle du contexte : seules les requêtes
+ * sans maître arrivent ici.
+ */
+export const test = base.extend({
+  context: async ({ context }, provide) => {
+    const unmocked: string[] = []
+    await context.route(
+      (url: URL): boolean => BACKEND_PATH.test(url.pathname),
+      async (route) => {
+        const request = route.request()
+        unmocked.push(`${request.method()} ${new URL(request.url()).pathname}`)
+        await route.fulfill({
+          status: 501,
+          contentType: 'application/json',
+          body: JSON.stringify({ statusCode: 501, message: 'Requête sans faux serveur' }),
+        })
+      },
+    )
+    await context.routeWebSocket(
+      (url: URL): boolean => BACKEND_PATH.test(url.pathname),
+      async (socket) => {
+        unmocked.push(`WS ${new URL(socket.url()).pathname}`)
+        await socket.close({ code: 1008, reason: 'Requête sans faux serveur' })
+      },
+    )
+    await provide(context)
+    expect(unmocked, 'Requêtes /api ou /collab sans faux serveur').toEqual([])
+  },
+})
+
+export { expect }

@@ -3,8 +3,21 @@ export const NOTIFICATION_KINDS = ['assigned', 'mentioned', 'comment', 'status_c
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
 
-/** Les notifications d'un événement : une par destinataire, déjà débarrassées de l'auteur et de qui ne lit pas le projet. */
-export type NotificationPlan = { recipients: { userId: string; kind: NotificationKind }[] }
+/** La demande de fusion GitLab qui a déplacé un ticket vers `toStatus` : titre et dépôt, sans adresse. */
+export type NotificationSource = {
+  system: 'gitlab'
+  toStatus: string
+  mergeRequest: { iid: number; title: string; repository: string }
+}
+
+/**
+ * Les notifications d'un événement : une par destinataire, déjà débarrassées de l'auteur et de qui ne lit pas le
+ * projet. `source` dit ce qui a causé l'événement quand ce n'est pas une personne.
+ */
+export type NotificationPlan = {
+  recipients: { userId: string; kind: NotificationKind }[]
+  source?: NotificationSource
+}
 
 export const EMPTY_PLAN: NotificationPlan = { recipients: [] }
 
@@ -14,6 +27,8 @@ export type NotificationView = {
   kind: NotificationKind
   issue: { key: string; title: string; projectId: string; number: number }
   actor: { id: string; displayName: string } | null
+  /** Présente pour un changement de statut automatique ; absente des notifications d'une personne. */
+  source?: NotificationSource
   createdAt: Date
   read: boolean
 }

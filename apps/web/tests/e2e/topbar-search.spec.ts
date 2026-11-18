@@ -1,6 +1,7 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { type Locator, type Page } from '@playwright/test'
 
 import { installSettingsApi, PROJECT_IDS } from '@tests/e2e/support/settingsApi'
+import { expect, test } from '@tests/e2e/support/test'
 
 const FIELDS = `/projets/${PROJECT_IDS.alpha}/parametres/champs`
 const crumbs = (page: Page): Locator => page.getByRole('navigation', { name: "Fil d'Ariane" })

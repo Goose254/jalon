@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test'
-
 import { installSettingsApi, MANAGER_KEYS, PROJECT_IDS } from '@tests/e2e/support/settingsApi'
+import { expect, test } from '@tests/e2e/support/test'
 
 const WORKFLOW = `/projets/${PROJECT_IDS.alpha}/parametres/workflow`
 const FIELDS = `/projets/${PROJECT_IDS.alpha}/parametres/champs`

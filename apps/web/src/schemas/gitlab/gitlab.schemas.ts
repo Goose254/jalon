@@ -87,7 +87,14 @@ const pipelineSchema = z
   .nullable()
 
 const developmentSchema = z.object({
-  links: z.array(z.object({ id: z.string(), repository: z.string(), enabled: z.boolean() })),
+  links: z.array(
+    z.object({
+      id: z.string(),
+      repository: z.string(),
+      enabled: z.boolean(),
+      defaultBranch: z.string().nullable(),
+    }),
+  ),
   branches: z.array(
     z.object({
       linkId: z.string(),

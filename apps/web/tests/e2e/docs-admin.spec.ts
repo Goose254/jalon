@@ -1,7 +1,6 @@
-import { expect, test } from '@playwright/test'
-
 import { installSpacesApi } from '@tests/e2e/support/spacesApi'
 import { PAGE_IDS, SPACE_IDS } from '@tests/e2e/support/spacesData'
+import { expect, test } from '@tests/e2e/support/test'
 
 const ADMIN = ['instance.projects.administer']
 

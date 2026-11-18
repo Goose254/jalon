@@ -1,8 +1,9 @@
-import { expect as baseExpect, test, type Page } from '@playwright/test'
+import { expect as baseExpect, type Page } from '@playwright/test'
 
 import { SPRINT_IDS } from '@tests/e2e/support/planningApi'
 import { dragTo, drop, installBoardScreens } from '@tests/e2e/support/planningScreens'
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { test } from '@tests/e2e/support/test'
 
 const BACKLOG = `/projets/${PROJECT_IDS.alpha}/backlog`
 const API = `/projects/${PROJECT_IDS.alpha}`

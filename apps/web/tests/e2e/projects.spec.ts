@@ -1,6 +1,7 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { type Locator, type Page } from '@playwright/test'
 
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { expect, test } from '@tests/e2e/support/test'
 
 // Les boutons radio d'un filtre segmenté sont masqués : la personne clique sur le segment.
 const segment = (page: Page, name: string | RegExp): Locator =>

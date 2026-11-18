@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test'
-
 import { mockAccountApi, type AccountApi } from '@tests/e2e/support/accountApi'
+import { expect, test } from '@tests/e2e/support/test'
 
 const PAGE: string = '/compte/securite'
 

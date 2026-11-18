@@ -37,6 +37,9 @@ export class ReleaseSyncService implements OnModuleInit {
 
   onModuleInit(): void {
     this.hooks.on((event) => this.toGitlab(event))
+    this.hooks.onSync(async (projectId) =>
+      (await this.links.enabledByProject(projectId)).some((link) => link.syncReleasesOut),
+    )
   }
 
   /** Une publication ou une étiquette de GitLab livre la version du même nom, si le lien le demande. */

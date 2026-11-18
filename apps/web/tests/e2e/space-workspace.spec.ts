@@ -1,8 +1,9 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { type Locator, type Page } from '@playwright/test'
 
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { installSpacesApi } from '@tests/e2e/support/spacesApi'
 import { PAGE_IDS, SPACE_IDS } from '@tests/e2e/support/spacesData'
+import { expect, test } from '@tests/e2e/support/test'
 
 const tree = (page: Page): Locator => page.getByRole('navigation', { name: 'Arbre des pages' })
 

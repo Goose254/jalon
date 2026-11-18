@@ -1,7 +1,8 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { type Locator, type Page } from '@playwright/test'
 
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { installSettingsApi } from '@tests/e2e/support/settingsApi'
+import { expect, test } from '@tests/e2e/support/test'
 import { installPlanningScreens } from '@tests/e2e/support/ticketsApi'
 
 const TICKETS = `/projets/${PROJECT_IDS.alpha}/tickets`

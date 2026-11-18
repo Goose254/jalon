@@ -99,6 +99,30 @@ describe('GitLab : synchronisation des versions', () => {
     expect(h.gitlabProject.releases).toHaveLength(1)
   })
 
+  it('dit à qui gère les versions si la livraison sera publiée sur GitLab, sans rien révéler du lien', async () => {
+    await arrange()
+    const draft = await version('2.0')
+    const summary = async (): Promise<Record<string, unknown>> =>
+      (await send(h.context, h.world.lead, 'get', `${h.world.base}/versions/${draft.id}/summary`))
+        .body
+
+    expect((await summary())['gitlabReleaseSync']).toBe(false)
+    await send(h.context, h.world.admin, 'patch', `${h.world.base}/gitlab/links/${linkId}`, {
+      syncReleasesOut: true,
+    })
+    const open = await summary()
+    expect(open['gitlabReleaseSync']).toBe(true)
+    expect(Object.keys(open).sort()).toEqual(['gitlabReleaseSync', 'groups', 'version'])
+    expect(JSON.stringify(open)).not.toMatch(/group\/app|baseUrl|connection/)
+    const links = await send(h.context, h.world.lead, 'get', `${h.world.base}/gitlab/links`)
+    expect(links.status).toBe(403)
+
+    await send(h.context, h.world.admin, 'patch', `${h.world.base}/gitlab/links/${linkId}`, {
+      enabled: false,
+    })
+    expect((await summary())['gitlabReleaseSync']).toBe(false)
+  })
+
   it('ne crée rien sans la demande du lien, ne duplique pas une publication et n échoue jamais la livraison', async () => {
     await arrange()
     addTag('v1.4')

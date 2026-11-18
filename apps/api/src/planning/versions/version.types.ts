@@ -35,6 +35,8 @@ export type VersionSummaryIssue = {
 /** Les tickets d'une version regroupés par type, avec ce qui dépasse la limite par groupe. */
 export type VersionSummary = {
   version: VersionView
+  /** Vrai quand un lien GitLab actif du projet crée la publication GitLab à la livraison. */
+  gitlabReleaseSync: boolean
   groups: {
     type: { id: string; name: string; icon: string; color: string; isEpic: boolean }
     total: number

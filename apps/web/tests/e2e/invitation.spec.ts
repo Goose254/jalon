@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test'
-
 import { mockAuthApi, type AuthApi } from '@tests/e2e/support/authApi'
+import { expect, test } from '@tests/e2e/support/test'
 
 test.describe('invitation', () => {
   test("de l'ouverture du lien à l'application, avec l'application d'authentification", async ({

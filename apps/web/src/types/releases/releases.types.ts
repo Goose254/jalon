@@ -96,6 +96,8 @@ export type SummaryGroup = {
 /** Résumé de livraison : les tickets d'une version par type */
 export type VersionSummary = {
   version: Version
+  /** Vrai quand livrer la version crée une release GitLab : un lien actif du projet la demande */
+  gitlabReleaseSync: boolean
   groups: SummaryGroup[]
 }
 

@@ -266,6 +266,22 @@ describe('GitLab : règles d automatisation', () => {
       where: { kind: 'status_changed' },
     })
     expect(notification.actorId).toBeNull()
+    expect(notification.source).toEqual({
+      system: 'gitlab',
+      toStatus: 'En cours',
+      mergeRequest: { iid: 1, title: 'GLA-1', repository: 'group/app' },
+    })
+    const listed = await send(h.context, h.world.member, 'get', '/api/notifications')
+    expect(listed.body.notifications[0]).toMatchObject({
+      kind: 'status_changed',
+      actor: null,
+      source: {
+        system: 'gitlab',
+        toStatus: 'En cours',
+        mergeRequest: { iid: 1, repository: 'group/app' },
+      },
+    })
+    expect(JSON.stringify(listed.body)).not.toContain('http')
   })
 
   it('ne déclenche rien pour un événement du robot, un événement périmé, une règle ou un lien désactivés', async () => {

@@ -4,6 +4,14 @@ import type { UserRef } from '@/types/issues/issues.types'
 /** Ce qui a déclenché une notification */
 export type NotificationKind = 'assigned' | 'mentioned' | 'comment' | 'status_changed'
 
+/** Demande de fusion GitLab qui a déplacé un ticket vers un statut */
+export type NotificationSource = {
+  system: 'gitlab'
+  /** Nom du statut atteint */
+  toStatus: string
+  mergeRequest: { iid: number; title: string; repository: string }
+}
+
 /** Notification de la personne connectée, avec le ticket dont elle parle */
 export type AppNotification = {
   id: string
@@ -16,6 +24,8 @@ export type AppNotification = {
   }
   /** Auteur de l'événement ; nul quand son compte n'existe plus */
   actor: UserRef | null
+  /** Présente pour un changement de statut automatique */
+  source?: NotificationSource
   createdAt: string
   read: boolean
 }

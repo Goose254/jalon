@@ -53,7 +53,7 @@ export type DevelopmentRelease = {
 /** Le panneau de développement d'un ticket. */
 export type DevelopmentView = {
   /** Liens actifs du projet : ce qu'une action de création peut viser. */
-  links: { id: string; repository: string; enabled: boolean }[]
+  links: { id: string; repository: string; enabled: boolean; defaultBranch: string | null }[]
   branches: DevelopmentBranch[]
   commits: DevelopmentCommit[]
   /** Nombre de commits liés au ticket, au-delà des 50 plus récents servis. */

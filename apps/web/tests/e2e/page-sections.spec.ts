@@ -1,7 +1,8 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { type Locator, type Page } from '@playwright/test'
 
 import { installSpacesApi } from '@tests/e2e/support/spacesApi'
 import { ADA, PAGE_IDS, READER, doc } from '@tests/e2e/support/spacesData'
+import { expect, test } from '@tests/e2e/support/test'
 
 const OPEN = `/espaces/WIKI/pages/${PAGE_IDS.home}`
 const panel = (page: Page): Locator => page.getByRole('tabpanel')

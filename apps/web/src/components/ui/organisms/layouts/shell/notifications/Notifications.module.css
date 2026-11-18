@@ -108,6 +108,12 @@
   background: var(--jl-accent);
 }
 
+.sourceMark {
+  margin-right: var(--jl-s1);
+  color: var(--jl-muted);
+  vertical-align: -2px;
+}
+
 .itemBody {
   display: grid;
   gap: 2px;

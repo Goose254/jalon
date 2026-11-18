@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test'
-
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { expect, test } from '@tests/e2e/support/test'
 import { installTicketScreens } from '@tests/e2e/support/ticketsApi'
 
 const TICKET = `/projets/${PROJECT_IDS.alpha}/tickets/3`

@@ -1,7 +1,8 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { project } from '@tests/e2e/support/projectsData'
+import { expect, test } from '@tests/e2e/support/test'
 import { installTicketsApi } from '@tests/e2e/support/ticketsApi'
 import { issue, TYPE_IDS } from '@tests/e2e/support/ticketsData'
 

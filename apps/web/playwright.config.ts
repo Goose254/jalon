@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 const webPort: number = Number(process.env['WEB_PORT'] ?? 5180)
 const baseURL: string = `http://localhost:${webPort}`
+// Le proxy du serveur de développement vise un port où rien n'écoute : la suite ne parle jamais à une vraie API.
+const deadApiPort: string = process.env['E2E_API_PORT'] ?? '3199'
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -16,6 +18,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'pnpm dev',
+    env: { API_PORT: deadApiPort },
     url: baseURL,
     reuseExistingServer: !process.env['CI'],
     timeout: 60_000,

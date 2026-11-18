@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 
 import { mockAccountApi } from '@tests/e2e/support/accountApi'
 import { installAdminApi } from '@tests/e2e/support/adminApi'
@@ -7,6 +7,7 @@ import { populatedDevelopment } from '@tests/e2e/support/gitlabData'
 import { installBoardScreens } from '@tests/e2e/support/planningScreens'
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { installSettingsApi } from '@tests/e2e/support/settingsApi'
+import { expect, test } from '@tests/e2e/support/test'
 import { installPlanningScreens, installTicketScreens } from '@tests/e2e/support/ticketsApi'
 
 const P = `/projets/${PROJECT_IDS.alpha}`

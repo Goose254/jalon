@@ -1,9 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '@tests/e2e/support/test'
 
 test.beforeEach(async ({ page }) => {
   // Sans session : l'API n'est pas nécessaire, la réponse 401 est celle d'une visite anonyme.
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
+  )
+  await page.route('**/api/auth/methods', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ password: true, gitlab: false }),
+    }),
   )
 })
 

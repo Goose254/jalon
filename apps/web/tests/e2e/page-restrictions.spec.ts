@@ -1,7 +1,8 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { type Locator, type Page } from '@playwright/test'
 
 import { installSpacesApi } from '@tests/e2e/support/spacesApi'
 import { ADA, PAGE_IDS } from '@tests/e2e/support/spacesData'
+import { expect, test } from '@tests/e2e/support/test'
 
 const open = async (page: Page, pageId: string): Promise<Locator> => {
   await page.goto(`/espaces/WIKI/pages/${pageId}`)

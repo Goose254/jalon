@@ -58,6 +58,7 @@ describe('schémas des versions et des epics', () => {
   it('lit le résumé de livraison par type', () => {
     const summary = parseVersionSummary({
       version,
+      gitlabReleaseSync: true,
       groups: [
         {
           type: { id: 't', name: 'Story', icon: 'story', color: 'green', isEpic: false },
@@ -79,6 +80,7 @@ describe('schémas des versions et des epics', () => {
     })
 
     expect(summary.groups[0]?.issues[0]?.key).toBe('ABC-1')
+    expect(summary.gitlabReleaseSync).toBe(true)
   })
 
   it('lit les epics, la feuille de route et les sprints', () => {

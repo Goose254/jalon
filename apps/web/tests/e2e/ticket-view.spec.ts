@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { expect, test } from '@playwright/test'
 
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { project } from '@tests/e2e/support/projectsData'
+import { expect, test } from '@tests/e2e/support/test'
 import { installTicketScreens, installTicketsApi } from '@tests/e2e/support/ticketsApi'
 import { PEOPLE, STATUS_IDS } from '@tests/e2e/support/ticketsData'
 

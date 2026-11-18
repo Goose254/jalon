@@ -47,7 +47,7 @@ export const AUTOMATION: GitlabAutomation = {
 }
 
 export const DEVELOPMENT: Development = {
-  links: [{ id: 'l1', repository: 'equipe/portail', enabled: true }],
+  links: [{ id: 'l1', repository: 'equipe/portail', enabled: true, defaultBranch: 'main' }],
   branches: [
     {
       linkId: 'l1',

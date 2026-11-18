@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { expect, test } from '@tests/e2e/support/test'
 import { installPlanningScreens } from '@tests/e2e/support/ticketsApi'
 
 const LIST = `/projets/${PROJECT_IDS.alpha}/epics`

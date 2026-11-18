@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 // -- Imports internes --
+import { GitlabMark } from '@/components/ui/atoms/brand/GitlabMark'
 import classes from '@/components/ui/organisms/layouts/shell/notifications/Notifications.module.css'
 import type { NotificationItemProps } from '@/components/ui/organisms/types/shell.types'
 import { ticketPath } from '@/router/constants'
@@ -15,7 +16,7 @@ import { formatRelative } from '@/utils/date.utils'
  */
 export const NotificationItem = ({ notification, onOpen }: NotificationItemProps): ReactElement => {
   const { t } = useTranslation()
-  const { kind, issue, actor, read, createdAt } = notification
+  const { kind, issue, actor, source, read, createdAt } = notification
 
   return (
     <li>
@@ -30,9 +31,24 @@ export const NotificationItem = ({ notification, onOpen }: NotificationItemProps
           aria-hidden="true"
         />
         <span className={classes['itemBody']}>
-          <span className={classes['sentence']}>
+          <span
+            className={classes['sentence']}
+            title={source?.mergeRequest.title}
+          >
+            {source !== undefined && actor === null && kind === 'status_changed' && (
+              <GitlabMark
+                size={14}
+                className={classes['sourceMark']}
+              />
+            )}
             {actor === null && kind === 'status_changed'
-              ? t('shell.notifications.kind.status_changed_system', { key: issue.key })
+              ? source === undefined
+                ? t('shell.notifications.kind.status_changed_system', { key: issue.key })
+                : t('shell.notifications.kind.status_changed_gitlab', {
+                    status: source.toStatus,
+                    iid: source.mergeRequest.iid,
+                    repository: source.mergeRequest.repository,
+                  })
               : t(`shell.notifications.kind.${kind}`, {
                   actor: actor?.displayName ?? t('shell.notifications.unknownActor'),
                   key: issue.key,

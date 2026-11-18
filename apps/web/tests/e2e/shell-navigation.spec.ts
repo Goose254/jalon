@@ -1,8 +1,9 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { type Locator, type Page } from '@playwright/test'
 
 import { installAdminApi } from '@tests/e2e/support/adminApi'
 import { installBoardScreens } from '@tests/e2e/support/planningScreens'
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { expect, test } from '@tests/e2e/support/test'
 import { installPlanningScreens } from '@tests/e2e/support/ticketsApi'
 
 const BASE = `/projets/${PROJECT_IDS.alpha}`

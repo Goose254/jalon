@@ -1,9 +1,8 @@
-import { expect, test } from '@playwright/test'
-
 import { installNotificationsApi } from '@tests/e2e/support/notificationsApi'
 import { installProjectsApi } from '@tests/e2e/support/projectsApi'
 import { installSpacesApi } from '@tests/e2e/support/spacesApi'
 import { PAGE_IDS, SPACE_IDS } from '@tests/e2e/support/spacesData'
+import { expect, test } from '@tests/e2e/support/test'
 
 test.describe('recherche des tickets et des pages', () => {
   test("un résultat de page porte l'espace et la mention « Page », et ouvre la page", async ({

@@ -30,6 +30,29 @@ describe('NotificationItem', () => {
     expect(screen.queryByText(/compte supprimé/)).toBeNull()
   })
 
+  it('dit quelle merge request a déplacé le ticket, avec la marque GitLab', () => {
+    const { container } = renderWithProviders(
+      <ul>
+        <NotificationItem
+          notification={notification({
+            source: {
+              system: 'gitlab',
+              toStatus: 'En revue',
+              mergeRequest: { iid: 12, title: 'Page de connexion', repository: 'equipe/portail' },
+            },
+          })}
+          onOpen={vi.fn()}
+        />
+      </ul>,
+    )
+
+    expect(
+      screen.getByText('Déplacé vers En revue par la merge request !12 (equipe/portail)'),
+    ).toBeInTheDocument()
+    expect(container.querySelector('svg')).not.toBeNull()
+    expect(screen.queryByText(/changé automatiquement/)).toBeNull()
+  })
+
   it("nomme l'auteur quand il existe, et garde « compte supprimé » pour les autres natures", () => {
     renderWithProviders(
       <ul>

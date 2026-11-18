@@ -88,6 +88,7 @@ export const parseVersionSummary = (payload: unknown): VersionSummary =>
   z
     .object({
       version: versionSchema,
+      gitlabReleaseSync: z.boolean(),
       groups: z.array(
         z.object({
           type: issueType,

@@ -20,7 +20,8 @@ import type { DevelopmentLink } from '@/types/gitlab/gitlab.types'
 
 /**
  * Création d'une branche nommée d'après le ticket. Le nom est vérifié à chaque frappe avec la règle du serveur ;
- * sans départ saisi, la branche part de celle que le dépôt a par défaut. Après la création, la boîte donne le lien.
+ * le départ est prérempli avec la branche par défaut du dépôt et n'est envoyé que s'il en diffère. Après la création,
+ * la boîte donne le lien.
  */
 export const CreateBranchDialog = ({
   context,
@@ -32,7 +33,10 @@ export const CreateBranchDialog = ({
   const { createBranch } = useDevelopmentMutations(project.id, issue.number)
   const [linkId, setLinkId] = useState<string>(links[0]?.id ?? '')
   const [name, setName] = useState<string>(proposeBranchName(issue.key, issue.title))
-  const [ref, setRef] = useState<string>('')
+  const [edited, setEdited] = useState<string | null>(null)
+  const defaultRef: string =
+    links.find((link: DevelopmentLink): boolean => link.id === linkId)?.defaultBranch ?? ''
+  const ref: string = edited ?? defaultRef
   const key: GitlabErrorKey | null = createBranch.isError
     ? gitlabErrorKey(createBranch.error)
     : null
@@ -47,7 +51,7 @@ export const CreateBranchDialog = ({
     createBranch.mutate({
       linkId,
       name,
-      ...(ref.trim() === '' ? {} : { ref: ref.trim() }),
+      ...(ref.trim() === '' || ref.trim() === defaultRef ? {} : { ref: ref.trim() }),
     })
   }
 
@@ -119,7 +123,7 @@ export const CreateBranchDialog = ({
             value={ref}
             error={refError}
             onChange={(event: ChangeEvent<HTMLInputElement>): void => {
-              setRef(event.currentTarget.value)
+              setEdited(event.currentTarget.value)
               createBranch.reset()
             }}
           />

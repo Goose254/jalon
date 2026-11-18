@@ -38,7 +38,12 @@ export class DevelopmentService {
       ]),
     )
     const view: DevelopmentView = {
-      links: links.map((link) => ({ id: link.id, repository: link.path, enabled: link.enabled })),
+      links: links.map((link) => ({
+        id: link.id,
+        repository: link.path,
+        enabled: link.enabled,
+        defaultBranch: link.defaultBranch,
+      })),
       branches: [],
       commits: [],
       commitCount: 0,

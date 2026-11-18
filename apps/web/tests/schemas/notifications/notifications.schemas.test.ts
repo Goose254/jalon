@@ -30,6 +30,34 @@ describe('notifications', () => {
     })
   })
 
+  it('lit la source d une notification automatique, absente des autres', () => {
+    const base = {
+      id: 'n1',
+      kind: 'status_changed',
+      issue: { key: 'ALP-1', title: 'Titre', projectId: 'p1', number: 1 },
+      actor: null,
+      createdAt: '2026-11-17T09:00:00.000Z',
+      read: false,
+    }
+    const page = parseNotificationPage({
+      notifications: [
+        {
+          ...base,
+          source: {
+            system: 'gitlab',
+            toStatus: 'En cours',
+            mergeRequest: { iid: 4, title: 'ALP-1', repository: 'equipe/portail' },
+          },
+        },
+        { ...base, id: 'n2' },
+      ],
+      nextCursor: null,
+    })
+
+    expect(page.notifications[0]?.source?.mergeRequest.iid).toBe(4)
+    expect(page.notifications[1]?.source).toBeUndefined()
+  })
+
   it('refuse une nature inconnue et un compteur négatif', () => {
     expect(() =>
       parseNotificationPage({

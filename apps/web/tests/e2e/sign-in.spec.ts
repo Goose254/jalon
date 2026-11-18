@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 
 import { mockAuthApi, type AuthApi } from '@tests/e2e/support/authApi'
+import { expect, test } from '@tests/e2e/support/test'
 
 const submitCredentials = async (page: Page): Promise<void> => {
   await page.goto('/connexion')

@@ -7,6 +7,11 @@ export type MockNotification = {
   kind: 'assigned' | 'mentioned' | 'comment' | 'status_changed'
   issue: { key: string; title: string; projectId: string; number: number }
   actor: { id: string; displayName: string } | null
+  source?: {
+    system: 'gitlab'
+    toStatus: string
+    mergeRequest: { iid: number; title: string; repository: string }
+  }
   createdAt: string
   read: boolean
 }

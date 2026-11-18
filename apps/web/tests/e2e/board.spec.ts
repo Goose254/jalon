@@ -1,8 +1,9 @@
-import { expect as baseExpect, test, type Page } from '@playwright/test'
+import { expect as baseExpect, type Page } from '@playwright/test'
 
 import { EPIC, SPRINT_IDS } from '@tests/e2e/support/planningApi'
 import { dragTo, drop, installBoardScreens } from '@tests/e2e/support/planningScreens'
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { test } from '@tests/e2e/support/test'
 import { STATUS_IDS, TYPE_IDS } from '@tests/e2e/support/ticketsData'
 
 const BOARD = `/projets/${PROJECT_IDS.alpha}/tableau`

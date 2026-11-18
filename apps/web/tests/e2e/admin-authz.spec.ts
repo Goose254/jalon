@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 
 import { AUTHZ_IDS, installAuthzApi } from '@tests/e2e/support/authzApi'
+import { expect, test } from '@tests/e2e/support/test'
 
 const openProjectRole = async (page: Page, name: string): Promise<void> => {
   await page.goto('/administration/roles')

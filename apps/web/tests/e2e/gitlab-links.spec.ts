@@ -1,8 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 
 import { GITLAB_IDS, installGitlabApi, type GitlabApiState } from '@tests/e2e/support/gitlabApi'
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { installSettingsApi, MANAGER_KEYS } from '@tests/e2e/support/settingsApi'
+import { expect, test } from '@tests/e2e/support/test'
 
 const PATH = `/projets/${PROJECT_IDS.alpha}/parametres/gitlab`
 const API = '/projects/:id/gitlab'

@@ -14,7 +14,7 @@ import { send } from '../support/people.js'
 import { createIssue } from '../support/tickets.js'
 
 type Development = {
-  links: { id: string; repository: string }[]
+  links: { id: string; repository: string; enabled: boolean; defaultBranch: string | null }[]
   branches: Record<string, unknown>[]
   commits: Record<string, unknown>[]
   commitCount: number
@@ -88,7 +88,7 @@ describe('GitLab : données de développement des tickets', () => {
     const stored = await h.context.prisma.gitlabCommit.findMany()
     expect(stored.flatMap((commit) => commit.issueNumbers)).not.toContain(3)
     expect((await development(1)).links).toEqual([
-      { id: linkId, repository: 'group/app', enabled: true },
+      { id: linkId, repository: 'group/app', enabled: true, defaultBranch: 'main' },
     ])
   })
 

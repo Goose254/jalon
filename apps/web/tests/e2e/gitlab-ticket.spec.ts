@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 
 import { GITLAB_IDS, installGitlabApi, type GitlabApiState } from '@tests/e2e/support/gitlabApi'
 import {
@@ -8,6 +8,7 @@ import {
   type MockDevelopment,
 } from '@tests/e2e/support/gitlabData'
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { expect, test } from '@tests/e2e/support/test'
 import {
   installPlanningScreens,
   installTicketScreens,
@@ -15,6 +16,12 @@ import {
   type TicketsApiState,
 } from '@tests/e2e/support/ticketsApi'
 import { STATUS_IDS } from '@tests/e2e/support/ticketsData'
+
+/** Gère les versions sans gérer les réglages du projet : la boîte de publication doit tout de même annoncer la release. */
+const WORKER_PERMISSIONS_WITH_VERSIONS: string[] = [
+  ...WORKER_PERMISSIONS,
+  'project.versions.manage',
+]
 
 const BASE = `/projets/${PROJECT_IDS.alpha}/tickets`
 const API = '/projects/:id/issues/:n/development'
@@ -422,20 +429,18 @@ test.describe('historique : déplacement automatique', () => {
 })
 
 test.describe('version : publication avec un dépôt qui crée les releases', () => {
-  const release = async (page: Page, over: Partial<GitlabApiState>): Promise<void> => {
-    await installPlanningScreens(page)
-    await installGitlabApi(page, over)
+  const release = async (page: Page, gitlabReleaseSync: boolean): Promise<void> => {
+    const { releases } = await installPlanningScreens(page, WORKER_PERMISSIONS_WITH_VERSIONS)
+    releases.gitlabReleaseSync = gitlabReleaseSync
     await page.goto(`/projets/${PROJECT_IDS.alpha}/versions`)
     await page.getByRole('button', { name: 'Actions sur la version 1.1' }).click()
     await page.getByRole('menuitem', { name: 'Publier' }).click()
   }
 
-  test('la boîte annonce la création de la release GitLab', async ({ page }) => {
-    const state = await installGitlabApi(page)
-    await page.unrouteAll()
-    await release(page, {
-      links: state.links.map((entry) => ({ ...entry, syncReleasesOut: true })),
-    })
+  test('la boîte annonce la création de la release GitLab, sans le droit sur les réglages', async ({
+    page,
+  }) => {
+    await release(page, true)
 
     const dialog = page.getByRole('dialog', { name: 'Publier 1.1' })
     await expect(
@@ -448,7 +453,7 @@ test.describe('version : publication avec un dépôt qui crée les releases', ()
   test("sans réglage de création, ou sans dépôt actif, la boîte n'en dit rien", async ({
     page,
   }) => {
-    await release(page, {})
+    await release(page, false)
 
     const dialog = page.getByRole('dialog', { name: 'Publier 1.1' })
     await expect(dialog.getByText('Publier la version')).toBeVisible()

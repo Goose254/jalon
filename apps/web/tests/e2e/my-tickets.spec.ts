@@ -1,8 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 
 import { installFiltersApi, savedFilter, type FiltersApiState } from '@tests/e2e/support/filtersApi'
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { project } from '@tests/e2e/support/projectsData'
+import { expect, test } from '@tests/e2e/support/test'
 import {
   installTicketsApi,
   WORKER_PERMISSIONS,

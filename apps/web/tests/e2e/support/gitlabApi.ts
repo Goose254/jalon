@@ -243,6 +243,7 @@ export const installGitlabApi = async (
           id: l.id,
           repository: l.gitlabProject.path,
           enabled: l.enabled,
+          defaultBranch: l.defaultBranch,
         }))
         if (dev[2] === undefined) {
           return json(route, { links, ...panel })

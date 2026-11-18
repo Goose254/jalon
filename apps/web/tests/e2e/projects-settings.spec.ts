@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test'
-
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { expect, test } from '@tests/e2e/support/test'
 
 test.describe('paramètres', () => {
   test('modifie le nom et le responsable, la clé reste en lecture seule', async ({ page }) => {

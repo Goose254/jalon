@@ -85,7 +85,11 @@ export class VersionService {
   async summary(projectId: string, id: string): Promise<VersionSummary> {
     const version = await this.require(projectId, id)
 
-    return { version, groups: await this.tickets.summary(projectId, id) }
+    return {
+      version,
+      groups: await this.tickets.summary(projectId, id),
+      gitlabReleaseSync: await this.hooks.publishes(projectId),
+    }
   }
 
   private async require(projectId: string, id: string): Promise<VersionView> {

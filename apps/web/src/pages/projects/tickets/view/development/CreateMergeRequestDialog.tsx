@@ -22,7 +22,8 @@ const TITLE_MAX: number = 255
 
 /**
  * Création d'une demande de fusion pour une branche du ticket. La source se choisit parmi les branches liées au
- * ticket pour le dépôt retenu ; sans cible saisie, la demande vise la branche par défaut du dépôt.
+ * ticket pour le dépôt retenu ; la cible est préremplie avec la branche par défaut du dépôt et n'est envoyée que si
+ * elle en diffère.
  */
 export const CreateMergeRequestDialog = ({
   context,
@@ -35,7 +36,10 @@ export const CreateMergeRequestDialog = ({
   const { createMergeRequest } = useDevelopmentMutations(project.id, issue.number)
   const [linkId, setLinkId] = useState<string>(links[0]?.id ?? '')
   const [source, setSource] = useState<string>('')
-  const [target, setTarget] = useState<string>('')
+  const [edited, setEdited] = useState<string | null>(null)
+  const defaultTarget: string =
+    links.find((link: DevelopmentLink): boolean => link.id === linkId)?.defaultBranch ?? ''
+  const target: string = edited ?? defaultTarget
   const [title, setTitle] = useState<string>(`${issue.key} ${issue.title}`.slice(0, TITLE_MAX))
   const [missing, setMissing] = useState<'source' | 'title' | null>(null)
   const key: GitlabErrorKey | null = createMergeRequest.isError
@@ -68,7 +72,9 @@ export const CreateMergeRequestDialog = ({
       linkId,
       sourceBranch: source,
       title: title.trim(),
-      ...(target.trim() === '' ? {} : { targetBranch: target.trim() }),
+      ...(target.trim() === '' || target.trim() === defaultTarget
+        ? {}
+        : { targetBranch: target.trim() }),
     })
   }
 
@@ -151,7 +157,7 @@ export const CreateMergeRequestDialog = ({
                   : undefined
             }
             onChange={(event: ChangeEvent<HTMLInputElement>): void => {
-              setTarget(event.currentTarget.value)
+              setEdited(event.currentTarget.value)
               createMergeRequest.reset()
             }}
           />

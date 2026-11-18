@@ -1,18 +1,14 @@
 // -- Imports internes --
-import { useLinksQuery } from '@/hooks/gitlab/useLinks'
-import { useProjectContext } from '@/pages/projects/project/useProjectContext'
-import type { GitlabLink } from '@/types/gitlab/gitlab.types'
+import { useVersionSummaryQuery } from '@/hooks/releases/useReleaseQueries'
 
 /**
- * Vrai quand un dépôt lié et actif crée la release GitLab à la publication d'une version. Les liens ne se lisent
- * qu'avec le droit de gérer les réglages : sans lui, rien n'est demandé et la boîte n'en dit rien.
+ * Vrai quand un dépôt lié et actif crée la release GitLab à la publication d'une version. Le résumé de livraison
+ * le dit à quiconque gère les versions, sans rien révéler du lien : il partage la requête de `ReleaseSummary`.
  */
-export const useGitlabReleaseOut = (enabled: boolean): boolean => {
-  const { project } = useProjectContext()
-  const readable: boolean = project.permissions.includes('project.settings.manage')
-  const links = useLinksQuery(project.id, enabled && readable)
-
-  return (
-    links.data?.some((link: GitlabLink): boolean => link.enabled && link.syncReleasesOut) ?? false
-  )
-}
+export const useGitlabReleaseOut = (
+  projectId: string,
+  versionId: string | null,
+  enabled: boolean,
+): boolean =>
+  useVersionSummaryQuery(projectId, versionId ?? '', enabled && versionId !== null).data
+    ?.gitlabReleaseSync ?? false

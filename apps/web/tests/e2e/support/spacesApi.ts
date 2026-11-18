@@ -248,6 +248,13 @@ export const installSpacesApi = async (
 
         return json(route, { notifications: [], nextCursor: null, unreadCount: 0 })
       }
+      if (/^\/pages\/[^/]+\/export\.md$/.test(path)) {
+        return route.fulfill({
+          status: 200,
+          contentType: 'text/markdown; charset=utf-8',
+          body: '# Accueil\n',
+        })
+      }
       if (path === '/page-notifications') {
         const unread = (state.pageNotifications as { read: boolean }[]).filter(
           (n) => !n.read,

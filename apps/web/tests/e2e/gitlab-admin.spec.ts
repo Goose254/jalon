@@ -1,7 +1,8 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 
 import { installGitlabApi, GITLAB_IDS } from '@tests/e2e/support/gitlabApi'
 import { installProjectsApi } from '@tests/e2e/support/projectsApi'
+import { expect, test } from '@tests/e2e/support/test'
 
 const PATH = '/administration/integrations'
 const API = '/admin/integrations/gitlab/connections'

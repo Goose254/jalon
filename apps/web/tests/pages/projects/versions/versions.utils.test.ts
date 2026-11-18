@@ -60,6 +60,7 @@ describe('releaseNotesMarkdown', () => {
   const status = { id: 's', name: 'Terminé', category: 'done' as const }
   const summary: VersionSummary = {
     version: version('v', 'released'),
+    gitlabReleaseSync: false,
     groups: [
       {
         type: type('story', 'Story'),

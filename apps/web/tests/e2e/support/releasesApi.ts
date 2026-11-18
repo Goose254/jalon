@@ -42,6 +42,8 @@ export type ReleasesApiState = {
   versionIssues: Record<string, MockIssue[]>
   epics: MockEpic[]
   sprints: { id: string; name: string; state: 'planned' | 'active' | 'closed' }[]
+  /** Un lien GitLab actif crée la release à la publication : ce que le résumé de livraison annonce */
+  gitlabReleaseSync: boolean
   /** Corps JSON reçus, par `MÉTHODE /chemin` */
   sent: Record<string, unknown[]>
 }
@@ -101,6 +103,7 @@ const planned = (
 
 /** Données de départ : deux versions à venir (dont une avec des tickets non terminés), une publiée, une archivée, trois epics. */
 export const seedReleases = (): ReleasesApiState => ({
+  gitlabReleaseSync: false,
   versions: [
     version(VERSION_IDS.next, '1.1', 'unreleased', {
       description: 'Connexion et accueil.',
@@ -317,7 +320,11 @@ export const installReleasesApi = async (
           }
         })
 
-        return json(route, { version: view(found), groups })
+        return json(route, {
+          version: view(found),
+          gitlabReleaseSync: state.gitlabReleaseSync,
+          groups,
+        })
       }
       if (action === 'release') {
         if (found.state !== 'unreleased') {

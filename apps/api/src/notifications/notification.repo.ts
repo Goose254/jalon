@@ -3,8 +3,10 @@ import { formatIssueKey } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
+import { readNotificationSource } from './notification-source.js'
 import type {
   NotificationPlan,
+  NotificationSource,
   NotificationPreferences,
   NotificationView,
 } from './notification.types.js'
@@ -26,14 +28,22 @@ export const insertNotifications = async (
         kind,
         issueId,
         actorId,
+        ...(plan.source === undefined ? {} : { source: plan.source }),
       })),
     })
   }
 }
 
+const sourceOf = (stored: unknown): { source?: NotificationSource } => {
+  const source = readNotificationSource(stored)
+
+  return source === undefined ? {} : { source }
+}
+
 const SELECT = {
   id: true,
   kind: true,
+  source: true,
   readAt: true,
   createdAt: true,
   actor: { select: { id: true, displayName: true } },
@@ -84,6 +94,7 @@ export class NotificationRepo {
           number: row.issue.number,
         },
         actor: row.actor,
+        ...sourceOf(row.source),
         createdAt: row.createdAt,
         read: row.readAt !== null,
       },

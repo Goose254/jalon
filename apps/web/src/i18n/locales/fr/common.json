@@ -143,7 +143,8 @@
         "mentioned": "{{actor}} vous a mentionné dans {{key}}",
         "comment": "{{actor}} a commenté {{key}}",
         "status_changed": "{{actor}} a changé le statut de {{key}}",
-        "status_changed_system": "Le statut de {{key}} a changé automatiquement"
+        "status_changed_system": "Le statut de {{key}} a changé automatiquement",
+        "status_changed_gitlab": "Déplacé vers {{status}} par la merge request !{{iid}} ({{repository}})"
       },
       "pageMentioned": "{{actor}} vous a mentionné dans une page"
     },

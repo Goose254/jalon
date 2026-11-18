@@ -1,7 +1,6 @@
-import { expect, test } from '@playwright/test'
-
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { SPRINT_IDS, VERSION_IDS } from '@tests/e2e/support/releasesApi'
+import { expect, test } from '@tests/e2e/support/test'
 import {
   installPlanningScreens,
   PLANNER_PERMISSIONS,

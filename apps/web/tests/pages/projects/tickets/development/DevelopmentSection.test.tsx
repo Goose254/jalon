@@ -111,7 +111,9 @@ describe('DevelopmentSection', () => {
         context={context(true)}
         development={{
           ...DEVELOPMENT,
-          links: [{ id: 'l1', repository: 'equipe/portail', enabled: false }],
+          links: [
+            { id: 'l1', repository: 'equipe/portail', enabled: false, defaultBranch: 'main' },
+          ],
         }}
       />,
     )
@@ -214,5 +216,66 @@ describe('DevelopmentSection', () => {
       sourceBranch: 'alp-2-page',
       title: 'ALP-2 Page de connexion',
     })
+  })
+
+  it('préremplit le départ de la branche avec la branche par défaut, et ne l envoie que modifié', async () => {
+    const user = userEvent.setup()
+    const fetchMock = render(DEVELOPMENT, true, {
+      'POST /api/projects/p1/issues/2/development/branches': () => ({
+        status: 201,
+        body: { branch: { linkId: 'l1', repository: 'equipe/portail', name: 'x', webUrl: null } },
+      }),
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Créer une branche' }))
+    const dialog = screen.getByRole('dialog', { name: 'Créer une branche' })
+    const ref = within(dialog).getByLabelText('Branche de départ')
+    expect(ref).toHaveValue('main')
+    await user.click(within(dialog).getByRole('button', { name: 'Créer la branche' }))
+    await waitFor(() =>
+      expect(
+        callsTo(fetchMock, 'POST /api/projects/p1/issues/2/development/branches'),
+      ).toHaveLength(1),
+    )
+    const first = (fetchMock.mock.calls as [string, RequestInit][]).find(
+      ([, init]) => init?.method === 'POST',
+    )
+    expect(JSON.parse(first![1].body as string)).not.toHaveProperty('ref')
+  })
+
+  it('envoie le départ de la branche quand il diffère de la branche par défaut', async () => {
+    const user = userEvent.setup()
+    const fetchMock = render(DEVELOPMENT, true, {
+      'POST /api/projects/p1/issues/2/development/branches': () => ({
+        status: 201,
+        body: { branch: { linkId: 'l1', repository: 'equipe/portail', name: 'x', webUrl: null } },
+      }),
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Créer une branche' }))
+    const dialog = screen.getByRole('dialog', { name: 'Créer une branche' })
+    const ref = within(dialog).getByLabelText('Branche de départ')
+    await user.clear(ref)
+    await user.type(ref, 'develop')
+    await user.click(within(dialog).getByRole('button', { name: 'Créer la branche' }))
+    await waitFor(() =>
+      expect(
+        callsTo(fetchMock, 'POST /api/projects/p1/issues/2/development/branches'),
+      ).toHaveLength(1),
+    )
+    const post = (fetchMock.mock.calls as [string, RequestInit][]).find(
+      ([, init]) => init?.method === 'POST',
+    )
+    expect(JSON.parse(post![1].body as string)).toMatchObject({ ref: 'develop' })
+  })
+
+  it('préremplit la cible de la merge request avec la branche par défaut', async () => {
+    const user = userEvent.setup()
+    render(DEVELOPMENT)
+
+    await user.click(screen.getByRole('button', { name: 'Créer une merge request' }))
+    const dialog = screen.getByRole('dialog', { name: 'Créer une merge request' })
+
+    expect(within(dialog).getByLabelText('Branche cible')).toHaveValue('main')
   })
 })

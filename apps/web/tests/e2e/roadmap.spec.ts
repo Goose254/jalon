@@ -1,7 +1,8 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { VERSION_IDS, type MockEpic } from '@tests/e2e/support/releasesApi'
+import { expect, test } from '@tests/e2e/support/test'
 import { installPlanningScreens } from '@tests/e2e/support/ticketsApi'
 import { STATUS_IDS } from '@tests/e2e/support/ticketsData'
 

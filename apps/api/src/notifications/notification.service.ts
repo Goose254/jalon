@@ -8,6 +8,7 @@ import type {
   NotificationKind,
   NotificationPage,
   NotificationPlan,
+  NotificationSource,
   NotifiedIssue,
 } from './notification.types.js'
 import { decodeCursor, encodeCursor } from '../audit/audit-cursor.js'
@@ -79,14 +80,16 @@ export class NotificationService {
     projectId: string,
     issueId: string,
     actorId: string | null,
+    source?: NotificationSource,
   ): Promise<NotificationPlan> {
     const watchers = await this.repo.watcherIds(issueId)
-
-    return this.plan(
+    const plan = await this.plan(
       projectId,
       actorId,
       watchers.map((id): [string, NotificationKind] => [id, 'status_changed']),
     )
+
+    return source === undefined || plan.recipients.length === 0 ? plan : { ...plan, source }
   }
 
   /**

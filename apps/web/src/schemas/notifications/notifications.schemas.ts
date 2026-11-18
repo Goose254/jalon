@@ -7,6 +7,12 @@ import type {
   NotificationPreferences,
 } from '@/types/notifications/notifications.types'
 
+const sourceSchema = z.object({
+  system: z.literal('gitlab'),
+  toStatus: z.string(),
+  mergeRequest: z.object({ iid: z.number(), title: z.string(), repository: z.string() }),
+})
+
 const notificationSchema = z.object({
   id: z.string(),
   kind: z.enum(['assigned', 'mentioned', 'comment', 'status_changed']),
@@ -17,6 +23,7 @@ const notificationSchema = z.object({
     number: z.number(),
   }),
   actor: z.object({ id: z.string(), displayName: z.string() }).nullable(),
+  source: sourceSchema.optional(),
   createdAt: z.string(),
   read: z.boolean(),
 })
