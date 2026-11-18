@@ -1,0 +1,104 @@
+import { useState, type ReactElement } from 'react'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { TokenDialog } from '@/pages/admin/serviceAccounts/TokenDialog'
+import { mockApi, restoreApi } from '@tests/utils/mockApi'
+import { renderWithProviders } from '@tests/utils/renderWithProviders'
+
+const SECRET = 'jln_SECRET_UNIT_TEST_VALUE_9fKq'
+const ACCOUNT = {
+  id: 'a1',
+  name: 'Robot de livraison',
+  description: '',
+  active: true,
+  createdAt: '2026-11-01T00:00:00.000Z',
+  createdBy: null,
+  activeTokenCount: 0,
+}
+const CREATED = {
+  id: 't1',
+  name: 'ci',
+  prefix: 'jln_',
+  lastFour: '9fKq',
+  expiresAt: '2027-01-01T00:00:00.000Z',
+  narrowing: null,
+  state: 'active',
+  createdAt: '2026-11-18T00:00:00.000Z',
+  revokedAt: null,
+  lastUsedAt: null,
+  lastUsedIp: null,
+  token: SECRET,
+}
+
+afterEach(restoreApi)
+
+const Harness = ({ onClose }: { onClose: () => void }): ReactElement => {
+  const [opened, setOpened] = useState<boolean>(true)
+
+  return (
+    <TokenDialog
+      account={ACCOUNT}
+      grants={[]}
+      opened={opened}
+      onClose={(): void => {
+        onClose()
+        setOpened(false)
+      }}
+    />
+  )
+}
+
+describe('TokenDialog', () => {
+  it("montre la valeur une seule fois, ne se ferme qu'après confirmation, puis l'efface", async () => {
+    mockApi({
+      'POST /api/admin/service-accounts/a1/tokens': () => ({ status: 201, body: CREATED }),
+      'GET /api/admin/roles': () => ({ body: { roles: [] } }),
+    })
+    const onClose = vi.fn()
+    renderWithProviders(<Harness onClose={onClose} />)
+
+    const form = await screen.findByRole('dialog', { name: /Nouveau jeton de Robot de livraison/ })
+    await userEvent.type(within(form).getByLabelText('Nom du jeton'), 'ci')
+    await userEvent.click(within(form).getByRole('button', { name: 'Créer le jeton' }))
+
+    const result = await screen.findByRole('dialog', { name: 'Jeton créé' })
+    expect(within(result).getByRole('textbox', { name: 'Valeur du jeton' })).toHaveValue(SECRET)
+    const close = within(result).getByRole('button', { name: 'Fermer' })
+    expect(close).toBeDisabled()
+    await userEvent.keyboard('{Escape}')
+    expect(onClose).not.toHaveBeenCalled()
+
+    await userEvent.click(within(result).getByLabelText("J'ai copié le jeton"))
+    await userEvent.click(close)
+
+    expect(onClose).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(document.body.innerHTML).not.toContain(SECRET)
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain(SECRET)
+  })
+
+  it('refuse une échéance libre hors des bornes avant tout envoi', async () => {
+    const fetchMock = mockApi({ 'GET /api/admin/roles': () => ({ body: { roles: [] } }) })
+    renderWithProviders(
+      <TokenDialog
+        account={ACCOUNT}
+        grants={[]}
+        opened
+        onClose={vi.fn()}
+      />,
+    )
+    const form = await screen.findByRole('dialog', { name: /Nouveau jeton/ })
+    await userEvent.type(within(form).getByLabelText('Nom du jeton'), 'libre')
+    await userEvent.click(within(form).getByText('Autre date'))
+    await userEvent.click(within(form).getByRole('button', { name: 'Créer le jeton' }))
+
+    expect(
+      await within(form).findByText(/Choisir une date entre demain et un an/),
+    ).toBeInTheDocument()
+    expect(
+      fetchMock.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === 'POST'),
+    ).toBe(false)
+  })
+})

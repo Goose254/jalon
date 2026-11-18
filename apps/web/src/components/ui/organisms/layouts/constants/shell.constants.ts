@@ -65,6 +65,12 @@ export const ADMIN_NAV: readonly NavEntry[] = [
     to: ROUTES.adminIntegrations,
     permission: 'instance.integrations.manage',
   },
+  {
+    labelKey: 'shell.nav.serviceAccounts',
+    icon: 'key',
+    to: ROUTES.adminServiceAccounts,
+    permission: 'instance.service_accounts.manage',
+  },
 ]
 
 /** Clés de traduction du fil d'Ariane de chaque route de la coque. */
@@ -77,6 +83,7 @@ export const CRUMB_KEYS: Record<string, readonly string[]> = {
   [ROUTES.adminGrants]: ['shell.crumbs.administration', 'shell.crumbs.grants'],
   [ROUTES.adminProjects]: ['shell.crumbs.administration', 'shell.crumbs.allProjects'],
   [ROUTES.adminIntegrations]: ['shell.crumbs.administration', 'shell.crumbs.integrations'],
+  [ROUTES.adminServiceAccounts]: ['shell.crumbs.administration', 'shell.crumbs.serviceAccounts'],
   [ROUTES.adminSpaces]: ['shell.crumbs.administration', 'shell.crumbs.allSpaces'],
   [ROUTES.adminPageOrphans]: ['shell.crumbs.administration', 'shell.crumbs.pageOrphans'],
   [ROUTES.spaces]: ['shell.crumbs.documents'],
@@ -105,6 +112,7 @@ export const SETTINGS_CRUMB_KEYS: Record<string, string> = {
   [PROJECT_SETTINGS.workflow]: 'projects:settingsNav.workflow',
   [PROJECT_SETTINGS.fields]: 'projects:settingsNav.fields',
   [PROJECT_SETTINGS.gitlab]: 'projects:settingsNav.gitlab',
+  [PROJECT_SETTINGS.webhooks]: 'projects:settingsNav.webhooks',
 }
 
 /** Choix de thème : clair, sombre, ou celui du système. */

@@ -2,10 +2,14 @@
 import type { Document } from '@jalon/editor'
 import type { IssuePriority, IssueStatusCategory, SprintState, VersionState } from '@jalon/shared'
 
-/** Référence à un compte */
+// -- Imports internes --
+import type { ActorKind } from '@/types/shared/actor.types'
+
+/** Référence à un compte ; `kind` vaut `service_account` pour une application */
 export type UserRef = {
   id: string
   displayName: string
+  kind?: ActorKind
 }
 
 /** Type d'un ticket tel qu'un ticket le porte */

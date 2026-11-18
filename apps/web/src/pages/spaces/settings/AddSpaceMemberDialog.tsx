@@ -13,6 +13,7 @@ import { UserPicker } from '@/components/ui/molecules/pickers/UserPicker'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useSpaceMemberMutations } from '@/hooks/spaces/useSpaceMutations'
 import { MemberError } from '@/pages/projects/members/MemberError'
+import { ServiceAccountHint } from '@/pages/projects/members/ServiceAccountHint'
 import projectClasses from '@/pages/projects/shared/Projects.module.css'
 import type { AddSpaceMemberDialogProps } from '@/pages/spaces/settings/settings.types'
 import type { DirectoryGroup, DirectoryUser } from '@/types/directory/directory.types'
@@ -111,6 +112,7 @@ export const AddSpaceMemberDialog = ({
             autoFocus
           />
         )}
+        <ServiceAccountHint />
         {rolesFailed ? (
           <InlineAlert tone="danger">{t('members.addDialog.rolesFailed')}</InlineAlert>
         ) : (

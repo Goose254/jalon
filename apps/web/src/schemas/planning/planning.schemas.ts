@@ -6,7 +6,11 @@ import { z } from 'zod'
 import { statusRef } from '@/schemas/issues/issues.schemas'
 import type { PlanningIssue } from '@/types/planning/planning.types'
 
-const userRef = z.object({ id: z.string(), displayName: z.string() })
+const userRef = z.object({
+  id: z.string(),
+  displayName: z.string(),
+  kind: z.enum(['person', 'service_account']).optional(),
+})
 
 export const sprintRef = z.object({
   id: z.string(),

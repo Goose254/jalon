@@ -35,6 +35,10 @@ export type ConfirmDialogProps = {
   loading?: boolean
   /** Détermine si le bouton de confirmation est masqué : seul reste le bouton d'annulation (« Fermer ») */
   hideConfirm?: boolean
+  /** Détermine si le bouton de confirmation est inactif */
+  confirmDisabled?: boolean
+  /** Faux pour une boîte qu'on ne quitte que par la confirmation : ni Échap, ni clic sur le fond, ni Annuler */
+  dismissible?: boolean
   /** Détermine si la boîte est large (formulaire long, éditeur de texte) */
   wide?: boolean
   /** Contenu de la boîte, sous le titre */

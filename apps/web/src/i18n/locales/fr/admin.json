@@ -209,7 +209,11 @@
       "invitation": "Invitation",
       "access_request": "Demande d'accès",
       "passkey": "Clé d'accès",
-      "session": "Session"
+      "session": "Session",
+      "service_account": "Compte de service",
+      "webhook": "Webhook",
+      "webhook_delivery": "Livraison de webhook",
+      "webhook_destination": "Destination de webhook"
     },
     "actions": {
       "auth_password_success": "Connexion réussie",
@@ -245,7 +249,25 @@
       "enrollment_totp_confirmed": "Application d'authentification confirmée",
       "enrollment_totp_failure": "Échec de confirmation de l'application",
       "enrollment_passkey_confirmed": "Clé d'accès confirmée",
-      "enrollment_passkey_failure": "Échec de confirmation de la clé d'accès"
+      "enrollment_passkey_failure": "Échec de confirmation de la clé d'accès",
+      "service_account_create": "Compte de service créé",
+      "service_account_update": "Compte de service modifié",
+      "service_account_deactivate": "Compte de service désactivé",
+      "service_account_reactivate": "Compte de service réactivé",
+      "service_account_delete": "Compte de service supprimé",
+      "service_account_grant_add": "Accord ajouté à un compte de service",
+      "service_account_grant_remove": "Accord retiré d'un compte de service",
+      "api_token_create": "Jeton d'API créé",
+      "api_token_revoke": "Jeton d'API révoqué",
+      "webhook_created": "Webhook créé",
+      "webhook_updated": "Webhook modifié",
+      "webhook_deleted": "Webhook supprimé",
+      "webhook_secret_rotated": "Secret de webhook changé",
+      "webhook_disabled_auto": "Webhook désactivé automatiquement",
+      "webhook_delivery_replayed": "Livraison de webhook rejouée",
+      "webhook_destination_added": "Destination de webhook ajoutée",
+      "webhook_destination_removed": "Destination de webhook retirée",
+      "webhook_test": "Essai de webhook"
     }
   },
   "authz": {
@@ -352,7 +374,8 @@
       "page": "Pages",
       "sprint": "Sprints",
       "project": "Projet",
-      "instance": "Instance"
+      "instance": "Instance",
+      "space": "Espaces"
     },
     "keys": {
       "issue": {
@@ -399,6 +422,30 @@
         "edit": {
           "label": "Modifier les pages",
           "description": "Créer et modifier les pages de documentation."
+        },
+        "read": {
+          "label": "Lire les pages",
+          "description": "Lire les pages des documents."
+        },
+        "create": {
+          "label": "Créer des pages",
+          "description": "Créer des pages dans les documents."
+        },
+        "delete": {
+          "label": "Supprimer des pages",
+          "description": "Archiver et supprimer des pages."
+        },
+        "restrict": {
+          "label": "Restreindre des pages",
+          "description": "Limiter la lecture ou l'édition d'une page."
+        },
+        "comment": {
+          "label": "Commenter les pages",
+          "description": "Commenter les pages.",
+          "moderate": {
+            "label": "Modérer les commentaires de pages",
+            "description": "Modifier ou supprimer les commentaires des autres."
+          }
         }
       },
       "sprint": {
@@ -439,6 +486,18 @@
             "label": "Gérer les champs personnalisés",
             "description": "Créer, modifier et archiver les champs que portent les tickets du projet."
           }
+        },
+        "versions": {
+          "manage": {
+            "label": "Gérer les versions",
+            "description": "Créer, publier et archiver les versions."
+          }
+        },
+        "webhooks": {
+          "manage": {
+            "label": "Gérer les webhooks",
+            "description": "Créer et piloter les webhooks du projet."
+          }
         }
       },
       "instance": {
@@ -474,6 +533,38 @@
           "administer": {
             "label": "Administrer les projets de l'instance",
             "description": "Lister tous les projets et s'accorder un rôle pour y entrer, sans voir leur contenu."
+          }
+        },
+        "integrations": {
+          "manage": {
+            "label": "Gérer les intégrations",
+            "description": "Connexions GitLab et destinations des webhooks."
+          }
+        },
+        "service_accounts": {
+          "manage": {
+            "label": "Gérer les comptes de service",
+            "description": "Comptes de service, accords et jetons d'API."
+          }
+        },
+        "spaces": {
+          "create": {
+            "label": "Créer des espaces",
+            "description": "Créer des espaces autonomes."
+          }
+        }
+      },
+      "space": {
+        "settings": {
+          "manage": {
+            "label": "Gérer les réglages de l'espace",
+            "description": "Modifier les réglages d'un espace."
+          }
+        },
+        "members": {
+          "manage": {
+            "label": "Gérer les membres de l'espace",
+            "description": "Ajouter et retirer des membres d'un espace."
           }
         }
       }

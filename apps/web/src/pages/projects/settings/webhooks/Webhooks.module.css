@@ -1,0 +1,128 @@
+/* ==== Webhooks d'un projet ==== */
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--jl-s5);
+}
+
+.padded {
+  display: grid;
+  gap: var(--jl-s3);
+  padding: 0 var(--jl-card-pad) var(--jl-s4);
+}
+
+.form {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.name {
+  display: grid;
+  min-width: 0;
+}
+
+.nameText {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  font-size: var(--jl-fs-caption);
+  font-weight: 400;
+  color: var(--jl-muted);
+  overflow-wrap: anywhere;
+}
+
+.url {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  overflow-wrap: break-word;
+}
+
+.urlHost {
+  font-weight: 700;
+  color: var(--jl-ink);
+}
+
+.events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s1);
+  align-items: center;
+}
+
+.state {
+  display: grid;
+  gap: var(--jl-s1);
+  justify-items: start;
+}
+
+/* Les pastilles restent entières : le texte qui les suit se replie à une largeur bornée. */
+.state .sub,
+.state .error {
+  max-width: 13rem;
+  white-space: normal;
+}
+
+.group {
+  display: grid;
+  gap: var(--jl-s2);
+  padding: var(--jl-s3);
+  margin: 0;
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.groupLegend {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: baseline;
+  padding: 0 var(--jl-s2);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+}
+
+.groupAll {
+  padding: 0;
+  font-size: var(--jl-fs-caption);
+  font-weight: 400;
+  color: var(--jl-link);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+
+.items {
+  display: grid;
+  gap: var(--jl-s3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.signing {
+  display: grid;
+  gap: var(--jl-s1);
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.mono {
+  font-family: var(--jl-font-mono);
+}
+
+.error {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  overflow-wrap: anywhere;
+}

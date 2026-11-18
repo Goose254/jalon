@@ -1,0 +1,431 @@
+{
+  "common": {
+    "add": "Ajouter",
+    "create": "Créer",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "remove": "Retirer",
+    "close": "Fermer"
+  },
+  "errors": {
+    "host_invalid": "Cet hôte est invalide : saisir un nom ou une adresse, un port éventuel, et une étoile en tête au plus (par exemple *.example.com).",
+    "host_private_network": "Cet hôte est sur un réseau interne, que l'instance refuse.",
+    "destination_exists": "Cet hôte est déjà dans la liste des destinations.",
+    "url_invalid": "L'adresse doit être une adresse http ou https, sans identifiants ni fragment.",
+    "url_https_required": "L'adresse doit commencer par https.",
+    "url_private_network": "Cette adresse est sur un réseau interne, que l'instance refuse.",
+    "host_not_allowed": "L'hôte de cette adresse n'est pas dans la liste des destinations autorisées.",
+    "webhook_limit": "Ce projet a atteint le nombre maximal de webhooks ({{max}}) : en supprimer un avant d'en créer un autre.",
+    "webhook_disabled": "Ce webhook est désactivé : l'activer d'abord.",
+    "delivery_not_dead": "Cette livraison n'est pas abandonnée : elle ne se rejoue pas.",
+    "tokens_active": "Ce compte a encore des jetons actifs : les révoquer, ou forcer la suppression.",
+    "inactive_user": "Ce compte de service est désactivé : le réactiver d'abord.",
+    "already_granted": "Ce rôle est déjà accordé au compte sur cette ressource.",
+    "space_archived": "Cet espace est archivé : il ne reçoit plus d'accord.",
+    "forbidden": "Vous n'avez pas ou plus le droit de faire cela.",
+    "notFound": "Cet élément n'existe plus : recharger la page.",
+    "conflict": "L'état de cet élément a changé : recharger la page puis réessayer.",
+    "invalid": "La demande est invalide : vérifier les champs.",
+    "generic": "L'action a échoué. Réessayer dans un instant."
+  },
+  "secret": {
+    "copy": "Copier",
+    "copied": "Copié",
+    "unavailable": "La copie automatique n'est pas disponible dans ce navigateur : la valeur est sélectionnée, la copier à la main."
+  },
+  "accounts": {
+    "title": "Comptes de service",
+    "subtitle": "L'identité des applications qui appellent l'API de Jalon avec un jeton.",
+    "add": "Nouveau compte de service",
+    "state": {
+      "active": "Actif",
+      "deactivated": "Désactivé"
+    },
+    "table": {
+      "caption": "Comptes de service",
+      "name": "Compte",
+      "state": "État",
+      "grants": "Accords",
+      "tokens": "Jetons actifs",
+      "expiry": "Prochaine échéance",
+      "lastUsed": "Dernière utilisation",
+      "grantCount_one": "{{count}} accord",
+      "grantCount_other": "{{count}} accords",
+      "tokenCount_one": "{{count}} jeton",
+      "tokenCount_other": "{{count}} jetons",
+      "noToken": "Aucun jeton",
+      "neverUsed": "Jamais utilisé",
+      "unknown": "Indisponible"
+    },
+    "empty": {
+      "title": "Aucun compte de service",
+      "text": "Créer un compte de service pour qu'une application appelle l'API avec un jeton."
+    },
+    "create": {
+      "title": "Nouveau compte de service",
+      "help": "Un compte de service est l'identité d'une application : il n'a pas de mot de passe, ne peut pas se connecter à l'interface et n'agit que par l'API, avec un jeton. Ses droits sont ceux des rôles qu'on lui accorde sur des projets et des espaces.",
+      "name": "Nom",
+      "nameMissing": "Donnez un nom au compte.",
+      "description": "Description",
+      "descriptionHint": "À quoi sert l'application, qui en est responsable."
+    }
+  },
+  "detail": {
+    "back": "Retour aux comptes de service",
+    "noDescription": "Sans description.",
+    "notFound": {
+      "title": "Compte de service introuvable",
+      "text": "Ce compte n'existe plus ou a été supprimé."
+    },
+    "info": {
+      "title": "Informations",
+      "description": "Le nom et la description apparaissent dans l'historique des tickets, les pages et le journal d'audit.",
+      "saved": "Modifications enregistrées."
+    },
+    "deactivate": {
+      "open": "Désactiver",
+      "title": "Désactiver {{name}} ?",
+      "text": "Tous les jetons de ce compte cessent de fonctionner aussitôt et le compte ne détient plus aucun droit. Ses accords et ses jetons restent en place : la réactivation les remet en service.",
+      "confirm": "Désactiver le compte"
+    },
+    "reactivate": {
+      "open": "Réactiver",
+      "title": "Réactiver {{name}} ?",
+      "text": "Les jetons non expirés et non révoqués de ce compte fonctionnent de nouveau, avec les droits de ses accords.",
+      "confirm": "Réactiver le compte"
+    },
+    "delete": {
+      "title": "Supprimer {{name}} ?",
+      "text": "Le compte, ses accords et ses jetons disparaissent. Ce qu'il a écrit reste, attribué à ce nom.",
+      "activeTokens_one": "Ce compte a encore {{count}} jeton actif. La suppression le révoque aussitôt : l'application qui s'en sert reçoit des refus.",
+      "activeTokens_other": "Ce compte a encore {{count}} jetons actifs. La suppression les révoque aussitôt : les applications qui s'en servent reçoivent des refus.",
+      "typeName": "Pour confirmer, saisir le nom du compte : {{name}}",
+      "forceConfirm": "Révoquer les jetons et supprimer"
+    }
+  },
+  "grants": {
+    "title": "Accords",
+    "description": "Les rôles du compte sur des projets et des espaces autonomes, jamais sur l'instance.",
+    "restriction": "Un compte de service ne voit jamais une page soumise à une restriction de lecture, même s'il est administrateur du projet ou de l'espace.",
+    "inactive": "Ce compte est désactivé : il ne reçoit plus d'accord tant qu'il l'est.",
+    "table": {
+      "caption": "Accords du compte de service",
+      "role": "Rôle",
+      "target": "Projet ou espace",
+      "date": "Accordé le",
+      "actions": "Actions",
+      "project": "Projet",
+      "space": "Espace",
+      "removeLabel": "Retirer le rôle {{role}} sur {{target}}"
+    },
+    "empty": {
+      "title": "Aucun accord",
+      "text": "Sans accord, le compte ne peut rien lire ni écrire : lui accorder un rôle sur un projet ou un espace."
+    },
+    "add": {
+      "open": "Ajouter un accord",
+      "title": "Accorder un rôle à {{name}}",
+      "scope": "Type de ressource",
+      "scopeProject": "Projet",
+      "scopeSpace": "Espace autonome",
+      "project": "Projet",
+      "space": "Espace",
+      "projectPlaceholder": "Choisir un projet",
+      "spacePlaceholder": "Choisir un espace",
+      "targetHint": "Les projets et les espaces autonomes actifs que vous voyez.",
+      "targetFailed": "La liste n'a pas pu être chargée.",
+      "targetMissing": "Choisissez la ressource.",
+      "role": "Rôle",
+      "rolePlaceholder": "Choisir un rôle",
+      "roleHint": "Les rôles d'instance ne sont jamais proposés à un compte de service.",
+      "roleMissing": "Choisissez un rôle.",
+      "rolesFailed": "La liste des rôles n'a pas pu être chargée : la gestion des rôles est nécessaire pour accorder un rôle depuis cet écran.",
+      "forbidden": "Vous ne détenez pas toutes les permissions de ce rôle sur cette ressource : on ne peut accorder qu'un rôle dont on tient soi-même toutes les clés."
+    },
+    "remove": {
+      "title": "Retirer cet accord ?",
+      "text": "Le compte perd le rôle {{role}} sur {{target}} : ses jetons n'y ont plus accès.",
+      "confirm": "Retirer l'accord"
+    }
+  },
+  "tokens": {
+    "title": "Jetons d'API",
+    "description": "Un jeton donne à une application les droits du compte, jamais plus. Sa valeur n'est montrée qu'à la création.",
+    "add": "Nouveau jeton",
+    "inactive": "Ce compte est désactivé : ses jetons ne fonctionnent pas et il n'en reçoit pas de nouveau.",
+    "expiresSoon_one": "Expire dans {{count}} jour",
+    "expiresSoon_other": "Expire dans {{count}} jours",
+    "expired": "Expiré",
+    "state": {
+      "active": "Actif",
+      "expired": "Expiré",
+      "revoked": "Révoqué"
+    },
+    "table": {
+      "caption": "Jetons du compte de service",
+      "name": "Jeton",
+      "valueEnds": "Jeton se terminant par",
+      "expiry": "Échéance",
+      "narrowing": "Restriction",
+      "lastUsed": "Dernière utilisation",
+      "state": "État",
+      "actions": "Actions",
+      "allPermissions": "Toutes les permissions du compte",
+      "permissionCount_one": "{{count}} permission",
+      "permissionCount_other": "{{count}} permissions",
+      "limitedTo": "Limité à : {{list}}",
+      "neverUsed": "Jamais utilisé",
+      "revoke": "Révoquer",
+      "revokeLabel": "Révoquer le jeton {{name}}"
+    },
+    "empty": {
+      "title": "Aucun jeton",
+      "text": "Créer un jeton pour qu'une application appelle l'API avec ce compte."
+    },
+    "dialog": {
+      "title": "Nouveau jeton de {{name}}",
+      "help": "Le jeton agit avec les droits du compte. Une restriction facultative les réduit encore ; elle n'en ajoute jamais.",
+      "name": "Nom du jeton",
+      "nameHint": "Pour le reconnaître plus tard : l'outil ou l'environnement qui s'en sert.",
+      "nameMissing": "Donnez un nom au jeton.",
+      "expiry": "Durée de validité",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "custom": "Autre date",
+      "customDate": "Date d'expiration",
+      "customDateHint": "Au plus un an à partir d'aujourd'hui.",
+      "customDateInvalid": "Choisir une date entre demain et un an à partir d'aujourd'hui.",
+      "narrowPermissions": "Permissions",
+      "limitPermissions": "Limiter les permissions",
+      "limitPermissionsHint": "Sans cette case, le jeton a toutes les permissions du compte.",
+      "narrowTargets": "Projets et espaces",
+      "limitTargets": "Limiter aux projets et espaces choisis",
+      "limitTargetsHint": "Sans cette case, le jeton agit sur tout ce que le compte détient.",
+      "noGrants": "Le compte n'a aucun accord à restreindre.",
+      "projectKind": "Projet",
+      "spaceKind": "Espace",
+      "submit": "Créer le jeton"
+    },
+    "result": {
+      "title": "Jeton créé",
+      "field": "Valeur du jeton",
+      "warning": "Copiez ce jeton maintenant : il ne sera plus jamais affiché. Jalon n'en garde que l'empreinte. Conservez-le comme un mot de passe, hors de tout dépôt de code.",
+      "acknowledge": "J'ai copié le jeton"
+    },
+    "revoke": {
+      "title": "Révoquer le jeton {{name}} ?",
+      "text": "La révocation est immédiate et définitive : l'application qui utilise ce jeton reçoit des refus aussitôt.",
+      "confirm": "Révoquer le jeton"
+    }
+  },
+  "api": {
+    "title": "Utiliser l'API",
+    "description": "Une application présente son jeton dans l'en-tête Authorization de chaque requête.",
+    "base": "Adresse de l'API de cette instance",
+    "placeholder": "VOTRE_JETON",
+    "example": "Exemple d'appel avec un jeton",
+    "openapi": "La description OpenAPI de l'API est servie, avec un jeton, à l'adresse {{path}}."
+  },
+  "destinations": {
+    "title": "Destinations des webhooks",
+    "text": "Les webhooks des projets ne peuvent appeler que les hôtes listés ici. Retirer un hôte désactive les webhooks qui le visent.",
+    "empty": {
+      "title": "Aucune destination autorisée",
+      "text": "Tant qu'aucun hôte n'est listé, aucun webhook de projet ne peut être créé."
+    },
+    "table": {
+      "caption": "Destinations autorisées des webhooks",
+      "host": "Hôte",
+      "added": "Ajouté le",
+      "actions": "Actions",
+      "removeLabel": "Retirer la destination {{host}}"
+    },
+    "add": {
+      "open": "Ajouter une destination",
+      "title": "Ajouter une destination",
+      "help": "Un hôte exact, avec un port facultatif, ou un hôte précédé d'une seule étoile. Sans port, seul le port par défaut du schéma convient ; avec un port, celui-là seulement.",
+      "host": "Hôte",
+      "hint": "Exemples : hooks.example.com, hooks.example.com:8443, *.example.com",
+      "placeholder": "hooks.example.com",
+      "hostMissing": "Saisissez un hôte.",
+      "examples": "*.example.com couvre a.example.com, mais ni example.com ni a.b.example.com. Une étoile seule, *.com ou une étoile ailleurs en tête sont refusés."
+    },
+    "remove": {
+      "title": "Retirer {{host}} ?",
+      "text": "Les webhooks dont l'adresse pointe vers cet hôte seront désactivés : ils ne reçoivent plus rien jusqu'à ce qu'un administrateur du projet les réactive, après avoir autorisé de nouveau l'hôte.",
+      "confirm": "Retirer la destination",
+      "done_one": "Destination retirée. {{count}} webhook a été désactivé.",
+      "done_other": "Destination retirée. {{count}} webhooks ont été désactivés."
+    }
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Un webhook envoie une requête signée à une adresse à chaque événement choisi du projet.",
+    "add": "Nouveau webhook",
+    "limit": "Ce projet a atteint le nombre maximal de webhooks ({{max}}) : en supprimer un avant d'en créer un autre.",
+    "tested": "Livraison d'essai de {{name}} mise en file : son résultat apparaît dans les livraisons.",
+    "groups": {
+      "issues": "Tickets",
+      "versions": "Versions",
+      "pages": "Pages"
+    },
+    "events": {
+      "issue": {
+        "created": {
+          "label": "Ticket créé",
+          "description": "Un ticket est créé."
+        },
+        "updated": {
+          "label": "Ticket modifié",
+          "description": "Les champs d'un ticket changent, hors statut."
+        },
+        "transitioned": {
+          "label": "Statut changé",
+          "description": "Un ticket change de statut, depuis sa fiche, le tableau ou une règle automatique."
+        },
+        "commented": {
+          "label": "Ticket commenté",
+          "description": "Un commentaire est ajouté à un ticket."
+        },
+        "deleted": {
+          "label": "Ticket supprimé",
+          "description": "Un ticket est supprimé."
+        }
+      },
+      "version": {
+        "released": {
+          "label": "Version publiée",
+          "description": "Une version est publiée."
+        }
+      },
+      "page": {
+        "created": {
+          "label": "Page créée",
+          "description": "Une page est créée dans les documents du projet."
+        },
+        "updated": {
+          "label": "Page modifiée",
+          "description": "Une page est renommée ou son contenu est enregistré (au plus une fois par minute et par page)."
+        },
+        "archived": {
+          "label": "Page archivée",
+          "description": "Une page est archivée."
+        }
+      },
+      "webhook": {
+        "test": {
+          "label": "Essai",
+          "description": "Livraison d'essai."
+        }
+      }
+    },
+    "reason": {
+      "consecutive_failures": "Désactivé après des échecs répétés",
+      "destination_removed": "Destination retirée de la liste autorisée"
+    },
+    "state": {
+      "enabled": "Actif",
+      "disabled": "Désactivé",
+      "disabledAuto": "Désactivé automatiquement",
+      "since": "depuis le {{date}}"
+    },
+    "table": {
+      "caption": "Webhooks du projet",
+      "name": "Webhook",
+      "events": "Événements",
+      "state": "État",
+      "actions": "Actions",
+      "menu": "Actions du webhook {{name}}",
+      "moreEvents": "+ {{count}}"
+    },
+    "actions": {
+      "edit": "Modifier",
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "test": "Envoyer un test",
+      "rotate": "Changer le secret",
+      "deliveries": "Livraisons",
+      "delete": "Supprimer"
+    },
+    "empty": {
+      "title": "Aucun webhook",
+      "text": "Créer un webhook pour prévenir un autre outil de ce qui se passe dans le projet."
+    },
+    "dialog": {
+      "addTitle": "Nouveau webhook",
+      "editTitle": "Modifier le webhook",
+      "name": "Nom",
+      "nameMissing": "Donnez un nom au webhook.",
+      "url": "Adresse de destination",
+      "urlHint": "Une adresse https dont l'hôte est dans la liste des destinations autorisées.",
+      "urlPlaceholder": "https://hooks.example.com/jalon",
+      "urlMissing": "Saisissez une adresse http ou https valide.",
+      "hostNotAllowed": "Un administrateur de l'instance doit d'abord ajouter cet hôte à la liste des destinations autorisées.",
+      "openDestinations": "Ouvrir les destinations des webhooks",
+      "eventsMissing": "Choisissez au moins un événement.",
+      "selectGroup": "Tout sélectionner",
+      "clearGroup": "Tout désélectionner",
+      "enabled": "Activé",
+      "enabledHint": "Un webhook désactivé ne reçoit rien et rien n'est mis en file pour lui."
+    },
+    "secret": {
+      "title": "Secret de signature",
+      "field": "Secret de signature",
+      "warning": "Copiez ce secret maintenant : il ne sera plus jamais affiché. En cas de perte, il faudra en générer un nouveau.",
+      "acknowledge": "J'ai copié le secret",
+      "headers": "En-têtes : Jalon-Signature, Jalon-Timestamp, Jalon-Delivery, Jalon-Event.",
+      "signed": "Signature : v1= suivi du HMAC-SHA-256 hexadécimal de la chaîne horodatage.corps : l'horodatage, un point, puis le corps brut de la requête."
+    },
+    "rotate": {
+      "title": "Changer le secret de {{name}} ?",
+      "text": "Un nouveau secret est généré et les livraisons sont signées avec lui aussitôt. L'ancien cesse de valoir : mettre à jour le récepteur sans attendre.",
+      "confirm": "Changer le secret"
+    },
+    "delete": {
+      "title": "Supprimer {{name}} ?",
+      "text": "Le webhook et l'historique de ses livraisons disparaissent. Plus rien n'est envoyé à son adresse."
+    }
+  },
+  "deliveries": {
+    "title": "Livraisons de {{name}}",
+    "explain": "Un échec réseau, un délai dépassé ou une réponse 408, 429 ou 5xx est réessayé jusqu'à huit fois, avec des délais qui doublent, puis la livraison est abandonnée ; toute autre réponse 4xx l'abandonne aussitôt. Après vingt livraisons abandonnées de suite, le webhook est désactivé automatiquement.",
+    "refresh": "Actualiser",
+    "replay": "Rejouer",
+    "replayed": "Livraison remise en file : son résultat apparaît dans cette liste.",
+    "empty": {
+      "title": "Aucune livraison",
+      "text": "Les cent dernières livraisons de ce webhook apparaissent ici. Envoyer un test pour en voir une."
+    },
+    "state": {
+      "pending": "En attente",
+      "processing": "En cours",
+      "done": "Remise",
+      "dead": "Abandonnée",
+      "skipped": "Écartée"
+    },
+    "error": {
+      "webhook_disabled": "Webhook désactivé",
+      "page_restricted": "Page soumise à une restriction de lecture",
+      "destination_not_allowed": "Hôte retiré de la liste autorisée",
+      "address_refused": "Adresse refusée par la politique réseau",
+      "redirect": "Redirection non suivie",
+      "timeout": "Délai dépassé",
+      "network": "Erreur réseau",
+      "internal": "Erreur interne",
+      "http": "Réponse {{status}} du récepteur",
+      "unknown": "Échec"
+    },
+    "table": {
+      "caption": "Livraisons du webhook",
+      "event": "Événement",
+      "state": "État",
+      "response": "Essais et réponse",
+      "actions": "Actions",
+      "duration": "{{ms}} ms",
+      "next": "Prochain essai le {{date}}",
+      "replayLabel": "Rejouer la livraison {{event}}",
+      "attemptCount_one": "{{count}} essai",
+      "attemptCount_other": "{{count}} essais"
+    }
+  }
+}

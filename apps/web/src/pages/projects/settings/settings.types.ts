@@ -25,6 +25,7 @@ export type SettingsSection = {
     | 'settingsNav.workflow'
     | 'settingsNav.fields'
     | 'settingsNav.gitlab'
+    | 'settingsNav.webhooks'
   /** Permission de projet qui ouvre la section ; absente, tout membre la lit */
   permission?: PermissionKey
   /** Permissions dont une seule suffit à ouvrir la section ; elle s'ajoute à `permission` */

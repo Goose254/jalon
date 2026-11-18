@@ -8,10 +8,15 @@ import { callsTo, mockApi, restoreApi, type MockHandler } from '@tests/utils/moc
 import { renderWithProviders } from '@tests/utils/renderWithProviders'
 
 const BASE = '/api/admin/integrations/gitlab/connections'
+const DESTINATIONS = '/api/admin/integrations/webhook-destinations'
+const NO_DESTINATIONS: Record<string, MockHandler> = {
+  [`GET ${DESTINATIONS}`]: () => ({ body: { destinations: [] } }),
+}
 const SOON = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString()
 const PAST = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
 
 const routes = (connections = [CONNECTION]): Record<string, MockHandler> => ({
+  ...NO_DESTINATIONS,
   [`GET ${BASE}`]: () => ({ body: { connections } }),
 })
 
@@ -62,17 +67,17 @@ describe('AdminIntegrationsPage', () => {
     mockApi(routes([]))
     renderWithProviders(<AdminIntegrationsPage />)
 
-    expect(screen.getByRole('status')).toHaveTextContent('Chargement en cours')
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent('Chargement en cours')
     expect(await screen.findByText('Aucune connexion GitLab')).toBeInTheDocument()
   })
 
   it('annonce un accès retiré et propose de réessayer sur un autre échec', async () => {
-    mockApi({ [`GET ${BASE}`]: () => ({ status: 403, body: {} }) })
+    mockApi({ ...NO_DESTINATIONS, [`GET ${BASE}`]: () => ({ status: 403, body: {} }) })
     const { unmount } = renderWithProviders(<AdminIntegrationsPage />)
     expect(await screen.findByText('Accès refusé')).toBeInTheDocument()
     unmount()
 
-    mockApi({ [`GET ${BASE}`]: () => ({ status: 500, body: {} }) })
+    mockApi({ ...NO_DESTINATIONS, [`GET ${BASE}`]: () => ({ status: 500, body: {} }) })
     renderWithProviders(<AdminIntegrationsPage />)
     expect(await screen.findByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
   })

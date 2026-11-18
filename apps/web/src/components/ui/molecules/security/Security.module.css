@@ -218,3 +218,35 @@
 .rule[data-met='false'] svg {
   visibility: hidden;
 }
+
+/* ==== Valeur secrète montrée une seule fois ==== */
+
+.reveal {
+  display: grid;
+  gap: var(--jl-s3);
+  min-width: 0;
+}
+
+.revealRow {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.revealValue {
+  flex: 1;
+  min-width: 0;
+  padding: 0.625rem var(--jl-s3);
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-small);
+  color: var(--jl-ink);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border-strong);
+  border-radius: var(--jl-radius);
+}
+
+.revealNote {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}

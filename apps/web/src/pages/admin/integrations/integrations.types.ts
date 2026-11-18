@@ -1,5 +1,6 @@
 // -- Imports internes --
 import type { GitlabConnection } from '@/types/gitlab/gitlab.types'
+import type { WebhookDestination } from '@/types/integrations/webhooks.types'
 
 /** Propriétés du tableau des connexions */
 export type ConnectionsTableProps = {
@@ -33,3 +34,23 @@ export type ConnectionField = 'baseUrl' | 'token'
 
 /** Champ de la boîte que la validation a refusé ; nul quand tout est valide */
 export type ConnectionMissing = 'name' | 'baseUrl' | 'token' | null
+
+/** Propriétés du tableau des destinations */
+export type DestinationsTableProps = {
+  destinations: readonly WebhookDestination[]
+  onRemove: (destination: WebhookDestination) => void
+}
+
+/** Propriétés de la boîte d'ajout d'une destination */
+export type DestinationDialogProps = {
+  opened: boolean
+  onClose: () => void
+}
+
+/** Propriétés de la confirmation de retrait d'une destination */
+export type RemoveDestinationDialogProps = {
+  /** Destination à retirer ; nulle quand la boîte est fermée */
+  destination: WebhookDestination | null
+  opened: boolean
+  onClose: () => void
+}

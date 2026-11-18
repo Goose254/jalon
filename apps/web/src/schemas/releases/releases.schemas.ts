@@ -14,7 +14,11 @@ import type {
   VersionSummary,
 } from '@/types/releases/releases.types'
 
-const userRef = z.object({ id: z.string(), displayName: z.string() })
+const userRef = z.object({
+  id: z.string(),
+  displayName: z.string(),
+  kind: z.enum(['person', 'service_account']).optional(),
+})
 
 const totals = z.object({
   issues: z.number(),

@@ -1,11 +1,12 @@
 // -- Imports bibliothèques --
-import type { ReactElement } from 'react'
+import { Fragment, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
+import { ActorName } from '@/components/ui/atoms/feedback/ActorName'
 import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
 import classes from '@/pages/spaces/page/Page.module.css'
 import type { VersionRowProps } from '@/pages/spaces/page/history/history.types'
@@ -21,10 +22,38 @@ export const VersionRow = ({
   onRestore,
 }: VersionRowProps): ReactElement => {
   const { t } = useTranslation('spaces')
-  const others: string = version.contributors
-    .filter((person: PersonRef): boolean => person.id !== version.author?.id)
-    .map((person: PersonRef): string => person.displayName)
-    .join(', ')
+  const others: PersonRef[] = version.contributors.filter(
+    (person: PersonRef): boolean => person.id !== version.author?.id,
+  )
+
+  const parts: ReactNode[] = [
+    version.author === null ? (
+      t('history.unknownAuthor')
+    ) : (
+      <>
+        {t('history.by')}{' '}
+        <ActorName
+          name={version.author.displayName}
+          kind={version.author.kind}
+        />
+      </>
+    ),
+    others.length === 0 ? null : (
+      <>
+        {t('history.with')}{' '}
+        {others.map((person: PersonRef, index: number): ReactElement => (
+          <Fragment key={person.id}>
+            {index > 0 && ', '}
+            <ActorName
+              name={person.displayName}
+              kind={person.kind}
+            />
+          </Fragment>
+        ))}
+      </>
+    ),
+    formatDateTime(version.createdAt),
+  ].filter((part: ReactNode): boolean => part !== null)
 
   return (
     <article className={classes['version']}>
@@ -60,15 +89,12 @@ export const VersionRow = ({
         )}
       </Box>
       <p className={classes['versionMeta']}>
-        {[
-          version.author === null
-            ? t('history.unknownAuthor')
-            : t('history.by', { name: version.author.displayName }),
-          others === '' ? null : t('history.with', { names: others }),
-          formatDateTime(version.createdAt),
-        ]
-          .filter((part: string | null): boolean => part !== null)
-          .join(' - ')}
+        {parts.map((part: ReactNode, index: number): ReactElement => (
+          <Fragment key={index}>
+            {index > 0 && ' - '}
+            {part}
+          </Fragment>
+        ))}
       </p>
     </article>
   )

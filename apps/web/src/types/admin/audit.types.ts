@@ -1,8 +1,13 @@
+// -- Imports internes --
+import type { ActorKind } from '@/types/shared/actor.types'
+
 /** Auteur d'un événement du journal */
 export type AuditActor = {
   id: string
   displayName: string
   email: string
+  /** `service_account` pour une application */
+  kind?: ActorKind
 }
 
 /** Événement du journal d'audit */

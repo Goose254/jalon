@@ -77,4 +77,43 @@ describe('ConfirmDialog', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
+
+  it('désactive la confirmation quand elle est inactive', async () => {
+    const onConfirm = vi.fn()
+    renderWithProviders(
+      <ConfirmDialog
+        opened
+        title="Titre"
+        confirmLabel="Valider"
+        confirmDisabled
+        onConfirm={onConfirm}
+        onCancel={vi.fn()}
+      />,
+    )
+
+    const confirm = screen.getByRole('button', { name: 'Valider' })
+    await userEvent.click(confirm)
+
+    expect(confirm).toBeDisabled()
+    expect(onConfirm).not.toHaveBeenCalled()
+  })
+
+  it("ne se quitte que par la confirmation quand elle n'est pas fermable : ni Annuler, ni Échap", async () => {
+    const onCancel = vi.fn()
+    renderWithProviders(
+      <ConfirmDialog
+        opened
+        dismissible={false}
+        title="Titre"
+        confirmLabel="Fermer"
+        onConfirm={vi.fn()}
+        onCancel={onCancel}
+      />,
+    )
+
+    await userEvent.keyboard('{Escape}')
+
+    expect(screen.queryByRole('button', { name: 'Annuler' })).not.toBeInTheDocument()
+    expect(onCancel).not.toHaveBeenCalled()
+  })
 })

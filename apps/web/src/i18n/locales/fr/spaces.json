@@ -186,7 +186,8 @@
       "stopped": "Déconnecté"
     },
     "meta": {
-      "edited": "Dernière modification par {{name}}, {{date}}",
+      "editedBy": "Dernière modification par",
+      "editedDate": ", {{date}}",
       "unknown": "Aucune modification enregistrée"
     },
     "title": {
@@ -331,8 +332,8 @@
       "restore": "Enregistrée avant une restauration"
     },
     "unknownAuthor": "Auteur inconnu",
-    "by": "Par {{name}}",
-    "with": "avec {{names}}",
+    "by": "Par",
+    "with": "avec",
     "preview": "Aperçu",
     "previewLabel": "Aperçu de la version {{number}}",
     "previewTitle": "Version {{number}}",

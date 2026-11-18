@@ -6,7 +6,11 @@ import { z } from 'zod'
 // -- Imports internes --
 import type { Attachment, Comment, CommentPage, IssueLink } from '@/types/issues/related.types'
 
-const userRef = z.object({ id: z.string(), displayName: z.string() })
+const userRef = z.object({
+  id: z.string(),
+  displayName: z.string(),
+  kind: z.enum(['person', 'service_account']).optional(),
+})
 
 const commentSchema = z.object({
   id: z.string(),

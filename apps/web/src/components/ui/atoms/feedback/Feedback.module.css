@@ -32,6 +32,8 @@
 /* ==== Pastilles ==== */
 
 .badge {
+  /* Une pastille garde son texte entier : un tableau étroit déborde plutôt que de la rogner. */
+  min-width: max-content;
   height: var(--jl-badge-h);
   padding: 0 0.625rem;
   font-size: var(--jl-fs-badge);
@@ -147,4 +149,22 @@
   font-size: inherit;
   color: inherit;
   background: transparent;
+}
+
+/* Application : même disque, teinte neutre, icône à la place des initiales. */
+.avatar[data-application] {
+  color: var(--jl-neutral-text);
+  background: var(--jl-neutral-bg);
+}
+
+.avatar[data-application] svg {
+  width: 60%;
+  height: 60%;
+}
+
+.actor {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
 }

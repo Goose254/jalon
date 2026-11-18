@@ -76,6 +76,14 @@ export const useShellCrumbs = (pathname: string): BreadcrumbItem[] => {
     return crumbs
   }
 
+  if (pathname.startsWith(`${ROUTES.adminServiceAccounts}/`)) {
+    return [
+      { label: label('shell.crumbs.administration') },
+      { label: label('shell.crumbs.serviceAccounts'), to: ROUTES.adminServiceAccounts },
+      { label: label('shell.crumbs.serviceAccountDetail') },
+    ]
+  }
+
   if (!inProject) {
     return (CRUMB_KEYS[pathname] ?? []).map((key: string): BreadcrumbItem => ({
       label: label(key),

@@ -26,6 +26,8 @@ export const ROUTES = {
   adminGrants: '/administration/accords',
   adminProjects: '/administration/projets',
   adminIntegrations: '/administration/integrations',
+  adminServiceAccounts: '/administration/comptes-de-service',
+  adminServiceAccount: '/administration/comptes-de-service/:accountId',
   adminSpaces: '/administration/espaces',
   adminPageOrphans: '/administration/pages-restreintes',
   spaces: '/espaces',
@@ -58,6 +60,7 @@ export const PROJECT_SETTINGS = {
   workflow: 'workflow',
   fields: 'champs',
   gitlab: 'gitlab',
+  webhooks: 'webhooks',
 } as const
 
 /** Sections de la zone des paramètres d'un espace autonome. */
@@ -112,3 +115,7 @@ export const projectDocumentsPath = (projectId: string, pageId?: string): string
   pageId === undefined
     ? projectPath(projectId, PROJECT_TABS.documents)
     : `${projectPath(projectId, PROJECT_TABS.documents)}/${encodeURIComponent(pageId)}`
+
+/** Chemin du détail d'un compte de service. */
+export const serviceAccountPath = (accountId: string): string =>
+  `${ROUTES.adminServiceAccounts}/${encodeURIComponent(accountId)}`

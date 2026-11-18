@@ -103,3 +103,16 @@
   font-size: var(--jl-fs-caption);
   color: var(--jl-muted);
 }
+
+/* Introduction d'une section avec son bouton d'ajout à droite. */
+.sectionBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.example {
+  font-family: var(--jl-font-mono);
+}

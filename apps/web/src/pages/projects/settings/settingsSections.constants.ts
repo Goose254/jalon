@@ -28,4 +28,9 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     labelKey: 'settingsNav.gitlab',
     anyPermission: ['project.settings.manage', 'project.workflow.manage'],
   },
+  {
+    value: PROJECT_SETTINGS.webhooks,
+    labelKey: 'settingsNav.webhooks',
+    permission: 'project.webhooks.manage',
+  },
 ]

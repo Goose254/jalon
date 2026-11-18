@@ -23,7 +23,11 @@ import type {
   VersionSummary,
 } from '@/types/spaces/spaces.types'
 
-const personRef = z.object({ id: z.string(), displayName: z.string() })
+const personRef = z.object({
+  id: z.string(),
+  displayName: z.string(),
+  kind: z.enum(['person', 'service_account']).optional(),
+})
 
 const spaceSchema = z.object({
   id: z.string(),

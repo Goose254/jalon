@@ -24,6 +24,8 @@ export const ConfirmDialog = ({
   cancelLabel,
   loading = false,
   hideConfirm = false,
+  confirmDisabled = false,
+  dismissible = true,
   wide = false,
   children,
 }: ConfirmDialogProps): ReactElement => {
@@ -44,6 +46,8 @@ export const ConfirmDialog = ({
     <Modal.Root
       opened={opened}
       onClose={onCancel}
+      closeOnEscape={dismissible}
+      closeOnClickOutside={dismissible}
       centered
       transitionProps={{ duration: 0 }}
       classNames={{
@@ -61,17 +65,20 @@ export const ConfirmDialog = ({
         </Modal.Header>
         <Modal.Body>{children}</Modal.Body>
         <Box className={classes['dialogFooter']}>
-          <DefaultButton
-            onClick={onCancel}
-            data-autofocus={isDanger ? true : undefined}
-          >
-            {cancelLabel ?? t('ui.cancel')}
-          </DefaultButton>
+          {dismissible && (
+            <DefaultButton
+              onClick={onCancel}
+              data-autofocus={isDanger ? true : undefined}
+            >
+              {cancelLabel ?? t('ui.cancel')}
+            </DefaultButton>
+          )}
           {hideConfirm ? null : isDanger ? (
             <DangerButton
               solid
               onClick={onConfirm}
               loading={loading}
+              disabled={confirmDisabled}
             >
               {confirmLabel}
             </DangerButton>
@@ -79,6 +86,7 @@ export const ConfirmDialog = ({
             <PrimaryButton
               onClick={onConfirm}
               loading={loading}
+              disabled={confirmDisabled}
             >
               {confirmLabel}
             </PrimaryButton>

@@ -49,6 +49,7 @@ export type NavEntry = {
     | 'shell.nav.allSpaces'
     | 'shell.nav.pageOrphans'
     | 'shell.nav.integrations'
+    | 'shell.nav.serviceAccounts'
   /** Icône de l'entrée */
   icon: IconName
   /** Destination ; absente, l'entrée est désactivée */

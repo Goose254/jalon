@@ -5,6 +5,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
+import { ActorName } from '@/components/ui/atoms/feedback/ActorName'
 import { useHistoryQuery } from '@/hooks/issues/useIssueQueries'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
 import classes from '@/pages/projects/tickets/view/View.module.css'
@@ -72,7 +73,16 @@ export const HistorySection = ({ context }: TicketSectionProps): ReactElement =>
               >
                 {automatic === null ? (
                   <span>
-                    <strong>{change.actor?.displayName ?? t('history.unknownActor')}</strong>{' '}
+                    <strong>
+                      {change.actor === null ? (
+                        t('history.unknownActor')
+                      ) : (
+                        <ActorName
+                          name={change.actor.displayName}
+                          kind={change.actor.kind}
+                        />
+                      )}
+                    </strong>{' '}
                     {line.summary}
                   </span>
                 ) : (

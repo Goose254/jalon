@@ -1,6 +1,9 @@
 // -- Imports bibliothèques --
 import type { ReactNode } from 'react'
 
+// -- Imports internes --
+import type { ActorKind } from '@/types/shared/actor.types'
+
 /** Tons de statut : succès, alerte, danger, neutre, information */
 export type StatusTone = 'ok' | 'warn' | 'danger' | 'neutral' | 'info'
 
@@ -38,4 +41,14 @@ export type UserAvatarProps = {
   name: string
   /** Taille : 36 px ou 56 px */
   size?: 'md' | 'lg'
+  /** Détermine si l'avatar est celui d'une application (compte de service) : icône neutre au lieu des initiales */
+  application?: boolean
+}
+
+/** Propriétés du nom d'un auteur, suivi de la mention « Application » pour un compte de service */
+export type ActorNameProps = {
+  /** Nom affiché */
+  name: string
+  /** Nature de l'auteur ; absente, une personne */
+  kind?: ActorKind
 }

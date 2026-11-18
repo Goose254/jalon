@@ -48,7 +48,10 @@
       "invalidContent": "Ce contenu ne peut pas être enregistré tel quel.",
       "pageList": "Pages à citer"
     },
-    "tabsMore": "Plus"
+    "tabsMore": "Plus",
+    "application": "Application",
+    "serviceAccountHint": "Les comptes de service ne s'ajoutent pas ici : leurs accords se gèrent depuis l'administration.",
+    "serviceAccountLink": "Gérer les comptes de service"
   },
   "authLayout": {
     "headline": "Chaque projet avance de jalon en jalon.",
@@ -76,7 +79,8 @@
       "integrations": "Intégrations",
       "mine": "Mes tickets",
       "allSpaces": "Espaces de l'instance",
-      "pageOrphans": "Pages restreintes sans lecteur"
+      "pageOrphans": "Pages restreintes sans lecteur",
+      "serviceAccounts": "Comptes de service"
     },
     "topbar": {
       "search": "Rechercher un ticket ou une page (touche /)",
@@ -116,7 +120,9 @@
       "pageOrphans": "Pages restreintes sans lecteur",
       "documents": "Documents",
       "spaceGeneral": "Général",
-      "spaceMembers": "Membres"
+      "spaceMembers": "Membres",
+      "serviceAccounts": "Comptes de service",
+      "serviceAccountDetail": "Détail"
     },
     "userMenu": {
       "profile": "Profil",

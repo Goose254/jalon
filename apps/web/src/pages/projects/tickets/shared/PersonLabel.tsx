@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
+import { ActorName } from '@/components/ui/atoms/feedback/ActorName'
 import { UserAvatar } from '@/components/ui/atoms/feedback/UserAvatar'
 import classes from '@/pages/projects/tickets/shared/Tickets.module.css'
 import type { PersonLabelProps } from '@/pages/projects/tickets/shared/shared.types'
@@ -17,8 +18,14 @@ export const PersonLabel = ({ person, emptyText }: PersonLabelProps): ReactEleme
 
   return (
     <span className={classes['person']}>
-      <UserAvatar name={person.displayName} />
-      <span>{person.displayName}</span>
+      <UserAvatar
+        name={person.displayName}
+        application={person.kind === 'service_account'}
+      />
+      <ActorName
+        name={person.displayName}
+        kind={person.kind}
+      />
     </span>
   )
 }

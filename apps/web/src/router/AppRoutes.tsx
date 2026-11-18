@@ -5,15 +5,10 @@ import { Navigate, Route, Routes } from 'react-router'
 // -- Imports internes --
 import { AppShell } from '@/components/ui/organisms/layouts/AppShell'
 import { LazyAccountSecurityPage } from '@/pages/account/LazyAccountScreens'
-import { AdminAuditPage } from '@/pages/admin/AdminAuditPage'
-import { AdminUsersPage } from '@/pages/admin/AdminUsersPage'
-import { AdminGrantsPage } from '@/pages/admin/grants/AdminGrantsPage'
-import { AdminGroupsPage } from '@/pages/admin/groups/AdminGroupsPage'
-import { AdminProjectsPage } from '@/pages/admin/projects/AdminProjectsPage'
-import { AdminRolesPage } from '@/pages/admin/roles/AdminRolesPage'
 import { InvitationPage } from '@/pages/auth/InvitationPage'
 import { SignInPage } from '@/pages/auth/SignInPage'
-import { LazyAdminIntegrationsPage, LazyProjectGitlabTab } from '@/pages/gitlab/LazyGitlabScreens'
+import { LazyProjectGitlabTab } from '@/pages/gitlab/LazyGitlabScreens'
+import { LazyProjectWebhooksTab } from '@/pages/integrations/LazyIntegrationScreens'
 import { ProjectPage } from '@/pages/projects/ProjectPage'
 import { ProjectsPage } from '@/pages/projects/ProjectsPage'
 import { ProjectEpicsTab } from '@/pages/projects/epics/ProjectEpicsTab'
@@ -32,8 +27,6 @@ import { TicketPage } from '@/pages/projects/tickets/view/TicketPage'
 import { ProjectVersionsTab } from '@/pages/projects/versions/ProjectVersionsTab'
 import { VersionPage } from '@/pages/projects/versions/VersionPage'
 import {
-  LazyAdminPageOrphansPage,
-  LazyAdminSpacesPage,
   LazyProjectDocumentsTab,
   LazySpaceGeneralTab,
   LazySpaceMembersTab,
@@ -44,6 +37,7 @@ import {
   LazySpacesPage,
 } from '@/pages/spaces/LazySpaceScreens'
 import { MyTicketsPage } from '@/pages/tickets/MyTicketsPage'
+import { ADMIN_ROUTES } from '@/router/adminRoutes'
 import {
   LEGACY_PROJECT_TABS,
   PROJECT_SETTINGS,
@@ -55,39 +49,6 @@ import { RedirectIfSignedIn } from '@/router/guards/RedirectIfSignedIn'
 import { RequirePermission } from '@/router/guards/RequirePermission'
 import { RequireSession } from '@/router/guards/RequireSession'
 import type { AdminRoute } from '@/router/types'
-
-/** Pages d'administration, chacune avec la permission d'instance qui l'ouvre. */
-const ADMIN_ROUTES: readonly AdminRoute[] = [
-  { path: ROUTES.adminUsers, permission: 'instance.users.manage', element: <AdminUsersPage /> },
-  { path: ROUTES.adminAudit, permission: 'instance.audit.read', element: <AdminAuditPage /> },
-  { path: ROUTES.adminRoles, permission: 'instance.roles.manage', element: <AdminRolesPage /> },
-  {
-    path: ROUTES.adminGroups,
-    permission: 'instance.groups.manage',
-    element: <AdminGroupsPage />,
-  },
-  { path: ROUTES.adminGrants, permission: 'instance.roles.manage', element: <AdminGrantsPage /> },
-  {
-    path: ROUTES.adminProjects,
-    permission: 'instance.projects.administer',
-    element: <AdminProjectsPage />,
-  },
-  {
-    path: ROUTES.adminSpaces,
-    permission: 'instance.projects.administer',
-    element: <LazyAdminSpacesPage />,
-  },
-  {
-    path: ROUTES.adminPageOrphans,
-    permission: 'instance.projects.administer',
-    element: <LazyAdminPageOrphansPage />,
-  },
-  {
-    path: ROUTES.adminIntegrations,
-    permission: 'instance.integrations.manage',
-    element: <LazyAdminIntegrationsPage />,
-  },
-]
 
 export const AppRoutes = (): ReactElement => {
   return (
@@ -181,6 +142,10 @@ export const AppRoutes = (): ReactElement => {
               <Route
                 path={PROJECT_SETTINGS.gitlab}
                 element={<LazyProjectGitlabTab />}
+              />
+              <Route
+                path={PROJECT_SETTINGS.webhooks}
+                element={<LazyProjectWebhooksTab />}
               />
             </Route>
             {Object.entries(LEGACY_PROJECT_TABS).map(

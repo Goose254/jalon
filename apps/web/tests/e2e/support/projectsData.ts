@@ -32,7 +32,7 @@ export type MockProject = {
 
 export type MockMember = {
   id: string
-  principalType: 'user' | 'group'
+  principalType: 'user' | 'group' | 'service_account'
   principalId: string
   name: string
   email: string | null

@@ -2,6 +2,9 @@
 import type { Document } from '@jalon/editor'
 import type { PermissionKey } from '@jalon/shared'
 
+// -- Imports internes --
+import type { ActorKind } from '@/types/shared/actor.types'
+
 /** Espace documentaire : autonome, ou base de connaissances d'un projet (`projectId` renseigné) */
 export type SpaceView = {
   id: string
@@ -68,6 +71,8 @@ export type ArchivedPage = {
 export type PersonRef = {
   id: string
   displayName: string
+  /** `service_account` pour une application */
+  kind?: ActorKind
 }
 
 /** Ancêtre d'une page */

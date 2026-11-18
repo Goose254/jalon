@@ -3,11 +3,16 @@ import { lazy, Suspense, type ComponentType, type ReactElement } from 'react'
 
 // -- Imports internes --
 import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { loadIntegrationsNamespace } from '@/i18n'
 
 // Les écrans du lien GitLab ne servent qu'aux administrateurs : un fichier à part, chargé à la première ouverture.
+// Elle porte aussi la liste des destinations des webhooks, dont les textes sont ceux des intégrations.
 const IntegrationsPage = lazy((): Promise<{ default: ComponentType }> =>
-  import('@/pages/admin/integrations/AdminIntegrationsPage').then(
-    (module: { AdminIntegrationsPage: ComponentType }): { default: ComponentType } => ({
+  Promise.all([
+    import('@/pages/admin/integrations/AdminIntegrationsPage'),
+    loadIntegrationsNamespace(),
+  ]).then(
+    ([module]: [{ AdminIntegrationsPage: ComponentType }, void]): { default: ComponentType } => ({
       default: module.AdminIntegrationsPage,
     }),
   ),

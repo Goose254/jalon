@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
+import { ActorName } from '@/components/ui/atoms/feedback/ActorName'
 import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
@@ -33,7 +34,10 @@ export const AuditTable = ({ events }: AuditTableProps): ReactElement => {
         event.actor === null ? (
           <span className={classes['system']}>{t('audit.system')}</span>
         ) : (
-          <span>{event.actor.displayName}</span>
+          <ActorName
+            name={event.actor.displayName}
+            kind={event.actor.kind}
+          />
         ),
     },
     {

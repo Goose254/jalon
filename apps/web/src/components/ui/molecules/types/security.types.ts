@@ -95,3 +95,34 @@ export type RuleListProps = {
   /** Règles, de haut en bas */
   items: readonly RuleItem[]
 }
+
+/** Libellés de la valeur secrète montrée une seule fois */
+export type SecretRevealLabels = {
+  /** Nom du champ en lecture seule */
+  field: string
+  /** Avertissement : la valeur ne sera plus montrée */
+  warning: string
+  /** Bouton qui copie la valeur */
+  copy: string
+  /** Bouton de copie une fois la valeur copiée */
+  copied: string
+  /** Message quand le presse-papiers n'est pas disponible */
+  unavailable: string
+  /** Case qui confirme que la valeur est conservée */
+  acknowledge: string
+}
+
+/** Propriétés de la valeur secrète montrée une seule fois */
+export type SecretRevealProps = {
+  /** Valeur secrète ; elle n'est tenue que par l'état de l'appelant et disparaît du DOM avec le composant */
+  value: string
+  /** Libellés du champ, de l'avertissement et de la copie */
+  labels: SecretRevealLabels
+  /** Détermine si la personne a confirmé avoir conservé la valeur */
+  acknowledged: boolean
+  /** Appelé quand la confirmation change */
+  onAcknowledge: (acknowledged: boolean) => void
+}
+
+/** État de la copie d'une valeur secrète : rien, copié, ou presse-papiers indisponible */
+export type SecretCopyState = 'idle' | 'copied' | 'unavailable'

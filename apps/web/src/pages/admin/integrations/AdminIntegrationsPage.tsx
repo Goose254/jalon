@@ -13,6 +13,7 @@ import { useConnectionsQuery } from '@/hooks/gitlab/useConnections'
 import { ConnectionDialog } from '@/pages/admin/integrations/ConnectionDialog'
 import { ConnectionsTable } from '@/pages/admin/integrations/ConnectionsTable'
 import { DeleteConnectionDialog } from '@/pages/admin/integrations/DeleteConnectionDialog'
+import { DestinationsSection } from '@/pages/admin/integrations/DestinationsSection'
 import classes from '@/pages/admin/integrations/Integrations.module.css'
 import { AdminFailure } from '@/pages/admin/shared/AdminFailure'
 import { TableSkeleton } from '@/pages/admin/shared/TableSkeleton'
@@ -74,6 +75,7 @@ export const AdminIntegrationsPage = (): ReactElement => {
         <p className={classes['sectionText']}>{t('admin.section.text')}</p>
       </Box>
       {content}
+      <DestinationsSection />
       <ConnectionDialog
         key={form.item?.id ?? 'new'}
         connection={form.item}

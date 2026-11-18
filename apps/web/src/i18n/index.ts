@@ -69,3 +69,12 @@ export const loadSpacesNamespace = async (): Promise<void> => {
     i18n.addResourceBundle(DEFAULT_LANGUAGE, 'spaces', bundle.default, true, true)
   }
 }
+
+/** Charge les textes des intégrations (comptes de service, webhooks) ; sans effet s'ils le sont déjà. À attendre avant d'afficher leurs écrans. */
+export const loadIntegrationsNamespace = async (): Promise<void> => {
+  if (!i18n.hasResourceBundle(DEFAULT_LANGUAGE, 'integrations')) {
+    const bundle: { default: Record<string, unknown> } =
+      await import('@/i18n/locales/fr/integrations.json')
+    i18n.addResourceBundle(DEFAULT_LANGUAGE, 'integrations', bundle.default, true, true)
+  }
+}

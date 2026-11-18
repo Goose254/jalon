@@ -193,6 +193,7 @@
     "members": "Membres",
     "workflow": "Workflow",
     "fields": "Champs",
-    "gitlab": "GitLab"
+    "gitlab": "GitLab",
+    "webhooks": "Webhooks"
   }
 }

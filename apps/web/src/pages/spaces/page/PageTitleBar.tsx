@@ -5,12 +5,13 @@ import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { ActorName } from '@/components/ui/atoms/feedback/ActorName'
 import { ConnectionBadge } from '@/pages/spaces/page/ConnectionBadge'
 import classes from '@/pages/spaces/page/Page.module.css'
 import { PageTitleEditor } from '@/pages/spaces/page/PageTitleEditor'
 import { PresenceAvatars } from '@/pages/spaces/page/PresenceAvatars'
 import type { PageTitleBarProps } from '@/pages/spaces/page/page.types'
-import type { PageAncestor } from '@/types/spaces/spaces.types'
+import type { PageAncestor, PersonRef } from '@/types/spaces/spaces.types'
 import { formatRelative } from '@/utils/date.utils'
 
 /** Barre de titre : le chemin des ancêtres, le titre, qui a modifié la page et quand, la présence et les actions. */
@@ -26,7 +27,7 @@ export const PageTitleBar = ({
   actions,
 }: PageTitleBarProps): ReactElement => {
   const { t } = useTranslation('spaces')
-  const editor: string | undefined = (page.lastEditor ?? page.author)?.displayName
+  const editor: PersonRef | null = page.lastEditor ?? page.author
 
   return (
     <Box
@@ -66,9 +67,18 @@ export const PageTitleBar = ({
         </Box>
       </Box>
       <p className={classes['meta']}>
-        {editor === undefined
-          ? t('page.meta.unknown')
-          : t('page.meta.edited', { name: editor, date: formatRelative(page.updatedAt) })}
+        {editor === null ? (
+          t('page.meta.unknown')
+        ) : (
+          <>
+            {t('page.meta.editedBy')}{' '}
+            <ActorName
+              name={editor.displayName}
+              kind={editor.kind}
+            />
+            {t('page.meta.editedDate', { date: formatRelative(page.updatedAt) })}
+          </>
+        )}
       </p>
     </Box>
   )

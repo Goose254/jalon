@@ -11,7 +11,11 @@ import { z } from 'zod'
 // -- Imports internes --
 import type { HistoryPage, Issue, IssuePage, Transition } from '@/types/issues/issues.types'
 
-const userRef = z.object({ id: z.string(), displayName: z.string() })
+const userRef = z.object({
+  id: z.string(),
+  displayName: z.string(),
+  kind: z.enum(['person', 'service_account']).optional(),
+})
 
 export const statusRef = z.object({
   id: z.string(),

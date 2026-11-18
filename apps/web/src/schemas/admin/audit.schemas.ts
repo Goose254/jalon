@@ -14,7 +14,14 @@ const auditPageSchema = z.object({
       targetId: z.string().nullable(),
       data: z.unknown(),
       ip: z.string().nullable(),
-      actor: z.object({ id: z.string(), displayName: z.string(), email: z.string() }).nullable(),
+      actor: z
+        .object({
+          id: z.string(),
+          displayName: z.string(),
+          email: z.string(),
+          kind: z.enum(['person', 'service_account']).optional(),
+        })
+        .nullable(),
     }),
   ),
   nextCursor: z.string().nullable(),
