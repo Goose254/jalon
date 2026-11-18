@@ -13,6 +13,7 @@ import { AdminProjectsPage } from '@/pages/admin/projects/AdminProjectsPage'
 import { AdminRolesPage } from '@/pages/admin/roles/AdminRolesPage'
 import { InvitationPage } from '@/pages/auth/InvitationPage'
 import { SignInPage } from '@/pages/auth/SignInPage'
+import { LazyAdminIntegrationsPage, LazyProjectGitlabTab } from '@/pages/gitlab/LazyGitlabScreens'
 import { ProjectPage } from '@/pages/projects/ProjectPage'
 import { ProjectsPage } from '@/pages/projects/ProjectsPage'
 import { ProjectEpicsTab } from '@/pages/projects/epics/ProjectEpicsTab'
@@ -52,6 +53,11 @@ const ADMIN_ROUTES: readonly AdminRoute[] = [
     path: ROUTES.adminProjects,
     permission: 'instance.projects.administer',
     element: <AdminProjectsPage />,
+  },
+  {
+    path: ROUTES.adminIntegrations,
+    permission: 'instance.integrations.manage',
+    element: <LazyAdminIntegrationsPage />,
   },
 ]
 
@@ -143,6 +149,10 @@ export const AppRoutes = (): ReactElement => {
               <Route
                 path={PROJECT_SETTINGS.fields}
                 element={<ProjectFieldsTab />}
+              />
+              <Route
+                path={PROJECT_SETTINGS.gitlab}
+                element={<LazyProjectGitlabTab />}
               />
             </Route>
             {Object.entries(LEGACY_PROJECT_TABS).map(

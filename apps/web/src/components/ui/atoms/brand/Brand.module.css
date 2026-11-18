@@ -93,3 +93,13 @@
 .pathSubtle {
   --path: var(--jl-border-strong);
 }
+
+/* ==== Marque GitLab ==== */
+
+/* Pleine, de la couleur du texte qui l'entoure. */
+.gitlabMark {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.125em;
+  fill: currentcolor;
+}

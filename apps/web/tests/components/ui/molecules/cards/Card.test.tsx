@@ -35,6 +35,18 @@ describe('Card', () => {
     expect(screen.getByRole('heading', { name: 'Description', level: 3 })).toBeInTheDocument()
   })
 
+  it('pose une pastille à côté du titre', () => {
+    renderWithProviders(
+      <Card
+        title="Événements"
+        titleBadge={<span>3 événements</span>}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { name: 'Événements', level: 2 })).toBeInTheDocument()
+    expect(screen.getByText('3 événements')).toBeInTheDocument()
+  })
+
   it('empile des lignes avec libellé, précision et action', () => {
     renderWithProviders(
       <Card title="Clés d'accès">

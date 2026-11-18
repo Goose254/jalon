@@ -92,3 +92,11 @@ export type PoleBand = {
   /** Rôle de couleur : a (vermillon) ou b (encre) */
   role: 'a' | 'b'
 }
+
+/** Propriétés de la marque GitLab */
+export type GitlabMarkProps = {
+  /** Côté du carré dans lequel la marque est dessinée, en pixels */
+  size?: number
+  /** Classe CSS ajoutée à l'élément svg */
+  className?: string
+}

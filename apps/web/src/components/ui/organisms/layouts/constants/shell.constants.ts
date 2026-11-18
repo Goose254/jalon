@@ -47,6 +47,12 @@ export const ADMIN_NAV: readonly NavEntry[] = [
     to: ROUTES.adminProjects,
     permission: 'instance.projects.administer',
   },
+  {
+    labelKey: 'shell.nav.integrations',
+    icon: 'gitlab',
+    to: ROUTES.adminIntegrations,
+    permission: 'instance.integrations.manage',
+  },
 ]
 
 /** Clés de traduction du fil d'Ariane de chaque route de la coque. */
@@ -58,6 +64,7 @@ export const CRUMB_KEYS: Record<string, readonly string[]> = {
   [ROUTES.adminGroups]: ['shell.crumbs.administration', 'shell.crumbs.groups'],
   [ROUTES.adminGrants]: ['shell.crumbs.administration', 'shell.crumbs.grants'],
   [ROUTES.adminProjects]: ['shell.crumbs.administration', 'shell.crumbs.allProjects'],
+  [ROUTES.adminIntegrations]: ['shell.crumbs.administration', 'shell.crumbs.integrations'],
   [ROUTES.projects]: ['shell.crumbs.projects'],
   [ROUTES.myTickets]: ['shell.crumbs.mine'],
   [ROUTES.accountSecurity]: ['shell.crumbs.account', 'shell.crumbs.security'],
@@ -81,6 +88,7 @@ export const SETTINGS_CRUMB_KEYS: Record<string, string> = {
   [PROJECT_SETTINGS.members]: 'projects:settingsNav.members',
   [PROJECT_SETTINGS.workflow]: 'projects:settingsNav.workflow',
   [PROJECT_SETTINGS.fields]: 'projects:settingsNav.fields',
+  [PROJECT_SETTINGS.gitlab]: 'projects:settingsNav.gitlab',
 }
 
 /** Choix de thème : clair, sombre, ou celui du système. */

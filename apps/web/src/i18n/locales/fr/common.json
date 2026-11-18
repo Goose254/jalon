@@ -72,6 +72,7 @@
       "groups": "Groupes",
       "grants": "Accords",
       "allProjects": "Projets de l'instance",
+      "integrations": "Intégrations",
       "mine": "Mes tickets"
     },
     "topbar": {
@@ -103,6 +104,7 @@
       "groups": "Groupes",
       "grants": "Accords",
       "allProjects": "Projets de l'instance",
+      "integrations": "Intégrations",
       "projects": "Projets",
       "mine": "Mes tickets",
       "settings": "Paramètres"
@@ -131,7 +133,8 @@
         "assigned": "{{actor}} vous a assigné le ticket {{key}}",
         "mentioned": "{{actor}} vous a mentionné dans {{key}}",
         "comment": "{{actor}} a commenté {{key}}",
-        "status_changed": "{{actor}} a changé le statut de {{key}}"
+        "status_changed": "{{actor}} a changé le statut de {{key}}",
+        "status_changed_system": "Le statut de {{key}} a changé automatiquement"
       }
     },
     "appName": "Jalon"

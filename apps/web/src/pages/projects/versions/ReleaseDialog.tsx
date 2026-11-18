@@ -14,6 +14,7 @@ import { useVersionMutations } from '@/hooks/releases/useVersionMutations'
 import { ReleaseError } from '@/pages/projects/releases/shared/ReleaseError'
 import { ReleaseSummary } from '@/pages/projects/versions/ReleaseSummary'
 import classes from '@/pages/projects/versions/Versions.module.css'
+import { useGitlabReleaseOut } from '@/pages/projects/versions/useGitlabReleaseOut'
 import type { ReleaseDialogProps } from '@/pages/projects/versions/versions.types'
 import { unfinishedOf } from '@/pages/projects/versions/versions.utils'
 import type { ReleaseVersionInput, Version } from '@/types/releases/releases.types'
@@ -35,6 +36,7 @@ export const ReleaseDialog = ({
 }: ReleaseDialogProps): ReactElement => {
   const { t } = useTranslation('releases')
   const { release } = useVersionMutations(projectId)
+  const gitlabRelease: boolean = useGitlabReleaseOut(opened)
   const [date, setDate] = useState<string>(todayDate())
   const [treatment, setTreatment] = useState<VersionReleaseTreatment | ''>('')
   const [target, setTarget] = useState<string>('')
@@ -107,6 +109,7 @@ export const ReleaseDialog = ({
             listed={opened}
           />
         )}
+        {gitlabRelease && <InlineAlert tone="info">{t('versions.release.gitlab')}</InlineAlert>}
         <TextField
           type="date"
           label={t('versions.release.date')}

@@ -1,0 +1,50 @@
+import { screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+
+import { NotificationItem } from '@/components/ui/organisms/layouts/shell/notifications/NotificationItem'
+import type { AppNotification } from '@/types/notifications/notifications.types'
+import { renderWithProviders } from '@tests/utils/renderWithProviders'
+
+const notification = (over: Partial<AppNotification>): AppNotification => ({
+  id: 'n1',
+  kind: 'status_changed',
+  issue: { key: 'ALP-2', title: 'Page de connexion', projectId: 'p1', number: 2 },
+  actor: null,
+  createdAt: '2026-11-17T08:00:00.000Z',
+  read: false,
+  ...over,
+})
+
+describe('NotificationItem', () => {
+  it('annonce un changement de statut sans auteur comme automatique, sans compte supprimé', () => {
+    renderWithProviders(
+      <ul>
+        <NotificationItem
+          notification={notification({})}
+          onOpen={vi.fn()}
+        />
+      </ul>,
+    )
+
+    expect(screen.getByText('Le statut de ALP-2 a changé automatiquement')).toBeInTheDocument()
+    expect(screen.queryByText(/compte supprimé/)).toBeNull()
+  })
+
+  it("nomme l'auteur quand il existe, et garde « compte supprimé » pour les autres natures", () => {
+    renderWithProviders(
+      <ul>
+        <NotificationItem
+          notification={notification({ actor: { id: 'u2', displayName: 'Sam Durand' } })}
+          onOpen={vi.fn()}
+        />
+        <NotificationItem
+          notification={notification({ id: 'n2', kind: 'comment' })}
+          onOpen={vi.fn()}
+        />
+      </ul>,
+    )
+
+    expect(screen.getByText('Sam Durand a changé le statut de ALP-2')).toBeInTheDocument()
+    expect(screen.getByText('Un compte supprimé a commenté ALP-2')).toBeInTheDocument()
+  })
+})

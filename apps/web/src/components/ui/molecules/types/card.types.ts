@@ -10,6 +10,8 @@ export type CardProps = {
   title?: string
   /** Niveau du titre : 2 par défaut, 3 quand la carte est une sous-section d'un titre de niveau 2 */
   headingLevel?: 2 | 3
+  /** Pastille posée à côté du titre : un compteur, un état */
+  titleBadge?: ReactNode
   /** Phrase d'explication sous le titre */
   description?: string
   /** Action alignée à droite de l'en-tête */

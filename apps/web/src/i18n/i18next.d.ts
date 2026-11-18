@@ -2,6 +2,7 @@ import type account from '@/i18n/locales/fr/account.json'
 import type admin from '@/i18n/locales/fr/admin.json'
 import type auth from '@/i18n/locales/fr/auth.json'
 import type common from '@/i18n/locales/fr/common.json'
+import type gitlab from '@/i18n/locales/fr/gitlab.json'
 import type planning from '@/i18n/locales/fr/planning.json'
 import type projectSettings from '@/i18n/locales/fr/projectSettings.json'
 import type projects from '@/i18n/locales/fr/projects.json'
@@ -24,6 +25,7 @@ declare module 'i18next' {
       projectSettings: typeof projectSettings
       releases: typeof releases
       planning: typeof planning
+      gitlab: typeof gitlab
     }
   }
 }

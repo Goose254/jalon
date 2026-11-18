@@ -276,6 +276,9 @@
     "links_zero": "Liens",
     "links_one": "Liens ({{count}})",
     "links_other": "Liens ({{count}})",
+    "development_zero": "Développement",
+    "development_one": "Développement ({{count}})",
+    "development_other": "Développement ({{count}})",
     "history": "Historique"
   },
   "comments": {
@@ -326,6 +329,10 @@
     }
   },
   "history": {
+    "automatic": {
+      "before": "Déplacé automatiquement vers {{status}} par la merge request ",
+      "after": " ({{repository}})"
+    },
     "loading": "Chargement de l'historique",
     "none": "Aucun changement enregistré.",
     "loadMore": "Charger la suite",

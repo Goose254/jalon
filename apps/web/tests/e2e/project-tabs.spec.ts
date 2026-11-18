@@ -144,7 +144,13 @@ test.describe('zone des paramètres', () => {
 
     await expect(page).toHaveURL(`${BASE}/parametres/general`)
     const nav = page.getByRole('navigation', { name: 'Sections des paramètres' })
-    await expect(nav.getByRole('link')).toHaveText(['Général', 'Membres', 'Workflow', 'Champs'])
+    await expect(nav.getByRole('link')).toHaveText([
+      'Général',
+      'Membres',
+      'Workflow',
+      'Champs',
+      'GitLab',
+    ])
     await expect(nav.getByRole('link', { name: 'Général' })).toHaveAttribute('aria-current', 'page')
     await nav.getByRole('link', { name: 'Workflow' }).click()
     await expect(page).toHaveURL(`${BASE}/parametres/workflow`)

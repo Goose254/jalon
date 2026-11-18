@@ -46,6 +46,7 @@ export type NavEntry = {
     | 'shell.nav.groups'
     | 'shell.nav.grants'
     | 'shell.nav.allProjects'
+    | 'shell.nav.integrations'
   /** Icône de l'entrée */
   icon: IconName
   /** Destination ; absente, l'entrée est désactivée */

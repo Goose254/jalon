@@ -1,0 +1,105 @@
+/* ==== Cellules des connexions ==== */
+
+.name {
+  display: grid;
+  min-width: 0;
+}
+
+.nameText {
+  font-weight: 600;
+}
+
+.address {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--jl-muted);
+}
+
+.bot {
+  display: grid;
+}
+
+.token {
+  display: grid;
+  gap: var(--jl-s1);
+}
+
+.tokenValue {
+  display: inline-flex;
+  gap: var(--jl-s1);
+  align-items: center;
+}
+
+/* Huit puces, écrites en échappements pour que la source reste en ASCII. */
+.mask::before {
+  letter-spacing: 0.05em;
+  content: '\2022\2022\2022\2022\2022\2022\2022\2022';
+  color: var(--jl-muted);
+}
+
+.expiry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-size: var(--jl-fs-caption);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* ==== Introduction de la section ==== */
+
+.sectionHead {
+  display: grid;
+  gap: var(--jl-s1);
+  margin: var(--jl-s5) 0 var(--jl-s4);
+}
+
+.sectionTitle {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.sectionText {
+  max-width: 44rem;
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+/* ==== Boîte de connexion ==== */
+
+.form {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.list {
+  display: grid;
+  gap: var(--jl-s1);
+  padding-left: var(--jl-s5);
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}

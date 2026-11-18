@@ -20,7 +20,13 @@ export type SettingsSection = {
   value: string
   /** Clé de traduction du libellé */
   labelKey:
-    'settingsNav.general' | 'settingsNav.members' | 'settingsNav.workflow' | 'settingsNav.fields'
+    | 'settingsNav.general'
+    | 'settingsNav.members'
+    | 'settingsNav.workflow'
+    | 'settingsNav.fields'
+    | 'settingsNav.gitlab'
   /** Permission de projet qui ouvre la section ; absente, tout membre la lit */
   permission?: PermissionKey
+  /** Permissions dont une seule suffit à ouvrir la section ; elle s'ajoute à `permission` */
+  anyPermission?: readonly PermissionKey[]
 }

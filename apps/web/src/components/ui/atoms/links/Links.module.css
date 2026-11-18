@@ -1,0 +1,16 @@
+/* ==== Liens extérieurs ==== */
+
+.mono {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-caption);
+}
+
+/* Barré : un élément qui n'existe plus côté GitLab. */
+.struck {
+  color: var(--jl-muted);
+  text-decoration: line-through;
+}
+
+a.struck:hover {
+  text-decoration: line-through;
+}

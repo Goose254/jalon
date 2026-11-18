@@ -21,6 +21,13 @@
   flex: none;
 }
 
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
 .description {
   margin: var(--jl-s1) 0 0;
   font-size: var(--jl-fs-small);

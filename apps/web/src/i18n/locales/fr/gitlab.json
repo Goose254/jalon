@@ -1,0 +1,388 @@
+{
+  "common": {
+    "add": "Ajouter",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "close": "Fermer"
+  },
+  "errors": {
+    "address_invalid": "L'adresse doit être celle d'une instance GitLab, en http ou https.",
+    "address_https_required": "L'adresse doit commencer par https://.",
+    "address_private_network": "Cette adresse est sur un réseau interne, que cette instance de Jalon refuse. Un administrateur peut l'autoriser dans la configuration du serveur.",
+    "token_scope_missing": "Le jeton n'a pas la portée api. Créez-en un avec cette portée.",
+    "connection_in_use": "Des projets sont encore liés à cette connexion. Déliez-les d'abord.",
+    "gitlab_link_exists": "Ce dépôt GitLab est déjà lié à ce projet.",
+    "gitlab_project_not_found": "Ce projet GitLab n'existe pas, ou le jeton de la connexion n'y a pas accès.",
+    "hook_refused": "GitLab a refusé de créer le webhook, le dépôt n'a pas été lié. Le jeton doit avoir le rôle Maintainer sur le projet, et GitLab doit pouvoir joindre cette instance de Jalon.",
+    "link_disabled": "Le lien avec ce dépôt est désactivé. Activez-le dans les paramètres du projet.",
+    "link_required": "Plusieurs dépôts sont liés à ce projet : choisissez-en un.",
+    "no_link": "Aucun dépôt GitLab n'est lié à ce projet.",
+    "branch_exists": "Une branche de ce nom existe déjà dans ce dépôt. Choisissez un autre nom.",
+    "branch_missing": "Cette branche n'existe plus dans GitLab.",
+    "ref_not_found": "La branche, l'étiquette ou le commit de départ est introuvable dans ce dépôt.",
+    "merge_request_exists": "Une merge request existe déjà pour cette branche.",
+    "merge_request_rejected": "GitLab a refusé la merge request. La branche source n'a peut-être aucune différence avec la cible.",
+    "automation_invalid": "Cette règle n'est pas valide : le dépôt, le statut ou le motif de branche est refusé. Vérifiez-les puis réessayez.",
+    "event_not_dead": "Cet événement n'est plus en échec : il a déjà été rejoué ou traité.",
+    "gitlab_unreachable": "GitLab n'est pas joignable. Vérifiez l'adresse et que le serveur est en ligne, puis réessayez.",
+    "gitlab_token_rejected": "GitLab a refusé le jeton. Il est peut-être expiré ou révoqué.",
+    "gitlab_forbidden": "Le jeton n'a pas les droits nécessaires dans GitLab. Il faut le rôle Maintainer sur le projet.",
+    "gitlab_error": "GitLab a refusé la demande.",
+    "gitlab_unexpected": "La réponse de GitLab n'a pas la forme attendue. La version de GitLab est peut-être trop ancienne ou trop récente.",
+    "forbidden": "Vous n'avez plus le droit d'effectuer cette action.",
+    "notFound": "Cet élément n'existe plus. La liste va se recharger.",
+    "rateLimited": "Trop de demandes en peu de temps. Patientez un moment avant de recommencer.",
+    "generic": "L'action a échoué. Veuillez réessayer."
+  },
+  "admin": {
+    "title": "Intégrations",
+    "subtitle": "Connectez Jalon aux outils de développement de votre organisation.",
+    "add": "Ajouter une connexion",
+    "section": {
+      "title": "Connexions GitLab",
+      "text": "Une connexion est une adresse GitLab et le jeton d'un compte robot. Les projets choisissent ensuite parmi ces connexions les dépôts qu'ils lient."
+    },
+    "table": {
+      "caption": "Connexions GitLab",
+      "name": "Connexion",
+      "bot": "Compte robot",
+      "token": "Jeton",
+      "projects": "Projets",
+      "actions": "Actions",
+      "tokenEnds": "Jeton se terminant par",
+      "noExpiry": "Sans expiration connue",
+      "expiresOn": "Expire le {{date}}",
+      "expiresSoon_one": "Expire dans {{count}} jour",
+      "expiresSoon_other": "Expire dans {{count}} jours",
+      "expired": "Expiré",
+      "linkCount_one": "{{count}} projet",
+      "linkCount_other": "{{count}} projets",
+      "editLabel": "Modifier la connexion {{name}}",
+      "deleteLabel": "Supprimer la connexion {{name}}"
+    },
+    "empty": {
+      "title": "Aucune connexion GitLab",
+      "text": "Ajoutez une connexion pour que les projets puissent lier leurs dépôts GitLab."
+    },
+    "dialog": {
+      "addTitle": "Ajouter une connexion GitLab",
+      "editTitle": "Modifier la connexion",
+      "help": "Utilisez un jeton d'accès de projet ou de groupe (ou d'un compte robot) avec le rôle Maintainer et la portée api. Il est enregistré chiffré et n'est plus jamais affiché.",
+      "name": "Nom de la connexion",
+      "nameMissing": "Donnez un nom à la connexion.",
+      "baseUrl": "Adresse de GitLab",
+      "baseUrlHint": "L'adresse de l'instance, éventuellement avec un chemin (https://example.com/gitlab). En production elle doit être en https.",
+      "baseUrlPlaceholder": "https://gitlab.example.com",
+      "baseUrlMissing": "Saisissez l'adresse de GitLab.",
+      "addressLocked": "L'adresse ne peut pas changer tant que des projets sont liés à cette connexion.",
+      "token": "Jeton d'accès",
+      "tokenHint": "Créé dans GitLab, sous Paramètres, Jetons d'accès.",
+      "tokenEditHint": "Laissez vide pour garder le jeton actuel (il se termine par {{hint}}).",
+      "tokenMissing": "Saisissez le jeton d'accès (huit caractères au moins).",
+      "tokenCleared": "Le jeton a été effacé du champ après l'envoi. Saisissez-le de nouveau pour réessayer."
+    },
+    "delete": {
+      "title": "Supprimer la connexion « {{name}} » ?",
+      "text": "Le jeton enregistré est supprimé de Jalon. Il reste valable sur GitLab : révoquez-le là-bas si vous ne l'utilisez plus.",
+      "inUse_one": "{{count}} projet est encore lié à cette connexion : déliez-le d'abord, la suppression sera refusée sinon.",
+      "inUse_other": "{{count}} projets sont encore liés à cette connexion : déliez-les d'abord, la suppression sera refusée sinon."
+    }
+  },
+  "links": {
+    "title": "Dépôts liés",
+    "description": "Les dépôts GitLab que ce projet suit : leurs branches, commits et merge requests apparaissent sur les tickets qui citent une clé du projet.",
+    "add": "Lier un dépôt",
+    "empty": {
+      "title": "Aucun dépôt lié",
+      "text": "Liez un dépôt GitLab pour voir ses branches, commits et merge requests sur les tickets, et pour automatiser les statuts."
+    },
+    "table": {
+      "caption": "Dépôts GitLab liés au projet",
+      "repository": "Dépôt",
+      "state": "État",
+      "sync": "Releases",
+      "actions": "Actions",
+      "menu": "Actions du dépôt {{repository}}",
+      "neverReconciled": "Jamais resynchronisé",
+      "reconciledAt": "Resynchronisé {{date}}"
+    },
+    "state": {
+      "enabled": "Actif",
+      "disabled": "Désactivé"
+    },
+    "health": {
+      "checking": "Vérification en cours",
+      "failed": {
+        "label": "Non vérifié",
+        "text": "La santé du lien n'a pas pu être lue. Rechargez la page pour réessayer."
+      },
+      "ok": {
+        "label": "Fonctionne",
+        "text": "Le webhook est en place et le dépôt répond."
+      },
+      "hook_missing": {
+        "label": "Webhook absent",
+        "text": "Le webhook n'existe plus sur GitLab. Déliez le dépôt puis liez-le de nouveau pour le recréer."
+      },
+      "hook_disabled": {
+        "label": "Webhook inactif",
+        "text": "GitLab a désactivé le webhook après des échecs. Réactivez-le dans les paramètres de webhooks du projet GitLab."
+      },
+      "hook_url_changed": {
+        "label": "Webhook modifié",
+        "text": "Le webhook pointe vers une autre adresse que cette instance de Jalon. Corrigez-le sur GitLab ou liez de nouveau le dépôt."
+      },
+      "project_missing": {
+        "label": "Dépôt absent",
+        "text": "Le projet GitLab n'existe plus, ou le jeton n'y a plus accès."
+      },
+      "token_rejected": {
+        "label": "Jeton refusé",
+        "text": "GitLab refuse le jeton de la connexion. Un administrateur de l'instance doit le remplacer."
+      },
+      "unreachable": {
+        "label": "Injoignable",
+        "text": "Jalon n'a pas pu joindre GitLab. Réessayez plus tard."
+      }
+    },
+    "sync": {
+      "in": "Lire les releases",
+      "out": "Créer les releases"
+    },
+    "actions": {
+      "enable": "Activer le lien",
+      "disable": "Désactiver le lien",
+      "reconcile": "Resynchroniser",
+      "unlink": "Délier le dépôt"
+    },
+    "reconcile": {
+      "pending": "Resynchronisation de {{repository}} en cours.",
+      "done": "Resynchronisation de {{repository}} terminée : {{mergeRequests}} et {{tags}}.",
+      "mergeRequests_one": "{{count}} merge request relue",
+      "mergeRequests_other": "{{count}} merge requests relues",
+      "tags_one": "{{count}} étiquette relue",
+      "tags_other": "{{count}} étiquettes relues"
+    },
+    "dialog": {
+      "title": "Lier un dépôt GitLab",
+      "confirm": "Lier le dépôt",
+      "connection": "Connexion",
+      "connectionChoose": "Choisir une connexion",
+      "connectionMissing": "Choisissez une connexion.",
+      "project": "Projet GitLab",
+      "projectHint": "Son chemin complet (groupe/projet) ou son identifiant numérique.",
+      "projectPlaceholder": "groupe/projet",
+      "projectMissing": "Saisissez le chemin ou l'identifiant du projet GitLab.",
+      "syncIn": "Une release ou une étiquette GitLab qui porte le nom d'une version marque cette version comme publiée dans Jalon.",
+      "syncOut": "Publier une version dans Jalon crée la release GitLab du même nom, si une étiquette de ce nom existe.",
+      "noConnection": {
+        "title": "Aucune connexion GitLab",
+        "admin": "Aucune connexion n'est configurée sur cette instance. Ajoutez-en une dans l'administration, puis revenez lier le dépôt.",
+        "member": "Aucune connexion n'est configurée sur cette instance. Demandez à un administrateur de l'instance d'en ajouter une.",
+        "open": "Ouvrir les intégrations"
+      }
+    },
+    "unlink": {
+      "title": "Délier le dépôt {{repository}} ?",
+      "confirm": "Délier",
+      "text": "Le webhook sera supprimé sur GitLab : Jalon ne recevra plus rien de ce dépôt, et les règles d'automatisation qui le visent seront supprimées.",
+      "history": "Les branches, commits et merge requests déjà liés aux tickets disparaissent des tickets.",
+      "hookRemoved": "Le dépôt est délié et le webhook a été supprimé sur GitLab.",
+      "hookKept": "Le dépôt est délié, mais GitLab n'a pas répondu : le webhook y est resté. Supprimez-le à la main dans les paramètres de webhooks du projet GitLab."
+    }
+  },
+  "automations": {
+    "title": "Automatisations",
+    "description": "Une règle déplace un ticket vers un statut quand une merge request est ouverte, fusionnée ou fermée.",
+    "add": "Ajouter une règle",
+    "workflowNote": "Une règle ne déplace un ticket que si le workflow a une transition vers ce statut depuis son statut actuel. Les rôles autorisés sur la transition sont ignorés : la règle fait foi. Un ticket terminé n'est déplacé que si la règle le prévoit.",
+    "readOnly": "Vous pouvez consulter les règles. Seules les personnes qui gèrent le workflow peuvent les modifier.",
+    "empty": {
+      "title": "Aucune règle",
+      "text": "Ajoutez une règle pour que les tickets avancent seuls avec les merge requests.",
+      "noLink": "Aucun dépôt n'est lié à ce projet : un dépôt lié est nécessaire avant de créer une règle."
+    },
+    "event": {
+      "merge_request_opened": "ouverte",
+      "merge_request_merged": "fusionnée",
+      "merge_request_closed": "fermée"
+    },
+    "trigger": {
+      "merge_request_opened": "Une merge request est ouverte",
+      "merge_request_merged": "Une merge request est fusionnée",
+      "merge_request_closed": "Une merge request est fermée"
+    },
+    "sentence": {
+      "when": "Quand une merge request est {{event}}",
+      "towards": " vers ",
+      "on": " sur ",
+      "then": ", passer le ticket à ",
+      "end": "."
+    },
+    "fromDoneNote": "S'applique aussi aux tickets déjà terminés.",
+    "table": {
+      "caption": "Règles d'automatisation",
+      "rule": "Règle",
+      "enabled": "Activée",
+      "switch": "Active",
+      "on": "Active",
+      "off": "Désactivée",
+      "actions": "Actions",
+      "edit": "Modifier la règle du dépôt {{repository}}",
+      "delete": "Supprimer la règle du dépôt {{repository}}"
+    },
+    "delete": {
+      "title": "Supprimer cette règle ?",
+      "text": "Les tickets déjà déplacés par cette règle restent dans leur statut."
+    },
+    "dialog": {
+      "addTitle": "Ajouter une règle",
+      "editTitle": "Modifier la règle",
+      "workflowNote": "La règle ne déplace un ticket que si le workflow a une transition vers le statut choisi.",
+      "link": "Dépôt",
+      "linkChoose": "Choisir un dépôt",
+      "linkDisabled": "{{repository}} (désactivé)",
+      "linkFixed": "Le dépôt d'une règle ne change pas : supprimez la règle pour en viser un autre.",
+      "linkMissing": "Choisissez un dépôt.",
+      "trigger": "Quand",
+      "pattern": "Branche cible",
+      "patternHint": "Facultatif : laissez vide pour toutes les branches. Un motif accepte * pour une suite de caractères et ? pour un seul, par exemple release/*.",
+      "patternPlaceholder": "main",
+      "patternInvalid": "Utilisez des lettres, des chiffres, . _ - /, et les jokers * et ? (100 caractères au plus).",
+      "status": "Passer le ticket à",
+      "statusChoose": "Choisir un statut",
+      "statusMissing": "Choisissez le statut visé.",
+      "category": "Catégorie du statut :",
+      "fromDone": "Aussi depuis un statut terminé",
+      "fromDoneHint": "Sans cette option, un ticket déjà terminé n'est pas déplacé.",
+      "enabled": "Règle active"
+    }
+  },
+  "events": {
+    "title": "Événements en échec",
+    "description": "Les événements que GitLab a envoyés et que Jalon n'a pas pu traiter après plusieurs essais. Rejouez-les une fois la cause réglée.",
+    "count_one": "{{count}} événement",
+    "count_other": "{{count}} événements",
+    "empty": {
+      "title": "Aucun événement en échec",
+      "text": "Tout ce que GitLab a envoyé a été traité."
+    },
+    "table": {
+      "caption": "Événements GitLab en échec",
+      "repository": "Dépôt",
+      "kind": "Genre",
+      "received": "Reçu le",
+      "attempts": "Essais",
+      "attemptCount_one": "{{count}} essai",
+      "attemptCount_other": "{{count}} essais",
+      "error": "Cause",
+      "actions": "Actions",
+      "replayLabel": "Rejouer l'événement du dépôt {{repository}}"
+    },
+    "kind": {
+      "push": "Envoi de commits",
+      "tag": "Étiquette",
+      "merge_request": "Merge request",
+      "pipeline": "Pipeline",
+      "release": "Release",
+      "unknown": "Autre"
+    },
+    "error": {
+      "shape": "Contenu non compris : un rejeu échouera de nouveau, signalez-le",
+      "gitlab_unreachable": "GitLab injoignable",
+      "gitlab_server_error": "Erreur du serveur GitLab",
+      "gitlab_rate_limited": "GitLab a limité les demandes",
+      "gitlab_unauthorized": "Jeton refusé par GitLab",
+      "gitlab_forbidden": "Droits insuffisants sur GitLab",
+      "internal": "Erreur interne de Jalon",
+      "unknown": "Cause inconnue"
+    },
+    "replay": "Rejouer",
+    "replayed": "L'événement du dépôt {{repository}} a été remis dans la file : il sera traité dans quelques instants."
+  },
+  "development": {
+    "empty": {
+      "title": "Rien n'est encore lié à ce ticket",
+      "text": "Une branche, un commit ou une merge request dont le nom ou le message cite {{key}} apparaît ici."
+    },
+    "actions": {
+      "branch": "Créer une branche",
+      "mergeRequest": "Créer une merge request"
+    },
+    "pipeline": {
+      "label": "Pipeline : {{status}}",
+      "status": {
+        "created": "créé",
+        "waiting_for_resource": "en attente de ressources",
+        "preparing": "en préparation",
+        "pending": "en attente",
+        "running": "en cours",
+        "success": "réussi",
+        "failed": "échoué",
+        "canceled": "annulé",
+        "skipped": "ignoré",
+        "manual": "manuel",
+        "scheduled": "planifié",
+        "unknown": "inconnu"
+      }
+    },
+    "mergeRequests": {
+      "title_one": "Merge request ({{count}})",
+      "title_other": "Merge requests ({{count}})",
+      "towards": " vers ",
+      "state": {
+        "opened": "Ouverte",
+        "merged": "Fusionnée",
+        "closed": "Fermée",
+        "locked": "Verrouillée",
+        "unknown": "État inconnu"
+      }
+    },
+    "branches": {
+      "title_one": "Branche ({{count}})",
+      "title_other": "Branches ({{count}})",
+      "deleted": "Supprimée",
+      "lastPush_one": "{{count}} commit au dernier envoi",
+      "lastPush_other": "{{count}} commits au dernier envoi"
+    },
+    "commits": {
+      "title_one": "Commit ({{count}})",
+      "title_other": "Commits ({{count}})",
+      "truncated": "Commits ({{shown}} sur {{total}})"
+    },
+    "releases": {
+      "title_one": "Release ({{count}})",
+      "title_other": "Releases ({{count}})"
+    },
+    "dialog": {
+      "repository": "Dépôt"
+    },
+    "branch": {
+      "title": "Créer une branche",
+      "confirm": "Créer la branche",
+      "name": "Nom de la branche",
+      "nameHint": "Proposé d'après la clé et le titre du ticket.",
+      "nameInvalid": "Nom invalide : lettres, chiffres, . _ - et /, sans \"..\" ni \"//\", et {{max}} caractères au plus.",
+      "ref": "Branche de départ",
+      "refHint": "Facultatif : une branche, une étiquette ou un commit.",
+      "refPlaceholder": "Branche par défaut du dépôt",
+      "refInvalid": "Utilisez des lettres, des chiffres, . _ - et /.",
+      "created": "La branche a été créée sur GitLab."
+    },
+    "mergeRequest": {
+      "title": "Créer une merge request",
+      "confirm": "Créer la merge request",
+      "source": "Branche source",
+      "sourceChoose": "Choisir une branche du ticket",
+      "sourceMissing": "Choisissez la branche à fusionner.",
+      "noBranch": "Aucune branche de ce dépôt n'est liée à ce ticket. Créez-en une d'abord, ou nommez-la avec la clé du ticket.",
+      "target": "Branche cible",
+      "targetHint": "Facultatif : la branche qui doit recevoir les changements.",
+      "targetPlaceholder": "Branche par défaut du dépôt",
+      "titleLabel": "Titre",
+      "titleMissing": "Donnez un titre à la merge request.",
+      "created": "La merge request a été créée sur GitLab."
+    }
+  }
+}

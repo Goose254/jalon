@@ -191,6 +191,7 @@
     "general": "Général",
     "members": "Membres",
     "workflow": "Workflow",
-    "fields": "Champs"
+    "fields": "Champs",
+    "gitlab": "GitLab"
   }
 }

@@ -8,10 +8,24 @@ import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { useHistoryQuery } from '@/hooks/issues/useIssueQueries'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
 import classes from '@/pages/projects/tickets/view/View.module.css'
+import { AutomaticMove } from '@/pages/projects/tickets/view/history/AutomaticMove'
+import { automationSourceOf } from '@/pages/projects/tickets/view/history/automation.utils'
 import { describeChange } from '@/pages/projects/tickets/view/history/historyText'
 import type { HistoryLine, TicketSectionProps } from '@/pages/projects/tickets/view/view.types'
 import type { HistoryChange, HistoryPage } from '@/types/issues/issues.types'
 import { formatDateTime, formatRelative } from '@/utils/date.utils'
+
+/** Nom du statut atteint par un changement de statut, vide quand la valeur d'après n'en porte pas. */
+const statusNameOf = (change: HistoryChange): string => {
+  const after: unknown = change.after
+
+  return typeof after === 'object' &&
+    after !== null &&
+    'name' in after &&
+    typeof after.name === 'string'
+    ? after.name
+    : ''
+}
 
 /** Historique : qui a changé quoi, du plus ancien au plus récent, avant et après pour les champs simples. */
 export const HistorySection = ({ context }: TicketSectionProps): ReactElement => {
@@ -49,16 +63,24 @@ export const HistorySection = ({ context }: TicketSectionProps): ReactElement =>
         <ol className={classes['historyList']}>
           {changes.map((change: HistoryChange): ReactElement => {
             const line: HistoryLine = describeChange(t, change, fields)
+            const automatic = automationSourceOf(change)
 
             return (
               <li
                 key={change.id}
                 className={classes['historyItem']}
               >
-                <span>
-                  <strong>{change.actor?.displayName ?? t('history.unknownActor')}</strong>{' '}
-                  {line.summary}
-                </span>
+                {automatic === null ? (
+                  <span>
+                    <strong>{change.actor?.displayName ?? t('history.unknownActor')}</strong>{' '}
+                    {line.summary}
+                  </span>
+                ) : (
+                  <AutomaticMove
+                    source={automatic}
+                    status={statusNameOf(change)}
+                  />
+                )}
                 {line.detail !== undefined && (
                   <span className={classes['historyDetail']}>{line.detail}</span>
                 )}

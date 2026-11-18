@@ -437,6 +437,14 @@
   overflow-wrap: anywhere;
 }
 
+/* Déplacement fait par une règle GitLab : la marque précède la phrase. */
+.automatic {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: baseline;
+  color: var(--jl-muted);
+}
+
 /* ==== Colonne latérale ==== */
 
 .side {

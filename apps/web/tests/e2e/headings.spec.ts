@@ -2,8 +2,10 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { mockAccountApi } from '@tests/e2e/support/accountApi'
 import { installAdminApi } from '@tests/e2e/support/adminApi'
+import { installGitlabApi } from '@tests/e2e/support/gitlabApi'
+import { populatedDevelopment } from '@tests/e2e/support/gitlabData'
 import { installBoardScreens } from '@tests/e2e/support/planningScreens'
-import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { installSettingsApi } from '@tests/e2e/support/settingsApi'
 import { installPlanningScreens, installTicketScreens } from '@tests/e2e/support/ticketsApi'
 
@@ -48,6 +50,33 @@ const screens: [string, (page: Page) => Promise<unknown>, string, boolean][] = [
   ['paramètres, membres', installSettingsApi, `${P}/parametres/membres`, true],
   ['paramètres, workflow', installSettingsApi, `${P}/parametres/workflow`, true],
   ['paramètres, champs', installSettingsApi, `${P}/parametres/champs`, true],
+  [
+    'paramètres, GitLab',
+    async (page) => {
+      await installSettingsApi(page)
+      await installGitlabApi(page)
+    },
+    `${P}/parametres/gitlab`,
+    true,
+  ],
+  [
+    'administration, intégrations',
+    async (page) => {
+      await installProjectsApi(page, { instancePermissions: ['instance.integrations.manage'] })
+      await installGitlabApi(page)
+    },
+    '/administration/integrations',
+    false,
+  ],
+  [
+    'ticket, développement',
+    async (page) => {
+      await installTicketScreens(page)
+      await installGitlabApi(page, { development: { 2: populatedDevelopment() } })
+    },
+    `${P}/tickets/2?tab=development`,
+    true,
+  ],
   ['administration, utilisateurs', installAdminApi, '/administration/utilisateurs', false],
   ['administration, journal', installAdminApi, '/administration/journal', false],
   ['compte, sécurité', mockAccountApi, '/compte/securite', true],

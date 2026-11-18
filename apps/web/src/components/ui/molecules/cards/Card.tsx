@@ -11,6 +11,7 @@ import type { CardProps } from '@/components/ui/molecules/types/card.types'
 export const Card = ({
   title,
   headingLevel = 2,
+  titleBadge,
   description,
   action,
   children,
@@ -23,7 +24,14 @@ export const Card = ({
       {(title || action) && (
         <Box className={classes['head']}>
           <Box>
-            {title && <SectionTitle level={headingLevel}>{title}</SectionTitle>}
+            {title && titleBadge !== undefined ? (
+              <Box className={classes['titleRow']}>
+                <SectionTitle level={headingLevel}>{title}</SectionTitle>
+                {titleBadge}
+              </Box>
+            ) : (
+              title && <SectionTitle level={headingLevel}>{title}</SectionTitle>
+            )}
             {description && <p className={classes['description']}>{description}</p>}
           </Box>
           {action}

@@ -88,6 +88,7 @@
     },
     "release": {
       "title": "Publier {{name}}",
+      "gitlab": "Une release GitLab sera créée si une étiquette (tag) de ce nom existe dans un dépôt lié.",
       "confirm": "Publier la version",
       "summary": "Ce que contient la version",
       "finished": "Terminés : {{issues}}, {{points}}",

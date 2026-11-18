@@ -14,6 +14,7 @@ export const ROUTES = {
   projectMembers: '/projets/:projectId/parametres/membres',
   projectWorkflow: '/projets/:projectId/parametres/workflow',
   projectFields: '/projets/:projectId/parametres/champs',
+  projectGitlab: '/projets/:projectId/parametres/gitlab',
   projectVersions: '/projets/:projectId/versions',
   projectVersion: '/projets/:projectId/versions/:versionId',
   projectEpics: '/projets/:projectId/epics',
@@ -24,6 +25,7 @@ export const ROUTES = {
   adminGroups: '/administration/groupes',
   adminGrants: '/administration/accords',
   adminProjects: '/administration/projets',
+  adminIntegrations: '/administration/integrations',
   accountSecurity: '/compte/securite',
   ticketShort: '/t/:key',
 } as const
@@ -46,6 +48,7 @@ export const PROJECT_SETTINGS = {
   members: 'membres',
   workflow: 'workflow',
   fields: 'champs',
+  gitlab: 'gitlab',
 } as const
 
 /** Adresses d'avant la zone des paramètres : elles redirigent vers la section qui les remplace. */

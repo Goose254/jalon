@@ -31,10 +31,12 @@ export const NotificationItem = ({ notification, onOpen }: NotificationItemProps
         />
         <span className={classes['itemBody']}>
           <span className={classes['sentence']}>
-            {t(`shell.notifications.kind.${kind}`, {
-              actor: actor?.displayName ?? t('shell.notifications.unknownActor'),
-              key: issue.key,
-            })}
+            {actor === null && kind === 'status_changed'
+              ? t('shell.notifications.kind.status_changed_system', { key: issue.key })
+              : t(`shell.notifications.kind.${kind}`, {
+                  actor: actor?.displayName ?? t('shell.notifications.unknownActor'),
+                  key: issue.key,
+                })}
           </span>
           <span className={classes['ticketTitle']}>{issue.title}</span>
           <span className={classes['meta']}>

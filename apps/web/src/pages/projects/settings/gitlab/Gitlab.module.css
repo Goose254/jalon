@@ -1,0 +1,101 @@
+/* ==== Réglages GitLab d'un projet ==== */
+
+/* Une seule colonne qui peut rétrécir : sans minmax, un tableau large élargirait toute la pile. */
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--jl-s5);
+}
+
+.padded {
+  display: grid;
+  gap: var(--jl-s3);
+  padding: 0 var(--jl-card-pad) var(--jl-s4);
+}
+
+.form {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.muted {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+/* ==== Dépôts liés ==== */
+
+.repo {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.sub {
+  font-size: var(--jl-fs-caption);
+  font-weight: 400;
+  color: var(--jl-muted);
+}
+
+.stateRow {
+  width: max-content;
+}
+
+.stateRow + .stateRow {
+  margin-top: var(--jl-s2);
+}
+
+.explain {
+  margin-top: var(--jl-s1);
+  font-size: var(--jl-fs-caption);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--jl-muted);
+}
+
+.switches {
+  display: grid;
+  gap: var(--jl-s2);
+}
+
+/* ==== Règles d'automatisation ==== */
+
+.sentence {
+  display: grid;
+  gap: var(--jl-s1);
+  line-height: 1.5;
+}
+
+.sentence code {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-caption);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-s1);
+  padding: 0 var(--jl-s1);
+}
+
+.ruleMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* ==== Événements en échec ==== */

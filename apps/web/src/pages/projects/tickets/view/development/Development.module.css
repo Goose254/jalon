@@ -1,0 +1,89 @@
+/* ==== Panneau de développement ==== */
+
+.panel {
+  display: grid;
+  gap: var(--jl-s5);
+  padding-top: var(--jl-s4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+}
+
+.list {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  margin: var(--jl-s2) 0 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: var(--jl-s1);
+  padding: var(--jl-s3) 0;
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ref {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.commitTitle {
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2) var(--jl-s3);
+  align-items: center;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.meta code {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-caption);
+}
+
+.empty {
+  display: grid;
+  gap: var(--jl-s1);
+  margin: 0;
+  color: var(--jl-muted);
+}
+
+.emptyTitle {
+  font-weight: 600;
+  color: var(--jl-text);
+}
+
+/* ==== Boîtes de création ==== */
+
+.form {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.created {
+  display: grid;
+  gap: var(--jl-s2);
+}
