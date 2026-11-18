@@ -48,9 +48,7 @@ export class WebhookEvents implements OnModuleInit {
       return
     }
     const actor =
-      event.actor === null
-        ? null
-        : toActor(event.actor, await this.context.actor(event.actor.id))
+      event.actor === null ? null : toActor(event.actor, await this.context.actor(event.actor.id))
     const payload: StoredPayload = {
       event: event.name,
       occurredAt: now.toISOString(),

@@ -180,10 +180,7 @@ export class WebhookService {
       event: 'webhook.test',
       occurredAt: now.toISOString(),
       project,
-      actor: toActor(
-        { kind: 'user', id: caller.userId },
-        await this.context.actor(caller.userId),
-      ),
+      actor: toActor({ kind: 'user', id: caller.userId }, await this.context.actor(caller.userId)),
       data: { webhookId: id },
     }
     const deliveryId = await this.deliveries.enqueue(
