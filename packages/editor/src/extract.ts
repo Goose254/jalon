@@ -75,3 +75,11 @@ export const mentionedUserIds = (document: PageDocument): string[] =>
 /** Clés des tickets cités, sans doublon. */
 export const referencedIssueKeys = (document: PageDocument): string[] =>
   collect(document, (node) => (node.type === 'issueRef' ? node.attrs.key : null))
+
+/** Identifiants des pages citées par une référence de page, sans doublon. */
+export const referencedPageIds = (document: PageDocument): string[] =>
+  collect(document, (node) => (node.type === 'pageRef' ? node.attrs.pageId : null))
+
+/** Identifiants des pièces jointes affichées par une image, sans doublon. */
+export const referencedAttachmentIds = (document: PageDocument): string[] =>
+  collect(document, (node) => (node.type === 'image' ? node.attrs.attachmentId : null))

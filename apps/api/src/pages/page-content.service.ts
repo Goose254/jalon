@@ -3,7 +3,6 @@ import type { PageDocument } from '@jalon/editor'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
-import { PageReadRepo } from './page-read.repo.js'
 import { PageService } from './page.service.js'
 import type { PageView } from './page.types.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
@@ -15,7 +14,6 @@ import { PageContentWriter } from '../collab/page-content-writer.js'
 export class PageContentService {
   constructor(
     private readonly pages: PageService,
-    private readonly reads: PageReadRepo,
     private readonly writer: PageContentWriter,
   ) {}
 
@@ -29,10 +27,7 @@ export class PageContentService {
     content: PageDocument,
     baseUpdatedAt: string | undefined,
   ): Promise<PageView> {
-    const page = await this.pages.requireLive(pageId)
-    if (await this.reads.spaceArchived(page.spaceId)) {
-      throw conflict('space_archived')
-    }
+    const page = await this.pages.requireWritable(pageId)
     if (
       baseUpdatedAt !== undefined &&
       new Date(baseUpdatedAt).getTime() !== page.updatedAt.getTime()

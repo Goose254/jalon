@@ -10,7 +10,7 @@ import { CurrentPrincipal } from '../security/principal.js'
 import type { Principal } from '../security/principal.js'
 import { Authenticated } from '../security/route-markers.js'
 
-/** Recherche en texte intégral dans les tickets des projets que l'appelant lit. */
+/** Recherche en texte intégral dans les tickets des projets et les pages des espaces que l'appelant lit. */
 @Controller('search')
 export class SearchController {
   constructor(private readonly search: SearchService) {}
@@ -21,8 +21,8 @@ export class SearchController {
     @CurrentPrincipal() principal: Principal,
     @Query() query: unknown,
   ): Promise<{ results: SearchHit[] }> {
-    const { q, project } = parseBody(searchQuery, query)
+    const { q, project, kind } = parseBody(searchQuery, query)
 
-    return { results: await this.search.search(principal, q, project) }
+    return { results: await this.search.search(principal, q, project, kind) }
   }
 }

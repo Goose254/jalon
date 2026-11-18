@@ -83,3 +83,18 @@ export const mentionedMail = (
     'Vous pouvez désactiver ces courriels dans les préférences de notification de votre compte.',
   ].join('\n'),
 })
+
+/** Courriel d'une mention dans un commentaire de page : le titre et le lien, rien du commentaire. */
+export const pageMentionedMail = (to: string, title: string, link: string): MailContent => ({
+  to,
+  subject: `Mention dans la page ${title}`,
+  text: [
+    'Bonjour,',
+    '',
+    `Vous avez été mentionné(e) dans un commentaire de la page : ${title}`,
+    '',
+    link,
+    '',
+    'Vous pouvez désactiver ces courriels dans les préférences de notification de votre compte.',
+  ].join('\n'),
+})

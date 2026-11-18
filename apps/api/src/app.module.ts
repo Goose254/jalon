@@ -24,16 +24,21 @@ import { IssuesModule } from './issues/issues.module.js'
 import { LinksModule } from './links/links.module.js'
 import { MailModule } from './mail/mail.module.js'
 import { NotificationsModule } from './notifications/notifications.module.js'
+import { PageAttachmentsModule } from './page-attachments/page-attachments.module.js'
+import { PageCommentsModule } from './page-comments/page-comments.module.js'
+import { PageExportModule } from './page-export/page-export.module.js'
 import { PagesModule } from './pages/pages.module.js'
 import { PendingModule } from './pending/pending.module.js'
 import { PlanningModule } from './planning/planning.module.js'
 import { ProjectsModule } from './projects/projects.module.js'
 import { RateLimitModule } from './rate-limit/rate-limit.module.js'
+import { ReferencesModule } from './references/references.module.js'
 import { SearchModule } from './search/search.module.js'
 import { SecurityModule } from './security/security.module.js'
 import { SessionModule } from './session/session.module.js'
 import { SpacesModule } from './spaces/spaces.module.js'
 import { ValkeyModule } from './valkey/valkey.module.js'
+import { VersionsModule } from './versions/versions.module.js'
 import { WatchersModule } from './watchers/watchers.module.js'
 import { WorkflowModule } from './workflow/workflow.module.js'
 
@@ -60,6 +65,11 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     SpacesModule,
     CollabModule,
     PagesModule,
+    VersionsModule,
+    PageCommentsModule,
+    PageAttachmentsModule,
+    ReferencesModule,
+    PageExportModule,
     WorkflowModule,
     FieldsModule,
     IssuesModule,

@@ -1,9 +1,14 @@
 // -- Imports bibliothèques --
+import { parsePageDocument } from '@jalon/editor'
+import type { PageDocument } from '@jalon/editor'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
+import { INLINE_TYPES } from '../attachments/download.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { syncPageReferences } from '../references/reference-index.repo.js'
+import { indexPageBody } from '../search/search-index.repo.js'
 
 /** Essais d'un enregistrement qui se heurte à une autre transaction, et attente avant le suivant. */
 const STORE_ATTEMPTS = 3
@@ -72,13 +77,13 @@ export class CollabRepo {
     const valid = snapshot.json !== null
     const buffer = Buffer.from(snapshot.state)
     try {
-      await this.prisma.$transaction([
-        this.prisma.pageYdoc.upsert({
+      await this.prisma.$transaction(async (tx) => {
+        await tx.pageYdoc.upsert({
           where: { pageId },
           create: { pageId, state: buffer },
           update: { state: buffer, updatedAt: new Date() },
-        }),
-        this.prisma.page.update({
+        })
+        await tx.page.update({
           where: { id: pageId },
           data: {
             contentFlagged: !valid,
@@ -90,8 +95,15 @@ export class CollabRepo {
               : {}),
             ...(snapshot.editorId === null ? {} : { lastEditorId: snapshot.editorId }),
           },
-        }),
-      ])
+        })
+        if (valid) {
+          await indexPageBody(tx, pageId, snapshot.text)
+          const parsed = parsePageDocument(snapshot.json)
+          if (parsed.ok) {
+            await syncPageReferences(tx, pageId, parsed.document as PageDocument)
+          }
+        }
+      })
 
       return true
     } catch (error) {
@@ -114,6 +126,16 @@ export class CollabRepo {
       }
       throw error
     }
+  }
+
+  /** Parmi ces pièces jointes, celles qui sont des images communes rattachées à la page. */
+  async usableImages(pageId: string, ids: readonly string[]): Promise<Set<string>> {
+    const rows = await this.prisma.pageAttachment.findMany({
+      where: { pageId, id: { in: [...ids] }, contentType: { in: [...INLINE_TYPES] } },
+      select: { id: true },
+    })
+
+    return new Set(rows.map((row) => row.id))
   }
 
   /** Le nom d'affichage d'un compte, ou `null`. */

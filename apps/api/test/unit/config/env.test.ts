@@ -34,6 +34,8 @@ describe('parseEnv', () => {
       COLLAB_STORE_DELAY_MS: 3000,
       COLLAB_UPGRADES_PER_USER: 60,
       COLLAB_UPGRADES_PER_ADDRESS: 240,
+      PAGE_VERSION_MAX: 100,
+      PAGE_VERSION_IDLE_MS: 600_000,
     })
   })
 
@@ -53,6 +55,8 @@ describe('parseEnv', () => {
       'COLLAB_STORE_DELAY_MS',
       'COLLAB_UPGRADES_PER_USER',
       'COLLAB_UPGRADES_PER_ADDRESS',
+      'PAGE_VERSION_MAX',
+      'PAGE_VERSION_IDLE_MS',
     ]) {
       expect(() => parseEnv({ ...valid, [name]: '0' }), name).toThrow(new RegExp(name))
       expect(() => parseEnv({ ...valid, [name]: 'abc' }), name).toThrow(new RegExp(name))

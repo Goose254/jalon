@@ -2,12 +2,15 @@
 import { contentDisposition } from './file-name.js'
 
 /** Seuls types montrés dans la page : des images raster, qu'un navigateur ne peut pas exécuter. */
-const INLINE_TYPES: ReadonlySet<string> = new Set([
+export const INLINE_TYPES: ReadonlySet<string> = new Set([
   'image/png',
   'image/jpeg',
   'image/gif',
   'image/webp',
 ])
+
+/** Vrai pour un type montré dans la page : une image raster commune. */
+export const isInlineImage = (storedType: string): boolean => INLINE_TYPES.has(storedType)
 
 /** Les en-têtes d'une réponse de téléchargement : tout ce qui n'est pas une image raster part en téléchargement opaque. */
 export const downloadHeaders = (

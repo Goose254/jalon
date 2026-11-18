@@ -13,6 +13,7 @@ import { PageWriteRepo } from './page-write.repo.js'
 import type { PageChild, PagePlacement, PageRow, PageTree, PageView } from './page.types.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
+import { conflict } from '../authz/conflict.js'
 import { PageContentWriter } from '../collab/page-content-writer.js'
 
 /** Pages : lecture de l'arbre, d'une page et de ses enfants, création et changement de titre. */
@@ -72,6 +73,7 @@ export class PageService {
       await this.requireLive(input.parentId)
     }
     await this.assertAnchorVisible(caller, placement)
+    await this.assertSpaceWritable(spaceId)
     const { content, ...page } = input
     const result = await this.writes.create(
       spaceId,
@@ -89,6 +91,7 @@ export class PageService {
   }
 
   async rename(caller: AuthzCaller, pageId: string, title: string): Promise<PageView> {
+    await this.requireWritable(pageId)
     if (!(await this.writes.rename(pageId, title, caller.userId))) {
       throw new NotFoundException()
     }
@@ -104,6 +107,26 @@ export class PageService {
     }
 
     return page
+  }
+
+  /** La page vivante d'un espace qui n'est pas archivé : une écriture s'y fait ; un espace archivé répond 409. */
+  async requireWritable(pageId: string): Promise<PageRow> {
+    const page = await this.requireLive(pageId)
+    await this.assertSpaceWritable(page.spaceId)
+
+    return page
+  }
+
+  /** La clé de l'espace ; une page vivante a toujours un espace. */
+  async spaceKey(spaceId: string): Promise<string> {
+    return (await this.reads.spaceKeyOf(spaceId)) ?? ''
+  }
+
+  /** Un espace archivé (ou la base de connaissances d'un projet archivé) ne se modifie plus : 409. */
+  async assertSpaceWritable(spaceId: string): Promise<void> {
+    if (await this.reads.spaceArchived(spaceId)) {
+      throw conflict('space_archived')
+    }
   }
 
   /** Vérifie une clé de l'appelant sur une page : 404 si elle lui est cachée, 403 s'il la lit sans la clé. */

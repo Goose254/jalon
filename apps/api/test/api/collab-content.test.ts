@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { until } from '../support/collab-client.js'
 import { startCollabWorld } from '../support/collab-world.js'
 import type { CollabWorld } from '../support/collab-world.js'
+import { clearStoredFiles, pngBytes, upload } from '../support/content.js'
 import { UNKNOWN } from '../support/documents.js'
 import { send } from '../support/people.js'
 
@@ -21,6 +22,7 @@ describe('contenu des pages : routes REST et document collaboratif', () => {
   })
 
   afterAll(async () => {
+    await clearStoredFiles()
     await world.cleanup()
   })
 
@@ -90,6 +92,10 @@ describe('contenu des pages : routes REST et document collaboratif', () => {
 
   it('PUT accepte les nœuds de page : tableau, image, encadré, référence', async () => {
     const page = await world.newPage('Nœuds de page')
+    const image = await upload(world.context, world.owner, `/api/pages/${page}/attachments`, {
+      content: pngBytes(),
+      filename: 'schema.png',
+    })
     const content = {
       type: 'doc',
       content: [
@@ -108,7 +114,10 @@ describe('contenu des pages : routes REST et document collaboratif', () => {
             },
           ],
         },
-        { type: 'image', attrs: { attachmentId: UNKNOWN, alt: 'schéma', width: null } },
+        {
+          type: 'image',
+          attrs: { attachmentId: image.body.id as string, alt: 'schéma', width: null },
+        },
         { type: 'callout', attrs: { kind: 'info' }, content: [{ type: 'paragraph' }] },
         { type: 'paragraph', content: [{ type: 'pageRef', attrs: { pageId: page } }] },
       ],

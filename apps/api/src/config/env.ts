@@ -93,6 +93,16 @@ const envSchema = z
       emptyToUndefined,
       z.coerce.number().int().min(1).max(100_000).default(240),
     ),
+    // Historique des pages : versions gardées par page (les plus anciennes sans nom partent au-delà) et durée sans
+    // modification, page ouverte, avant qu'une version soit enregistrée (ms).
+    PAGE_VERSION_MAX: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(2).max(10_000).default(100),
+    ),
+    PAGE_VERSION_IDLE_MS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(100).max(86_400_000).default(600_000),
+    ),
   })
   .superRefine((env, context) => {
     // Les deux cookies doivent rester distincts : le cookie d'étape ne doit jamais valoir session.

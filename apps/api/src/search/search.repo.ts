@@ -16,6 +16,7 @@ type RawRow = {
   status_category: SearchRow['statusCategory']
   title_marked: string
   body_marked: string
+  rank: number
 }
 
 const toRow = (row: RawRow): SearchRow => ({
@@ -28,6 +29,7 @@ const toRow = (row: RawRow): SearchRow => ({
   statusCategory: row.status_category,
   titleMarked: row.title_marked,
   bodyMarked: row.body_marked,
+  rank: row.rank,
 })
 
 /** Longueur du texte du corps que l'extrait parcourt. */
@@ -62,7 +64,7 @@ export class SearchRepo {
         LIMIT ${limit}
       )
       SELECT i."id", p."key" AS project_key, i."number", i."project_id", i."title",
-             st."name" AS status_name, st."category"::text AS status_category,
+             st."name" AS status_name, st."category"::text AS status_category, top.rank,
              ts_headline(
                'jalon_french',
                translate(translate(top."title", ${reserved}, ''), '<>', ${angles}),
@@ -121,6 +123,7 @@ export class SearchRepo {
           statusCategory: row.status.category,
           titleMarked: row.title,
           bodyMarked: '',
+          rank: Number.POSITIVE_INFINITY,
         }
   }
 }

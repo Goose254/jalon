@@ -36,7 +36,7 @@ export class PageRestrictionService {
     kind: RestrictionKind,
     principals: readonly PrincipalRef[],
   ): Promise<PageRestrictions> {
-    await this.pages.requireLive(pageId)
+    await this.pages.requireWritable(pageId)
     const result = await this.restrictions.set(pageId, kind, principals, caller.userId)
     switch (result.kind) {
       case 'not_found':
@@ -62,7 +62,7 @@ export class PageRestrictionService {
 
   /** Lève la restriction propre du genre donné ; sans effet, ni événement, quand la page n'en portait pas. */
   async clear(caller: AuthzCaller, pageId: string, kind: RestrictionKind): Promise<void> {
-    await this.pages.requireLive(pageId)
+    await this.pages.requireWritable(pageId)
     if (await this.restrictions.clear(pageId, kind)) {
       await this.authz.bumpVersion()
       await this.audit.record({

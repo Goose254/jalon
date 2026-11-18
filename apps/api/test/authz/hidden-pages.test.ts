@@ -95,6 +95,25 @@ describe('évaluation des droits : espaces et pages cachés', () => {
       ['put', `/api/pages/${pageId}/restrictions/edit`, { principals: [user(owner)] }],
       ['delete', `/api/pages/${pageId}/restrictions/view`],
       ['delete', `/api/pages/${pageId}/restrictions/edit`],
+      ['get', `/api/pages/${pageId}/versions`],
+      ['get', `/api/pages/${pageId}/versions/${UNKNOWN}`],
+      ['post', `/api/pages/${pageId}/versions`, {}],
+      ['patch', `/api/pages/${pageId}/versions/${UNKNOWN}`, { label: 'x' }],
+      ['post', `/api/pages/${pageId}/versions/${UNKNOWN}/restore`, {}],
+      ['get', `/api/pages/${pageId}/comments`],
+      ['post', `/api/pages/${pageId}/comments`, { body: { type: 'doc', content: [] } }],
+      ['patch', `/api/pages/${pageId}/comments/${UNKNOWN}`, { body: { type: 'doc', content: [] } }],
+      ['delete', `/api/pages/${pageId}/comments/${UNKNOWN}`],
+      ['post', `/api/pages/${pageId}/comments/${UNKNOWN}/resolve`, {}],
+      ['post', `/api/pages/${pageId}/comments/${UNKNOWN}/reopen`, {}],
+      ['get', `/api/pages/${pageId}/attachments`],
+      ['post', `/api/pages/${pageId}/attachments`, {}],
+      ['get', `/api/pages/${pageId}/attachments/${UNKNOWN}/content`],
+      ['get', `/api/pages/${pageId}/attachments/${UNKNOWN}/image`],
+      ['delete', `/api/pages/${pageId}/attachments/${UNKNOWN}`],
+      ['get', `/api/pages/${pageId}/references`],
+      ['get', `/api/pages/${pageId}/mentioned-in`],
+      ['get', `/api/pages/${pageId}/export.md`],
     ] as const
 
   const expectHidden = async (who: Person, pageId: string, label: string): Promise<void> => {
@@ -302,6 +321,29 @@ describe('évaluation des droits : espaces et pages cachés', () => {
         const unknown = await under(UNKNOWN)
         expect([hidden.status, unknown.status]).toEqual([404, 404])
         expect(hidden.body).toEqual(unknown.body)
+      }
+    })
+
+    it("un membre de la liste, directement ou par un groupe, lit l'historique, les commentaires, les pièces jointes, les références et l'export", async () => {
+      const { p1, p1a1 } = await tree()
+      await restrict(context, owner, p1, 'view', [
+        user(owner),
+        user(member),
+        { type: 'group', id: await groupId() },
+      ])
+
+      for (const who of [member, grouped]) {
+        for (const suffix of [
+          'versions',
+          'comments',
+          'attachments',
+          'references',
+          'mentioned-in',
+          'export.md',
+        ]) {
+          const response = await get(who, `/api/pages/${p1a1}/${suffix}`)
+          expect(response.status, `${who.email} ${suffix}`).toBe(200)
+        }
       }
     })
 

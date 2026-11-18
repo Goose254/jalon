@@ -6,7 +6,9 @@ export type MatchRange = { start: number; end: number }
 /** Un extrait en texte brut : à afficher tel quel, jamais comme du balisage. */
 export type Excerpt = { text: string; matches: MatchRange[] }
 
-export type SearchHit = {
+/** Un ticket trouvé. */
+export type IssueSearchHit = {
+  kind: 'issue'
   key: string
   number: number
   projectId: string
@@ -17,6 +19,23 @@ export type SearchHit = {
   /** Extrait de la description ou des commentaires ; `null` quand seul le titre correspond. */
   excerpt: Excerpt | null
 }
+
+/** Une page trouvée : jamais une page que l'appelant ne lit pas. */
+export type PageSearchHit = {
+  kind: 'page'
+  id: string
+  title: string
+  titleMatches: MatchRange[]
+  spaceId: string
+  spaceKey: string
+  /** Extrait du texte ou des commentaires ; `null` quand seul le titre correspond. */
+  excerpt: Excerpt | null
+}
+
+export type SearchHit = IssueSearchHit | PageSearchHit
+
+/** Les genres de résultats que la recherche peut servir. */
+export type SearchKind = 'issue' | 'page' | 'all'
 
 /** Ligne brute d'une recherche : les textes portent des repères de surlignage que `excerpt.ts` retire. */
 export type SearchRow = {
@@ -29,4 +48,17 @@ export type SearchRow = {
   statusCategory: IssueStatusCategory
   titleMarked: string
   bodyMarked: string
+  /** Pertinence, pour classer ensemble des tickets et des pages ; infinie pour un ticket désigné par sa clé, qui passe en tête. */
+  rank: number
+}
+
+/** Ligne brute d'une recherche de pages. */
+export type PageSearchRow = {
+  id: string
+  title: string
+  spaceId: string
+  spaceKey: string
+  titleMarked: string
+  bodyMarked: string
+  rank: number
 }

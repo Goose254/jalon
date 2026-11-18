@@ -6,5 +6,14 @@ export { CALLOUT_KINDS, PAGE_NODE_TYPES } from './names.js'
 export { documentSchema, pageDocumentSchema, parseDocument, parsePageDocument } from './parse.js'
 export type { DocumentFailure, PageParseResult, ParseOutcome, ParseResult } from './parse.js'
 export { isSafeHref } from './link.js'
-export { mentionedUserIds, referencedIssueKeys, toPlainText } from './extract.js'
+export {
+  mentionedUserIds,
+  referencedAttachmentIds,
+  referencedIssueKeys,
+  referencedPageIds,
+  toPlainText,
+} from './extract.js'
+export { withoutImages } from './images.js'
+export { toMarkdown } from './markdown.js'
+export type { MarkdownOptions } from './markdown.js'
 export { emptyDocument, isEmptyDocument } from './blank.js'

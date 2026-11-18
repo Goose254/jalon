@@ -66,6 +66,11 @@ const CONFLICTS = {
   space_archived: 'Cet espace est archivé : ses pages ne se modifient plus.',
   restriction_empty: 'Une restriction garde au moins un compte actif.',
   restriction_lockout: 'La personne qui restreint la lecture reste sur la liste.',
+  content_flagged: "Le contenu actuel de cette page n'est pas un document valide.",
+  version_invalid: "Cette version n'est pas un document valide : elle ne se reprend pas.",
+  attachment_in_use:
+    "Cette pièce jointe est affichée dans le contenu de la page : la retirer d'abord.",
+  page_attachment_limit: 'Cette page a déjà le nombre maximal de pièces jointes.',
 } as const
 
 export type ConflictReason = keyof typeof CONFLICTS

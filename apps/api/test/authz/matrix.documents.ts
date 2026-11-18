@@ -82,4 +82,53 @@ export const DOCUMENT_ROWS: Record<string, Row> = {
   'GET /api/pages/:pageId/restrictions': onSpace('page.read', READERS_OF_S, 200),
   'PUT /api/pages/:pageId/restrictions/:kind': onSpace('page.restrict', MANAGERS, 400),
   'DELETE /api/pages/:pageId/restrictions/:kind': onSpace('page.restrict', MANAGERS, 204),
+
+  'GET /api/pages/:pageId/versions': onSpace('page.read', READERS_OF_S, 200),
+  'GET /api/pages/:pageId/versions/:versionId': onSpace('page.read', READERS_OF_S, 404),
+  // Les profils d'écriture passent l'un après l'autre sur la même page : le premier crée la version (201), le second
+  // la retrouve inchangée (200).
+  'POST /api/pages/:pageId/versions': {
+    ...onSpace('page.edit', WRITERS, 201),
+    expect: {
+      ...onSpace('page.edit', WRITERS, 201).expect,
+      spaceAdmin: 200,
+    },
+  },
+  'PATCH /api/pages/:pageId/versions/:versionId': onSpace('page.edit', WRITERS, 400),
+  'POST /api/pages/:pageId/versions/:versionId/restore': onSpace('page.edit', WRITERS, 404),
+
+  'GET /api/pages/:pageId/comments': onSpace('page.read', READERS_OF_S, 200),
+  'POST /api/pages/:pageId/comments': onSpace('page.comment', WRITERS, 400),
+  'PATCH /api/pages/:pageId/comments/:commentId': onSpace('page.comment', WRITERS, 400),
+  // Les droits de la suppression se décident dans le service : un commentaire inconnu répond 404 à tout lecteur.
+  'DELETE /api/pages/:pageId/comments/:commentId': onSpace('page.read', READERS_OF_S, 404),
+  'POST /api/pages/:pageId/comments/:commentId/resolve': onSpace('page.comment', WRITERS, 404),
+  'POST /api/pages/:pageId/comments/:commentId/reopen': onSpace('page.comment', WRITERS, 404),
+
+  'GET /api/pages/:pageId/attachments': onSpace('page.read', READERS_OF_S, 200),
+  // Le corps de la matrice est du JSON : un porteur de la clé reçoit 400, faute d'un envoi multipart.
+  'POST /api/pages/:pageId/attachments': onSpace('page.edit', WRITERS, 400),
+  'GET /api/pages/:pageId/attachments/:attachmentId/content': onSpace(
+    'page.read',
+    READERS_OF_S,
+    404,
+  ),
+  'GET /api/pages/:pageId/attachments/:attachmentId/image': onSpace('page.read', READERS_OF_S, 404),
+  'DELETE /api/pages/:pageId/attachments/:attachmentId': onSpace('page.read', READERS_OF_S, 404),
+
+  'GET /api/pages/:pageId/references': onSpace('page.read', READERS_OF_S, 200),
+  'GET /api/pages/:pageId/mentioned-in': onSpace('page.read', READERS_OF_S, 200),
+  'GET /api/pages/:pageId/export.md': onSpace('page.read', READERS_OF_S, 200),
+  'POST /api/references/resolve': authenticated(400),
+
+  'GET /api/admin/page-orphans': onInstance('instance.projects.administer', ['instanceAdmin'], 200),
+  'POST /api/admin/page-orphans/:pageId/unrestrict': onInstance(
+    'instance.projects.administer',
+    ['instanceAdmin'],
+    400,
+  ),
+
+  'GET /api/page-notifications': authenticated(200),
+  'POST /api/page-notifications/read-all': authenticated(200),
+  'POST /api/page-notifications/:id/read': authenticated(404),
 }

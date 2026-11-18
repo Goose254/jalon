@@ -6,6 +6,7 @@ import { PageReadRepo } from './page-read.repo.js'
 import { PageWriteRepo } from './page-write.repo.js'
 import { PageService } from './page.service.js'
 import type { ArchivedPage, PageView } from './page.types.js'
+import { AttachmentStorage } from '../attachments/attachment-storage.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { conflict } from '../authz/conflict.js'
@@ -23,11 +24,12 @@ export class PageArchiveService {
     private readonly writes: PageWriteRepo,
     private readonly pages: PageService,
     private readonly authz: AuthzService,
+    private readonly storage: AttachmentStorage,
   ) {}
 
   /** Archive la page ; refusée quand elle a des sous-pages vivantes et que `withChildren` n'est pas donné. */
   async archive(pageId: string, withChildren: boolean): Promise<{ archivedCount: number }> {
-    await this.pages.requireLive(pageId)
+    await this.pages.requireWritable(pageId)
     const result = await this.writes.archive(pageId, withChildren)
     if (result.kind === 'not_found') {
       throw new NotFoundException()
@@ -42,6 +44,11 @@ export class PageArchiveService {
 
   /** Restaure la page et ce qui a été archivé avec elle. */
   async restore(caller: AuthzCaller, pageId: string): Promise<PageView> {
+    const page = await this.reads.findRow(pageId)
+    if (page === null) {
+      throw new NotFoundException()
+    }
+    await this.pages.assertSpaceWritable(page.spaceId)
     const result = await this.writes.restore(pageId)
     if (result.kind === 'not_found') {
       throw new NotFoundException()
@@ -63,9 +70,14 @@ export class PageArchiveService {
   }
 
   /** Supprime pour de bon ce qui est archivé depuis plus de trente jours ; renvoie le nombre de pages supprimées. */
-  purgeExpired(now: Date = new Date()): Promise<number> {
-    return this.writes.purgeArchivedBefore(
+  async purgeExpired(now: Date = new Date()): Promise<number> {
+    const { count, storageKeys } = await this.writes.purgeArchivedBefore(
       new Date(now.getTime() - ARCHIVE_RETENTION_DAYS * DAY_MS),
     )
+    for (const key of storageKeys) {
+      await this.storage.remove(key)
+    }
+
+    return count
   }
 }

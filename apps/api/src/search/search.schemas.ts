@@ -17,5 +17,7 @@ export const searchQuery = z
     project: z
       .union([z.uuid().transform((id) => [id]), z.array(z.uuid()).min(1).max(50)])
       .optional(),
+    /** `issue` (par défaut) : les tickets seuls ; `page` : les pages seules ; `all` : les deux, classés ensemble. */
+    kind: z.enum(['issue', 'page', 'all']).default('issue'),
   })
   .strict()

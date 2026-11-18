@@ -62,6 +62,8 @@ Pages are edited in real time over a WebSocket on `/collab`, served by the API p
 | `COLLAB_STORE_DELAY_MS`       | `3000`            | Delay in milliseconds between the last change and its storage, 50 to 60000. A page is also stored when its last editor leaves and when the API stops                   |
 | `COLLAB_UPGRADES_PER_USER`    | `60`              | Connection attempts per minute for one account, 1 to 10000                                                                                                             |
 | `COLLAB_UPGRADES_PER_ADDRESS` | `240`             | Connection attempts per minute for one client address, 1 to 100000                                                                                                     |
+| `PAGE_VERSION_MAX`            | `100`             | Versions kept per page, 2 to 10000. Beyond it the oldest unlabelled versions are deleted; labelled versions are never pruned                                           |
+| `PAGE_VERSION_IDLE_MS`        | `600000` (10 min) | Delay in milliseconds without a change, while the page stays open, before a version is saved, 100 to 86400000. A version is also saved when the last editor leaves     |
 
 The connection is refused before any WebSocket exists unless the `Origin` header equals `APP_ORIGIN` and the session cookie belongs to a live, fully signed-in session. A proxy in front of the stack must pass WebSocket upgrades on `/collab` and keep idle connections open for a few minutes.
 

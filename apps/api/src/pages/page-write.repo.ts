@@ -8,6 +8,7 @@ import { lockSpaceTree } from './page-sql.repo.js'
 import type { NewPage, PagePlacement } from './page.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { indexPageTitle } from '../search/search-index.repo.js'
 
 /** Résultat d'une création : la page, ou la raison pour laquelle le parent ou le repère ne convient pas. */
 export type CreateResult = { kind: 'created'; id: string } | { kind: 'invalid' }
@@ -70,6 +71,7 @@ export class PageWriteRepo {
         },
         select: { id: true },
       })
+      await indexPageTitle(tx, page.id, input.title)
 
       return { kind: 'created', id: page.id }
     })
@@ -77,12 +79,17 @@ export class PageWriteRepo {
 
   /** Change le titre ; renvoie `false` quand la page n'existe plus ou est archivée. */
   async rename(id: string, title: string, editorId: string): Promise<boolean> {
-    const result = await this.prisma.page.updateMany({
-      where: { id, archivedAt: null },
-      data: { title, lastEditorId: editorId },
-    })
+    return this.prisma.$transaction(async (tx) => {
+      const result = await tx.page.updateMany({
+        where: { id, archivedAt: null },
+        data: { title, lastEditorId: editorId },
+      })
+      if (result.count > 0) {
+        await indexPageTitle(tx, id, title)
+      }
 
-    return result.count > 0
+      return result.count > 0
+    })
   }
 
   /**
@@ -147,10 +154,17 @@ export class PageWriteRepo {
     })
   }
 
-  /** Supprime pour de bon les pages archivées avant `cutoff`, sous-arbres compris ; renvoie le nombre de lignes. */
-  async purgeArchivedBefore(cutoff: Date): Promise<number> {
+  /**
+   * Supprime pour de bon les pages archivées avant `cutoff`, sous-arbres compris. Rend le nombre de lignes et les clés
+   * des fichiers de leurs pièces jointes, que l'appelant efface du stockage.
+   */
+  async purgeArchivedBefore(cutoff: Date): Promise<{ count: number; storageKeys: string[] }> {
+    const files = await this.prisma.pageAttachment.findMany({
+      where: { page: { archivedAt: { lt: cutoff } } },
+      select: { storageKey: true },
+    })
     const result = await this.prisma.page.deleteMany({ where: { archivedAt: { lt: cutoff } } })
 
-    return result.count
+    return { count: result.count, storageKeys: files.map((file) => file.storageKey) }
   }
 }

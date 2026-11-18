@@ -35,6 +35,8 @@ export const TEST_CONFIG: Env = {
   COLLAB_STORE_DELAY_MS: 3000,
   COLLAB_UPGRADES_PER_USER: 60,
   COLLAB_UPGRADES_PER_ADDRESS: 240,
+  PAGE_VERSION_MAX: 100,
+  PAGE_VERSION_IDLE_MS: 600_000,
 }
 
 /** Accord d'instance du rôle d'administrateur, tel que la base le fournirait. */

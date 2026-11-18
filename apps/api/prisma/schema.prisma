@@ -133,6 +133,12 @@ model User {
   spacesCreated         Space[]
   pagesAuthored         Page[]               @relation("PageAuthor")
   pagesEdited           Page[]               @relation("PageEditor")
+  pageVersions          PageVersion[]        @relation("PageVersionAuthor")
+  pageCommentsWritten   PageComment[]        @relation("PageCommentAuthor")
+  pageCommentsResolved  PageComment[]        @relation("PageCommentResolver")
+  pageAttachments       PageAttachment[]
+  pageNotifsReceived    PageNotification[]   @relation("PageNotificationRecipient")
+  pageNotifsCaused      PageNotification[]   @relation("PageNotificationActor")
 
   @@map("user")
 }
@@ -886,13 +892,19 @@ model Page {
   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  space        Space             @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  parent       Page?             @relation("PageTree", fields: [parentId], references: [id], onDelete: Cascade)
-  children     Page[]            @relation("PageTree")
-  author       User?             @relation("PageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
-  lastEditor   User?             @relation("PageEditor", fields: [lastEditorId], references: [id], onDelete: SetNull)
-  restrictions PageRestriction[]
-  ydoc         PageYdoc?
+  space         Space              @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  parent        Page?              @relation("PageTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children      Page[]             @relation("PageTree")
+  author        User?              @relation("PageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  lastEditor    User?              @relation("PageEditor", fields: [lastEditorId], references: [id], onDelete: SetNull)
+  restrictions  PageRestriction[]
+  ydoc          PageYdoc?
+  versions      PageVersion[]
+  comments      PageComment[]
+  attachments   PageAttachment[]
+  search        PageSearch?
+  orphan        PageOrphan?
+  notifications PageNotification[]
 
   @@index([spaceId, parentId, rank])
   @@index([parentId])
@@ -1150,4 +1162,138 @@ model GitlabAutomation {
   @@index([projectId])
   @@index([linkId, trigger])
   @@map("gitlab_automation")
+}
+
+enum PageVersionOrigin {
+  close
+  idle
+  manual
+  restore
+
+  @@map("page_version_origin")
+}
+
+/// Un instantané du contenu d'une page : l'état Yjs et le JSON dérivé à cet instant. `sequence` croît par page ;
+/// les contributeurs sont les comptes dont les modifications ont été appliquées depuis la version précédente.
+model PageVersion {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  pageId       String            @map("page_id") @db.Uuid
+  sequence     Int
+  state        Bytes
+  contentJson  Json              @map("content_json")
+  contributors String[]          @default([]) @db.Uuid
+  label        String?
+  origin       PageVersionOrigin
+  authorId     String?           @map("author_id") @db.Uuid
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  page   Page  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  author User? @relation("PageVersionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@unique([pageId, sequence])
+  @@map("page_version")
+}
+
+/// Commentaire d'une page, au niveau de la page seulement. Résolu quand `resolved_at` est posé.
+model PageComment {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  pageId       String    @map("page_id") @db.Uuid
+  authorId     String?   @map("author_id") @db.Uuid
+  body         Json
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  editedAt     DateTime? @map("edited_at") @db.Timestamptz(3)
+  resolvedAt   DateTime? @map("resolved_at") @db.Timestamptz(3)
+  resolvedById String?   @map("resolved_by_id") @db.Uuid
+
+  page       Page  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  author     User? @relation("PageCommentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  resolvedBy User? @relation("PageCommentResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([pageId, createdAt, id])
+  @@map("page_comment")
+}
+
+/// Pièce jointe d'une page, rangée comme celle d'un ticket ; une image du contenu la désigne par son identifiant.
+model PageAttachment {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  pageId      String   @map("page_id") @db.Uuid
+  uploaderId  String?  @map("uploader_id") @db.Uuid
+  /// Nom d'affichage nettoyé ; jamais utilisé pour ranger le fichier.
+  fileName    String   @map("file_name")
+  /// Type reconnu d'après les premiers octets, jamais celui que le client a déclaré.
+  contentType String   @map("content_type")
+  size        Int
+  sha256      String
+  storageKey  String   @unique @map("storage_key")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  page     Page  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  uploader User? @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+
+  @@index([pageId, createdAt])
+  @@map("page_attachment")
+}
+
+enum ReferenceKind {
+  page
+  issue
+
+  @@map("reference_kind")
+}
+
+/// Ce qu'une page ou un ticket cite : une ligne par couple source, cible. Les deux côtés sont polymorphes : des
+/// déclencheurs suppriment les lignes d'une page ou d'un ticket supprimé.
+model ContentReference {
+  sourceKind ReferenceKind @map("source_kind")
+  sourceId   String        @map("source_id") @db.Uuid
+  targetKind ReferenceKind @map("target_kind")
+  targetId   String        @map("target_id") @db.Uuid
+
+  @@id([sourceKind, sourceId, targetKind, targetId])
+  @@index([targetKind, targetId])
+  @@map("content_reference")
+}
+
+/// Texte recherchable d'une page : titre, texte brut et commentaires. La visibilité (espace, restrictions, archivage)
+/// se juge à la requête sur la page elle-même ; ici ne vit que le texte. `tsv` est tenu par la base.
+model PageSearch {
+  pageId   String                   @id @map("page_id") @db.Uuid
+  title    String
+  body     String                   @default("")
+  comments String                   @default("")
+  tsv      Unsupported("tsvector")?
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([tsv], type: Gin)
+  @@map("page_search")
+}
+
+/// Une page à restriction de lecture dont aucun compte actif ne peut plus lire la page.
+model PageOrphan {
+  pageId String   @id @map("page_id") @db.Uuid
+  since  DateTime @default(now()) @db.Timestamptz(3)
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@map("page_orphan")
+}
+
+/// Notification d'une mention dans un commentaire de page.
+model PageNotification {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  recipientId String    @map("recipient_id") @db.Uuid
+  pageId      String    @map("page_id") @db.Uuid
+  actorId     String?   @map("actor_id") @db.Uuid
+  readAt      DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  recipient User  @relation("PageNotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actor     User? @relation("PageNotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+  page      Page  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, createdAt, id])
+  @@index([recipientId, readAt])
+  @@index([readAt])
+  @@map("page_notification")
 }

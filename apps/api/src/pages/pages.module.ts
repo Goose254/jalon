@@ -6,6 +6,9 @@ import { PageArchiveService } from './page-archive.service.js'
 import { PageContentService } from './page-content.service.js'
 import { PageMoveRepo } from './page-move.repo.js'
 import { PageMoveService } from './page-move.service.js'
+import { PageOrphanRepo } from './page-orphan.repo.js'
+import { PageOrphanService } from './page-orphan.service.js'
+import { PageOrphansController } from './page-orphans.controller.js'
 import { PageReadRepo } from './page-read.repo.js'
 import { PageRestrictionRepo } from './page-restriction.repo.js'
 import { PageRestrictionService } from './page-restriction.service.js'
@@ -13,22 +16,25 @@ import { PageRestrictionsController } from './page-restrictions.controller.js'
 import { PageWriteRepo } from './page-write.repo.js'
 import { PageService } from './page.service.js'
 import { PagesController } from './pages.controller.js'
+import { AttachmentStorageModule } from '../attachments/attachment-storage.module.js'
 import { CollabModule } from '../collab/collab.module.js'
 
 @Module({
-  imports: [CollabModule],
+  imports: [CollabModule, AttachmentStorageModule],
   providers: [
     PageReadRepo,
     PageWriteRepo,
     PageMoveRepo,
     PageRestrictionRepo,
+    PageOrphanRepo,
     PageService,
     PageContentService,
     PageMoveService,
     PageArchiveService,
     PageRestrictionService,
+    PageOrphanService,
   ],
-  controllers: [PagesController, PageRestrictionsController],
-  exports: [PageArchiveService],
+  controllers: [PagesController, PageRestrictionsController, PageOrphansController],
+  exports: [PageArchiveService, PageService],
 })
 export class PagesModule {}

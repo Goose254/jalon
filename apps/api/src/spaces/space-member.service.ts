@@ -70,6 +70,7 @@ export class SpaceMemberService {
   }
 
   async add(caller: AuthzCaller, spaceId: string, input: NewMember): Promise<BindingView> {
+    await this.assertWritable(spaceId)
     const role = await this.spaceRole(input.role)
     await this.policy.assertCanGrant(caller, keysOfRole(role), { spaceId })
     const state = await this.bindings.principalState(input.principalType, input.principalId)
@@ -108,6 +109,7 @@ export class SpaceMemberService {
     bindingId: string,
     roleRef: string,
   ): Promise<BindingView> {
+    await this.assertWritable(spaceId)
     const role = await this.spaceRole(roleRef)
     await this.policy.assertCanGrant(caller, keysOfRole(role), { spaceId })
     const result = await this.bindings.changeRole(
@@ -137,6 +139,7 @@ export class SpaceMemberService {
   }
 
   async remove(caller: AuthzCaller, spaceId: string, bindingId: string): Promise<void> {
+    await this.assertWritable(spaceId)
     const result = await this.bindings.remove({ type: 'space', id: spaceId }, bindingId)
     if (result.kind === 'not_found') {
       throw new NotFoundException()
@@ -151,6 +154,17 @@ export class SpaceMemberService {
       principalId: result.binding.principalId,
       role: result.binding.roleSlug,
     })
+  }
+
+  /** Les membres d'un espace archivé ne changent plus : 409. */
+  private async assertWritable(spaceId: string): Promise<void> {
+    const space = await this.spaces.findRow(spaceId)
+    if (space === null) {
+      throw new NotFoundException()
+    }
+    if (space.archivedAt !== null) {
+      throw conflict('space_archived')
+    }
   }
 
   /** Un rôle d'espace désigné par son identifiant stable ou son identifiant ; tout autre est une requête invalide. */

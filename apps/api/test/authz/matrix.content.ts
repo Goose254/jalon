@@ -43,6 +43,7 @@ const row = (key: PermissionKey, holders: readonly Persona[], ok: number): Row =
 
 const reading = (ok: number): Row => row('project.read', READERS_OF_A, ok)
 
+const ISSUE = '/api/projects/:projectId/issues/:number'
 const COMMENTS = '/api/projects/:projectId/issues/:number/comments'
 const ATTACHMENTS = '/api/projects/:projectId/issues/:number/attachments'
 const LINKS = '/api/projects/:projectId/issues/:number/links'
@@ -64,6 +65,8 @@ export const CONTENT_MATRIX: Record<string, Row> = {
   [`GET ${LINKS}`]: reading(200),
   [`POST ${LINKS}`]: reading(400),
   [`DELETE ${LINKS}/:linkId`]: reading(404),
+
+  [`GET ${ISSUE}/mentioned-in`]: reading(200),
 
   [`GET ${WATCHERS}`]: reading(200),
   // Sans compte dans le corps, l'appelant s'ajoute lui-même.

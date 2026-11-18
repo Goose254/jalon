@@ -31,7 +31,7 @@ export class PageMoveService {
   ) {}
 
   async move(caller: AuthzCaller, pageId: string, input: MoveInput): Promise<PageView> {
-    await this.pages.requireLive(pageId)
+    await this.pages.requireWritable(pageId)
     if (input.parentId !== null) {
       await this.pages.assertOn(caller, 'page.create', input.parentId)
       await this.pages.requireLive(input.parentId)

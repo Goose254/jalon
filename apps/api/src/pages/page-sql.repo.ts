@@ -17,6 +17,22 @@ export const visibleTo = (alias: string, userId: string): Prisma.Sql => {
           SELECT m."group_id" FROM "group_member" m WHERE m."user_id" = ${userId}::uuid)))))`
 }
 
+/** Où une personne lit des pages : les projets dont la base de connaissances se lit, et les espaces autonomes. */
+export type ReadableScope = { projectIds: readonly string[]; spaceIds: readonly string[] }
+
+/** Condition SQL : la page `alias` est dans un espace que la personne lit (le jeu de clés, avant les restrictions). */
+export const inReadableSpace = (alias: string, scope: ReadableScope): Prisma.Sql =>
+  Prisma.sql`${Prisma.raw(alias)}."space_id" IN (
+    SELECT s."id" FROM "space" s
+    WHERE s."project_id" = ANY(${[...scope.projectIds]}::uuid[]) OR s."id" = ANY(${[...scope.spaceIds]}::uuid[]))`
+
+/**
+ * Condition SQL de lecture complète d'une page vivante : espace lisible, page non archivée et restrictions de
+ * lecture (de la page et de ses ancêtres) qui listent le compte. Évaluée à la requête, jamais copiée dans un index.
+ */
+export const readablePage = (alias: string, scope: ReadableScope, userId: string): Prisma.Sql =>
+  Prisma.sql`(${inReadableSpace(alias, scope)} AND ${Prisma.raw(alias)}."archived_at" IS NULL AND ${visibleTo(alias, userId)})`
+
 /** Verrou qui sérialise les écritures sur l'arbre d'un espace (déplacement, restriction, archivage). */
 export const lockSpaceTree = async (
   tx: Prisma.TransactionClient,

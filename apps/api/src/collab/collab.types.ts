@@ -12,8 +12,11 @@ export type CollabContext = {
   sequence: number
 }
 
-/** Contexte d'une écriture du serveur (REST, import) : le compte au nom duquel le contenu change. */
-export type CollabWriteContext = { userId: string; direct: true }
+/**
+ * Contexte d'une écriture du serveur (REST, import) : le compte au nom duquel le contenu change. `silent` écarte
+ * l'écriture du suivi des modifications à versionner (la reprise d'une version).
+ */
+export type CollabWriteContext = { userId: string; direct: true; silent?: boolean }
 
 /** Une socket ouverte sur `/collab`, authentifiée par son cookie de session, qui ne porte qu'une page. */
 export type LiveSocket = {

@@ -16,6 +16,8 @@ import { CollabGuardExtension } from './collab-guard.extension.js'
 import { CollabRevocationService } from './collab-revocation.service.js'
 import { CollabStorageExtension } from './collab-storage.extension.js'
 import { CollabTicketService } from './collab-ticket.service.js'
+import { CollabVersionExtension } from './collab-version.extension.js'
+import { CollabVersionRepo } from './collab-version.repo.js'
 import {
   CONNECTION_TIMEOUT_MS,
   PING_INTERVAL_MS,
@@ -37,16 +39,19 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 export class CollabServer {
   readonly hocuspocus: Hocuspocus
   readonly storage: CollabStorageExtension
+  readonly versions: CollabVersionExtension
 
   constructor(
     @Inject(APP_CONFIG) config: Env,
     repo: CollabRepo,
+    versionRepo: CollabVersionRepo,
     tickets: CollabTicketService,
     access: CollabAccessService,
     private readonly connections: CollabConnections,
     private readonly revocation: CollabRevocationService,
   ) {
     this.storage = new CollabStorageExtension(repo)
+    this.versions = new CollabVersionExtension(versionRepo, config.PAGE_VERSION_IDLE_MS)
     this.hocuspocus = new Hocuspocus({
       quiet: true,
       timeout: CONNECTION_TIMEOUT_MS,
@@ -70,6 +75,7 @@ export class CollabServer {
           reevaluate: (live) => revocation.reevaluate(live),
         }),
         this.storage,
+        this.versions,
       ],
     })
   }
@@ -117,6 +123,7 @@ export class CollabServer {
     for (const socket of this.connections.allSockets()) {
       socket.ws.terminate()
     }
+    this.versions.stop()
   }
 
   private openDocuments(): number {

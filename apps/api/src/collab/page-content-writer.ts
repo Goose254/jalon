@@ -1,6 +1,9 @@
 // -- Imports bibliothèques --
 import type { PageDocument } from '@jalon/editor'
 
+/** Variantes d'une écriture : `silent` ne la compte pas comme une modification à versionner ; `sanitize` retire les images dont la pièce jointe n'est plus celle de la page. */
+export type ApplyContentOptions = { silent?: boolean; sanitize?: boolean }
+
 /**
  * Le seul accès des autres modules à la co-édition : écrire le contenu d'une page. Le module des pages ne dépend que
  * de ce contrat, jamais du serveur de co-édition lui-même.
@@ -8,11 +11,13 @@ import type { PageDocument } from '@jalon/editor'
 export abstract class PageContentWriter {
   /**
    * Remplace le contenu de la page par ce document, au nom du compte, en passant par le document collaboratif : les
-   * éditeurs ouverts le reçoivent et l'état enregistré ne peut pas diverger. Le document est validé ici aussi.
+   * éditeurs ouverts le reçoivent et l'état enregistré ne peut pas diverger. Le document est validé ici aussi, y compris les images : une image doit désigner une image
+   * de pièces jointes de la page, sinon l'écriture est refusée.
    */
   abstract applyContent(
     pageId: string,
     actor: { userId: string },
     content: PageDocument,
+    options?: ApplyContentOptions,
   ): Promise<void>
 }

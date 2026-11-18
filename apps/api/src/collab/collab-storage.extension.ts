@@ -6,13 +6,14 @@
 
 // -- Imports bibliothèques --
 import type { Extension, onLoadDocumentPayload, onStoreDocumentPayload } from '@hocuspocus/server'
-import { emptyDocument, parsePageDocument } from '@jalon/editor'
+import { emptyDocument, parsePageDocument, referencedAttachmentIds } from '@jalon/editor'
 import { COLLAB_CLOSE } from '@jalon/shared'
 import { Logger } from '@nestjs/common'
 import * as Y from 'yjs'
 
 // -- Imports internes --
 import { deriveDocument, writeDocument } from './collab-derive.js'
+import type { Derived } from './collab-derive.js'
 import type { CollabRepo } from './collab.repo.js'
 
 const editorOf = (context: unknown): string | null => {
@@ -54,7 +55,7 @@ export class CollabStorageExtension implements Extension {
   async onStoreDocument(data: onStoreDocumentPayload): Promise<void> {
     try {
       const state = Y.encodeStateAsUpdate(data.document)
-      const derived = deriveDocument(state)
+      const derived = await this.checkedImages(data.documentName, deriveDocument(state))
       if (!derived.ok) {
         this.logger.warn(`Contenu de la page ${data.documentName} refusé : ${derived.reason}`)
       }
@@ -69,6 +70,19 @@ export class CollabStorageExtension implements Extension {
       this.failures.set(data.documentName, error)
       throw error
     }
+  }
+
+  /** Un document dont une image ne désigne pas une image de la page n'est pas valide : la page est signalée. */
+  private async checkedImages(pageId: string, derived: Derived): Promise<Derived> {
+    if (!derived.ok) {
+      return derived
+    }
+    const ids = referencedAttachmentIds(derived.document)
+    if (ids.length === 0 || (await this.repo.usableImages(pageId, ids)).size === ids.length) {
+      return derived
+    }
+
+    return { ok: false, reason: 'image' }
   }
 
   /** Vrai quand le dernier enregistrement de la page a échoué (Hocuspocus garde l'erreur pour lui). */

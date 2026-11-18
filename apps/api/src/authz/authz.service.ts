@@ -32,6 +32,7 @@ export type AuthzCaller = { userId: string }
 @Injectable()
 export class AuthzService {
   private readonly logger = new Logger(AuthzService.name)
+  private readonly listeners: (() => Promise<void>)[] = []
 
   constructor(
     private readonly repo: AuthzRepo,
@@ -248,13 +249,35 @@ export class AuthzService {
   }
 
   /** Invalide tous les jeux de clés ; à appeler après la validation de toute écriture de rôle, d'accord ou de groupe. */
-  bumpVersion(): Promise<void> {
-    return this.cache.bump()
+  async bumpVersion(): Promise<void> {
+    await this.cache.bump()
+    await this.notifyChanged()
   }
 
   /** Invalide les jeux de clés et supprime celui du compte ; à appeler quand son statut change. */
   async accountChanged(userId: string): Promise<void> {
     await this.cache.bump()
     await this.cache.forget(userId)
+    await this.notifyChanged()
+  }
+
+  /**
+   * Enregistre une réaction à tout changement de droits, appelée une fois les jeux de clés invalidés. Une réaction qui
+   * échoue est consignée : un changement de droits ne dépend jamais de ce qui l'écoute.
+   */
+  onAccessChanged(listener: () => Promise<void>): void {
+    this.listeners.push(listener)
+  }
+
+  private async notifyChanged(): Promise<void> {
+    for (const listener of this.listeners) {
+      try {
+        await listener()
+      } catch (error) {
+        this.logger.error(
+          `Réaction à un changement de droits impossible : ${error instanceof Error ? error.message : 'erreur inattendue'}`,
+        )
+      }
+    }
   }
 }
