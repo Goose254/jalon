@@ -21,6 +21,35 @@ describe('parseSearchResults', () => {
     expect(hit?.excerpt?.matches).toEqual([{ start: 3, end: 12 }])
   })
 
+  it('lit un ticket sans genre comme un ticket, et une page par son genre', () => {
+    const [issue, page] = parseSearchResults({
+      results: [
+        {
+          key: 'ALP-4',
+          number: 4,
+          projectId: 'p1',
+          title: 'Connexion',
+          titleMatches: [],
+          status: { name: 'En cours', category: 'in_progress' },
+          excerpt: null,
+        },
+        {
+          kind: 'page',
+          id: 'pg1',
+          title: 'Guide',
+          titleMatches: [{ start: 0, end: 5 }],
+          spaceId: 's1',
+          spaceKey: 'WIKI',
+          excerpt: null,
+        },
+      ],
+    })
+
+    expect(issue?.kind).toBe('issue')
+    expect(page?.kind).toBe('page')
+    expect(page && page.kind === 'page' ? page.spaceKey : '').toBe('WIKI')
+  })
+
   it('refuse une catégorie inconnue', () => {
     expect(() =>
       parseSearchResults({

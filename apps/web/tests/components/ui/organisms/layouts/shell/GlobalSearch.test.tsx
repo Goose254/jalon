@@ -60,7 +60,7 @@ const renderSearch = (
 }
 
 const field = (): HTMLElement =>
-  screen.getByRole('combobox', { name: 'Rechercher dans les tickets' })
+  screen.getByRole('combobox', { name: 'Rechercher dans les tickets et les pages' })
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -174,7 +174,7 @@ describe('GlobalSearch', () => {
   it('dit quand rien ne correspond et quand la recherche échoue', async () => {
     renderSearch({ 'GET /api/search': () => ({ body: { results: [] } }) })
     await userEvent.type(field(), 'zzz')
-    expect(await screen.findByText('Aucun ticket ne correspond.')).toBeInTheDocument()
+    expect(await screen.findByText('Aucun résultat ne correspond.')).toBeInTheDocument()
   })
 
   it('annonce une recherche en échec', async () => {

@@ -21,7 +21,8 @@ export const DEFAULT_NAMESPACE: string = 'common'
 // invitation, activation), `admin` (administration), `account` (sécurité du compte), `projects` (projets),
 // `projectSettings` (workflow et champs d'un projet), `tickets` (liste, création et fiche d'un ticket),
 // `releases` (versions, epics et feuille de route), `planning` (tableau, backlog et sprints), `gitlab` (lien avec GitLab :
-// intégrations de l'instance, réglages d'un projet et panneau de développement d'un ticket).
+// intégrations de l'instance, réglages d'un projet et panneau de développement d'un ticket). `spaces` (documents :
+// espaces, arbre de pages, éditeur collaboratif, historique, restrictions) se charge à part, avec les écrans qui le lisent.
 export const NAMESPACES: readonly string[] = [
   DEFAULT_NAMESPACE,
   'auth',
@@ -59,3 +60,12 @@ void i18n.use(initReactI18next).init({
 })
 
 export default i18n
+
+/** Charge les textes des documents ; sans effet s'ils le sont déjà. À attendre avant d'afficher un écran des documents. */
+export const loadSpacesNamespace = async (): Promise<void> => {
+  if (!i18n.hasResourceBundle(DEFAULT_LANGUAGE, 'spaces')) {
+    const bundle: { default: Record<string, unknown> } =
+      await import('@/i18n/locales/fr/spaces.json')
+    i18n.addResourceBundle(DEFAULT_LANGUAGE, 'spaces', bundle.default, true, true)
+  }
+}

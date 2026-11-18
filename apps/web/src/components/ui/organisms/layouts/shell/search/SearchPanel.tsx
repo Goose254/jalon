@@ -56,7 +56,7 @@ export const SearchPanel = ({
       >
         {results.map((hit: SearchHit, index: number): ReactElement => (
           <SearchOption
-            key={hit.key}
+            key={hit.kind === 'issue' ? hit.key : hit.id}
             hit={hit}
             id={optionId(index)}
             active={index === active}

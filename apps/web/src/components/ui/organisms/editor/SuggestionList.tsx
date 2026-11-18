@@ -9,6 +9,7 @@ import classes from '@/components/ui/organisms/editor/Editor.module.css'
 import type {
   SuggestionItem,
   SuggestionListProps,
+  SuggestionMenuState,
 } from '@/components/ui/organisms/types/editor.types'
 
 /** Marge entre le curseur et la liste, en pixels. */
@@ -20,8 +21,12 @@ const GAP_PX: number = 6
  */
 export const SuggestionList = ({ menu, onHover }: SuggestionListProps): ReactElement => {
   const { t } = useTranslation()
-  const label: string =
-    menu.kind === 'mention' ? t('ui.editor.mentionList') : t('ui.editor.issueList')
+  const labels: Record<SuggestionMenuState['kind'], string> = {
+    mention: t('ui.editor.mentionList'),
+    issueRef: t('ui.editor.issueList'),
+    pageRef: t('ui.editor.pageList'),
+  }
+  const label: string = labels[menu.kind]
 
   return createPortal(
     <Box

@@ -28,6 +28,12 @@ export default defineConfig(({ mode }) => {
           // L'éditeur de texte (Tiptap, ProseMirror) a son fichier, chargé à la première édition seulement.
           codeSplitting: {
             groups: [
+              // Yjs et le fournisseur de co-édition : un fichier à part, chargé avec l'éditeur de page seulement.
+              {
+                name: 'collab',
+                includeDependenciesRecursively: false,
+                test: /node_modules[\\/](yjs|lib0|y-protocols|@hocuspocus|@lifeomic|isomorphic\.js|@tiptap[\\/](y-tiptap|extension-collaboration[^\\/]*))[\\/]/,
+              },
               {
                 name: 'editor',
                 // Sans ceci le groupe emporte aussi React, que le reste de l'application charge d'emblée.
@@ -53,6 +59,8 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: {
         '/api': `http://localhost:${apiPort}`,
+        // La co-édition : la WebSocket passe par la même origine que l'application.
+        '/collab': { target: `http://localhost:${apiPort}`, ws: true },
       },
     },
     preview: {

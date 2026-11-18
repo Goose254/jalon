@@ -2,6 +2,14 @@
 import type { RefObject } from 'react'
 import type { PermissionKey } from '@jalon/shared'
 
+// -- Imports internes --
+import type {
+  CollabSession,
+  CollabStatus,
+  CollabStopReason,
+  CollabUser,
+} from '@/components/ui/organisms/types/pageEditor.types'
+
 /** Valeur renvoyée par usePermissions */
 export type UsePermissionsReturnValue = {
   /** Détermine si la personne connectée détient la permission à l'échelle de l'instance */
@@ -36,4 +44,21 @@ export type SearchCollapseOptions = {
   bar: RefObject<HTMLElement | null>
   /** Change quand les entrées du fil d'Ariane changent : la largeur du fil est alors mesurée de nouveau */
   watch: string
+}
+
+/** Valeur renvoyée par usePageCollab */
+export type PageCollab = {
+  /** Document et fournisseur ; nul tant que la connexion n'est pas ouverte */
+  session: CollabSession | null
+  status: CollabStatus
+  /** Vrai quand le serveur n'accorde que la lecture */
+  readOnly: boolean
+  /** Vrai quand le droit d'écrire a été retiré pendant que la page était ouverte */
+  downgraded: boolean
+  /** Raison de l'arrêt de la connexion ; nulle tant qu'elle vit */
+  stop: CollabStopReason | null
+  /** Autres participants connectés */
+  users: CollabUser[]
+  /** Reprend la connexion après un arrêt */
+  retry: () => void
 }

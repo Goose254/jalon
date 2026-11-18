@@ -11,9 +11,20 @@ export type MockNotification = {
   read: boolean
 }
 
+export type MockPageNotification = {
+  id: string
+  kind: 'mentioned'
+  page: { id: string; title: string; spaceId: string; spaceKey: string }
+  actor: { id: string; displayName: string } | null
+  createdAt: string
+  read: boolean
+}
+
 /** Ce que le faux serveur de notifications retient. */
 export type NotificationsApiState = {
   notifications: MockNotification[]
+  /** Mentions de page, l'autre source de la cloche */
+  pageNotifications: MockPageNotification[]
   preferences: { emailOnAssignment: boolean; emailOnMention: boolean }
   /** Requêtes reçues, par `MÉTHODE /chemin` */
   calls: Record<string, number>
@@ -61,6 +72,7 @@ export const installNotificationsApi = async (
 ): Promise<NotificationsApiState> => {
   const state: NotificationsApiState = {
     notifications: seedNotifications(),
+    pageNotifications: [],
     preferences: { emailOnAssignment: true, emailOnMention: true },
     calls: {},
     sent: {},
@@ -68,7 +80,8 @@ export const installNotificationsApi = async (
   }
 
   await page.route(
-    (url: URL) => /^\/api\/(notifications|account\/notifications)/.test(url.pathname),
+    (url: URL) =>
+      /^\/api\/(notifications|page-notifications|account\/notifications)/.test(url.pathname),
     async (route: Route) => {
       const request = route.request()
       const url = new URL(request.url())
@@ -86,6 +99,27 @@ export const installNotificationsApi = async (
         }
 
         return json(route, state.preferences)
+      }
+      if (path === '/page-notifications') {
+        return json(route, {
+          notifications: state.pageNotifications,
+          nextCursor: null,
+          unreadCount: state.pageNotifications.filter((n) => !n.read).length,
+        })
+      }
+      if (path === '/page-notifications/read-all') {
+        state.pageNotifications.forEach((n) => (n.read = true))
+
+        return json(route, { marked: 1 })
+      }
+      const pageRead = /^\/page-notifications\/([^/]+)\/read$/.exec(path)
+      if (pageRead) {
+        const target = state.pageNotifications.find((n) => n.id === pageRead[1])
+        if (target !== undefined) {
+          target.read = true
+        }
+
+        return route.fulfill({ status: 204 })
       }
       if (path === '/notifications/unread-count') {
         return json(route, { count: state.notifications.filter((n) => !n.read).length })

@@ -537,7 +537,8 @@
       "instance": "Toute l'instance",
       "hiddenProject": "Projet non visible",
       "caption": "Rôles accordés au groupe",
-      "empty": "Ce groupe ne détient aucun rôle : ses membres n'en tirent aucun droit."
+      "empty": "Ce groupe ne détient aucun rôle : ses membres n'en tirent aucun droit.",
+      "hiddenSpace": "Espace non visible"
     }
   },
   "grants": {

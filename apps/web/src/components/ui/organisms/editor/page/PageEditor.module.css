@@ -1,0 +1,60 @@
+/* ==== Éditeur de page : une seule surface qui remplit la zone, sans hauteur maximale ==== */
+
+.content {
+  min-height: 24rem;
+  padding: var(--jl-s4) var(--jl-s5);
+}
+
+.content :global(.ProseMirror) {
+  min-height: 22rem;
+  outline: none;
+}
+
+.content :global(.ProseMirror p.is-editor-empty:first-child::before) {
+  float: left;
+  height: 0;
+  color: var(--jl-faint);
+  pointer-events: none;
+  content: attr(data-placeholder);
+}
+
+.content :global(.ProseMirror-selectednode) {
+  outline: 2px solid var(--jl-accent);
+}
+
+.readonly :global(.ProseMirror) {
+  cursor: default;
+}
+
+.fill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s3);
+}
+
+/* Curseurs distants : fixes, sans clignotement. La couleur vient du serveur, posée en ligne par l'extension. */
+.content :global(.collaboration-carets__caret) {
+  position: relative;
+  margin-right: -1px;
+  margin-left: -1px;
+  word-break: normal;
+  pointer-events: none;
+  border-right: 1px solid;
+  border-left: 1px solid;
+}
+
+.content :global(.collaboration-carets__label) {
+  position: absolute;
+  top: -1.45em;
+  left: -1px;
+  padding: 0.1rem 0.35rem;
+  font-family: var(--jl-font-text);
+  font-size: var(--jl-fs-caption);
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  color: var(--jl-on-danger-solid);
+  white-space: nowrap;
+  user-select: none;
+  border-radius: var(--jl-s1) var(--jl-s1) var(--jl-s1) 0;
+}

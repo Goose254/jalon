@@ -1,0 +1,524 @@
+{
+  "errors": {
+    "forbidden": "Vous n'avez pas le droit d'effectuer cette action.",
+    "notFound": "Cet élément n'existe plus ou n'est plus accessible.",
+    "invalid": "Cette valeur n'est pas acceptée.",
+    "tooLarge": "Ce fichier est trop volumineux.",
+    "generic": "L'action a échoué. Réessayez dans un instant.",
+    "key_taken": "Cette clé est déjà utilisée par un projet ou un espace.",
+    "space_archived": "Cet espace est archivé : il est en lecture seule.",
+    "page_has_children": "Cette page a des sous-pages. Archivez-les avec elle ou déplacez-les d'abord.",
+    "page_restriction_lost": "Ce déplacement lèverait des restrictions héritées de la page.",
+    "restriction_empty": "Une restriction doit désigner au moins une personne ou un groupe. Pour la retirer, levez-la.",
+    "restriction_lockout": "Cette liste vous exclurait vous-même : vous ne pourriez plus accéder à la page.",
+    "attachment_in_use": "Cette pièce jointe est encore affichée dans la page. Retirez l'image de la page avant de la supprimer.",
+    "page_attachment_limit": "Cette page a atteint le nombre maximal de pièces jointes.",
+    "page_stale": "La page a changé depuis que vous l'avez ouverte. Rechargez-la.",
+    "content_flagged": "Le contenu de cette page est à vérifier avant toute autre action.",
+    "version_invalid": "Cette version ne peut pas être restaurée : son contenu n'est plus valide.",
+    "last_admin": "Un espace doit garder au moins un administrateur.",
+    "already_granted": "Ce rôle est déjà accordé.",
+    "inactive_user": "Ce compte est désactivé.",
+    "role_not_grantable": "Vous ne pouvez pas accorder ce rôle : il dépasse vos propres droits."
+  },
+  "failure": {
+    "title": "Chargement impossible.",
+    "text": "Les données n'ont pas pu être lues.",
+    "retry": "Réessayer",
+    "forbidden": {
+      "title": "Accès refusé",
+      "text": "Vous n'avez pas accès à ces documents."
+    }
+  },
+  "notFound": {
+    "title": "Espace introuvable",
+    "text": "Cet espace n'existe pas, ou vous n'avez pas le droit de le lire.",
+    "back": "Retour aux espaces"
+  },
+  "list": {
+    "title": "Documents",
+    "subtitle": "Les espaces documentaires que vous pouvez lire : les bases de connaissances des projets et les espaces autonomes.",
+    "create": "Nouvel espace",
+    "filter": {
+      "label": "Filtrer les espaces",
+      "active": "Actifs",
+      "archived": "Archivés",
+      "all": "Tous"
+    },
+    "search": {
+      "label": "Rechercher un espace",
+      "placeholder": "Rechercher un espace"
+    },
+    "kind": {
+      "standalone": "Espace",
+      "knowledgeBase": "Base de connaissances"
+    },
+    "table": {
+      "caption": "Espaces documentaires",
+      "key": "Clé",
+      "name": "Nom",
+      "kind": "Nature",
+      "archived": "Archivé"
+    },
+    "empty": {
+      "title": "Aucun espace",
+      "none": "Vous n'avez accès à aucun espace pour l'instant.",
+      "filtered": "Aucun espace ne correspond à ce filtre ou à cette recherche."
+    }
+  },
+  "create": {
+    "title": "Nouvel espace",
+    "submit": "Créer l'espace",
+    "name": "Nom",
+    "namePlaceholder": "Par exemple : Guides internes",
+    "key": "Clé",
+    "keyHint": "Lettres et chiffres, de 2 à 10 caractères. Elle ne pourra plus changer et ne peut pas servir à un projet.",
+    "description": "Description",
+    "errors": {
+      "name": "Donnez un nom de 120 caractères au plus.",
+      "key": "La clé doit commencer par une lettre et compter de 2 à 10 lettres ou chiffres.",
+      "key_taken": "Cette clé est déjà utilisée par un projet ou un espace.",
+      "forbidden": "Vous n'avez pas le droit de créer un espace.",
+      "generic": "L'espace n'a pas pu être créé. Réessayez dans un instant."
+    }
+  },
+  "space": {
+    "archivedBanner": "Cet espace est archivé : il est en lecture seule, aucune page ne peut y être créée ni modifiée.",
+    "empty": {
+      "title": "Cet espace est vide",
+      "text": "Aucune page n'y a encore été écrite.",
+      "textCreate": "Aucune page n'y a encore été écrite. Créez la première."
+    },
+    "pick": {
+      "title": "Choisissez une page",
+      "text": "Ouvrez une page dans l'arbre à gauche pour la lire ou la modifier."
+    }
+  },
+  "tree": {
+    "title": "Pages",
+    "label": "Arbre des pages",
+    "loading": "Chargement des pages",
+    "childrenFailed": "Les sous-pages n'ont pas pu être chargées.",
+    "empty": "Aucune page.",
+    "newPage": "Nouvelle page",
+    "archivedButton": "Pages archivées",
+    "collapse": "Replier l'arbre des pages",
+    "expand": "Afficher l'arbre des pages",
+    "resize": "Largeur de l'arbre des pages",
+    "settings": "Paramètres de l'espace",
+    "truncated": "L'espace compte beaucoup de pages : les sous-pages se chargent quand on déplie une page.",
+    "row": {
+      "expand": "Déplier {{title}}",
+      "collapse": "Replier {{title}}",
+      "actions": "Actions sur {{title}}",
+      "newChild": "Nouvelle sous-page",
+      "move": "Déplacer",
+      "up": "Monter",
+      "down": "Descendre",
+      "viewRestricted": "Page dont la lecture est restreinte",
+      "editRestricted": "Page dont la modification est restreinte"
+    },
+    "new": {
+      "titleRoot": "Nouvelle page",
+      "titleChild": "Nouvelle sous-page de {{title}}",
+      "name": "Titre de la page",
+      "required": "Donnez un titre à la page.",
+      "submit": "Créer la page"
+    },
+    "move": {
+      "title": "Déplacer {{title}}",
+      "parent": "Nouveau parent",
+      "root": "Racine de l'espace",
+      "place": "Place parmi ses sœurs",
+      "top": "En premier",
+      "bottom": "En dernier",
+      "submit": "Déplacer"
+    },
+    "lost": {
+      "title": "Lever des restrictions héritées ?",
+      "text": "Ce déplacement retire la page des restrictions qu'elle héritait de son parent actuel.",
+      "textKinds": "Ce déplacement retire la page des restrictions qu'elle héritait de son parent actuel ({{kinds}}).",
+      "view": "lecture",
+      "edit": "modification",
+      "noRight": "Seule une personne qui peut poser des restrictions peut confirmer ce déplacement.",
+      "confirm": "Déplacer et lever les restrictions"
+    },
+    "archived": {
+      "title": "Pages archivées",
+      "close": "Fermer",
+      "none": "Aucune page archivée.",
+      "failed": "Les pages archivées n'ont pas pu être chargées.",
+      "restore": "Restaurer"
+    },
+    "dnd": {
+      "start": "{{title}} est saisie. Déposez-la sur une autre page.",
+      "over": "{{title}} est au-dessus de {{target}}.",
+      "moved": "{{title}} a été déposée sur {{target}}.",
+      "dropped": "{{title}} a été déposée hors de l'arbre.",
+      "cancel": "Déplacement de {{title}} annulé."
+    }
+  },
+  "page": {
+    "connecting": "Connexion à la page en cours",
+    "editorLabel": "Contenu de la page",
+    "readOnly": "Lecture seule",
+    "backToSpace": "Retour à l'espace",
+    "notFound": {
+      "title": "Page introuvable",
+      "text": "Cette page n'existe pas, ou vous n'avez pas le droit de la lire."
+    },
+    "lost": {
+      "title": "Cette page n'est plus accessible",
+      "text": "Vos droits ont changé ou la page a été archivée : vous ne pouvez plus l'ouvrir."
+    },
+    "path": {
+      "label": "Chemin de la page"
+    },
+    "presence": {
+      "label_one": "{{count}} autre personne connectée",
+      "label_other": "{{count}} autres personnes connectées"
+    },
+    "connection": {
+      "connecting": "Connexion",
+      "connected": "Connecté",
+      "reconnecting": "Reconnexion",
+      "offline": "Hors ligne",
+      "stopped": "Déconnecté"
+    },
+    "meta": {
+      "edited": "Dernière modification par {{name}}, {{date}}",
+      "unknown": "Aucune modification enregistrée"
+    },
+    "title": {
+      "edit": "Modifier le titre : {{title}}",
+      "label": "Titre de la page"
+    },
+    "actions": {
+      "label": "Actions sur la page",
+      "restrictions": "Restrictions",
+      "move": "Déplacer",
+      "export": "Exporter en Markdown",
+      "print": "Imprimer",
+      "archive": "Archiver"
+    },
+    "archive": {
+      "title": "Archiver {{title}} ?",
+      "text": "La page disparaît de l'arbre et ne peut plus être modifiée. Elle se restaure depuis la liste des pages archivées.",
+      "withChildren": "Archiver aussi les sous-pages",
+      "withChildrenHint": "Une page qui a des sous-pages ne s'archive pas seule.",
+      "confirm": "Archiver"
+    },
+    "banner": {
+      "archived": "Cette page est archivée : elle est en lecture seule.",
+      "restore": "Restaurer la page",
+      "flagged": "Le dernier état de la page ne forme pas un document valide : le contenu affiché est le dernier valide. Corrigez la page ou restaurez une version.",
+      "downgraded": "Votre droit de modifier cette page a été retiré : elle est maintenant en lecture seule.",
+      "offline": "Vous êtes hors ligne : la saisie est suspendue jusqu'au retour de la connexion.",
+      "reconnecting": "Connexion perdue : reconnexion en cours. La saisie reprend dès qu'elle est rétablie."
+    },
+    "stop": {
+      "signin": "Votre session a pris fin. Reconnectez-vous pour continuer.",
+      "signinAction": "Se reconnecter",
+      "tooLarge": "La page est trop volumineuse pour être enregistrée : une modification dépasse la taille permise. Réduisez le contenu (images, tableaux) ou rechargez la page.",
+      "unavailable": "La connexion à la page n'aboutit pas. Vérifiez votre réseau, puis réessayez.",
+      "retry": "Réessayer"
+    }
+  },
+  "editor": {
+    "placeholder": "Écrivez ici. Tapez @ pour mentionner, # pour un ticket, [[ pour une page.",
+    "pageRefLoading": "Page",
+    "pageRefInaccessible": "Page inaccessible",
+    "table": {
+      "menu": "Tableau",
+      "insert": "Insérer un tableau",
+      "addRowBefore": "Ajouter une ligne au-dessus",
+      "addRowAfter": "Ajouter une ligne en dessous",
+      "deleteRow": "Supprimer la ligne",
+      "addColumnBefore": "Ajouter une colonne avant",
+      "addColumnAfter": "Ajouter une colonne après",
+      "deleteColumn": "Supprimer la colonne",
+      "toggleHeaderRow": "Ligne d'en-tête",
+      "deleteTable": "Supprimer le tableau"
+    },
+    "callout": {
+      "menu": "Encadré",
+      "remove": "Retirer l'encadré",
+      "kind": {
+        "info": "Information",
+        "note": "Note",
+        "success": "Réussite",
+        "warning": "Avertissement",
+        "danger": "Danger"
+      }
+    },
+    "image": {
+      "insert": "Insérer une image",
+      "altGroup": "Texte alternatif de l'image",
+      "alt": "Texte alternatif",
+      "altHint": "Décrivez l'image pour les personnes qui ne la voient pas.",
+      "altApply": "Appliquer",
+      "dismiss": "Fermer",
+      "errors": {
+        "unsupported": "Ce fichier n'est pas une image que la page sait afficher : seuls PNG, JPEG, GIF et WebP sont acceptés.",
+        "tooLarge": "Cette image est trop volumineuse.",
+        "limit": "Cette page a atteint le nombre maximal de pièces jointes.",
+        "forbidden": "Vous n'avez pas le droit d'ajouter une image à cette page.",
+        "archived": "Cet espace est archivé : aucune image ne peut y être ajoutée.",
+        "generic": "L'image n'a pas pu être envoyée. Réessayez dans un instant."
+      }
+    },
+    "pageRef": {
+      "insert": "Citer une page"
+    }
+  },
+  "sections": {
+    "comments": "Commentaires",
+    "attachments": "Pièces jointes",
+    "history": "Historique",
+    "references": "Références"
+  },
+  "comments": {
+    "loading": "Chargement des commentaires",
+    "none": "Aucun commentaire pour l'instant.",
+    "noneFiltered": "Aucun commentaire ne correspond à ce filtre.",
+    "loadMore": "Charger plus",
+    "add": "Ajouter un commentaire",
+    "submit": "Commenter",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "edited": "modifié",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer ce commentaire ?",
+    "deleteText": "Le commentaire disparaît définitivement.",
+    "resolve": "Résoudre",
+    "reopen": "Rouvrir",
+    "resolved": "Résolu",
+    "resolvedBy": "Résolu par {{name}}",
+    "unknownAuthor": "Compte supprimé",
+    "placeholder": "Écrivez un commentaire. Tapez @ pour mentionner.",
+    "invalid": "Ce commentaire ne peut pas être enregistré tel quel.",
+    "filter": {
+      "label": "Filtrer les commentaires",
+      "all": "Tous",
+      "open": "Ouverts",
+      "resolved": "Résolus"
+    }
+  },
+  "attachments": {
+    "loading": "Chargement des pièces jointes",
+    "none": "Aucune pièce jointe.",
+    "drop": "Déposez des fichiers ici ou",
+    "add": "Ajouter des fichiers",
+    "cancel": "Annuler",
+    "dismiss": "Fermer",
+    "progress": "Envoi de {{name}}",
+    "open": "Ouvrir {{name}}",
+    "download": "Télécharger {{name}}",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer {{name}} ?",
+    "deleteText": "Le fichier disparaît définitivement de la page."
+  },
+  "history": {
+    "loading": "Chargement de l'historique",
+    "none": "Aucune version enregistrée pour l'instant.",
+    "loadMore": "Charger plus",
+    "number": "Version {{number}}",
+    "origin": {
+      "close": "Enregistrée à la fermeture de la page",
+      "idle": "Enregistrée après une période d'inactivité",
+      "manual": "Enregistrée à la demande",
+      "restore": "Enregistrée avant une restauration"
+    },
+    "unknownAuthor": "Auteur inconnu",
+    "by": "Par {{name}}",
+    "with": "avec {{names}}",
+    "preview": "Aperçu",
+    "previewLabel": "Aperçu de la version {{number}}",
+    "previewTitle": "Version {{number}}",
+    "previewLoading": "Chargement de la version",
+    "previewFailed": "Cette version n'a pas pu être chargée.",
+    "label": "Libellé",
+    "labelAction": "Libellé de la version {{number}}",
+    "restore": "Restaurer",
+    "restoreLabel": "Restaurer la version {{number}}",
+    "save": {
+      "open": "Enregistrer une version",
+      "title": "Enregistrer une version",
+      "text": "L'état actuel de la page est gardé dans l'historique, avec le libellé que vous donnez.",
+      "label": "Libellé (facultatif)",
+      "hint": "Par exemple : Avant la relecture.",
+      "confirm": "Enregistrer",
+      "unchanged": "Rien n'a changé depuis la dernière version : le libellé a été posé sur elle."
+    },
+    "labelDialog": {
+      "title": "Libellé de la version {{number}}",
+      "field": "Libellé",
+      "confirm": "Enregistrer",
+      "clear": "Retirer le libellé"
+    },
+    "restoreDialog": {
+      "title": "Restaurer la version {{number}} ?",
+      "text": "Une version de l'état actuel est enregistrée d'abord, puis le contenu de la page devient celui de cette version. Les personnes qui ont la page ouverte voient le changement.",
+      "confirm": "Restaurer"
+    }
+  },
+  "references": {
+    "loading": "Chargement",
+    "mentionedIn": "Mentionnée dans",
+    "mentionedInNone": "Aucune page ni aucun ticket que vous pouvez lire ne cite cette page.",
+    "cites": "Références",
+    "citesNone": "Cette page ne cite aucune page ni aucun ticket que vous pouvez lire."
+  },
+  "restrictions": {
+    "title": "Restrictions de la page",
+    "close": "Fermer",
+    "loading": "Chargement des restrictions",
+    "group": "Groupe",
+    "user": "Personne",
+    "inactive": "Inactif",
+    "add": "Ajouter une personne ou un groupe",
+    "addAction": "Ajouter",
+    "pickerPlaceholder": "Chercher parmi les membres de l'espace",
+    "pickerHint": "Seuls les membres de l'espace sont proposés.",
+    "pickerEmpty": "Aucun membre ne correspond.",
+    "pickerLoading": "Recherche en cours",
+    "pickerError": "La recherche a échoué.",
+    "pickerClear": "Retirer le choix",
+    "remove": "Retirer {{name}} de la liste",
+    "removeAction": "Retirer",
+    "view": {
+      "title": "Qui peut voir la page",
+      "none": "Aucune restriction de lecture : toute personne qui lit l'espace voit cette page.",
+      "inherited": "La lecture est déjà restreinte par :",
+      "consequence": "Seules ces personnes verront cette page et ses sous-pages ; un administrateur de l'instance ne la verra pas non plus.",
+      "lift": "Lever la restriction de lecture"
+    },
+    "edit": {
+      "title": "Qui peut modifier la page",
+      "none": "Aucune restriction de modification : toute personne qui peut écrire dans l'espace peut modifier cette page.",
+      "inherited": "La modification est déjà restreinte par :",
+      "consequence": "Seules ces personnes pourront modifier cette page et ses sous-pages ; les autres pourront la lire.",
+      "lift": "Lever la restriction de modification"
+    }
+  },
+  "settings": {
+    "nav": {
+      "label": "Paramètres de l'espace",
+      "general": "Général",
+      "members": "Membres"
+    },
+    "knowledgeBase": {
+      "title": "Base de connaissances d'un projet",
+      "text": "Les membres et les réglages de cet espace sont ceux du projet {{key}}.",
+      "link": "Ouvrir les membres du projet"
+    },
+    "general": {
+      "title": "Réglages de l'espace",
+      "subtitle": "Le nom et la description. La clé ne change jamais.",
+      "name": "Nom",
+      "key": "Clé",
+      "keyNote": "La clé est commune aux projets et aux espaces : elle ne peut pas être modifiée.",
+      "description": "Description",
+      "save": "Enregistrer",
+      "saved": "Les réglages sont enregistrés.",
+      "errors": {
+        "name": "Donnez un nom de 120 caractères au plus."
+      }
+    },
+    "archive": {
+      "title": "Archivage",
+      "textActive": "Un espace archivé reste lisible mais n'accepte plus aucune écriture.",
+      "textArchived": "Cet espace est archivé : il est en lecture seule. Le restaurer rouvre l'écriture.",
+      "archive": "Archiver l'espace",
+      "restore": "Restaurer l'espace",
+      "archiveTitle": "Archiver {{name}} ?",
+      "restoreTitle": "Restaurer {{name}} ?",
+      "archiveConfirm": "Archiver",
+      "restoreConfirm": "Restaurer",
+      "archiveBody": "Les pages restent lisibles, mais plus personne ne peut les modifier ni en créer. Les éditions en cours passent en lecture seule.",
+      "restoreBody": "L'espace redevient modifiable pour les personnes qui en ont le droit."
+    },
+    "members": {
+      "subtitle": "Les comptes et les groupes qui ont un rôle dans cet espace.",
+      "hint": "Un espace garde toujours au moins un administrateur."
+    }
+  },
+  "admin": {
+    "spaces": {
+      "title": "Espaces de l'instance",
+      "subtitle": "Tous les espaces documentaires, de quoi les reconnaître et, pour un espace autonome, l'accès audité pour y entrer.",
+      "hint": "L'accès à un espace autonome est journalisé et visible de ses administrateurs. La base de connaissances d'un projet se rejoint par le projet.",
+      "search": {
+        "label": "Rechercher un espace",
+        "placeholder": "Rechercher un espace"
+      },
+      "table": {
+        "caption": "Espaces de l'instance",
+        "key": "Clé",
+        "name": "Nom",
+        "kind": "Nature",
+        "members": "Membres",
+        "memberCount_zero": "Aucun membre",
+        "memberCount_one": "{{count}} membre",
+        "memberCount_other": "{{count}} membres",
+        "pages": "Pages",
+        "pageCount_zero": "Aucune page",
+        "pageCount_one": "{{count}} page",
+        "pageCount_other": "{{count}} pages",
+        "state": "État",
+        "action": "Action",
+        "grantLabel": "M'accorder l'accès à {{name}}"
+      },
+      "state": {
+        "active": "Actif",
+        "archived": "Archivé"
+      },
+      "empty": {
+        "title": "Aucun espace",
+        "none": "Aucun espace n'existe pour l'instant.",
+        "text": "Aucun espace ne correspond à cette recherche."
+      },
+      "grant": {
+        "open": "M'accorder l'accès",
+        "title": "M'accorder l'accès à {{key}}",
+        "lead": "Vous recevez un rôle sur l'espace {{name}}. Sans cet accord, un administrateur de l'instance ne lit pas le contenu.",
+        "role": "Rôle sur l'espace",
+        "audit": "Cet accord est journalisé et visible des administrateurs de l'espace.",
+        "confirm": "M'accorder l'accès",
+        "close": "Fermer",
+        "done": "Le rôle {{role}} vous est accordé sur {{name}}.",
+        "openSpace": "Ouvrir l'espace {{key}}",
+        "forbidden": "Vous n'avez pas le droit de vous accorder ce rôle."
+      }
+    },
+    "orphans": {
+      "title": "Pages restreintes sans lecteur",
+      "subtitle": "Des pages dont la restriction ne laisse plus personne les lire. Le titre n'est pas montré : seul l'espace l'est.",
+      "hint": "Lever la restriction rend la page à toutes les personnes qui lisent l'espace. Le motif est journalisé.",
+      "table": {
+        "caption": "Pages restreintes sans lecteur",
+        "space": "Espace",
+        "page": "Page",
+        "since": "Depuis",
+        "action": "Action",
+        "liftLabel": "Lever la restriction d'une page de l'espace {{space}}"
+      },
+      "empty": {
+        "title": "Aucune page orpheline",
+        "text": "Toutes les pages restreintes ont encore au moins un lecteur."
+      },
+      "lift": {
+        "open": "Lever la restriction",
+        "title": "Lever la restriction d'une page de {{space}}",
+        "lead": "La page redevient lisible par toutes les personnes qui lisent l'espace.",
+        "reason": "Motif",
+        "reasonHint": "Il est journalisé avec l'action.",
+        "reasonShort": "Le motif compte au moins {{min}} caractères.",
+        "audit": "Cette action est journalisée avec votre nom et le motif.",
+        "confirm": "Lever la restriction",
+        "forbidden": "Vous n'avez pas le droit de lever cette restriction."
+      }
+    }
+  }
+}

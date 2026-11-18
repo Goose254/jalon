@@ -4,4 +4,6 @@ export const NOTIFICATION_KEYS = {
   unreadCount: ['notifications', 'unread-count'] as const,
   list: ['notifications', 'list'] as const,
   preferences: ['notifications', 'preferences'] as const,
+  pageUnread: ['notifications', 'page-unread'] as const,
+  pageList: ['notifications', 'page-list'] as const,
 }

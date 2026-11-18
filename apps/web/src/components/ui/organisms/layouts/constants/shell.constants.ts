@@ -2,11 +2,11 @@
 import type { NavEntry, ThemeChoice } from '@/components/ui/organisms/types/layout.types'
 import { PROJECT_SETTINGS, PROJECT_TABS, ROUTES } from '@/router/constants'
 
-/** Entrées du groupe « Espace de travail » : Projets et Mes tickets sont actifs, Documents s'affiche désactivé. */
+/** Entrées du groupe « Espace de travail » : Projets, Mes tickets et Documents. */
 export const WORKSPACE_NAV: readonly NavEntry[] = [
   { labelKey: 'shell.nav.projects', icon: 'folder', to: ROUTES.projects },
   { labelKey: 'shell.nav.mine', icon: 'check', to: ROUTES.myTickets },
-  { labelKey: 'shell.nav.documents', icon: 'doc' },
+  { labelKey: 'shell.nav.documents', icon: 'doc', to: ROUTES.spaces },
 ]
 
 /** Entrées du groupe « Administration » : chacune n'apparaît qu'avec la permission d'instance qui l'ouvre. */
@@ -48,6 +48,18 @@ export const ADMIN_NAV: readonly NavEntry[] = [
     permission: 'instance.projects.administer',
   },
   {
+    labelKey: 'shell.nav.allSpaces',
+    icon: 'doc',
+    to: ROUTES.adminSpaces,
+    permission: 'instance.projects.administer',
+  },
+  {
+    labelKey: 'shell.nav.pageOrphans',
+    icon: 'lock',
+    to: ROUTES.adminPageOrphans,
+    permission: 'instance.projects.administer',
+  },
+  {
     labelKey: 'shell.nav.integrations',
     icon: 'gitlab',
     to: ROUTES.adminIntegrations,
@@ -65,6 +77,9 @@ export const CRUMB_KEYS: Record<string, readonly string[]> = {
   [ROUTES.adminGrants]: ['shell.crumbs.administration', 'shell.crumbs.grants'],
   [ROUTES.adminProjects]: ['shell.crumbs.administration', 'shell.crumbs.allProjects'],
   [ROUTES.adminIntegrations]: ['shell.crumbs.administration', 'shell.crumbs.integrations'],
+  [ROUTES.adminSpaces]: ['shell.crumbs.administration', 'shell.crumbs.allSpaces'],
+  [ROUTES.adminPageOrphans]: ['shell.crumbs.administration', 'shell.crumbs.pageOrphans'],
+  [ROUTES.spaces]: ['shell.crumbs.documents'],
   [ROUTES.projects]: ['shell.crumbs.projects'],
   [ROUTES.myTickets]: ['shell.crumbs.mine'],
   [ROUTES.accountSecurity]: ['shell.crumbs.account', 'shell.crumbs.security'],
@@ -78,6 +93,7 @@ export const PROJECT_CRUMB_KEYS: Record<string, string> = {
   [PROJECT_TABS.versions]: 'releases:tabs.versions',
   [PROJECT_TABS.epics]: 'releases:tabs.epics',
   [PROJECT_TABS.roadmap]: 'releases:tabs.roadmap',
+  [PROJECT_TABS.documents]: 'projects:tabs.documents',
   [PROJECT_TABS.overview]: 'projects:tabs.overview',
   [PROJECT_TABS.settings]: 'projects:tabs.settings',
 }

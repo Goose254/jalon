@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import type { ReactNode } from 'react'
 import type { Document } from '@jalon/editor'
 import type { Editor } from '@tiptap/core'
 
@@ -57,7 +58,7 @@ export type SuggestionItem = {
 
 /** Liste de suggestions ouverte par `@` ou `#` */
 export type SuggestionMenuState = {
-  kind: 'mention' | 'issueRef'
+  kind: 'mention' | 'issueRef' | 'pageRef'
   items: SuggestionItem[]
   selected: number
   /** Position du déclencheur à l'écran */
@@ -80,9 +81,11 @@ export type SuggestionBridge = {
 /** Réglage d'un nœud en ligne que l'on insère par un caractère déclencheur */
 export type ReferenceNodeConfig = {
   /** Nom du nœud dans le document */
-  name: 'mention' | 'issueRef'
+  name: 'mention' | 'issueRef' | 'pageRef'
   /** Caractère déclencheur */
-  char: '@' | '#'
+  char: '@' | '#' | '[['
+  /** Détermine si la saisie qui suit le déclencheur peut contenir des espaces (un titre de page) */
+  allowSpaces?: boolean
   /** Attributs du nœud, avec l'attribut HTML qui les porte */
   attrs: Record<string, string>
   /** Texte affiché pour un nœud */
@@ -125,6 +128,8 @@ export type LinkBarProps = {
 /** Propriétés de la barre d'outils */
 export type EditorToolbarProps = {
   editor: Editor
+  /** Outils ajoutés après le lien : ceux d'une page (tableau, encadré, image, page citée) */
+  extra?: ReactNode
 }
 
 /** Propriétés de la liste de suggestions */

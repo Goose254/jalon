@@ -27,7 +27,7 @@ const LINK_ACTION: ToolAction = {
  * Barre d'outils : boutons à état enfoncé, un seul arrêt de tabulation et les flèches pour passer de
  * l'un à l'autre. Le lien ouvre une saisie d'adresse sous la barre.
  */
-export const EditorToolbar = ({ editor }: EditorToolbarProps): ReactElement => {
+export const EditorToolbar = ({ editor, extra }: EditorToolbarProps): ReactElement => {
   const { t } = useTranslation()
   const [current, setCurrent] = useState<number>(0)
   const [linkOpen, setLinkOpen] = useState<boolean>(false)
@@ -140,6 +140,7 @@ export const EditorToolbar = ({ editor }: EditorToolbarProps): ReactElement => {
           aria-hidden="true"
         />
         {render(LINK_ACTION)}
+        {extra}
       </Box>
       {linkOpen && (
         <LinkBar

@@ -171,3 +171,15 @@
   font-size: var(--jl-fs-small);
   color: var(--jl-muted);
 }
+
+/* À l'impression, ni barre d'outils ni cadre : le texte seul. */
+@media print {
+  .toolbar,
+  .linkBar {
+    display: none;
+  }
+
+  .root {
+    border: 0;
+  }
+}

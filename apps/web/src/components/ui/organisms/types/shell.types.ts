@@ -2,6 +2,7 @@
 import type { BreadcrumbItem } from '@/components/ui/organisms/types/layout.types'
 import type { AppNotification } from '@/types/notifications/notifications.types'
 import type { MatchRange, SearchHit } from '@/types/search/search.types'
+import type { PageNotification } from '@/types/spaces/spaces.types'
 
 /** Propriétés de la barre du haut */
 export type TopbarProps = {
@@ -61,6 +62,12 @@ export type NotificationItemProps = {
   onOpen: (notification: AppNotification) => void
 }
 
+/** Propriétés d'une mention de page du panneau */
+export type PageNotificationItemProps = {
+  notification: PageNotification
+  onOpen: (notification: PageNotification) => void
+}
+
 /** Propriétés du panneau des notifications */
 export type NotificationPanelProps = {
   /** Nombre de notifications non lues ; à zéro, « Tout marquer comme lu » est désactivé */
@@ -70,3 +77,8 @@ export type NotificationPanelProps = {
   /** Ferme le panneau */
   onClose: () => void
 }
+
+/** Une notification de l'une des deux sources, ticket ou page, dans la liste unique du panneau */
+export type MergedNotification =
+  | { source: 'issue'; notification: AppNotification }
+  | { source: 'page'; notification: PageNotification }

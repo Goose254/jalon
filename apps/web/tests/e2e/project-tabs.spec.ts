@@ -37,7 +37,7 @@ test.describe('onglets du projet à 1280 px', () => {
     await page.goto(`${BASE}/tickets`)
 
     const list = page.getByRole('tablist')
-    await expect(page.getByRole('tab')).toHaveCount(8)
+    await expect(page.getByRole('tab')).toHaveCount(9)
     for (const name of [
       'Tickets',
       'Tableau',
@@ -45,6 +45,7 @@ test.describe('onglets du projet à 1280 px', () => {
       'Versions',
       'Epics',
       'Feuille de route',
+      'Documents',
       'Aperçu',
       'Paramètres',
     ]) {
@@ -99,7 +100,7 @@ test.describe('onglets du projet à 1280 px', () => {
     await page.goto(`${BASE}/tickets`)
 
     await page.getByRole('tab', { name: 'Tickets' }).focus()
-    for (let step = 0; step < 7; step += 1) {
+    for (let step = 0; step < 8; step += 1) {
       await page.keyboard.press('ArrowRight')
     }
     await expect(page.getByRole('tab', { name: 'Paramètres' })).toBeFocused()
@@ -117,7 +118,7 @@ test.describe('onglets du projet dans une fenêtre étroite', () => {
 
     const more = page.getByRole('button', { name: 'Plus', exact: true })
     await expect(more).toBeVisible()
-    expect(await page.getByRole('tab').count()).toBeLessThan(8)
+    expect(await page.getByRole('tab').count()).toBeLessThan(9)
     expect(await overflow(page.getByRole('tablist'))).toBeLessThanOrEqual(0)
 
     await more.focus()

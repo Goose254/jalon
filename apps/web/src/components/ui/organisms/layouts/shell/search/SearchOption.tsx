@@ -1,7 +1,9 @@
 // -- Imports bibliothèques --
 import type { MouseEvent, ReactElement } from 'react'
+import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
+import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
 import { HighlightedText } from '@/components/ui/organisms/layouts/shell/search/HighlightedText'
 import classes from '@/components/ui/organisms/layouts/shell/search/Search.module.css'
 import type { SearchOptionProps } from '@/components/ui/organisms/types/shell.types'
@@ -15,6 +17,8 @@ export const SearchOption = ({
   onChoose,
   onHover,
 }: SearchOptionProps): ReactElement => {
+  const { t } = useTranslation()
+
   return (
     // Le clavier passe par le champ de recherche, qui garde le focus ; l'option n'est jamais focalisée.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events
@@ -30,16 +34,22 @@ export const SearchOption = ({
       onClick={(): void => onChoose(hit)}
     >
       <span className={classes['optionHead']}>
-        <span className={classes['optionKey']}>{hit.key}</span>
+        <span className={classes['optionKey']}>
+          {hit.kind === 'issue' ? hit.key : hit.spaceKey}
+        </span>
         <span className={classes['optionTitle']}>
           <HighlightedText
             text={hit.title}
             matches={hit.titleMatches}
           />
         </span>
-        <StatusPill
-          status={{ id: hit.key, name: hit.status.name, category: hit.status.category }}
-        />
+        {hit.kind === 'issue' ? (
+          <StatusPill
+            status={{ id: hit.key, name: hit.status.name, category: hit.status.category }}
+          />
+        ) : (
+          <StatusBadge tone="outline">{t('shell.topbar.kindPage')}</StatusBadge>
+        )}
       </span>
       {hit.excerpt !== null && (
         <span className={classes['optionExcerpt']}>

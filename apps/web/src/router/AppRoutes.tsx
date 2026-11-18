@@ -4,7 +4,7 @@ import { Navigate, Route, Routes } from 'react-router'
 
 // -- Imports internes --
 import { AppShell } from '@/components/ui/organisms/layouts/AppShell'
-import { AccountSecurityPage } from '@/pages/account/AccountSecurityPage'
+import { LazyAccountSecurityPage } from '@/pages/account/LazyAccountScreens'
 import { AdminAuditPage } from '@/pages/admin/AdminAuditPage'
 import { AdminUsersPage } from '@/pages/admin/AdminUsersPage'
 import { AdminGrantsPage } from '@/pages/admin/grants/AdminGrantsPage'
@@ -31,8 +31,26 @@ import { ShortLinkPage } from '@/pages/projects/tickets/ShortLinkPage'
 import { TicketPage } from '@/pages/projects/tickets/view/TicketPage'
 import { ProjectVersionsTab } from '@/pages/projects/versions/ProjectVersionsTab'
 import { VersionPage } from '@/pages/projects/versions/VersionPage'
+import {
+  LazyAdminPageOrphansPage,
+  LazyAdminSpacesPage,
+  LazyProjectDocumentsTab,
+  LazySpaceGeneralTab,
+  LazySpaceMembersTab,
+  LazySpacePage,
+  LazySpaceRoute,
+  LazySpaceSettingsArea,
+  LazySpaceSettingsIndex,
+  LazySpacesPage,
+} from '@/pages/spaces/LazySpaceScreens'
 import { MyTicketsPage } from '@/pages/tickets/MyTicketsPage'
-import { LEGACY_PROJECT_TABS, PROJECT_SETTINGS, PROJECT_TABS, ROUTES } from '@/router/constants'
+import {
+  LEGACY_PROJECT_TABS,
+  PROJECT_SETTINGS,
+  PROJECT_TABS,
+  ROUTES,
+  SPACE_SETTINGS,
+} from '@/router/constants'
 import { RedirectIfSignedIn } from '@/router/guards/RedirectIfSignedIn'
 import { RequirePermission } from '@/router/guards/RequirePermission'
 import { RequireSession } from '@/router/guards/RequireSession'
@@ -53,6 +71,16 @@ const ADMIN_ROUTES: readonly AdminRoute[] = [
     path: ROUTES.adminProjects,
     permission: 'instance.projects.administer',
     element: <AdminProjectsPage />,
+  },
+  {
+    path: ROUTES.adminSpaces,
+    permission: 'instance.projects.administer',
+    element: <LazyAdminSpacesPage />,
+  },
+  {
+    path: ROUTES.adminPageOrphans,
+    permission: 'instance.projects.administer',
+    element: <LazyAdminPageOrphansPage />,
   },
   {
     path: ROUTES.adminIntegrations,
@@ -185,6 +213,48 @@ export const AppRoutes = (): ReactElement => {
               path={PROJECT_TABS.roadmap}
               element={<ProjectRoadmapTab />}
             />
+            <Route
+              path={PROJECT_TABS.documents}
+              element={<LazyProjectDocumentsTab />}
+            />
+            <Route
+              path={`${PROJECT_TABS.documents}/:pageId`}
+              element={<LazyProjectDocumentsTab />}
+            />
+          </Route>
+          <Route
+            path={ROUTES.spaces}
+            element={<LazySpacesPage />}
+          />
+          <Route
+            path={ROUTES.space}
+            element={<LazySpacePage />}
+          >
+            <Route
+              index
+              element={<LazySpaceRoute />}
+            />
+            <Route
+              path="pages/:pageId"
+              element={<LazySpaceRoute />}
+            />
+            <Route
+              path="parametres"
+              element={<LazySpaceSettingsArea />}
+            >
+              <Route
+                index
+                element={<LazySpaceSettingsIndex />}
+              />
+              <Route
+                path={SPACE_SETTINGS.general}
+                element={<LazySpaceGeneralTab />}
+              />
+              <Route
+                path={SPACE_SETTINGS.members}
+                element={<LazySpaceMembersTab />}
+              />
+            </Route>
           </Route>
           <Route
             path={ROUTES.ticketShort}
@@ -192,7 +262,7 @@ export const AppRoutes = (): ReactElement => {
           />
           <Route
             path={ROUTES.accountSecurity}
-            element={<AccountSecurityPage />}
+            element={<LazyAccountSecurityPage />}
           />
           {ADMIN_ROUTES.map(({ path, permission, element }: AdminRoute): ReactElement => (
             <Route

@@ -55,6 +55,10 @@ const groupDetailSchema = z.object({
       role: bindingRoleSchema,
       scope: scopeSchema,
       project: z.object({ id: z.string(), key: z.string(), name: z.string() }).nullable(),
+      space: z
+        .object({ id: z.string(), key: z.string(), name: z.string() })
+        .nullable()
+        .default(null),
       grantedAt: z.string(),
     }),
   ),

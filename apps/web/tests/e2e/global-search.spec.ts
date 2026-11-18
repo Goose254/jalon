@@ -23,7 +23,8 @@ const open = async (page: Page, path: string = '/projets'): Promise<SearchApiSta
   return search
 }
 
-const field = (page: Page) => page.getByRole('combobox', { name: 'Rechercher dans les tickets' })
+const field = (page: Page) =>
+  page.getByRole('combobox', { name: 'Rechercher dans les tickets et les pages' })
 
 test.describe('recherche globale', () => {
   test('attend deux caractères et une pause avant de chercher, puis surligne les passages', async ({
@@ -151,7 +152,7 @@ test.describe('recherche globale', () => {
 
     await field(page).fill('introuvable')
 
-    await expect(page.getByText('Aucun ticket ne correspond.')).toBeVisible()
+    await expect(page.getByText('Aucun résultat ne correspond.')).toBeVisible()
   })
 
   test('annonce une recherche qui échoue', async ({ page }) => {

@@ -45,7 +45,8 @@
       "mentionList": "Personnes à mentionner",
       "issueList": "Tickets à référencer",
       "noResult": "Aucun résultat",
-      "invalidContent": "Ce contenu ne peut pas être enregistré tel quel."
+      "invalidContent": "Ce contenu ne peut pas être enregistré tel quel.",
+      "pageList": "Pages à citer"
     },
     "tabsMore": "Plus"
   },
@@ -73,15 +74,17 @@
       "grants": "Accords",
       "allProjects": "Projets de l'instance",
       "integrations": "Intégrations",
-      "mine": "Mes tickets"
+      "mine": "Mes tickets",
+      "allSpaces": "Espaces de l'instance",
+      "pageOrphans": "Pages restreintes sans lecteur"
     },
     "topbar": {
-      "search": "Rechercher un ticket (touche /)",
-      "searchLabel": "Rechercher dans les tickets",
+      "search": "Rechercher un ticket ou une page (touche /)",
+      "searchLabel": "Rechercher dans les tickets et les pages",
       "notifications": "Notifications",
       "searchScope": "Rechercher dans ce projet seulement",
       "searchPrompt": "Saisissez au moins deux caractères.",
-      "searchEmpty": "Aucun ticket ne correspond.",
+      "searchEmpty": "Aucun résultat ne correspond.",
       "searchFailed": "La recherche a échoué. Réessayez.",
       "searchLoading": "Recherche en cours",
       "searchResults": "Résultats de la recherche",
@@ -90,7 +93,8 @@
       "searchCount_other": "{{count}} résultats",
       "bell_zero": "Notifications, aucune non lue",
       "bell_one": "Notifications, {{count}} non lue",
-      "bell_other": "Notifications, {{count}} non lues"
+      "bell_other": "Notifications, {{count}} non lues",
+      "kindPage": "Page"
     },
     "crumbs": {
       "label": "Fil d'Ariane",
@@ -107,7 +111,12 @@
       "integrations": "Intégrations",
       "projects": "Projets",
       "mine": "Mes tickets",
-      "settings": "Paramètres"
+      "settings": "Paramètres",
+      "allSpaces": "Espaces de l'instance",
+      "pageOrphans": "Pages restreintes sans lecteur",
+      "documents": "Documents",
+      "spaceGeneral": "Général",
+      "spaceMembers": "Membres"
     },
     "userMenu": {
       "profile": "Profil",
@@ -135,7 +144,8 @@
         "comment": "{{actor}} a commenté {{key}}",
         "status_changed": "{{actor}} a changé le statut de {{key}}",
         "status_changed_system": "Le statut de {{key}} a changé automatiquement"
-      }
+      },
+      "pageMentioned": "{{actor}} vous a mentionné dans une page"
     },
     "appName": "Jalon"
   },

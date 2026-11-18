@@ -7,7 +7,7 @@ import { useDebouncedValue } from '@mantine/hooks'
 // -- Imports internes --
 import type { SearchPanelProps } from '@/components/ui/organisms/types/shell.types'
 import { useSearchQuery } from '@/hooks/search/useSearchQuery'
-import { ROUTES, ticketPath, ticketShortPath } from '@/router/constants'
+import { ROUTES, spacePagePath, ticketPath, ticketShortPath } from '@/router/constants'
 import { SEARCH_MIN_LENGTH } from '@/services/search/search.service'
 import type { SearchHit } from '@/types/search/search.types'
 
@@ -94,7 +94,11 @@ export const useGlobalSearch = (
   const choose = (hit: SearchHit): void => {
     reset()
     inputRef.current?.blur()
-    void navigate(ticketPath(hit.projectId, hit.number))
+    void navigate(
+      hit.kind === 'page'
+        ? spacePagePath(hit.spaceKey, hit.id)
+        : ticketPath(hit.projectId, hit.number),
+    )
   }
 
   const state: SearchPanelProps['state'] = !typed
@@ -134,7 +138,7 @@ export const useGlobalSearch = (
       const key: string = text.trim().toUpperCase()
       const keyHit: SearchHit | undefined =
         !moved && parseIssueKey(key) !== null
-          ? results.find((hit: SearchHit): boolean => hit.key === key)
+          ? results.find((hit: SearchHit): boolean => hit.kind === 'issue' && hit.key === key)
           : undefined
       const target: SearchHit | undefined = keyHit ?? (open ? results[active] : undefined)
       if (target !== undefined) {

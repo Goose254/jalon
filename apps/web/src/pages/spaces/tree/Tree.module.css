@@ -1,0 +1,256 @@
+/* ==== Panneau de l'arbre des pages ==== */
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s3);
+  min-height: 0;
+  height: 100%;
+  padding: var(--jl-s4) var(--jl-s3);
+  overflow: hidden;
+  background: var(--jl-surface);
+}
+
+.head {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.paneTitle {
+  margin: 0;
+}
+
+.collapse {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--jl-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--jl-s2);
+  place-items: center;
+}
+
+.collapse svg {
+  width: 1rem;
+  height: 1rem;
+  transform: rotate(180deg);
+}
+
+.collapse:hover {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+.collapse:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 1px;
+}
+
+.settingsLink {
+  margin-left: auto;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.settingsLink:hover {
+  color: var(--jl-text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--jl-s1));
+  overflow: auto;
+}
+
+.list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  margin: 0;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  gap: var(--jl-s1);
+  align-items: center;
+  min-height: 2.25rem;
+  padding-right: var(--jl-s1);
+  border-radius: var(--jl-s2);
+}
+
+.row:hover {
+  background: var(--jl-hover);
+}
+
+.row[data-current] {
+  font-weight: 650;
+  background: var(--jl-raised);
+  box-shadow: inset 3px 0 0 var(--jl-accent);
+}
+
+.row[data-dragging] {
+  opacity: 0.45;
+}
+
+.row[data-drop='before']::before,
+.row[data-drop='after']::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 2px;
+  content: '';
+  background: var(--jl-accent);
+}
+
+.row[data-drop='before']::before {
+  top: 0;
+}
+
+.row[data-drop='after']::after {
+  bottom: 0;
+}
+
+.row[data-drop='inside'] {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: -2px;
+}
+
+.toggle,
+.toggleSpacer {
+  display: inline-grid;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  color: var(--jl-muted);
+  background: transparent;
+  border: 0;
+  place-items: center;
+}
+
+.toggle {
+  cursor: pointer;
+  border-radius: var(--jl-s1);
+}
+
+.toggle:hover {
+  color: var(--jl-text);
+  background: var(--jl-border);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--jl-accent);
+}
+
+.toggle svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  transition: transform var(--jl-dur-fast) var(--jl-ease);
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.grip {
+  display: inline-grid;
+  flex: none;
+  width: 1rem;
+  color: var(--jl-faint);
+  cursor: grab;
+  touch-action: none;
+  place-items: center;
+  opacity: 0;
+}
+
+.grip svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.row:hover .grip,
+.row:focus-within .grip {
+  opacity: 1;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  padding: var(--jl-s1) 0;
+  overflow: hidden;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-text);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title:hover {
+  text-decoration: underline;
+}
+
+.lock {
+  display: inline-grid;
+  flex: none;
+  color: var(--jl-warn-text);
+  place-items: center;
+}
+
+.lock[data-soft] {
+  color: var(--jl-muted);
+}
+
+.lock svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.menu {
+  flex: none;
+  opacity: 0;
+}
+
+.row:hover .menu,
+.row:focus-within .menu {
+  opacity: 1;
+}
+
+.hint {
+  padding: var(--jl-s2) var(--jl-s3);
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.overlay {
+  padding: var(--jl-s2) var(--jl-s3);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border-strong);
+  border-radius: var(--jl-radius);
+  box-shadow: var(--jl-shadow);
+}
+
+@media (hover: none) {
+  .grip,
+  .menu {
+    opacity: 1;
+  }
+}

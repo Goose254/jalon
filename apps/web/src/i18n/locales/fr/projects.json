@@ -83,7 +83,8 @@
     "tickets": "Tickets",
     "overview": "Aperçu",
     "settings": "Paramètres",
-    "members": "Membres"
+    "members": "Membres",
+    "documents": "Documents"
   },
   "overview": {
     "description": "Description",

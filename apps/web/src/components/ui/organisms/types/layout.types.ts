@@ -46,6 +46,8 @@ export type NavEntry = {
     | 'shell.nav.groups'
     | 'shell.nav.grants'
     | 'shell.nav.allProjects'
+    | 'shell.nav.allSpaces'
+    | 'shell.nav.pageOrphans'
     | 'shell.nav.integrations'
   /** Icône de l'entrée */
   icon: IconName

@@ -345,3 +345,23 @@
   text-decoration: none;
   transform: none;
 }
+
+/* À l'impression, ni navigation ni barre du haut : la page occupe la feuille. */
+@media print {
+  .nav,
+  .topbar,
+  .skip {
+    display: none;
+  }
+
+  .shell {
+    display: block;
+    height: auto;
+  }
+
+  .main {
+    display: block;
+    padding: 0;
+    overflow: visible;
+  }
+}

@@ -1,0 +1,87 @@
+// -- Imports internes --
+import {
+  parseArchivedPages,
+  parsePage,
+  parsePageChildren,
+  parsePageTree,
+  parseRestrictions,
+} from '@/schemas/spaces/spaces.schemas'
+import { apiClient } from '@/services/api/client'
+import type {
+  ArchivedPage,
+  CreatePageInput,
+  MovePageInput,
+  PageChild,
+  PageRestrictions,
+  PageTree,
+  PageView,
+  PrincipalRef,
+  RestrictionKind,
+} from '@/types/spaces/spaces.types'
+
+const spacePath = (id: string): string => `/spaces/${encodeURIComponent(id)}`
+const pagePath = (id: string): string => `/pages/${encodeURIComponent(id)}`
+
+/** Arbre complet d'un espace, à plat. */
+export const fetchPageTree = async (spaceId: string): Promise<PageTree> =>
+  parsePageTree(await apiClient.get<unknown>(`${spacePath(spaceId)}/pages`))
+
+/** Pages de la racine d'un espace, avec l'indication qu'elles ont des enfants. */
+export const fetchRootPages = async (spaceId: string): Promise<PageChild[]> =>
+  parsePageChildren(await apiClient.get<unknown>(`${spacePath(spaceId)}/root-pages`))
+
+/** Enfants directs d'une page. */
+export const fetchPageChildren = async (pageId: string): Promise<PageChild[]> =>
+  parsePageChildren(await apiClient.get<unknown>(`${pagePath(pageId)}/children`))
+
+/** Pages archivées d'un espace, pour qui peut les restaurer. */
+export const fetchArchivedPages = async (spaceId: string): Promise<ArchivedPage[]> =>
+  parseArchivedPages(await apiClient.get<unknown>(`${spacePath(spaceId)}/pages/archived`))
+
+export const fetchPage = async (pageId: string): Promise<PageView> =>
+  parsePage(await apiClient.get<unknown>(pagePath(pageId)))
+
+export const createPage = async (spaceId: string, input: CreatePageInput): Promise<PageView> =>
+  parsePage(await apiClient.post<unknown>(`${spacePath(spaceId)}/pages`, input))
+
+export const renamePage = async (pageId: string, title: string): Promise<PageView> =>
+  parsePage(await apiClient.patch<unknown>(pagePath(pageId), { title }))
+
+export const movePage = async (input: MovePageInput): Promise<void> => {
+  await apiClient.post<unknown>(`${pagePath(input.pageId)}/move`, {
+    parentId: input.parentId,
+    ...input.placement,
+    ...(input.releaseInherited === true ? { releaseInherited: true } : {}),
+  })
+}
+
+export const archivePage = async (pageId: string, withChildren: boolean): Promise<number> => {
+  const answer: { archivedCount?: number } = await apiClient.post<{ archivedCount?: number }>(
+    `${pagePath(pageId)}/archive`,
+    { withChildren },
+  )
+
+  return answer.archivedCount ?? 1
+}
+
+export const restorePage = async (pageId: string): Promise<void> => {
+  await apiClient.post<unknown>(`${pagePath(pageId)}/restore`)
+}
+
+export const fetchRestrictions = async (pageId: string): Promise<PageRestrictions> =>
+  parseRestrictions(await apiClient.get<unknown>(`${pagePath(pageId)}/restrictions`))
+
+export const setRestriction = async (
+  pageId: string,
+  kind: RestrictionKind,
+  principals: readonly PrincipalRef[],
+): Promise<void> => {
+  await apiClient.put<unknown>(`${pagePath(pageId)}/restrictions/${kind}`, { principals })
+}
+
+export const liftRestriction = async (pageId: string, kind: RestrictionKind): Promise<void> => {
+  await apiClient.delete<unknown>(`${pagePath(pageId)}/restrictions/${kind}`)
+}
+
+/** Adresse du téléchargement Markdown d'une page. */
+export const pageExportUrl = (pageId: string): string => `/api${pagePath(pageId)}/export.md`

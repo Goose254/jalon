@@ -7,7 +7,7 @@ import { Box, Popover } from '@mantine/core'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { NotificationPanel } from '@/components/ui/organisms/layouts/shell/notifications/NotificationPanel'
 import classes from '@/components/ui/organisms/layouts/shell/notifications/Notifications.module.css'
-import { useUnreadCount } from '@/hooks/notifications/useNotificationQueries'
+import { useTotalUnread } from '@/hooks/notifications/useNotificationQueries'
 
 /** Au-delà, le badge écrit « 99+ » ; le nom du bouton garde le nombre exact. */
 const BADGE_MAX: number = 99
@@ -21,7 +21,7 @@ export const NotificationBell = (): ReactElement => {
   const { t } = useTranslation()
   const [opened, setOpened] = useState<boolean>(false)
   const titleId: string = useId()
-  const unread: number | undefined = useUnreadCount().data
+  const unread: number | undefined = useTotalUnread()
 
   return (
     <Popover

@@ -1,0 +1,199 @@
+/* ==== Documents : liste des espaces et espace de travail ==== */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s4);
+  align-items: center;
+  margin: var(--jl-s5) 0 1.25rem;
+}
+
+.grow {
+  flex: 1;
+}
+
+.search {
+  width: 17.5rem;
+  max-width: 100%;
+}
+
+.busy {
+  opacity: 0.6;
+  transition: opacity var(--jl-dur-fast) var(--jl-ease);
+}
+
+.failure {
+  display: grid;
+  gap: var(--jl-s4);
+  justify-items: start;
+  margin-top: var(--jl-s5);
+}
+
+.keyCell {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.spaceCell {
+  display: grid;
+  gap: var(--jl-s1);
+}
+
+.spaceName {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-weight: 600;
+}
+
+.dialogBody {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.faint {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.plainList {
+  display: grid;
+  gap: var(--jl-s2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.archivedRow {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  padding: var(--jl-s2) 0;
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.archivedTitle {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==== Deux panneaux qui remplissent la zone : l'arbre, puis la page ==== */
+
+.workspace {
+  display: grid;
+  grid-template-columns: var(--jl-tree-w) 0.5rem minmax(0, 1fr);
+  height: calc(100dvh - var(--jl-topbar-h) - var(--jl-page-pad) - var(--jl-page-pad-bottom));
+  min-height: 26rem;
+  overflow: hidden;
+  background: var(--jl-bg);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+/* Dans un projet, l'en-tête et les onglets du projet prennent leur place au-dessus. */
+.workspace[data-in-project] {
+  height: calc(
+    100dvh - var(--jl-topbar-h) - var(--jl-page-pad) - var(--jl-page-pad-bottom) - 11rem
+  );
+}
+
+.workspace[data-collapsed] {
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+}
+
+.tree {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--jl-surface);
+}
+
+.separator {
+  cursor: col-resize;
+  touch-action: none;
+  background: var(--jl-border);
+  background-clip: content-box;
+  border-right: 3px solid transparent;
+  border-left: 3px solid transparent;
+}
+
+.separator:hover,
+.separator:focus-visible {
+  background-color: var(--jl-accent);
+  outline: none;
+}
+
+.rail {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--jl-s3);
+  background: var(--jl-surface);
+  border-right: 1px solid var(--jl-border);
+}
+
+.railButton {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--jl-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--jl-s2);
+  place-items: center;
+}
+
+.railButton:hover {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+.railButton:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 1px;
+}
+
+.railButton svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.main {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--jl-s5) var(--jl-s6);
+  overflow: auto;
+}
+
+@media print {
+  .workspace {
+    display: block;
+    height: auto;
+    overflow: visible;
+    border: 0;
+  }
+
+  .tree,
+  .separator,
+  .rail {
+    display: none;
+  }
+
+  .main {
+    padding: 0;
+    overflow: visible;
+  }
+}

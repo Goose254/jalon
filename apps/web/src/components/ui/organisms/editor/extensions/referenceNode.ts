@@ -86,6 +86,7 @@ export const createReferenceNode = (config: ReferenceNodeConfig): Node =>
         Suggestion<SuggestionItem, SuggestionItem>({
           editor: this.editor,
           char: config.char,
+          allowSpaces: config.allowSpaces === true,
           pluginKey: new PluginKey(`${config.name}Suggestion`),
           items: ({ query }: { query: string }): SuggestionItem[] | Promise<SuggestionItem[]> =>
             config.items(query),

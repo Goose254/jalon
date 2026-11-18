@@ -13,6 +13,10 @@ import {
   markNotificationRead,
   updateNotificationPreferences,
 } from '@/services/notifications/notifications.service'
+import {
+  markAllPageNotificationsRead,
+  markPageNotificationRead,
+} from '@/services/spaces/pageNotifications.service'
 import type { NotificationPreferences } from '@/types/notifications/notifications.types'
 
 const refreshNotifications = (client: QueryClient): Promise<void> =>
@@ -28,12 +32,26 @@ export const useMarkRead = (): UseMutationResult<void, Error, string> => {
   })
 }
 
-/** Marque toutes les notifications lues. */
+/** Marque une mention de page lue. */
+export const useMarkPageRead = (): UseMutationResult<void, Error, string> => {
+  const client: QueryClient = useQueryClient()
+
+  return useMutation<void, Error, string>({
+    mutationFn: markPageNotificationRead,
+    onSettled: (): Promise<void> => refreshNotifications(client),
+  })
+}
+
+/** Marque toutes les notifications lues, celles des tickets et les mentions de page. */
 export const useMarkAllRead = (): UseMutationResult<void, Error, void> => {
   const client: QueryClient = useQueryClient()
 
   return useMutation<void, Error, void>({
-    mutationFn: markAllNotificationsRead,
+    mutationFn: async (): Promise<void> => {
+      await markAllNotificationsRead()
+      // Les mentions de page sont une autre source : leur échec ne défait pas la lecture des tickets.
+      await markAllPageNotificationsRead().catch((): undefined => undefined)
+    },
     onSettled: (): Promise<void> => refreshNotifications(client),
   })
 }

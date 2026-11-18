@@ -65,6 +65,7 @@ export const GROUP_DETAIL: GroupDetail = {
       role: { id: 'role-admin', slug: 'instance-admin', name: 'x', isSystem: true },
       scope: 'instance',
       project: null,
+      space: null,
       grantedAt: '2026-04-01T09:00:00.000Z',
     },
     {
@@ -72,6 +73,7 @@ export const GROUP_DETAIL: GroupDetail = {
       role: { id: 'role-viewer', slug: 'project-viewer', name: 'x', isSystem: true },
       scope: 'project',
       project: null,
+      space: null,
       grantedAt: '2026-04-02T09:00:00.000Z',
     },
   ],

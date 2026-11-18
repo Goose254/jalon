@@ -7,8 +7,9 @@ export type MatchRange = {
   end: number
 }
 
-/** Résultat de la recherche : un ticket lisible */
-export type SearchHit = {
+/** Ticket trouvé : un ticket lisible */
+export type IssueSearchHit = {
+  kind: 'issue'
   key: string
   number: number
   projectId: string
@@ -18,3 +19,19 @@ export type SearchHit = {
   /** Extrait en texte brut de la description ou des commentaires ; nul quand seul le titre correspond */
   excerpt: { text: string; matches: MatchRange[] } | null
 }
+
+/** Page trouvée : une page d'un espace lisible */
+export type PageSearchHit = {
+  kind: 'page'
+  id: string
+  title: string
+  titleMatches: MatchRange[]
+  spaceId: string
+  /** Clé de l'espace, pour l'ouvrir */
+  spaceKey: string
+  /** Extrait du texte ou des commentaires ; nul quand seul le titre correspond */
+  excerpt: { text: string; matches: MatchRange[] } | null
+}
+
+/** Résultat de la recherche : un ticket ou une page lisibles */
+export type SearchHit = IssueSearchHit | PageSearchHit

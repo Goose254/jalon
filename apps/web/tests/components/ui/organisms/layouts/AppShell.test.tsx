@@ -46,7 +46,7 @@ afterEach(() => {
 })
 
 describe('AppShell', () => {
-  it("affiche la navigation de l'espace de travail : Projets et Mes tickets actifs, Documents désactivé", async () => {
+  it("affiche la navigation de l'espace de travail : Projets, Mes tickets et Documents", async () => {
     mockSessionFetch(ADMIN_ME)
     await renderShell()
 
@@ -56,9 +56,8 @@ describe('AppShell', () => {
       'href',
       '/mes-tickets',
     )
-    const documents = within(nav).getByRole('button', { name: /Documents/ })
-    expect(documents).toBeDisabled()
-    expect(documents).toHaveTextContent('Bientôt')
+    expect(within(nav).getByRole('link', { name: 'Documents' })).toHaveAttribute('href', '/espaces')
+    expect(within(nav).queryByText('Bientôt')).not.toBeInTheDocument()
     expect(within(nav).queryByText('Tableaux')).not.toBeInTheDocument()
     expect(within(nav).getByText('Espace de travail')).toBeInTheDocument()
   })
@@ -87,7 +86,7 @@ describe('AppShell', () => {
     const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
 
     expect(within(nav).queryByText('Administration')).not.toBeInTheDocument()
-    expect(within(nav).getAllByRole('link')).toHaveLength(2)
+    expect(within(nav).getAllByRole('link')).toHaveLength(3)
   })
 
   it.each([
@@ -95,7 +94,10 @@ describe('AppShell', () => {
     ['instance.audit.read', ["Journal d'audit"]],
     ['instance.roles.manage', ['Rôles', 'Accords']],
     ['instance.groups.manage', ['Groupes']],
-    ['instance.projects.administer', ["Projets de l'instance"]],
+    [
+      'instance.projects.administer',
+      ["Projets de l'instance", "Espaces de l'instance", 'Pages restreintes sans lecteur'],
+    ],
   ])('montre pour %s seulement ses entrées', async (key: string, names: string[]) => {
     mockSessionFetch({ ...USER_ME, instancePermissions: [key] })
     await renderShell()
@@ -107,7 +109,10 @@ describe('AppShell', () => {
       within(nav)
         .getAllByRole('link')
         .map((link: HTMLElement) => link.textContent)
-        .filter((text: string | null) => text !== 'Projets' && text !== 'Mes tickets'),
+        .filter(
+          (text: string | null) =>
+            text !== 'Projets' && text !== 'Mes tickets' && text !== 'Documents',
+        ),
     ).toEqual(names)
   })
 
@@ -151,7 +156,7 @@ describe('AppShell', () => {
     await renderShell()
 
     expect(
-      await screen.findByRole('combobox', { name: 'Rechercher dans les tickets' }),
+      await screen.findByRole('combobox', { name: 'Rechercher dans les tickets et les pages' }),
     ).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Notifications' })).toBeEnabled()
   })

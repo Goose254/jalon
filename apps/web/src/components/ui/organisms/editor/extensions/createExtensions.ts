@@ -92,16 +92,8 @@ const submitShortcut = (onSubmit: () => void): AnyExtension =>
     },
   })
 
-export const createExtensions = (options: EditorExtensionOptions): AnyExtension[] => [
-  StarterKit.configure({
-    heading: { levels: [1, 2, 3] },
-    link: false,
-    underline: false,
-  }),
-  SafeLink,
-  TaskList,
-  TaskItem.configure({ nested: true }),
-  Placeholder.configure({ placeholder: options.placeholder }),
+/** Nœud de mention `@` : les personnes viennent de `getMembers`. */
+export const createMentionNode = (options: EditorExtensionOptions): AnyExtension =>
   createReferenceNode({
     name: 'mention',
     char: '@',
@@ -113,7 +105,10 @@ export const createExtensions = (options: EditorExtensionOptions): AnyExtension[
       label: item.primary,
     }),
     bridge: options.bridge,
-  }),
+  })
+
+/** Nœud de référence de ticket `#` : les propositions viennent de `searchIssues`. */
+export const createIssueRefNode = (options: EditorExtensionOptions): AnyExtension =>
   createReferenceNode({
     name: 'issueRef',
     char: '#',
@@ -122,6 +117,19 @@ export const createExtensions = (options: EditorExtensionOptions): AnyExtension[
     items: (query: string): Promise<SuggestionItem[]> => issueItems(options.searchIssues, query),
     attrsOf: (item: SuggestionItem): Record<string, string> => ({ key: item.id }),
     bridge: options.bridge,
+  })
+
+export const createExtensions = (options: EditorExtensionOptions): AnyExtension[] => [
+  StarterKit.configure({
+    heading: { levels: [1, 2, 3] },
+    link: false,
+    underline: false,
   }),
+  SafeLink,
+  TaskList,
+  TaskItem.configure({ nested: true }),
+  Placeholder.configure({ placeholder: options.placeholder }),
+  createMentionNode(options),
+  createIssueRefNode(options),
   submitShortcut(options.onSubmit),
 ]

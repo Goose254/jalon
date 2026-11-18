@@ -5,9 +5,9 @@ import { installSettingsApi, PROJECT_IDS } from '@tests/e2e/support/settingsApi'
 const FIELDS = `/projets/${PROJECT_IDS.alpha}/parametres/champs`
 const crumbs = (page: Page): Locator => page.getByRole('navigation', { name: "Fil d'Ariane" })
 const trigger = (page: Page): Locator =>
-  page.getByRole('button', { name: 'Rechercher dans les tickets' })
+  page.getByRole('button', { name: 'Rechercher dans les tickets et les pages' })
 const field = (page: Page): Locator =>
-  page.getByRole('combobox', { name: 'Rechercher dans les tickets' })
+  page.getByRole('combobox', { name: 'Rechercher dans les tickets et les pages' })
 
 /** Une entrée du fil d'Ariane est coupée quand son contenu dépasse sa boîte. */
 const truncated = (page: Page): Promise<boolean[]> =>
@@ -27,7 +27,10 @@ test.describe('recherche de la barre du haut', () => {
     await open(page, 1280)
 
     await expect(trigger(page)).toBeVisible()
-    await expect(trigger(page)).toHaveAttribute('title', 'Rechercher un ticket (touche /)')
+    await expect(trigger(page)).toHaveAttribute(
+      'title',
+      'Rechercher un ticket ou une page (touche /)',
+    )
     await expect(trigger(page)).toHaveAttribute('aria-keyshortcuts', '/')
     await expect(field(page)).toHaveCount(0)
     await expect(crumbs(page).getByRole('listitem')).toHaveText([

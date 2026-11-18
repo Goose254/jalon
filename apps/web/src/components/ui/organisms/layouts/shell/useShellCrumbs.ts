@@ -9,7 +9,18 @@ import {
 } from '@/components/ui/organisms/layouts/constants/shell.constants'
 import type { BreadcrumbItem } from '@/components/ui/organisms/types/layout.types'
 import { useProjectQuery } from '@/hooks/projects/useProjectQueries'
-import { PROJECT_TABS, ROUTES, projectPath, projectSettingsPath } from '@/router/constants'
+import { usePageQuery } from '@/hooks/spaces/usePageQueries'
+import { useSpaceByKey } from '@/hooks/spaces/useSpaceQueries'
+import {
+  PROJECT_TABS,
+  ROUTES,
+  SPACE_SETTINGS,
+  projectDocumentsPath,
+  projectPath,
+  projectSettingsPath,
+  spacePath,
+  spaceSettingsPath,
+} from '@/router/constants'
 
 /**
  * Fil d'Ariane d'un chemin de la coque. Dans un projet, il nomme le projet puis l'onglet et, pour les
@@ -19,8 +30,51 @@ export const useShellCrumbs = (pathname: string): BreadcrumbItem[] => {
   const { t } = useTranslation()
   const [, space, projectId = '', tab, rest] = pathname.split('/')
   const inProject: boolean = `/${space ?? ''}` === ROUTES.projects && projectId !== ''
+  const inSpace: boolean = `/${space ?? ''}` === ROUTES.spaces && projectId !== ''
   const project = useProjectQuery(inProject ? projectId : '').data
+  const documentSpace = useSpaceByKey(inSpace ? decodeURIComponent(projectId) : '').space
+  // La page ouverte nomme la dernière entrée ; sa lecture est celle de la page elle-même, déjà en cache.
+  const pageId: string =
+    inSpace && tab === 'pages' && rest !== undefined
+      ? rest
+      : inProject && tab === PROJECT_TABS.documents && rest !== undefined
+        ? rest
+        : ''
+  const pageTitle: string | undefined = usePageQuery(decodeURIComponent(pageId)).data?.title
   const label = (key: string): string => t(key as 'shell.crumbs.home')
+
+  if (inSpace) {
+    const crumbs: BreadcrumbItem[] = [{ label: label('shell.crumbs.documents'), to: ROUTES.spaces }]
+    if (documentSpace === undefined) {
+      return crumbs
+    }
+    const root: string = spacePath(documentSpace.key)
+    if (tab === 'pages') {
+      crumbs.push({ label: documentSpace.name, to: root })
+      if (pageTitle !== undefined) {
+        crumbs.push({ label: pageTitle })
+      }
+    } else if (tab === 'parametres') {
+      crumbs.push({ label: documentSpace.name, to: root })
+      crumbs.push({
+        label: label('shell.crumbs.settings'),
+        ...(rest === undefined ? {} : { to: spaceSettingsPath(documentSpace.key) }),
+      })
+      if (rest !== undefined) {
+        crumbs.push({
+          label: label(
+            rest === SPACE_SETTINGS.members
+              ? 'shell.crumbs.spaceMembers'
+              : 'shell.crumbs.spaceGeneral',
+          ),
+        })
+      }
+    } else {
+      crumbs.push({ label: documentSpace.name })
+    }
+
+    return crumbs
+  }
 
   if (!inProject) {
     return (CRUMB_KEYS[pathname] ?? []).map((key: string): BreadcrumbItem => ({
@@ -49,6 +103,12 @@ export const useShellCrumbs = (pathname: string): BreadcrumbItem[] => {
     crumbs.push({ label: label(sectionKey) })
   } else if (tab === PROJECT_TABS.tickets && rest !== undefined) {
     crumbs.push({ label: `${project.key}-${rest}` })
+  } else if (tab === PROJECT_TABS.documents && pageTitle !== undefined) {
+    crumbs[crumbs.length - 1] = {
+      label: crumbs[crumbs.length - 1]?.label ?? '',
+      to: projectDocumentsPath(project.id),
+    }
+    crumbs.push({ label: pageTitle })
   }
   const last: BreadcrumbItem | undefined = crumbs[crumbs.length - 1]
   if (last !== undefined) {

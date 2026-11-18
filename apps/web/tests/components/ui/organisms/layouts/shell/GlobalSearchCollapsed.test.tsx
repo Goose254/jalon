@@ -25,17 +25,17 @@ const renderCollapsed = (): void => {
 }
 
 const trigger = (): HTMLElement =>
-  screen.getByRole('button', { name: 'Rechercher dans les tickets' })
+  screen.getByRole('button', { name: 'Rechercher dans les tickets et les pages' })
 
 const field = (): HTMLElement =>
-  screen.getByRole('combobox', { name: 'Rechercher dans les tickets' })
+  screen.getByRole('combobox', { name: 'Rechercher dans les tickets et les pages' })
 
 describe('GlobalSearch replié', () => {
   it('montre un bouton nommé, avec le raccourci et une infobulle, et cache le champ', () => {
     renderCollapsed()
 
     expect(trigger()).toHaveAttribute('aria-keyshortcuts', '/')
-    expect(trigger()).toHaveAttribute('title', 'Rechercher un ticket (touche /)')
+    expect(trigger()).toHaveAttribute('title', 'Rechercher un ticket ou une page (touche /)')
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 

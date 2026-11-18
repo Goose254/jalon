@@ -33,6 +33,7 @@ export const ProjectTabs = ({ project, children }: ProjectTabsProps): ReactEleme
     { value: PROJECT_TABS.versions, label: tReleases('tabs.versions') },
     { value: PROJECT_TABS.epics, label: tReleases('tabs.epics') },
     { value: PROJECT_TABS.roadmap, label: tReleases('tabs.roadmap') },
+    { value: PROJECT_TABS.documents, label: t('tabs.documents') },
     { value: PROJECT_TABS.overview, label: t('tabs.overview') },
     ...(visibleSettingsSections(project).length > 0
       ? [{ value: PROJECT_TABS.settings, label: t('tabs.settings') }]

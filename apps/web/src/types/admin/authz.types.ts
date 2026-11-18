@@ -67,6 +67,8 @@ export type GroupGrant = {
   role: BindingRole
   scope: RoleScope
   project: { id: string; key: string; name: string } | null
+  /** Espace documentaire de l'accord ; nul hors portée d'espace, ou quand l'API ne le nomme pas */
+  space: { id: string; key: string; name: string } | null
   grantedAt: string
 }
 

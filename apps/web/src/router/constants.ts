@@ -26,6 +26,14 @@ export const ROUTES = {
   adminGrants: '/administration/accords',
   adminProjects: '/administration/projets',
   adminIntegrations: '/administration/integrations',
+  adminSpaces: '/administration/espaces',
+  adminPageOrphans: '/administration/pages-restreintes',
+  spaces: '/espaces',
+  space: '/espaces/:spaceKey',
+  spacePage: '/espaces/:spaceKey/pages/:pageId',
+  spaceSettings: '/espaces/:spaceKey/parametres',
+  projectDocuments: '/projets/:projectId/documents',
+  projectDocumentPage: '/projets/:projectId/documents/:pageId',
   accountSecurity: '/compte/securite',
   ticketShort: '/t/:key',
 } as const
@@ -40,6 +48,7 @@ export const PROJECT_TABS = {
   versions: 'versions',
   epics: 'epics',
   roadmap: 'feuille-de-route',
+  documents: 'documents',
 } as const
 
 /** Sections de la zone des paramètres d'un projet, sous l'onglet « Paramètres ». */
@@ -49,6 +58,12 @@ export const PROJECT_SETTINGS = {
   workflow: 'workflow',
   fields: 'champs',
   gitlab: 'gitlab',
+} as const
+
+/** Sections de la zone des paramètres d'un espace autonome. */
+export const SPACE_SETTINGS = {
+  general: 'general',
+  members: 'membres',
 } as const
 
 /** Adresses d'avant la zone des paramètres : elles redirigent vers la section qui les remplace. */
@@ -78,3 +93,22 @@ export const versionPath = (projectId: string, versionId: string): string =>
 
 /** Chemin du lien court d'un ticket par sa clé. */
 export const ticketShortPath = (key: string): string => `/t/${encodeURIComponent(key)}`
+
+/** Chemin d'un espace par sa clé. */
+export const spacePath = (spaceKey: string): string => `/espaces/${encodeURIComponent(spaceKey)}`
+
+/** Chemin d'une page d'un espace : l'adresse que portent les courriels. */
+export const spacePagePath = (spaceKey: string, pageId: string): string =>
+  `${spacePath(spaceKey)}/pages/${encodeURIComponent(pageId)}`
+
+/** Chemin d'une section des paramètres d'un espace autonome ; sans section, la zone choisit la première visible. */
+export const spaceSettingsPath = (spaceKey: string, section?: string): string =>
+  section === undefined
+    ? `${spacePath(spaceKey)}/parametres`
+    : `${spacePath(spaceKey)}/parametres/${section}`
+
+/** Chemin des documents d'un projet : sa base de connaissances, éventuellement sur une page. */
+export const projectDocumentsPath = (projectId: string, pageId?: string): string =>
+  pageId === undefined
+    ? projectPath(projectId, PROJECT_TABS.documents)
+    : `${projectPath(projectId, PROJECT_TABS.documents)}/${encodeURIComponent(pageId)}`

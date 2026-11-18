@@ -7,6 +7,7 @@ import type planning from '@/i18n/locales/fr/planning.json'
 import type projectSettings from '@/i18n/locales/fr/projectSettings.json'
 import type projects from '@/i18n/locales/fr/projects.json'
 import type releases from '@/i18n/locales/fr/releases.json'
+import type spaces from '@/i18n/locales/fr/spaces.json'
 import type tickets from '@/i18n/locales/fr/tickets.json'
 
 // Clés de traduction typées : une clé inconnue ne compile pas.
@@ -26,6 +27,7 @@ declare module 'i18next' {
       releases: typeof releases
       planning: typeof planning
       gitlab: typeof gitlab
+      spaces: typeof spaces
     }
   }
 }

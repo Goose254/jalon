@@ -29,6 +29,15 @@ export const GroupGrantsSection = ({ grants }: GroupGrantsSectionProps): ReactEl
       render: (grant: GroupGrant): ReactElement =>
         grant.scope === 'instance' ? (
           <StatusBadge tone="outline">{t('groupPanel.grants.instance')}</StatusBadge>
+        ) : grant.scope === 'space' ? (
+          grant.space === null ? (
+            <span className={classes['hidden']}>{t('groupPanel.grants.hiddenSpace')}</span>
+          ) : (
+            <span>
+              <span className={classes['projectKey']}>{grant.space.key}</span>
+              {grant.space.name}
+            </span>
+          )
         ) : grant.project === null ? (
           <span className={classes['hidden']}>{t('groupPanel.grants.hiddenProject')}</span>
         ) : (

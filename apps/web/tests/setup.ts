@@ -2,7 +2,10 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 
-import '@/i18n'
+import { loadSpacesNamespace } from '@/i18n'
+
+// Les textes des documents se chargent avec leurs écrans : les essais les attendent une fois pour tous.
+await loadSpacesNamespace()
 
 afterEach((): void => {
   cleanup()
