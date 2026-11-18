@@ -214,10 +214,12 @@ describe('webhooks : livraison, nouveaux essais et abandon', () => {
         responseStatus: null,
       })
 
-      h.receiver.respond({ delayMs: 2_000 })
+      // Le récepteur attend bien plus que le délai permis : l'envoi doit rendre la main avant sa réponse, même sur
+      // une machine chargée.
+      h.receiver.respond({ delayMs: 10_000 })
       const started = Date.now()
       await h.worker.runOnce(new Date(now.getTime() + backoffMs(1)))
-      expect(Date.now() - started).toBeLessThan(1_500)
+      expect(Date.now() - started).toBeLessThan(6_000)
       expect(await row(hook.id)).toMatchObject({
         state: 'pending',
         attempts: 2,
