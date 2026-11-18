@@ -9,6 +9,6 @@ export abstract class PageVersionWriter {
   /** `null` quand la page n'existe plus. Lève un 409 quand l'état courant ne donne pas un document valide. */
   abstract snapshot(
     pageId: string,
-    input: { origin: 'manual' | 'restore'; label: string | null; authorId: string },
+    input: { origin: 'manual' | 'restore'; label: string | null; authorId: string | null },
   ): Promise<SnapshotOutcome | null>
 }

@@ -1,7 +1,8 @@
 // -- Imports internes --
 import type { Prisma } from '../../database/generated/client.js'
 
-export type RefKind = 'project' | 'issue' | 'comment' | 'attachment' | 'link'
+export type RefKind =
+  'project' | 'issue' | 'comment' | 'attachment' | 'link' | 'space' | 'page' | 'page-attachment'
 
 /**
  * Inscrit ce que l'import vient de créer. Une ligne restée d'une entité supprimée depuis porte la même identité

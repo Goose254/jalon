@@ -12,11 +12,12 @@ export abstract class PageContentWriter {
   /**
    * Remplace le contenu de la page par ce document, au nom du compte, en passant par le document collaboratif : les
    * éditeurs ouverts le reçoivent et l'état enregistré ne peut pas diverger. Le document est validé ici aussi, y compris les images : une image doit désigner une image
-   * de pièces jointes de la page, sinon l'écriture est refusée.
+   * de pièces jointes de la page, sinon l'écriture est refusée. Sans compte (`userId` nul, cas d'un import dont
+   * l'auteur n'est pas relié), l'écriture ne change ni le dernier éditeur ni les contributeurs.
    */
   abstract applyContent(
     pageId: string,
-    actor: { userId: string },
+    actor: { userId: string | null },
     content: PageDocument,
     options?: ApplyContentOptions,
   ): Promise<void>

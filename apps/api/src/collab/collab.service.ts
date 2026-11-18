@@ -33,7 +33,7 @@ export class CollabService extends PageContentWriter implements PageVersionWrite
    */
   async applyContent(
     pageId: string,
-    actor: { userId: string },
+    actor: { userId: string | null },
     content: PageDocument,
     options: ApplyContentOptions = {},
   ): Promise<void> {
@@ -43,7 +43,7 @@ export class CollabService extends PageContentWriter implements PageVersionWrite
     }
     const document = await this.checkedImages(pageId, parsed.document, options.sanitize === true)
     const context: CollabWriteContext = {
-      userId: actor.userId,
+      ...(actor.userId === null ? {} : { userId: actor.userId }),
       direct: true,
       ...(options.silent === true ? { silent: true } : {}),
     }
@@ -66,7 +66,7 @@ export class CollabService extends PageContentWriter implements PageVersionWrite
    */
   async snapshot(
     pageId: string,
-    input: { origin: 'manual' | 'restore'; label: string | null; authorId: string },
+    input: { origin: 'manual' | 'restore'; label: string | null; authorId: string | null },
   ): Promise<SnapshotOutcome | null> {
     if ((await this.repo.liveState(pageId)) === null) {
       return null

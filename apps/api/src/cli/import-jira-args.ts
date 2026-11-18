@@ -30,13 +30,13 @@ const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]'])
 const PROJECT_KEY = /^[A-Z][A-Z0-9_]{0,254}$/
 
 /** L'origine du site : HTTPS (HTTP seulement vers la boucle locale), sans chemin. */
-const siteOrigin = (value: string | undefined): string => {
+export const siteOrigin = (value: string | undefined, product = 'Jira'): string => {
   let url: URL
   try {
     url = new URL(value ?? '')
   } catch {
     throw new UsageError(
-      '--site must be the address of your Jira site, for example https://your-site.atlassian.net.',
+      `--site must be the address of your ${product} site, for example https://your-site.atlassian.net.`,
     )
   }
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && LOOPBACK.has(url.hostname))) {
@@ -46,7 +46,12 @@ const siteOrigin = (value: string | undefined): string => {
   return url.origin
 }
 
-const readToken = (file: string | undefined, env: Record<string, string | undefined>): string => {
+/** Le jeton : celui du fichier, sinon le premier non vide des variables d'environnement données. */
+export const readToken = (
+  file: string | undefined,
+  env: Record<string, string | undefined>,
+  variables: readonly string[] = ['JIRA_API_TOKEN'],
+): string => {
   let token: string | undefined
   if (file !== undefined) {
     try {
@@ -55,10 +60,12 @@ const readToken = (file: string | undefined, env: Record<string, string | undefi
       throw new UsageError('The token file cannot be read.')
     }
   } else {
-    token = env['JIRA_API_TOKEN']?.trim()
+    token = variables
+      .map((name) => env[name]?.trim())
+      .find((value) => value !== undefined && value !== '')
   }
   if (token === undefined || token === '') {
-    throw new UsageError('No API token: set JIRA_API_TOKEN or pass --token-file.')
+    throw new UsageError(`No API token: set ${variables.join(' or ')} or pass --token-file.`)
   }
 
   return token

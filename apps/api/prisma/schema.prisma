@@ -706,6 +706,8 @@ model Notification {
   kind        NotificationKind
   issueId     String           @map("issue_id") @db.Uuid
   actorId     String?          @map("actor_id") @db.Uuid
+  /// Ce qui a causé l'événement quand ce n'est pas une personne (la demande de fusion GitLab d'un déplacement automatique).
+  source      Json?
   readAt      DateTime?        @map("read_at") @db.Timestamptz(3)
   createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
 
@@ -905,11 +907,24 @@ model Page {
   search        PageSearch?
   orphan        PageOrphan?
   notifications PageNotification[]
+  imported      ImportedPage?
 
   @@index([spaceId, parentId, rank])
   @@index([parentId])
   @@index([spaceId, archivedAt])
   @@map("page")
+}
+
+/// Ce que l'import Confluence a écrit d'une page : le numéro de version de la source et la date de dernière
+/// modification posée à ce moment. Une page dont `updated_at` a changé depuis a été modifiée dans Jalon.
+model ImportedPage {
+  pageId        String   @id @map("page_id") @db.Uuid
+  sourceVersion Int      @map("source_version")
+  stampedAt     DateTime @map("stamped_at") @db.Timestamptz(3)
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@map("imported_page")
 }
 
 /// L'état Yjs du contenu d'une page, source de vérité du contenu tant que la page est ouverte en co-édition ;

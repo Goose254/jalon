@@ -29,6 +29,8 @@ export type JiraRequesterOptions = {
   token: string
   requestsPerSecond?: number
   timeoutMs?: number
+  /** Nom du service dans les messages d'erreur (Jira par défaut). */
+  service?: string
   /** Seams de test : le transport, l'attente et l'horloge. */
   fetchImpl?: typeof fetch
   sleep?: (ms: number) => Promise<void>
@@ -54,6 +56,7 @@ export class JiraRequester {
   private readonly authorization: string
   private readonly gap: number
   private readonly timeoutMs: number
+  private readonly service: string
   private readonly fetchImpl: typeof fetch
   private readonly sleep: (ms: number) => Promise<void>
   private readonly now: () => number
@@ -64,6 +67,7 @@ export class JiraRequester {
     this.authorization = `Basic ${Buffer.from(`${options.email}:${options.token}`).toString('base64')}`
     this.gap = 1000 / (options.requestsPerSecond ?? DEFAULT_REQUESTS_PER_SECOND)
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
+    this.service = options.service ?? 'Jira'
     this.fetchImpl = options.fetchImpl ?? fetch
     this.sleep = options.sleep ?? realSleep
     this.now = options.now ?? Date.now
@@ -100,18 +104,28 @@ export class JiraRequester {
       await response.body?.cancel()
       const next = location === null ? null : new URL(location, url)
       if (next === null || (next.protocol !== 'https:' && next.origin !== this.origin)) {
-        throw new JiraRequestError(response.status, `GET ${url.pathname}`, 'unsafe redirect')
+        throw new JiraRequestError(
+          response.status,
+          `GET ${url.pathname}`,
+          'unsafe redirect',
+          this.service,
+        )
       }
       url = next
     }
 
-    throw new JiraRequestError(310, `GET ${url.pathname}`, 'too many redirects')
+    throw new JiraRequestError(310, `GET ${url.pathname}`, 'too many redirects', this.service)
   }
 
   private resolve(path: string): URL {
     const url = new URL(path, this.origin)
     if (url.origin !== this.origin) {
-      throw new JiraRequestError(0, `GET ${url.pathname}`, 'address outside the site origin')
+      throw new JiraRequestError(
+        0,
+        `GET ${url.pathname}`,
+        'address outside the site origin',
+        this.service,
+      )
     }
 
     return url
@@ -146,10 +160,10 @@ export class JiraRequester {
         if (response.ok || (options.redirect === true && REDIRECTS.has(response.status))) {
           return response
         }
-        throw new JiraRequestError(response.status, label)
+        throw new JiraRequestError(response.status, label, undefined, this.service)
       }
       if (attempt >= MAX_RETRIES) {
-        throw new JiraRequestError(response?.status ?? 0, label, 'retries exhausted')
+        throw new JiraRequestError(response?.status ?? 0, label, 'retries exhausted', this.service)
       }
       const delay = retryDelay(response?.headers.get('retry-after') ?? null, attempt)
       await response?.body?.cancel()

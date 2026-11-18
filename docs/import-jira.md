@@ -59,6 +59,7 @@ A JSON object. Each key is a Jira account id; each value is the email address of
 - Addresses are matched case-insensitively. An address with no Jalon user stops the run before anything is written.
 - A person who is mapped becomes the reporter, assignee, comment author, watcher or history actor, and a Jira mention of them becomes a Jalon mention.
 - An unmapped person (`null`, or absent from the file) leaves the field empty. For a reporter or a comment author the text keeps the attribution as a first paragraph: "Importé de Jira, auteur : Display Name". Mentions of an unmapped person become plain text. Jira app accounts (add-ons, automation) are shown with `(app)` in the people list; they are normally left unmapped.
+- The file may also be the sectioned form used by the [Confluence importer](import-confluence.md): `{ "people": { ... }, "spaces": { ... } }`. This command reads the `people` section and ignores `spaces`, so one file serves both imports.
 - To build the file, run a dry run with `--mapping-template FILE`. The dry run report lists the people seen in Jira sorted by display name, and the template lists their account ids in the same order; fill in the addresses.
 
 ## The dry run report
@@ -109,7 +110,7 @@ Descriptions and comments are converted node by node. Kept: paragraphs, headings
 - Work logs, voting, issue security levels, and restricted comment visibility: a comment restricted to a role or a group in Jira is imported visible to every member of the project (the report counts them).
 - Jira users and groups: no account is created. Project members are not created either; add them in Jalon after the import.
 - Archived projects, and tickets you cannot browse with the token.
-- Confluence.
+- Confluence: see [Importing from Confluence](import-confluence.md).
 
 ## Applying
 

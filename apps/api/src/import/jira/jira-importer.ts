@@ -13,7 +13,7 @@ import type { Tally } from './adf/adf-types.js'
 import { Findings } from './findings.js'
 import { downloadAttachments } from './jira-attachments.js'
 import { JiraClient } from './jira-client.js'
-import { ImportRefusal, safeMessage } from './jira-errors.js'
+import { safeMessage } from './jira-errors.js'
 import { fetchIssues } from './jira-fetch.js'
 import { classifyFields } from './jira-fields.js'
 import { planProject } from './jira-plan.js'
@@ -26,6 +26,7 @@ import type { WriteStats } from './jira-write.repo.js'
 import type { HistoryDrop } from './map-history.js'
 import type { MapEnv } from './map-issue.js'
 import { readMappingFile } from './mapping-file.js'
+import { resolvePeopleMapping } from './people-mapping.js'
 import { People } from './people.js'
 import { AttachmentStorage } from '../../attachments/attachment-storage.js'
 import { APP_CONFIG } from '../../config/config.module.js'
@@ -129,24 +130,8 @@ export class JiraImporter {
     if (path === null) {
       return new Map()
     }
-    const file = await readMappingFile(path)
-    const emails = [...new Set([...file.values()].flatMap((address) => address ?? []))]
-    const users = await this.state.userIdsByEmail(emails)
-    const missing = [...file.entries()]
-      .filter(([, address]) => address !== null && !users.has(address))
-      .map(([accountId]) => accountId)
-    if (missing.length > 0) {
-      throw new ImportRefusal(
-        `The mapping file points these Jira accounts to an address with no Jalon user: ${missing.slice(0, 20).join(', ')}.`,
-      )
-    }
 
-    return new Map(
-      [...file.entries()].map(([accountId, address]) => [
-        accountId,
-        address === null ? null : (users.get(address) ?? null),
-      ]),
-    )
+    return resolvePeopleMapping(this.state, await readMappingFile(path), 'Jira')
   }
 
   private async importProject(

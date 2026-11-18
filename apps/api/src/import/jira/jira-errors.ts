@@ -1,12 +1,16 @@
-/** Une requête à Jira a échoué ; le message ne porte que la méthode, le chemin et le code, jamais la réponse. */
+/**
+ * Une requête à Jira (ou à Confluence, `service`) a échoué ; le message ne porte que la méthode, le chemin et le code,
+ * jamais la réponse.
+ */
 export class JiraRequestError extends Error {
   constructor(
     readonly status: number,
     readonly endpoint: string,
     reason?: string,
+    service = 'Jira',
   ) {
     super(
-      `Jira request failed (${reason ?? `HTTP ${status}`}) on ${endpoint}${
+      `${service} request failed (${reason ?? `HTTP ${status}`}) on ${endpoint}${
         status === 401 || status === 403 ? '. Check the email, the token and the permissions.' : ''
       }`,
     )
