@@ -1,7 +1,7 @@
 // -- Imports bibliothèques --
 import type { PermissionKey, RoleScope } from '@jalon/shared'
 
-export type PrincipalType = 'user' | 'group'
+export type PrincipalType = 'user' | 'group' | 'service_account'
 
 /** Le rôle d'un accord, avec les clés effectives pour les contrôles. */
 export type BindingRole = {
@@ -21,7 +21,7 @@ export type BindingRow = {
   /** Nom d'affichage du compte, ou nom du groupe. */
   name: string
   email: string | null
-  /** Faux pour un compte invité ou désactivé : ses accords restent mais ne valent rien. */
+  /** Faux pour un compte invité ou désactivé, ou un compte de service désactivé : ses accords restent mais ne valent rien. */
   active: boolean
   /** Effectif d'un groupe ; `null` pour un compte. */
   memberCount: number | null

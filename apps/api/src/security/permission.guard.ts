@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import type { PermissionKey } from '@jalon/shared'
 import {
   ForbiddenException,
   HttpException,
@@ -18,6 +19,7 @@ import { resolveMarker } from './route-markers.js'
 import type { RouteMarker } from './route-markers.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { Decision } from '../authz/authz.types.js'
+import { ProjectRefService } from '../projects/project-ref.service.js'
 
 const PARAMS_PREFIX = 'params.'
 
@@ -33,7 +35,10 @@ const PARAMS_PREFIX = 'params.'
 export class PermissionGuard implements CanActivate {
   private readonly logger = new Logger(PermissionGuard.name)
 
-  constructor(private readonly authz: AuthzService) {}
+  constructor(
+    private readonly authz: AuthzService,
+    private readonly refs: ProjectRefService,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     try {
@@ -93,7 +98,10 @@ export class PermissionGuard implements CanActivate {
     principal: Principal,
     marker: Extract<RouteMarker, { kind: 'permission' }>,
   ): Promise<Decision> {
-    const { project, space, page } = marker.options
+    const { project, space, page, projectRef, ticketRef } = marker.options
+    if (projectRef !== undefined || ticketRef !== undefined) {
+      return this.decideByRef(request, principal, marker.key, { projectRef, ticketRef })
+    }
     if (space !== undefined) {
       return this.authz.checkSpace(principal, marker.key, {
         spaceId: this.paramOf(request, space),
@@ -108,6 +116,24 @@ export class PermissionGuard implements CanActivate {
       marker.key,
       project === undefined ? undefined : { projectId: this.paramOf(request, project) },
     )
+  }
+
+  /**
+   * Projet désigné par sa clé ou son identifiant, ou par la clé d'un ticket : un projet qui n'existe pas est caché,
+   * comme un projet illisible.
+   */
+  private async decideByRef(
+    request: Request,
+    principal: Principal,
+    key: PermissionKey,
+    refs: { projectRef: string | undefined; ticketRef: string | undefined },
+  ): Promise<Decision> {
+    const projectId =
+      refs.ticketRef !== undefined
+        ? await this.refs.projectOfTicket(this.paramOf(request, refs.ticketRef))
+        : await this.refs.projectOf(this.paramOf(request, refs.projectRef as string))
+
+    return projectId === null ? 'hidden' : this.authz.check(principal, key, { projectId })
   }
 
   /** La valeur du paramètre du chemin que désigne l'indication ; un refus si elle manque. */

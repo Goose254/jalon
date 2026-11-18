@@ -1,14 +1,16 @@
 // -- Imports bibliothèques --
-import { Inject, Injectable, Logger, UnauthorizedException } from '@nestjs/common'
+import { HttpException, Inject, Injectable, Logger, UnauthorizedException } from '@nestjs/common'
 import type { CanActivate, ExecutionContext } from '@nestjs/common'
-import type { Request } from 'express'
+import type { Request, Response } from 'express'
 
 // -- Imports internes --
 import type { PrincipalRequest } from './principal.js'
 import { resolveMarker } from './route-markers.js'
+import { isV1Route } from './v1-route.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
 import { UserService } from '../identity/user.service.js'
+import { ApiTokenAuthenticator } from '../service-accounts/tokens/api-token-authenticator.service.js'
 import { readSessionId } from '../session/session-cookie.js'
 import { SessionService } from '../session/session.service.js'
 
@@ -16,7 +18,9 @@ import { SessionService } from '../session/session.service.js'
  * Deuxième garde global : sans session valable, toute requête est refusée en 401, sauf sur les routes
  * `@Public` et `@Internal`. Cookie absent ou mal formé, session inconnue ou expirée, compte absent ou
  * non actif, panne de Valkey ou de la base : le résultat est toujours un 401, jamais un passage.
- * Une session acceptée voit son échéance d'inactivité repoussée et le principal est posé sur la requête.
+ * Une session acceptée voit son échéance d'inactivité repoussée et le principal est posé sur la requête. Une route
+ * de l'API publique n'accepte que le jeton de l'en-tête `Authorization` : le cookie n'y authentifie jamais, et le
+ * jeton n'authentifie nulle part ailleurs.
  */
 @Injectable()
 export class SessionGuard implements CanActivate {
@@ -26,6 +30,7 @@ export class SessionGuard implements CanActivate {
     @Inject(APP_CONFIG) private readonly config: Env,
     private readonly sessions: SessionService,
     private readonly users: UserService,
+    private readonly tokens: ApiTokenAuthenticator,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -33,16 +38,28 @@ export class SessionGuard implements CanActivate {
       if (context.getType() !== 'http') {
         throw new UnauthorizedException()
       }
+      const http = context.switchToHttp()
+      if (isV1Route(context)) {
+        await this.tokens.authenticate(http.getRequest<Request>(), http.getResponse<Response>())
+
+        return true
+      }
       const marker = resolveMarker(context.getHandler())
       if (marker?.kind === 'public' || marker?.kind === 'internal') {
         return true
       }
-      if (await this.attachPrincipal(context.switchToHttp().getRequest<Request>())) {
+      if (await this.attachPrincipal(http.getRequest<Request>())) {
         return true
       }
     } catch (error) {
-      // Seul le message est journalisé : une erreur de Valkey ne doit pas emporter d'identifiant.
-      this.logger.error(error instanceof Error ? error.message : 'erreur inattendue')
+      if (error instanceof HttpException && error.getStatus() !== 401) {
+        throw error
+      }
+      // Un refus d'authentification est un événement ordinaire. Pour une autre erreur seul le message est journalisé :
+      // une erreur de Valkey ne doit pas emporter d'identifiant.
+      if (!(error instanceof UnauthorizedException)) {
+        this.logger.error(error instanceof Error ? error.message : 'erreur inattendue')
+      }
     }
 
     throw new UnauthorizedException()

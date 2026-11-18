@@ -12,6 +12,8 @@ import type { IssueView, ListQuery } from './issue.types.js'
 import { AttachmentStorage } from '../attachments/attachment-storage.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
+import { DomainEvents } from '../domain-events/domain-events.service.js'
+import { toIssueEventData } from '../domain-events/issue-event-data.js'
 import { CustomValuesService } from '../fields/custom-values.service.js'
 import { NotificationService } from '../notifications/notification.service.js'
 
@@ -28,6 +30,7 @@ export class IssueService {
     private readonly values: CustomValuesService,
     private readonly storage: AttachmentStorage,
     private readonly notifications: NotificationService,
+    private readonly events: DomainEvents,
   ) {}
 
   /** Page de tickets d'un projet ; `nextCursor` est la position du dernier ticket servi quand il en reste. */
@@ -112,6 +115,12 @@ export class IssueService {
       throw rejection(result.reason)
     }
     await this.notifications.deliver(plan, result.issue)
+    await this.events.emit({
+      name: 'issue.created',
+      projectId,
+      actor: { kind: 'user', id: caller.userId },
+      issue: toIssueEventData(result.issue),
+    })
 
     return result.issue
   }
@@ -122,6 +131,12 @@ export class IssueService {
     if (files === null) {
       throw new NotFoundException()
     }
+    await this.events.emit({
+      name: 'issue.deleted',
+      projectId,
+      actor: { kind: 'user', id: caller.userId },
+      issue: toIssueEventData(issue),
+    })
     await Promise.all(files.map((key) => this.storage.remove(key)))
   }
 }

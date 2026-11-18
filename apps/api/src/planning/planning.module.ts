@@ -61,6 +61,6 @@ import { NotificationsModule } from '../notifications/notifications.module.js'
     EpicsController,
   ],
   // Le lien GitLab livre les versions et écoute leur livraison.
-  exports: [VersionRepo, VersionReleaseHooks],
+  exports: [VersionRepo, VersionReleaseHooks, VersionService, SprintService],
 })
 export class PlanningModule {}

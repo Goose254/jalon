@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { UserRepo } from './user.repo.js'
-import type { UserRecord, UserStatus } from './user.types.js'
+import type { AccountIdentity, UserRecord, UserStatus } from './user.types.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { SessionService } from '../session/session.service.js'
 
@@ -25,7 +25,7 @@ export class UserService {
   }
 
   /** Identité d'affichage des comptes donnés ; un compte supprimé n'y figure pas. */
-  findByIds(ids: readonly string[]): Promise<{ id: string; displayName: string; email: string }[]> {
+  findByIds(ids: readonly string[]): Promise<AccountIdentity[]> {
     return this.users.findByIds(ids)
   }
 

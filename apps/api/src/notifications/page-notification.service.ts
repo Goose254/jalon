@@ -28,15 +28,16 @@ export class PageNotificationService {
     @Inject(APP_CONFIG) private readonly config: Env,
   ) {}
 
-  /** Les comptes mentionnés qui lisent la page, sans l'auteur du commentaire. */
+  /** Les personnes mentionnées qui lisent la page, sans l'auteur du commentaire ni les comptes de service. */
   async recipients(
     pageId: string,
     actorId: string,
     mentioned: readonly string[],
   ): Promise<string[]> {
+    const persons = await this.accounts.personIdsAmong(mentioned)
     const readers = await Promise.all(
       mentioned
-        .filter((userId) => userId !== actorId)
+        .filter((userId) => userId !== actorId && persons.has(userId))
         .map(async (userId) =>
           (await this.authz.pageKeys({ userId }, { pageId }))?.has('page.read') === true
             ? userId

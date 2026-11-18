@@ -14,6 +14,8 @@ import type { IssueView } from './issue.types.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { conflictWith } from '../authz/conflict.js'
+import { DomainEvents } from '../domain-events/domain-events.service.js'
+import { toIssueEventData } from '../domain-events/issue-event-data.js'
 import { CustomValuesService } from '../fields/custom-values.service.js'
 import { NotificationService } from '../notifications/notification.service.js'
 import { EMPTY_PLAN } from '../notifications/notification.types.js'
@@ -28,6 +30,7 @@ export class IssueUpdateService {
     private readonly authz: AuthzService,
     private readonly values: CustomValuesService,
     private readonly notifications: NotificationService,
+    private readonly events: DomainEvents,
   ) {}
 
   /**
@@ -81,6 +84,13 @@ export class IssueUpdateService {
     switch (result.kind) {
       case 'done':
         await this.notifications.deliver(plan, result.issue)
+        await this.events.emit({
+          name: 'issue.updated',
+          projectId,
+          actor: { kind: 'user', id: caller.userId },
+          issue: toIssueEventData(result.issue),
+          changedFields: [...changed, ...((custom?.rows.length ?? 0) > 0 ? ['custom'] : [])],
+        })
 
         return result.issue
       case 'not_found':

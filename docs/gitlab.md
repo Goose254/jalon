@@ -42,7 +42,7 @@ A project access token only reaches its own project. To link several projects wi
 Only an instance administrator (the `instance.integrations.manage` permission) manages connections. In the API: `POST /api/admin/integrations/gitlab/connections` with the name, the address of your GitLab and the token. Jalon calls GitLab to verify the token, stores it encrypted with `APP_ENCRYPTION_KEY`, and remembers the bot's user id (events caused by the bot never trigger automations).
 
 - In production the address must be `https://`.
-- Loopback, link-local and private network addresses are refused in production. A self-hosted GitLab on a private network is common: set `GITLAB_ALLOW_PRIVATE_NETWORKS=true` (see [`configuration.md`](configuration.md)). Outside production it is allowed by default.
+- Loopback, link-local and private network addresses are refused in production. A self-hosted GitLab on a private network is common: set `OUTBOUND_ALLOW_PRIVATE_NETWORKS=true` (formerly `GITLAB_ALLOW_PRIVATE_NETWORKS`, still read; see [`configuration.md`](configuration.md)). Outside production it is allowed by default.
 - A GitLab installed under a sub-path (`https://example.com/gitlab`) works: give the address with the path.
 - The address of a connection cannot change while projects are linked to it, and a connection with links cannot be deleted.
 

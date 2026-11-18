@@ -7,6 +7,7 @@ import { ApplicationConfig, DiscoveryService, MetadataScanner } from '@nestjs/co
 // -- Imports internes --
 import { isRouteMarker, readRawMarkers } from './route-markers.js'
 import type { RouteMarker } from './route-markers.js'
+import { isV1Class, isV1Path } from './v1-route.js'
 
 export type RouteManifestEntry = {
   method: string
@@ -15,6 +16,10 @@ export type RouteManifestEntry = {
   /** Marqueur unique et valide, sinon `null` (la route est alors une anomalie). */
   marker: RouteMarker | null
   markerCount: number
+  /** Vrai pour une route de l'API publique (contrôleur marqué `V1Controller`). */
+  v1: boolean
+  /** Raison d'une anomalie propre à l'API publique : le chemin et la marque divergent, ou la route est ouverte. */
+  v1Fault?: string
 }
 
 const joinPath = (...parts: string[]): string =>
@@ -29,6 +34,21 @@ const asList = (value: unknown): string[] => {
   }
 
   return typeof value === 'string' ? [value] : ['']
+}
+
+/**
+ * Une route sous `/api/v1` est un contrôleur `V1Controller` et inversement ; elle n'est ni `@Public` ni `@Internal` :
+ * l'API publique n'a aucune route ouverte.
+ */
+const v1Fault = (path: string, v1: boolean, marker: RouteMarker | null): string | undefined => {
+  if (isV1Path(path) !== v1) {
+    return 'le chemin sous /api/v1 et la marque V1Controller doivent aller ensemble'
+  }
+  if (v1 && marker !== null && marker.kind !== 'permission' && marker.kind !== 'authenticated') {
+    return "une route de l'API publique exige un jeton"
+  }
+
+  return undefined
 }
 
 /**
@@ -48,11 +68,13 @@ export class RouteAuditService implements OnModuleInit {
 
   onModuleInit(): void {
     this.entries = this.scan()
-    const faulty = this.entries.filter((entry) => entry.marker === null)
+    const faulty = this.entries.filter(
+      (entry) => entry.marker === null || entry.v1Fault !== undefined,
+    )
     if (faulty.length > 0) {
       const lines = faulty.map(
         (entry) =>
-          `${entry.method} ${entry.path} (${entry.handler}) : ${entry.markerCount} marqueur(s)`,
+          `${entry.method} ${entry.path} (${entry.handler}) : ${entry.v1Fault ?? `${entry.markerCount} marqueur(s)`}`,
       )
       throw new Error(
         `Démarrage refusé : chaque route porte exactement un marqueur valide.\n${lines.join('\n')}`,
@@ -89,14 +111,19 @@ export class RouteAuditService implements OnModuleInit {
         const raw = readRawMarkers(handler)
         const [only] = raw
         const marker = raw.length === 1 && isRouteMarker(only) ? only : null
+        const v1 = isV1Class(wrapper.metatype as object)
         for (const controllerPath of controllerPaths) {
           for (const handlerPath of asList(Reflect.getMetadata(PATH_METADATA, handler))) {
+            const path = this.withPrefix(joinPath(controllerPath, handlerPath), requestMethod)
+            const fault = v1Fault(path, v1, marker)
             entries.push({
               method: RequestMethod[requestMethod] ?? String(requestMethod),
-              path: this.withPrefix(joinPath(controllerPath, handlerPath), requestMethod),
+              path,
               handler: `${wrapper.name}.${name}`,
               marker,
               markerCount: raw.length,
+              v1,
+              ...(fault === undefined ? {} : { v1Fault: fault }),
             })
           }
         }

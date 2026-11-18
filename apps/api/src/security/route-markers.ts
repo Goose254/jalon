@@ -18,6 +18,10 @@ export type RoutePermissionOptions = {
   space?: string
   /** Paramètre du chemin qui porte l'identifiant de la page, pour une clé valide sur un projet et un espace (`params.pageId`). */
   page?: string
+  /** Paramètre du chemin qui porte l'identifiant ou la clé du projet (`params.project`), pour une clé de projet de l'API publique. */
+  projectRef?: string
+  /** Paramètre du chemin qui porte la clé d'un ticket (`PROJ-12`), pour une clé de projet de l'API publique. */
+  ticketRef?: string
 }
 
 export type RouteMarker =
@@ -46,8 +50,13 @@ const isValidPermission = (key: unknown, options: unknown): boolean => {
   if (!isPermissionKey(key) || typeof options !== 'object' || options === null) {
     return false
   }
-  const { project, space, page, ...rest } = options as Record<string, unknown>
-  const given = [project, space, page].filter((source) => source !== undefined)
+  const { project, space, page, projectRef, ticketRef, ...rest } = options as Record<
+    string,
+    unknown
+  >
+  const given = [project, space, page, projectRef, ticketRef].filter(
+    (source) => source !== undefined,
+  )
   if (Object.keys(rest).length > 0 || given.length > 1) {
     return false
   }
@@ -57,7 +66,7 @@ const isValidPermission = (key: unknown, options: unknown): boolean => {
   if (!isSource(given[0])) {
     return false
   }
-  if (project !== undefined) {
+  if (project !== undefined || projectRef !== undefined || ticketRef !== undefined) {
     return isValidInScope(key, 'project')
   }
 

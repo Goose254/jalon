@@ -10,8 +10,11 @@ import { PrismaService } from '../database/prisma.service.js'
 /** Client de la base ou d'une transaction ouverte. */
 export type Db = PrismaService | Prisma.TransactionClient
 
-/** Compte `u` qui tient le rôle d'administrateur de l'instance, par un accord direct ou par un groupe. */
-const HOLDS_INSTANCE_ADMIN = Prisma.sql`EXISTS (
+/**
+ * Compte `u` (une personne : un compte de service n'est jamais un détenteur à protéger) qui tient le rôle
+ * d'administrateur de l'instance, par un accord direct ou par un groupe.
+ */
+const HOLDS_INSTANCE_ADMIN = Prisma.sql`u."kind" = 'person' AND EXISTS (
   SELECT 1 FROM "role_binding" b JOIN "role" r ON r."id" = b."role_id"
   WHERE r."slug" = ${INSTANCE_ADMIN_ROLE} AND b."scope_type" = 'instance'
     AND ((b."principal_type" = 'user' AND b."principal_id" = u."id")
@@ -29,7 +32,7 @@ const PROJECT_ADMIN_LOCK_KEY = 4_242_002
 const PROJECTS_WITH_ADMIN = Prisma.sql`SELECT DISTINCT b."scope_id" AS "id"
   FROM "role_binding" b JOIN "role" r ON r."id" = b."role_id"
   WHERE r."slug" = ${PROJECT_ADMIN_ROLE} AND b."scope_type" = 'project' AND EXISTS (
-    SELECT 1 FROM "user" u WHERE u."status" = 'active'
+    SELECT 1 FROM "user" u WHERE u."status" = 'active' AND u."kind" = 'person'
       AND ((b."principal_type" = 'user' AND b."principal_id" = u."id")
         OR (b."principal_type" = 'group' AND EXISTS (
           SELECT 1 FROM "group_member" m WHERE m."group_id" = b."principal_id" AND m."user_id" = u."id"))))`
@@ -41,7 +44,7 @@ const SPACE_ADMIN_LOCK_KEY = 4_242_003
 const SPACES_WITH_ADMIN = Prisma.sql`SELECT DISTINCT b."scope_id" AS "id"
   FROM "role_binding" b JOIN "role" r ON r."id" = b."role_id"
   WHERE r."slug" = ${SPACE_ADMIN_ROLE} AND b."scope_type" = 'space' AND EXISTS (
-    SELECT 1 FROM "user" u WHERE u."status" = 'active'
+    SELECT 1 FROM "user" u WHERE u."status" = 'active' AND u."kind" = 'person'
       AND ((b."principal_type" = 'user' AND b."principal_id" = u."id")
         OR (b."principal_type" = 'group' AND EXISTS (
           SELECT 1 FROM "group_member" m WHERE m."group_id" = b."principal_id" AND m."user_id" = u."id"))))`
@@ -70,19 +73,31 @@ export class AuthzRepo {
     return user?.status ?? null
   }
 
-  /** Accords du compte : les siens et ceux de ses groupes, avec le rôle de chacun. */
+  /**
+   * Accords du compte : les siens et ceux de ses groupes, avec le rôle de chacun. Un compte de service ne reçoit que
+   * ses propres accords de projet et d'espace : ni groupe, ni rôle d'instance.
+   */
   async grantsOf(userId: string): Promise<GrantRow[]> {
-    const memberships = await this.prisma.groupMember.findMany({
-      where: { userId },
-      select: { groupId: true },
+    const account = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { kind: true },
     })
+    const service = account?.kind === 'service_account'
+    const memberships = service
+      ? []
+      : await this.prisma.groupMember.findMany({ where: { userId }, select: { groupId: true } })
     const bindings = await this.prisma.roleBinding.findMany({
-      where: {
-        OR: [
-          { principalType: 'user', principalId: userId },
-          { principalType: 'group', principalId: { in: memberships.map((row) => row.groupId) } },
-        ],
-      },
+      where: service
+        ? { principalType: 'service_account', principalId: userId, scopeType: { not: 'instance' } }
+        : {
+            OR: [
+              { principalType: 'user', principalId: userId },
+              {
+                principalType: 'group',
+                principalId: { in: memberships.map((row) => row.groupId) },
+              },
+            ],
+          },
       select: {
         scopeType: true,
         scopeId: true,

@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { MarkedFixtureController } from '../../support/route-fixtures.js'
+import { MarkedFixtureController, V1FixtureController } from '../../support/route-fixtures.js'
 import { createSecuredApp } from '../../support/secured-app.js'
 import { INSTANCE_ADMIN_GRANT, SecurityDoubles } from '../../support/security-doubles.js'
 import { TEST_APP_ORIGIN } from '../../support/test-env.js'
@@ -19,7 +19,7 @@ describe('garde CSRF et ordre des gardes', () => {
     doubles.addUser({ id: 'member' })
     doubles.addSession('admin', SESSION_ID)
     doubles.addSession('member', 'd'.repeat(43))
-    app = await createSecuredApp([MarkedFixtureController], doubles)
+    app = await createSecuredApp([MarkedFixtureController, V1FixtureController], doubles)
     await app.init()
   })
 
@@ -33,6 +33,17 @@ describe('garde CSRF et ordre des gardes', () => {
     const response = await post('/api/fixture/authenticated-write').set('Origin', TEST_APP_ORIGIN)
 
     expect(response.status).toBe(403)
+  })
+
+  it("n'exempte du CSRF que l'API publique : un jeton refusé y répond 401, une session y est ignorée", async () => {
+    const api = await post('/api/v1/fixture/write')
+    const withCookie = await post('/api/v1/fixture/write').set('Cookie', `jalon_sid=${SESSION_ID}`)
+    const elsewhere = await post('/api/fixture/authenticated-write').set(
+      'Cookie',
+      `jalon_sid=${SESSION_ID}`,
+    )
+
+    expect([api.status, withCookie.status, elsewhere.status]).toEqual([401, 401, 403])
   })
 
   it('refuse en 403 une origine différente ou absente', async () => {

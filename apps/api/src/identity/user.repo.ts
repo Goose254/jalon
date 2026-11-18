@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import type {
+  AccountIdentity,
   StatusCounts,
   UserChange,
   UserChangeResult,
@@ -60,8 +61,11 @@ class LastAdminError extends Error {}
 
 type CoreRecord = Omit<UserRecord, 'isInstanceAdmin'>
 
+/** Seules les personnes se connectent, se listent et se désignent : un compte de service a son propre dépôt. */
+const PERSON = { kind: 'person' } as const
+
 /**
- * Comptes. L'indicateur `isInstanceAdmin` n'est pas une colonne lue : il est dérivé du rôle
+ * Comptes (les personnes). L'indicateur `isInstanceAdmin` n'est pas une colonne lue : il est dérivé du rôle
  * d'administrateur de l'instance, accordé au compte ou à l'un de ses groupes.
  */
 @Injectable()
@@ -72,14 +76,20 @@ export class UserRepo {
   ) {}
 
   async findById(id: string): Promise<UserRecord | null> {
-    const user = await this.prisma.user.findUnique({ where: { id }, select: SELECTION })
+    const user = await this.prisma.user.findFirst({
+      where: { id, ...PERSON },
+      select: SELECTION,
+    })
 
     return user === null ? null : this.withFlag(user)
   }
 
   /** L'adresse est comparée telle que stockée : l'appelant la passe en minuscules. */
   async findByEmail(email: string): Promise<UserRecord | null> {
-    const user = await this.prisma.user.findUnique({ where: { email }, select: SELECTION })
+    const user = await this.prisma.user.findFirst({
+      where: { email, ...PERSON },
+      select: SELECTION,
+    })
 
     return user === null ? null : this.withFlag(user)
   }
@@ -109,6 +119,7 @@ export class UserRepo {
   async list(filter: UserFilter): Promise<UserListItem[]> {
     const rows = await this.prisma.user.findMany({
       where: {
+        ...PERSON,
         ...(filter.status === undefined ? {} : { status: filter.status }),
         ...(filter.q === undefined
           ? {}
@@ -129,7 +140,10 @@ export class UserRepo {
   }
 
   async findListItem(id: string): Promise<UserListItem | null> {
-    const row = await this.prisma.user.findUnique({ where: { id }, select: LIST_SELECTION })
+    const row = await this.prisma.user.findFirst({
+      where: { id, ...PERSON },
+      select: LIST_SELECTION,
+    })
     if (row === null) {
       return null
     }
@@ -138,7 +152,11 @@ export class UserRepo {
   }
 
   async countByStatus(): Promise<StatusCounts> {
-    const groups = await this.prisma.user.groupBy({ by: ['status'], _count: { _all: true } })
+    const groups = await this.prisma.user.groupBy({
+      by: ['status'],
+      where: PERSON,
+      _count: { _all: true },
+    })
     const counts: StatusCounts = { invited: 0, active: 0, deactivated: 0 }
     for (const group of groups) {
       counts[group.status] = group._count._all
@@ -147,11 +165,17 @@ export class UserRepo {
     return counts
   }
 
-  findByIds(ids: readonly string[]): Promise<{ id: string; displayName: string; email: string }[]> {
-    return this.prisma.user.findMany({
+  /**
+   * Identité d'affichage des comptes donnés, comptes de service compris : un auteur d'événement peut en être un. L'adresse
+   * d'un compte de service est vide, elle n'existe que pour satisfaire l'unicité.
+   */
+  async findByIds(ids: readonly string[]): Promise<AccountIdentity[]> {
+    const rows = await this.prisma.user.findMany({
       where: { id: { in: [...ids] } },
-      select: { id: true, displayName: true, email: true },
+      select: { id: true, displayName: true, email: true, kind: true },
     })
+
+    return rows.map((row) => ({ ...row, email: row.kind === 'person' ? row.email : '' }))
   }
 
   /** Comptes actifs dont le nom ou l'adresse contient le texte, au plus `limit`, par nom : identité minimale seulement. */
@@ -161,6 +185,7 @@ export class UserRepo {
   ): Promise<{ id: string; displayName: string; email: string }[]> {
     return this.prisma.user.findMany({
       where: {
+        ...PERSON,
         status: 'active',
         OR: [
           { email: { contains: text, mode: 'insensitive' } },
@@ -183,7 +208,7 @@ export class UserRepo {
     try {
       return await this.prisma.$transaction(async (tx) => {
         await this.authz.lockInstanceAdmins(tx)
-        const target = await tx.user.findUnique({ where: { id }, select: SELECTION })
+        const target = await tx.user.findFirst({ where: { id, ...PERSON }, select: SELECTION })
         if (target === null) {
           return { kind: 'not_found' }
         }

@@ -1,4 +1,4 @@
-import { Global, Module } from '@nestjs/common'
+import { Global, Module, UnauthorizedException } from '@nestjs/common'
 import type { Type } from '@nestjs/common'
 
 import { TEST_APP_ORIGIN, TEST_ATTACHMENTS_PATH, TEST_ENCRYPTION_KEY } from './test-env.js'
@@ -11,6 +11,8 @@ import { APP_CONFIG } from '../../src/config/config.module.js'
 import type { Env } from '../../src/config/env.js'
 import { UserService } from '../../src/identity/user.service.js'
 import type { UserRecord } from '../../src/identity/user.types.js'
+import { ProjectRefService } from '../../src/projects/project-ref.service.js'
+import { ApiTokenAuthenticator } from '../../src/service-accounts/tokens/api-token-authenticator.service.js'
 import { SessionService } from '../../src/session/session.service.js'
 import type { Session } from '../../src/session/session.types.js'
 
@@ -37,6 +39,7 @@ export const TEST_CONFIG: Env = {
   COLLAB_UPGRADES_PER_ADDRESS: 240,
   PAGE_VERSION_MAX: 100,
   PAGE_VERSION_IDLE_MS: 600_000,
+  WEBHOOK_DISABLE_AFTER: 20,
 }
 
 /** Accord d'instance du rôle d'administrateur, tel que la base le fournirait. */
@@ -148,8 +151,24 @@ export const doublesModule = (doubles: SecurityDoubles): Type => {
       { provide: SessionService, useValue: doubles.asSessionService() },
       { provide: UserService, useValue: doubles.asUserService() },
       { provide: AuthzService, useValue: doubles.asAuthzService() },
+      // L'API publique n'est pas exercée ici : un jeton y est toujours refusé et aucune référence de projet n'existe.
+      {
+        provide: ApiTokenAuthenticator,
+        useValue: { authenticate: () => Promise.reject(new UnauthorizedException()) },
+      },
+      {
+        provide: ProjectRefService,
+        useValue: { projectOf: () => null, projectOfTicket: () => null },
+      },
     ],
-    exports: [APP_CONFIG, SessionService, UserService, AuthzService],
+    exports: [
+      APP_CONFIG,
+      SessionService,
+      UserService,
+      AuthzService,
+      ApiTokenAuthenticator,
+      ProjectRefService,
+    ],
   })
   class DoublesModule {}
 

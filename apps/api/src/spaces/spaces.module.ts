@@ -11,6 +11,6 @@ import { SpacesController } from './spaces.controller.js'
 @Module({
   providers: [SpaceRepo, SpaceService, SpaceMemberService],
   controllers: [SpacesController, SpaceMembersController],
-  exports: [SpaceRepo],
+  exports: [SpaceRepo, SpaceService],
 })
 export class SpacesModule {}

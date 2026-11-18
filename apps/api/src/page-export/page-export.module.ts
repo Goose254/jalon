@@ -11,5 +11,6 @@ import { ReferencesModule } from '../references/references.module.js'
   imports: [PagesModule, ReferencesModule],
   providers: [PageExportService],
   controllers: [PageExportController],
+  exports: [PageExportService],
 })
 export class PageExportModule {}

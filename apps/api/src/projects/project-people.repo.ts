@@ -29,6 +29,7 @@ export class ProjectPeopleRepo {
     return this.prisma.user.findMany({
       where: {
         status: 'active',
+        kind: 'person',
         OR: [
           { id: { in: userIds } },
           { groupMemberships: { some: { groupId: { in: groupIds } } } },

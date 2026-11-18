@@ -16,6 +16,8 @@ import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { BindingRepo } from '../authz/binding.repo.js'
 import { conflict, conflictWith } from '../authz/conflict.js'
+import { DomainEvents } from '../domain-events/domain-events.service.js'
+import { toIssueEventData } from '../domain-events/issue-event-data.js'
 import { toNotificationSource } from '../notifications/notification-source.js'
 import { NotificationService } from '../notifications/notification.service.js'
 import { IssueStatusRepo } from '../workflow/issue-status.repo.js'
@@ -44,6 +46,7 @@ export class IssueTransitionService {
     private readonly bindings: BindingRepo,
     private readonly authz: AuthzService,
     private readonly notifications: NotificationService,
+    private readonly events: DomainEvents,
   ) {}
 
   /** Les passages que l'appelant peut faire maintenant : ils partent du statut courant (ou de tous) et n'y reviennent pas. */
@@ -123,6 +126,13 @@ export class IssueTransitionService {
     })
     switch (result.kind) {
       case 'done':
+        await this.events.emit({
+          name: 'issue.transitioned',
+          projectId,
+          actor: { kind: 'user', id: caller.userId },
+          issue: toIssueEventData(result.issue),
+        })
+
         return result.issue
       case 'not_found':
         throw new NotFoundException()
@@ -218,6 +228,13 @@ export class IssueTransitionService {
         notifications: plan,
       })
       if (result.kind === 'done') {
+        await this.events.emit({
+          name: 'issue.transitioned',
+          projectId,
+          actor: null,
+          issue: toIssueEventData(result.issue),
+        })
+
         return 'moved'
       }
       if (result.kind !== 'stale') {

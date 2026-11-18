@@ -5,6 +5,7 @@ import type { Application } from 'express'
 import helmet from 'helmet'
 
 // -- Imports internes --
+import { requestScope } from './authz/narrowing.js'
 import { readHookBody } from './gitlab/hooks/hook-body.js'
 
 /** Réglages communs à l'application de production et à celles des tests. */
@@ -21,6 +22,8 @@ export const configureApp = (app: INestApplication): void => {
   // Aucun relais n'est cru : l'adresse du client est celle de la socket.
   express.set('trust proxy', false)
   app.use(helmet())
+  // Contexte de requête : la restriction d'un jeton d'API y est posée par l'authentification et lue par l'évaluateur de droits.
+  app.use(requestScope)
   // Avant l'analyseur JSON : le corps d'un webhook est lu en flux avec son propre plafond.
   app.use('/hooks', readHookBody)
 }

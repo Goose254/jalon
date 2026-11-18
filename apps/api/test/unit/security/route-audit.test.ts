@@ -6,6 +6,9 @@ import {
   MarkedFixtureController,
   UnknownMarkerFixtureController,
   UnmarkedFixtureController,
+  V1FixtureController,
+  V1OpenFixtureController,
+  V1PathWithoutMarkFixtureController,
 } from '../../support/route-fixtures.js'
 import { createSecuredApp } from '../../support/secured-app.js'
 
@@ -41,6 +44,16 @@ describe('audit des routes au démarrage', () => {
       'GET /api/double (DoublyMarkedFixtureController.twice)',
     ],
     [
+      "sous /api/v1 sans la marque de l'API publique",
+      V1PathWithoutMarkFixtureController,
+      'GET /api/v1/leak (V1PathWithoutMarkFixtureController.leak)',
+    ],
+    [
+      "ouverte dans l'API publique",
+      V1OpenFixtureController,
+      'GET /api/v1/open (V1OpenFixtureController.open)',
+    ],
+    [
       'avec un marqueur inconnu',
       UnknownMarkerFixtureController,
       'GET /api/unknown (UnknownMarkerFixtureController.strange)',
@@ -49,5 +62,16 @@ describe('audit des routes au démarrage', () => {
     const app = await createSecuredApp([MarkedFixtureController, controller])
 
     await expect(app.init()).rejects.toThrow(expected)
+  })
+
+  it("marque l'API publique dans le manifeste, et elle seule", async () => {
+    const app = await createSecuredApp([MarkedFixtureController, V1FixtureController])
+    await app.init()
+
+    const manifest = app.get(RouteAuditService).manifest()
+    expect(manifest.filter((entry) => entry.v1).map((entry) => entry.path)).toEqual([
+      '/api/v1/fixture/write',
+    ])
+    await app.close()
   })
 })

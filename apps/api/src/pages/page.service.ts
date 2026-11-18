@@ -15,6 +15,7 @@ import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { conflict } from '../authz/conflict.js'
 import { PageContentWriter } from '../collab/page-content-writer.js'
+import { DomainEvents } from '../domain-events/domain-events.service.js'
 
 /** Pages : lecture de l'arbre, d'une page et de ses enfants, création et changement de titre. */
 @Injectable()
@@ -24,6 +25,7 @@ export class PageService {
     private readonly writes: PageWriteRepo,
     private readonly authz: AuthzService,
     private readonly writer: PageContentWriter,
+    private readonly events: DomainEvents,
   ) {}
 
   /** L'arbre visible de l'espace, borné ; la garde a déjà établi que l'appelant lit l'espace. */
@@ -83,6 +85,11 @@ export class PageService {
     if (result.kind === 'invalid') {
       throw new BadRequestException('Requête invalide.')
     }
+    await this.events.emit({
+      name: 'page.created',
+      pageId: result.id,
+      actor: { kind: 'user', id: caller.userId },
+    })
     if (content !== undefined) {
       await this.writer.applyContent(result.id, caller, content)
     }
@@ -95,6 +102,11 @@ export class PageService {
     if (!(await this.writes.rename(pageId, title, caller.userId))) {
       throw new NotFoundException()
     }
+    await this.events.emit({
+      name: 'page.updated',
+      pageId,
+      actor: { kind: 'user', id: caller.userId },
+    })
 
     return this.get(caller, pageId)
   }

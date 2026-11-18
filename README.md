@@ -23,6 +23,8 @@ Jalon is at an early stage. The foundations are built and tested; the project fe
 | Projects, issues, workflows, backlog, sprints, boards, versions                                                | Planned |
 | Documents with real-time co-editing                                                                            | Planned |
 | Two-way GitLab integration ([guide](docs/gitlab.md)): branches, merge requests, pipelines, releases           | API built, screens to come |
+| Public API ([guide](docs/api.md)): tokens for service accounts, tickets and pages, OpenAPI description | API built, screens to come |
+| Outgoing webhooks ([guide](docs/webhooks.md)): signed, retried, per project, to allowlisted hosts | API built, screens to come |
 | Import from Jira Cloud ([guide](docs/import-jira.md)) and Confluence ([guide](docs/import-confluence.md)) | Working |
 
 The interface is in French for now. Its strings live in translation files, so other languages can be added.
@@ -84,7 +86,7 @@ pnpm --filter @jalon/api cli admin:invite you@example.com
 | `apps/web`        | React single-page application                              |
 | `packages/shared` | Types and the permission catalogue shared by both          |
 | `deploy/`         | Production stack, reverse proxy configuration, control script |
-| `docs/`           | Installation, configuration, security                      |
+| `docs/`           | Installation, configuration, API, security                 |
 
 ## Contributing
 

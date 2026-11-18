@@ -34,7 +34,8 @@ export class PageRestrictionRepo {
     if (page === null) {
       return null
     }
-    const rows = page.restrictions
+    // Un compte de service ne figure jamais sur une restriction : il n'est pas admis à l'écriture, et une ligne éventuelle est ignorée.
+    const rows = page.restrictions.filter((row) => row.principalType !== 'service_account')
     const userIds = rows.filter((row) => row.principalType === 'user').map((row) => row.principalId)
     const groupIds = rows
       .filter((row) => row.principalType === 'group')
@@ -70,7 +71,7 @@ export class PageRestrictionRepo {
               const group = groupById.get(row.principalId)
 
               return {
-                type: row.principalType,
+                type: row.principalType === 'group' ? 'group' : 'user',
                 id: row.principalId,
                 name: user?.displayName ?? group?.name ?? '',
                 active: row.principalType === 'group' || user?.status === 'active',
@@ -116,7 +117,7 @@ export class PageRestrictionRepo {
       const userIds = principals.filter((p) => p.type === 'user').map((p) => p.id)
       const groupIds = principals.filter((p) => p.type === 'group').map((p) => p.id)
       const users = await tx.user.findMany({
-        where: { id: { in: userIds } },
+        where: { id: { in: userIds }, kind: 'person' },
         select: { id: true, status: true },
       })
       const groups = await tx.group.count({ where: { id: { in: groupIds } } })

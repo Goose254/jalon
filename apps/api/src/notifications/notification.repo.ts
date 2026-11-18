@@ -145,12 +145,22 @@ export class NotificationRepo {
     return rows.map((row) => row.userId)
   }
 
+  /** Parmi ces comptes, les personnes : un compte de service ne reçoit aucune notification. */
+  async personIdsAmong(userIds: readonly string[]): Promise<Set<string>> {
+    const rows = await this.prisma.user.findMany({
+      where: { id: { in: [...userIds] }, kind: 'person' },
+      select: { id: true },
+    })
+
+    return new Set(rows.map((row) => row.id))
+  }
+
   /** Adresse et préférences des comptes actifs parmi `userIds`. */
   async mailTargets(
     userIds: readonly string[],
   ): Promise<(NotificationPreferences & { id: string; email: string })[]> {
     return this.prisma.user.findMany({
-      where: { id: { in: [...userIds] }, status: 'active' },
+      where: { id: { in: [...userIds] }, status: 'active', kind: 'person' },
       select: { id: true, email: true, emailOnAssignment: true, emailOnMention: true },
     })
   }

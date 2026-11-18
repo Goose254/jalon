@@ -74,8 +74,26 @@ describe("registre d'exposition", () => {
 
   it('ne connaît que des porteuses prévues', () => {
     for (const row of readLiveRegister()) {
-      expect(['web', 'api:public', 'api:internal', 'api:upgrade'], row.id).toContain(row.carriedBy)
+      expect(['web', 'api:public', 'api:internal', 'api:upgrade', 'api:token'], row.id).toContain(
+        row.carriedBy,
+      )
     }
+  })
+
+  it("liste l'API publique sur /api/v1/*, dont aucune route n'est ouverte et dont aucune autre route ne porte le préfixe", () => {
+    const rows = readLiveRegister().filter((row) => row.carriedBy === 'api:token')
+    const v1Routes = manifest.filter((entry) => entry.v1)
+
+    expect(rows).toEqual([{ id: 'EXP-09', carriedBy: 'api:token', route: '/api/v1/*' }])
+    expect(v1Routes.length).toBeGreaterThan(0)
+    for (const entry of v1Routes) {
+      expect(['permission', 'authenticated'], `${entry.method} ${entry.path}`).toContain(
+        entry.marker?.kind,
+      )
+    }
+    expect(
+      manifest.filter((entry) => !entry.v1 && entry.path.toLowerCase().startsWith('/api/v1/')),
+    ).toEqual([])
   })
 
   it("liste l'ouverture de la WebSocket de co-édition sur le chemin que le code écoute, et sur lui seul", () => {
@@ -130,6 +148,7 @@ describe('lecture du registre', () => {
     handler: 'X.b',
     marker: { kind: 'public', exposureId },
     markerCount: 1,
+    v1: false,
   })
 
   it('détecte un identifiant inconnu, une route en trop et une route manquante', () => {

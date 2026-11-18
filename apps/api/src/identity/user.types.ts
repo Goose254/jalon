@@ -9,6 +9,14 @@ export type UserRecord = {
   isInstanceAdmin: boolean
 }
 
+/** Identité d'affichage d'un compte, personne ou compte de service (l'adresse de ce dernier est vide). */
+export type AccountIdentity = {
+  id: string
+  displayName: string
+  email: string
+  kind: 'person' | 'service_account'
+}
+
 export type SignInProvider = 'local' | 'gitlab'
 
 /** Invitation ou lien de réinitialisation encore ouvert pour un compte. */

@@ -5,7 +5,7 @@ import type { PrismaService } from '../../src/database/prisma.service.js'
 /** Accorde un rôle système (d'instance, ou de projet quand `projectId` est donné) à un compte ou à un groupe. */
 export const grantRole = async (
   prisma: PrismaService,
-  principal: { type: 'user' | 'group'; id: string },
+  principal: { type: 'user' | 'group' | 'service_account'; id: string },
   slug: SystemRoleSlug | string,
   projectId: string | null = null,
 ): Promise<void> => {
@@ -24,7 +24,7 @@ export const grantRole = async (
 /** Accorde un rôle d'espace à un compte ou à un groupe sur un espace autonome. */
 export const grantSpaceRole = async (
   prisma: PrismaService,
-  principal: { type: 'user' | 'group'; id: string },
+  principal: { type: 'user' | 'group' | 'service_account'; id: string },
   slug: SystemRoleSlug | string,
   spaceId: string,
 ): Promise<void> => {

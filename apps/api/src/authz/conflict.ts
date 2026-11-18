@@ -71,6 +71,14 @@ const CONFLICTS = {
   attachment_in_use:
     "Cette pièce jointe est affichée dans le contenu de la page : la retirer d'abord.",
   page_attachment_limit: 'Cette page a déjà le nombre maximal de pièces jointes.',
+  tokens_active:
+    'Ce compte de service a encore des jetons actifs : les révoquer, ou forcer la suppression.',
+  idempotency_key_reused: "Cette clé d'idempotence a déjà servi pour une autre requête.",
+  idempotency_in_progress: "Une requête avec cette clé d'idempotence est encore en cours.",
+  destination_exists: 'Cet hôte est déjà dans la liste des destinations.',
+  webhook_limit: 'Le nombre maximal de webhooks du projet est atteint.',
+  delivery_not_dead: "Cette livraison n'est pas abandonnée.",
+  webhook_disabled: 'Ce webhook est désactivé.',
 } as const
 
 export type ConflictReason = keyof typeof CONFLICTS

@@ -12,5 +12,6 @@ import { PagesModule } from '../pages/pages.module.js'
   imports: [PagesModule, NotificationsModule],
   providers: [PageCommentRepo, PageCommentService],
   controllers: [PageCommentsController],
+  exports: [PageCommentService],
 })
 export class PageCommentsModule {}

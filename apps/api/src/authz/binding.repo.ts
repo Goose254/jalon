@@ -97,7 +97,10 @@ export class BindingRepo {
       },
       orderBy: [{ grantedAt: 'asc' }, { id: 'asc' }],
     })
-    const userIds = rows.filter((row) => row.principalType === 'user').map((row) => row.principalId)
+    // Un compte de service est aussi une ligne de "user" : son nom et son état s'y lisent comme ceux d'une personne.
+    const userIds = rows
+      .filter((row) => row.principalType !== 'group')
+      .map((row) => row.principalId)
     const groupIds = rows
       .filter((row) => row.principalType === 'group')
       .map((row) => row.principalId)
@@ -124,7 +127,7 @@ export class BindingRepo {
           principalType: row.principalType,
           principalId: row.principalId,
           name: user?.displayName ?? group?.name ?? '',
-          email: withEmail ? (user?.email ?? null) : null,
+          email: withEmail && row.principalType === 'user' ? (user?.email ?? null) : null,
           active: row.principalType === 'group' || user?.status === 'active',
           memberCount: group === undefined ? null : group._count.members,
           role: toRole(row.role),
@@ -168,9 +171,14 @@ export class BindingRepo {
   }
 
   /** Accords qu'un groupe détient, à l'instance et sur des projets. */
-  async listOfGroup(groupId: string): Promise<GroupGrantRow[]> {
+  listOfGroup(groupId: string): Promise<GroupGrantRow[]> {
+    return this.listOfPrincipal('group', groupId)
+  }
+
+  /** Accords qu'un détenteur (groupe ou compte de service) porte, avec le projet ou l'espace qu'ils visent. */
+  async listOfPrincipal(type: PrincipalType, principalId: string): Promise<GroupGrantRow[]> {
     const rows = await this.prisma.roleBinding.findMany({
-      where: { principalType: 'group', principalId: groupId },
+      where: { principalType: type, principalId },
       select: {
         id: true,
         scopeType: true,
@@ -211,13 +219,20 @@ export class BindingRepo {
     }))
   }
 
-  /** Un compte actif ou un groupe existant peut recevoir un accord ; tout le reste est inconnu ou inactif. */
+  /**
+   * Un compte actif, un compte de service actif ou un groupe existant peut recevoir un accord ; tout le reste est
+   * inconnu ou inactif. Le genre du compte doit être celui du type demandé : une personne n'est pas un
+   * `service_account` et inversement.
+   */
   async principalState(type: PrincipalType, id: string): Promise<PrincipalState> {
     if (type === 'group') {
       return (await this.prisma.group.count({ where: { id } })) > 0 ? 'ok' : 'unknown'
     }
-    const user = await this.prisma.user.findUnique({ where: { id }, select: { status: true } })
-    if (user === null) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: { status: true, kind: true },
+    })
+    if (user === null || (user.kind === 'service_account') !== (type === 'service_account')) {
       return 'unknown'
     }
 

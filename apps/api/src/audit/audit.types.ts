@@ -39,7 +39,12 @@ export type AuditRow = {
 
 /** Événement tel que l'administration le lit : l'auteur est résolu à la lecture, `null` s'il n'existe plus. */
 export type AuditEventView = Omit<AuditRow, 'actorId'> & {
-  actor: { id: string; displayName: string; email: string } | null
+  actor: {
+    id: string
+    displayName: string
+    email: string
+    kind: 'person' | 'service_account'
+  } | null
 }
 
 export type AuditPage = {

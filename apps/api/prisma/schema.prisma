@@ -9,6 +9,14 @@ datasource db {
   provider = "postgresql"
 }
 
+/// Un compte est une personne ou un compte de service ; un compte de service ne se connecte jamais.
+enum AccountKind {
+  person
+  service_account
+
+  @@map("account_kind")
+}
+
 enum UserStatus {
   invited
   active
@@ -90,24 +98,26 @@ enum VersionState {
 enum PrincipalType {
   user
   group
+  service_account
 
   @@map("principal_type")
 }
 
 model User {
-  id                String     @id @default(uuid(7)) @db.Uuid
-  email             String     @unique
-  displayName       String     @map("display_name")
-  status            UserStatus @default(invited)
+  id                String      @id @default(uuid(7)) @db.Uuid
+  email             String      @unique
+  displayName       String      @map("display_name")
+  status            UserStatus  @default(invited)
+  kind              AccountKind @default(person)
   /// Conservée, plus lue ni écrite : l'administration de l'instance est un rôle accordé (role_binding).
-  isInstanceAdmin   Boolean    @default(false) @map("is_instance_admin")
-  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-  lastSignInAt      DateTime?  @map("last_sign_in_at") @db.Timestamptz(3)
+  isInstanceAdmin   Boolean     @default(false) @map("is_instance_admin")
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  lastSignInAt      DateTime?   @map("last_sign_in_at") @db.Timestamptz(3)
   /// Courriel pour un ticket qu'on vient de vous attribuer.
-  emailOnAssignment Boolean    @default(true) @map("email_on_assignment")
+  emailOnAssignment Boolean     @default(true) @map("email_on_assignment")
   /// Courriel pour une mention dans un commentaire.
-  emailOnMention    Boolean    @default(true) @map("email_on_mention")
+  emailOnMention    Boolean     @default(true) @map("email_on_mention")
 
   passwordCredential    PasswordCredential?
   totpCredential        TotpCredential?
@@ -139,6 +149,8 @@ model User {
   pageAttachments       PageAttachment[]
   pageNotifsReceived    PageNotification[]   @relation("PageNotificationRecipient")
   pageNotifsCaused      PageNotification[]   @relation("PageNotificationActor")
+  serviceAccount        ServiceAccount?      @relation("ServiceAccountUser")
+  serviceAccountsMade   ServiceAccount[]     @relation("ServiceAccountCreator")
 
   @@map("user")
 }
@@ -335,6 +347,7 @@ model Project {
   space             Space?
   gitlabLinks       GitlabLink[]
   gitlabAutomations GitlabAutomation[]
+  webhooks          Webhook[]
 
   @@index([leadId])
   @@map("project")
@@ -1311,4 +1324,133 @@ model PageNotification {
   @@index([recipientId, readAt])
   @@index([readAt])
   @@map("page_notification")
+}
+
+enum WebhookDeliveryState {
+  pending
+  processing
+  done
+  dead
+  skipped
+
+  @@map("webhook_delivery_state")
+}
+
+/// Un hôte (et son port éventuel, ou une étoile en tête) vers lequel les webhooks de l'instance peuvent envoyer.
+model WebhookDestination {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  host        String   @unique
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("webhook_destination")
+}
+
+/// Un webhook sortant d'un projet. Le secret est chiffré ; `consecutive_failures` compte les livraisons abandonnées
+/// d'affilée et `disabled_reason` dit pourquoi un webhook désactivé l'a été.
+model Webhook {
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  projectId           String    @map("project_id") @db.Uuid
+  name                String
+  url                 String
+  events              String[]
+  secretSealed        String    @map("secret_sealed")
+  enabled             Boolean   @default(true)
+  disabledReason      String?   @map("disabled_reason")
+  disabledAt          DateTime? @map("disabled_at") @db.Timestamptz(3)
+  consecutiveFailures Int       @default(0) @map("consecutive_failures")
+  createdById         String?   @map("created_by_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project    Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+
+  @@index([projectId])
+  @@map("webhook")
+}
+
+/// Une livraison : la charge à envoyer et l'état de son envoi. `scheduled_at` ne change pas et fixe l'ordre d'envoi
+/// d'un webhook ; `subject_id` est la ressource concernée (ticket, page, version). `last_error` est un code court.
+model WebhookDelivery {
+  id             String               @id @default(uuid(7)) @db.Uuid
+  webhookId      String               @map("webhook_id") @db.Uuid
+  event          String
+  subjectId      String?              @map("subject_id") @db.Uuid
+  payload        Json
+  state          WebhookDeliveryState @default(pending)
+  attempts       Int                  @default(0)
+  scheduledAt    DateTime             @default(now()) @map("scheduled_at") @db.Timestamptz(3)
+  nextAttemptAt  DateTime             @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  claimedAt      DateTime?            @map("claimed_at") @db.Timestamptz(3)
+  lastError      String?              @map("last_error")
+  responseStatus Int?                 @map("response_status")
+  durationMs     Int?                 @map("duration_ms")
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  finishedAt     DateTime?            @map("finished_at") @db.Timestamptz(3)
+
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([state, nextAttemptAt])
+  @@index([webhookId, state, scheduledAt])
+  @@index([webhookId, createdAt])
+  @@index([finishedAt])
+  @@map("webhook_delivery")
+}
+
+/// Un compte de service : un compte (`user.kind = 'service_account'`, qui porte le nom, l'état et les clés étrangères
+/// des auteurs) et ce qui lui est propre. Il n'a ni mot de passe, ni session, ni groupe ; ses accords sont des
+/// `role_binding` de type `service_account` sur des projets ou des espaces.
+model ServiceAccount {
+  id          String   @id @db.Uuid
+  description String   @default("")
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User       @relation("ServiceAccountUser", fields: [id], references: [id], onDelete: Cascade)
+  createdBy User?      @relation("ServiceAccountCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  tokens    ApiToken[]
+
+  @@map("service_account")
+}
+
+/// Un jeton d'API : seule l'empreinte du jeton est conservée. `narrowing` restreint les droits du compte
+/// (`permissions`, `projects`, `spaces`) ; absent, le jeton a tous les droits du compte.
+model ApiToken {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  serviceAccountId String    @map("service_account_id") @db.Uuid
+  name             String
+  tokenHash        String    @unique @map("token_hash")
+  lastFour         String    @map("last_four")
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  narrowing        Json?
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  lastUsedAt       DateTime? @map("last_used_at") @db.Timestamptz(3)
+  lastUsedIp       String?   @map("last_used_ip")
+  createdById      String?   @map("created_by_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  serviceAccount ServiceAccount   @relation(fields: [serviceAccountId], references: [id], onDelete: Cascade)
+  idempotency    ApiIdempotency[]
+
+  @@index([serviceAccountId])
+  @@map("api_token")
+}
+
+/// Résultat d'une création faite avec une clé d'idempotence : rejoué tel quel pour la même clé et le même corps. Une ligne
+/// sans statut est une requête en cours.
+model ApiIdempotency {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tokenId     String   @map("token_id") @db.Uuid
+  key         String
+  requestHash String   @map("request_hash")
+  status      Int?
+  response    Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  token ApiToken @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@unique([tokenId, key])
+  @@index([createdAt])
+  @@map("api_idempotency")
 }

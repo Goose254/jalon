@@ -64,11 +64,14 @@ export type MemberRole = {
   isSystem: boolean
 }
 
+/** Ce que détient un accord de projet : un compte, un groupe ou un compte de service (qu'on n'ajoute pas depuis cet écran) */
+export type MemberPrincipalType = PrincipalType | 'service_account'
+
 /** Accord d'un rôle à un compte ou à un groupe sur un projet */
 export type ProjectMember = {
   /** Identifiant de l'accord */
   id: string
-  principalType: PrincipalType
+  principalType: MemberPrincipalType
   /** Identifiant du compte ou du groupe */
   principalId: string
   /** Nom du compte ou du groupe */

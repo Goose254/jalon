@@ -36,6 +36,7 @@ describe('parseEnv', () => {
       COLLAB_UPGRADES_PER_ADDRESS: 240,
       PAGE_VERSION_MAX: 100,
       PAGE_VERSION_IDLE_MS: 600_000,
+      WEBHOOK_DISABLE_AFTER: 20,
     })
   })
 

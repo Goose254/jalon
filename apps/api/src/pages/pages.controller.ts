@@ -143,12 +143,13 @@ export class PagesController {
   @Post('pages/:pageId/archive')
   @HttpCode(200)
   archive(
+    @CurrentPrincipal() principal: Principal,
     @Param('pageId') pageId: string,
     @Body() body: unknown,
   ): Promise<{ archivedCount: number }> {
     const { withChildren } = parseBody(archivePageBody, body)
 
-    return this.archives.archive(pageId, withChildren ?? false)
+    return this.archives.archive(pageId, withChildren ?? false, principal.userId)
   }
 
   @RequirePermission('page.delete', PAGE)

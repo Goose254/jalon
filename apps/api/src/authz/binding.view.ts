@@ -4,7 +4,9 @@ import type { BindingRow } from './binding.types.js'
 /** Un accord tel que les routes le servent : le détenteur, le rôle (sans ses clés) et l'origine de l'accord. */
 export type BindingView = {
   id: string
-  principalType: 'user' | 'group'
+  principalType: 'user' | 'group' | 'service_account'
+  /** Ce que le détenteur est, pour l'afficher à part : une personne, un groupe ou un compte de service. */
+  kind: 'person' | 'group' | 'service_account'
   principalId: string
   name: string
   email: string | null
@@ -18,6 +20,7 @@ export type BindingView = {
 export const toBindingView = (row: BindingRow): BindingView => ({
   id: row.id,
   principalType: row.principalType,
+  kind: row.principalType === 'user' ? 'person' : row.principalType,
   principalId: row.principalId,
   name: row.name,
   email: row.email,

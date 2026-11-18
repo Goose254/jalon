@@ -7,6 +7,7 @@ import {
   RequirePermission,
   ROUTE_MARKERS_KEY,
 } from '../../src/security/route-markers.js'
+import { V1Controller } from '../../src/security/v1-route.js'
 
 /** Une route par marqueur, plus une méthode qui n'est pas une route. */
 @Controller('fixture')
@@ -81,6 +82,36 @@ export class UnknownMarkerFixtureController {
   @SetMetadata(ROUTE_MARKERS_KEY, [{ kind: 'sesame' }])
   @Get()
   strange(): { ok: true } {
+    return { ok: true }
+  }
+}
+
+/** Une route de l'API publique : sous /api/v1, par la marque `V1Controller`. */
+@V1Controller('fixture')
+export class V1FixtureController {
+  @Authenticated()
+  @Post('write')
+  write(): { ok: true } {
+    return { ok: true }
+  }
+}
+
+/** Un chemin /api/v1 sans la marque : le jeton ne serait pas lu, le cookie le serait. */
+@Controller('v1/leak')
+export class V1PathWithoutMarkFixtureController {
+  @Authenticated()
+  @Get()
+  leak(): { ok: true } {
+    return { ok: true }
+  }
+}
+
+/** Une route ouverte dans l'API publique : refusée, elle exige toujours un jeton. */
+@V1Controller('open')
+export class V1OpenFixtureController {
+  @Public('EXP-92')
+  @Get()
+  open(): { ok: true } {
     return { ok: true }
   }
 }

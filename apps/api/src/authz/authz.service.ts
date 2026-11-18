@@ -13,6 +13,7 @@ import type {
   Snapshot,
   SpaceResource,
 } from './authz.types.js'
+import { currentNarrowing, narrowSnapshot } from './narrowing.js'
 import { buildSnapshot } from './snapshot.build.js'
 import { SnapshotCache } from './snapshot.cache.js'
 import { SpaceAccessRepo } from './space-access.repo.js'
@@ -40,7 +41,20 @@ export class AuthzService {
     private readonly spaces: SpaceAccessRepo,
   ) {}
 
+  /**
+   * Jeu de clés du compte. Quand la requête en cours est authentifiée par un jeton restreint de ce compte, le jeu
+   * est croisé avec la restriction du jeton : tout contrôle de la requête passe par ici, aucun ne l'ignore.
+   */
   async snapshotFor(userId: string): Promise<Snapshot> {
+    const base = await this.accountSnapshot(userId)
+    const narrowing = currentNarrowing()
+
+    return narrowing !== null && narrowing.userId === userId
+      ? narrowSnapshot(base, narrowing)
+      : base
+  }
+
+  private async accountSnapshot(userId: string): Promise<Snapshot> {
     const { version, snapshot } = await this.cache.read(userId)
     if (snapshot !== null) {
       return snapshot

@@ -30,7 +30,12 @@ export class CollabStorageExtension implements Extension {
   private readonly logger = new Logger(CollabStorageExtension.name)
   private readonly failures = new Map<string, unknown>()
 
-  constructor(private readonly repo: CollabRepo) {}
+  /** `onStored` est appelé après chaque enregistrement d'un contenu valide ; son échec ne remet pas l'enregistrement en cause. */
+  constructor(
+    private readonly repo: CollabRepo,
+    private readonly onStored: (pageId: string, editorId: string | null) => Promise<void> = () =>
+      Promise.resolve(),
+  ) {}
 
   /** Charge l'état de la page ; une page qui n'existe plus ne s'ouvre pas. */
   async onLoadDocument(data: onLoadDocumentPayload): Promise<void> {
@@ -59,13 +64,17 @@ export class CollabStorageExtension implements Extension {
       if (!derived.ok) {
         this.logger.warn(`Contenu de la page ${data.documentName} refusé : ${derived.reason}`)
       }
-      await this.repo.store(data.documentName, {
+      const editorId = editorOf(data.lastContext)
+      const stored = await this.repo.store(data.documentName, {
         state,
         json: derived.ok ? derived.document : null,
         text: derived.ok ? derived.text : '',
-        editorId: editorOf(data.lastContext),
+        editorId,
       })
       this.failures.delete(data.documentName)
+      if (stored && derived.ok) {
+        await this.onStored(data.documentName, editorId)
+      }
     } catch (error) {
       this.failures.set(data.documentName, error)
       throw error

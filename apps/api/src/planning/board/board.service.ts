@@ -9,6 +9,8 @@ import type { BoardView } from './board.types.js'
 import { AuthzService } from '../../authz/authz.service.js'
 import type { AuthzCaller } from '../../authz/authz.service.js'
 import { conflict, conflictWith } from '../../authz/conflict.js'
+import { DomainEvents } from '../../domain-events/domain-events.service.js'
+import { toIssueEventData } from '../../domain-events/issue-event-data.js'
 import { rejection } from '../../issues/issue-conflicts.js'
 import { IssueTransitionService } from '../../issues/issue-transition.service.js'
 import { IssueViewerService } from '../../issues/issue-viewer.service.js'
@@ -29,6 +31,7 @@ export class BoardService {
     private readonly notifications: NotificationService,
     private readonly authz: AuthzService,
     private readonly viewer: IssueViewerService,
+    private readonly events: DomainEvents,
   ) {}
 
   async read(caller: AuthzCaller, projectId: string, filter: BoardQuery): Promise<BoardView> {
@@ -83,6 +86,15 @@ export class BoardService {
     })
     switch (result.kind) {
       case 'done':
+        if (route !== null) {
+          await this.events.emit({
+            name: 'issue.transitioned',
+            projectId,
+            actor: { kind: 'user', id: caller.userId },
+            issue: toIssueEventData(result.issue),
+          })
+        }
+
         return this.viewer.mark(caller.userId, result.issue)
       case 'not_found':
         throw new NotFoundException()

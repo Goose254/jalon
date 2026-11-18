@@ -8,10 +8,12 @@ import type { ExecutionContext } from '@nestjs/common'
 import { describe, expect, it } from 'vitest'
 
 import type { GrantRow } from '../../../src/authz/authz.types.js'
+import { ProjectRefService } from '../../../src/projects/project-ref.service.js'
 import { PermissionGuard } from '../../../src/security/permission.guard.js'
 import type { Principal } from '../../../src/security/principal.js'
 import { ROUTE_MARKERS_KEY } from '../../../src/security/route-markers.js'
 import { SessionGuard } from '../../../src/security/session.guard.js'
+import type { ApiTokenAuthenticator } from '../../../src/service-accounts/tokens/api-token-authenticator.service.js'
 import { MarkedFixtureController } from '../../support/route-fixtures.js'
 import {
   INSTANCE_ADMIN_GRANT,
@@ -64,7 +66,9 @@ const SESSION_ID = 'a'.repeat(43)
 const cookieOf = (id: string): Record<string, string> => ({ cookie: `jalon_sid=${id}` })
 
 const guardWith = (doubles: SecurityDoubles): SessionGuard =>
-  new SessionGuard(TEST_CONFIG, doubles.asSessionService(), doubles.asUserService())
+  new SessionGuard(TEST_CONFIG, doubles.asSessionService(), doubles.asUserService(), {
+    authenticate: () => Promise.reject(new UnauthorizedException()),
+  } as unknown as ApiTokenAuthenticator)
 
 describe('SessionGuard', () => {
   it('laisse passer @Public et @Internal', async () => {
@@ -166,6 +170,7 @@ describe('SessionGuard', () => {
     const context = {
       getType: () => 'http',
       getHandler: () => proto.session,
+      getClass: () => MarkedFixtureController,
       switchToHttp: () => ({ getRequest: () => request }),
     } as unknown as ExecutionContext
 
@@ -203,7 +208,7 @@ describe('PermissionGuard', () => {
   doubles.addGrant('gone', INSTANCE_ADMIN_GRANT)
   doubles.addGrant('member', projectGrant('project-member', PROJECT))
   doubles.addGrant('viewer', projectGrant('project-viewer', PROJECT))
-  const guard = new PermissionGuard(doubles.asAuthzService())
+  const guard = new PermissionGuard(doubles.asAuthzService(), {} as ProjectRefService)
   const run = (
     handler: () => unknown,
     id: string | undefined,
@@ -289,7 +294,7 @@ describe('PermissionGuard', () => {
     broken.addUser({ id: 'admin' })
     broken.addGrant('admin', INSTANCE_ADMIN_GRANT)
     broken.failGrants = true
-    const failing = new PermissionGuard(broken.asAuthzService())
+    const failing = new PermissionGuard(broken.asAuthzService(), {} as ProjectRefService)
 
     await expect(
       Promise.resolve(

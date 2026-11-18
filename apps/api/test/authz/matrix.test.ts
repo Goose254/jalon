@@ -50,7 +50,11 @@ describe('matrice des droits', () => {
   beforeAll(async () => {
     context = await createAccountsApp()
     world = await seedWorld(context)
-    manifest = context.app.get(RouteAuditService).manifest()
+    // Les routes de l'API publique n'ont pas de session : leur matrice, avec ses profils à jeton, est matrix.v1.test.ts.
+    manifest = context.app
+      .get(RouteAuditService)
+      .manifest()
+      .filter((entry) => !entry.v1)
   })
 
   afterAll(async () => {

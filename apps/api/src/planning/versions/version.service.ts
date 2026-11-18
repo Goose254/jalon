@@ -9,6 +9,7 @@ import { VersionRepo } from './version.repo.js'
 import type { CreateVersionBody, ReleaseVersionBody, UpdateVersionBody } from './version.schemas.js'
 import type { VersionSummary, VersionView } from './version.types.js'
 import type { AuthzCaller } from '../../authz/authz.service.js'
+import { DomainEvents } from '../../domain-events/domain-events.service.js'
 import { IssueViewerService } from '../../issues/issue-viewer.service.js'
 import { guarded } from '../shared/refusal.js'
 
@@ -20,6 +21,7 @@ export class VersionService {
     private readonly tickets: VersionIssuesRepo,
     private readonly viewer: IssueViewerService,
     private readonly hooks: VersionReleaseHooks,
+    private readonly events: DomainEvents,
   ) {}
 
   async list(projectId: string): Promise<{ versions: VersionView[] }> {
@@ -51,6 +53,12 @@ export class VersionService {
       versionId: released.id,
       name: released.name,
       releaseDate: released.releaseDate,
+    })
+    await this.events.emit({
+      name: 'version.released',
+      projectId,
+      actor: { kind: 'user', id: caller.userId },
+      version: { id: released.id, name: released.name, releasedAt: released.releaseDate },
     })
 
     return released

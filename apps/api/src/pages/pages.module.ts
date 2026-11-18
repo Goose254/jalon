@@ -35,6 +35,6 @@ import { CollabModule } from '../collab/collab.module.js'
     PageOrphanService,
   ],
   controllers: [PagesController, PageRestrictionsController, PageOrphansController],
-  exports: [PageArchiveService, PageService],
+  exports: [PageArchiveService, PageService, PageContentService, PageMoveService],
 })
 export class PagesModule {}

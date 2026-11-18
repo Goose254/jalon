@@ -12,5 +12,6 @@ import { ProjectsModule } from '../projects/projects.module.js'
   imports: [ProjectsModule],
   providers: [SearchRepo, SearchPageRepo, SearchService],
   controllers: [SearchController],
+  exports: [SearchService],
 })
 export class SearchModule {}

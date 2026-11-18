@@ -1,0 +1,203 @@
+# Public API
+
+Jalon has an HTTP API for your own tools: scripts, CI jobs and internal applications. It reads and writes tickets and pages. It is version 1, served under `/api/v1`, and described by an OpenAPI 3.1 document.
+
+> The API is complete and tested. The screens that manage service accounts and tokens are still to come: until they land, the steps below use the administration API.
+
+Everything below uses `https://jalon.example.com` as the address of your instance.
+
+## How access works
+
+- **Only service accounts hold tokens.** A service account is an account for a tool, not a person. It never signs in, has no password, and belongs to no group. People keep using the web interface.
+- **A service account holds roles on projects and standalone spaces**, exactly like a person. It never holds an instance-wide role, and it cannot be put in a group, on a page restriction, be assigned a ticket or be mentioned. It receives no notification.
+- **A token can do what its account can do, never more.** Every request goes through the same permission checks and visibility filters as the web interface. A project, a space or a page the account cannot read answers `404`, as if it did not exist: this includes standalone spaces and pages with a view restriction, even when the account is a project administrator. A token can also be narrowed to fewer permissions, projects and spaces than its account holds.
+- **Writes show the service account as the author**: in ticket history, comments, page authors, page versions, notifications and the audit log.
+
+## Create a service account and a token
+
+An instance administrator (the `instance.service_accounts.manage` permission) manages service accounts. The administration routes belong to the web interface: they take the browser session cookie and the CSRF header, not a token. Replace `$SESSION` by the value of your `jalon_sid` cookie.
+
+```sh
+BASE=https://jalon.example.com
+ADMIN="-H Cookie:jalon_sid=$SESSION -H X-Jalon-CSRF:1 -H Origin:$BASE -H Content-Type:application/json"
+
+# 1. The account
+curl $ADMIN -X POST $BASE/api/admin/service-accounts \
+  -d '{"name":"Release bot","description":"Closes tickets from CI"}'
+
+# 2. A role on a project (or {"spaceId": ..., "role": "space-member"} for a standalone space)
+curl $ADMIN -X POST $BASE/api/admin/service-accounts/$ACCOUNT_ID/grants \
+  -d '{"role":"project-member","projectId":"'$PROJECT_ID'"}'
+
+# 3. A token: a name, an expiry (required, one year at most), and an optional narrowing
+curl $ADMIN -X POST $BASE/api/admin/service-accounts/$ACCOUNT_ID/tokens \
+  -d '{"name":"ci","expiresAt":"2027-06-30T00:00:00Z","permissions":["project.read","issue.create"]}'
+```
+
+The grant follows the no-escalation rule: you can only give a role whose permissions you hold yourself on that project or space. An instance-wide role is refused.
+
+The last call answers with the token, once:
+
+```json
+{
+  "id": "...",
+  "name": "ci",
+  "prefix": "jln_",
+  "lastFour": "9fKq",
+  "token": "jln_...",
+  "state": "active"
+}
+```
+
+Copy the `token` now. Jalon keeps only a hash of it and never shows it again. A token looks like `jln_` followed by 49 characters. Keep it like a password: in a secret store, never in a repository.
+
+`permissions`, `projects` and `spaces` are optional and can only remove rights: the token gets the permissions of the account, limited to those listed, on the projects and spaces listed. Narrow a token to what its tool needs.
+
+Other administration routes: list (`GET /api/admin/service-accounts`), rename or describe (`PATCH`), `deactivate` and `reactivate`, `DELETE` (refused while the account has active tokens, unless `?force=true`, which revokes them), the grants (`GET`, `POST`, `DELETE .../grants/:id`) and the tokens (`GET .../tokens`, `DELETE .../tokens/:id` to revoke). The token list shows the name, the last four characters, the expiry, the narrowing, when and from which address it was last used (written at most once a minute), and its state: `active`, `revoked` or `expired`.
+
+Revoking a token, or deactivating its account, stops it at once. Creating and changing accounts, grants and tokens is recorded in the audit log (never the token itself).
+
+## Authentication
+
+Send the token in the `Authorization` header:
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" https://jalon.example.com/api/v1/projects
+```
+
+- Only `Authorization: Bearer <token>` is read. The session cookie never authenticates a request to `/api/v1`: a request with a cookie and no token is a `401`.
+- A token is read only under `/api/v1`. Anywhere else (including `/api/admin`) it is ignored, and the route answers as for an anonymous caller.
+- No CSRF header is needed on `/api/v1`, because no cookie is ever accepted there.
+- A missing, malformed, unknown, revoked or expired token, or one whose account is deactivated, answers the same `401`.
+
+## Requests and responses
+
+- JSON in and out (`Content-Type: application/json`). Dates and instants are ISO 8601 strings in UTC; due dates are `YYYY-MM-DD`.
+- Rich text (ticket descriptions, comments, page content) is the editor's document JSON. The server validates it and refuses an invalid document as a whole.
+- A project is designated by its id or its key (`PROJ`), a ticket by its key (`PROJ-12`). Spaces and pages are designated by id.
+- Field names are stable. Responses only contain the documented fields.
+
+## Pagination
+
+List routes answer `{ "items": [...], "nextCursor": "..." | null }`. Pass `limit` (1 to 100, default 50) and `cursor`:
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" "https://jalon.example.com/api/v1/tickets?limit=20"
+curl -H "Authorization: Bearer $TOKEN" "https://jalon.example.com/api/v1/tickets?limit=20&cursor=$NEXT"
+```
+
+A cursor is opaque. Search and the transition list are bounded: they answer `nextCursor: null`.
+
+## Errors
+
+Every error has the same body:
+
+```json
+{
+  "error": {
+    "status": 409,
+    "reason": "stale",
+    "message": "The request conflicts with the current state of the resource."
+  }
+}
+```
+
+`reason` is a stable code to branch on; `message` is for people.
+
+| Status | Reasons                                                                                                           | Meaning                                                           |
+| ------ | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 400    | `invalid_request`                                                                                                 | The request does not match the schema (a body, a query, an id)    |
+| 401    | `unauthenticated`                                                                                                 | No valid token                                                    |
+| 403    | `forbidden`                                                                                                       | The token can read the resource but does not hold the permission  |
+| 404    | `not_found`                                                                                                       | Unknown, or not readable by the token                             |
+| 409    | `stale`, `page_stale`, `transition_not_allowed`, `page_cycle`, `page_has_children`, `idempotency_key_reused`, ... | The request conflicts with the current state; the reason says how |
+| 429    | `rate_limited`                                                                                                    | Too many requests: wait `Retry-After` seconds                     |
+
+## Editing safely: versions
+
+A ticket carries a `version`. Send it back with an edit or a transition; if the ticket changed since you read it, you get `409 stale` and read it again. A page carries `updatedAt`: send it as `baseUpdatedAt` when replacing its content to refuse overwriting a newer edit.
+
+## Idempotency
+
+Creations (tickets, comments, pages, page comments) honour an `Idempotency-Key` header (up to 255 printable characters). Within 24 hours, the same key with the same request returns the first result without creating anything else; the same key with another request is a `409 idempotency_key_reused`. A request that failed frees its key.
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Idempotency-Key: build-4821" \
+  -H "Content-Type: application/json" \
+  -d '{"typeId":"'$TYPE_ID'","title":"Nightly build failed"}' \
+  https://jalon.example.com/api/v1/projects/PROJ/tickets
+```
+
+## Rate limits
+
+Requests are counted per token and per address, in one-minute windows. Every response carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` (seconds); a refused request is a `429` with `Retry-After`. Failed authentications are limited per address: past the limit, even a valid token is refused from that address for a while.
+
+## What is in version 1
+
+| Area                 | Routes                                                                                                                                                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Projects             | `GET /projects`, `GET /projects/{project}`                                                                                                                                                                                                           |
+| Tickets              | `GET /tickets` (filters: `project`, `status`, `type`, `priority`, `assignee`, `label`, `updatedSince`, `q`), `GET /tickets/{key}`, `POST /projects/{project}/tickets`, `PATCH /tickets/{key}`                                                        |
+| Workflow             | `GET /tickets/{key}/transitions`, `POST /tickets/{key}/transitions`                                                                                                                                                                                  |
+| Comments             | `GET /tickets/{key}/comments`, `POST /tickets/{key}/comments`                                                                                                                                                                                        |
+| Attachments          | `GET /tickets/{key}/attachments`, `GET /tickets/{key}/attachments/{id}/content`                                                                                                                                                                      |
+| Versions and sprints | `GET /projects/{project}/versions[/{id}]`, `GET /projects/{project}/sprints[/{id}]`                                                                                                                                                                  |
+| Search               | `GET /search?q=...&kind=issue\|page\|all`                                                                                                                                                                                                            |
+| Spaces               | `GET /spaces`, `GET /spaces/{id}`, `GET /spaces/{id}/pages` (the page tree)                                                                                                                                                                          |
+| Pages                | `GET /pages/{id}` (`?format=markdown` for Markdown), `GET /pages/{id}/children`, `POST /spaces/{id}/pages`, `PATCH /pages/{id}` (rename), `POST /pages/{id}/move`, `POST /pages/{id}/archive`, `POST /pages/{id}/restore`, `PUT /pages/{id}/content` |
+| Page comments        | `GET /pages/{id}/comments`, `POST /pages/{id}/comments`                                                                                                                                                                                              |
+| Description          | `GET /openapi.json`                                                                                                                                                                                                                                  |
+
+Not in version 1: administration, members and grants, page restrictions, workflow and custom field settings, the GitLab link, page history and versions, attachment upload, deleting tickets or comments, outgoing webhooks (see [webhooks](webhooks.md)).
+
+## Examples
+
+```sh
+API=https://jalon.example.com/api/v1
+AUTH="Authorization: Bearer $TOKEN"
+JSON="Content-Type: application/json"
+
+# Open tickets of a project assigned to nobody, updated this week
+curl -H "$AUTH" "$API/tickets?project=PROJ&assignee=none&updatedSince=2026-11-09T00:00:00Z"
+
+# Read one ticket (note its "version")
+curl -H "$AUTH" $API/tickets/PROJ-12
+
+# Change its title, sending the version back
+curl -X PATCH -H "$AUTH" -H "$JSON" -d '{"version":3,"title":"New title"}' $API/tickets/PROJ-12
+
+# Move it along the workflow
+curl -H "$AUTH" $API/tickets/PROJ-12/transitions
+curl -X POST -H "$AUTH" -H "$JSON" -d '{"transitionId":"'$TRANSITION_ID'","version":4}' $API/tickets/PROJ-12/transitions
+
+# Comment, mentioning a person (the document JSON of a paragraph with a mention)
+curl -X POST -H "$AUTH" -H "$JSON" $API/tickets/PROJ-12/comments -d '{
+  "body": {"type":"doc","content":[{"type":"paragraph","content":[
+    {"type":"text","text":"Deployed, "},
+    {"type":"mention","attrs":{"userId":"'$USER_ID'","label":"Camille"}}]}]}}'
+
+# Create a page with content, then read it as Markdown
+curl -X POST -H "$AUTH" -H "$JSON" $API/spaces/$SPACE_ID/pages -d '{
+  "title":"Release notes",
+  "content":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}}'
+curl -H "$AUTH" "$API/pages/$PAGE_ID?format=markdown"
+
+# Search tickets and pages
+curl -H "$AUTH" "$API/search?q=deployment&kind=all"
+```
+
+## The OpenAPI description
+
+`GET /api/v1/openapi.json` (with a token) serves an OpenAPI 3.1 description of this API. The same document is in the repository as [`api/openapi.json`](api/openapi.json). It is built from the schemas that validate requests and responses, and a test fails when the file and the code disagree. After changing the API, regenerate it with:
+
+```sh
+pnpm --filter @jalon/api openapi
+```
+
+Point a client generator or an API explorer at the file or at the route.
+
+## Operating notes
+
+- Give each tool its own account and token, narrowed to what it needs, with the shortest expiry that works. Rotate by creating a new token, switching the tool, then revoking the old one.
+- Revoke a token the moment it may have leaked. Deactivating the account stops all its tokens, and reactivating it brings them back.
+- Behind a reverse proxy, set `TRUSTED_PROXY_HOPS` so that rate limits and the "last used from" address see the client's address, not the proxy's (see [configuration](configuration.md)).

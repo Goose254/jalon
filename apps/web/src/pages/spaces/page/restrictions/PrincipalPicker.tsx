@@ -30,6 +30,7 @@ export const PrincipalPicker = ({
     .filter(
       (member: ProjectMember): boolean =>
         !taken.has(keyOf(member)) &&
+        member.principalType !== 'service_account' &&
         member.active &&
         (needle === '' || normalizeSearch(member.name).includes(needle)),
     )
@@ -85,7 +86,7 @@ export const PrincipalPicker = ({
         disabled={chosen === null}
         loading={pending}
         onClick={(): void => {
-          if (chosen !== null) {
+          if (chosen !== null && chosen.principalType !== 'service_account') {
             onAdd(chosen.principalType, chosen.principalId)
             setChosen(null)
             setSearch('')

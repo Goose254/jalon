@@ -146,6 +146,14 @@ describe('évaluation des droits : existence des projets', () => {
         ['get', '/issues/1/development'],
         ['post', '/issues/1/development/branches'],
         ['post', '/issues/1/development/merge-requests'],
+        ['get', '/webhooks'],
+        ['post', '/webhooks'],
+        ['patch', `/webhooks/${UNKNOWN}`],
+        ['delete', `/webhooks/${UNKNOWN}`],
+        ['post', `/webhooks/${UNKNOWN}/rotate-secret`],
+        ['post', `/webhooks/${UNKNOWN}/test`],
+        ['get', `/webhooks/${UNKNOWN}/deliveries`],
+        ['post', `/webhooks/${UNKNOWN}/deliveries/${UNKNOWN}/replay`],
       ] as const
 
       for (const persona of callers) {

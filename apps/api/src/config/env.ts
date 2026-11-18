@@ -43,14 +43,27 @@ const envSchema = z
       emptyToUndefined,
       z.coerce.number().int().min(0).max(10).default(0),
     ),
-    // Adresses privées, de boucle locale ou de lien local acceptées pour une connexion GitLab. Absente : acceptées
-    // hors production, refusées en production.
+    // Adresses privées, de boucle locale ou de lien local acceptées par les appels sortants (GitLab, webhooks). Absente :
+    // acceptées hors production, refusées en production. `GITLAB_ALLOW_PRIVATE_NETWORKS` est l'ancien nom, encore lu
+    // quand la nouvelle variable est absente.
+    OUTBOUND_ALLOW_PRIVATE_NETWORKS: z.preprocess(
+      emptyToUndefined,
+      z
+        .enum(['true', 'false'])
+        .transform((value) => value === 'true')
+        .optional(),
+    ),
     GITLAB_ALLOW_PRIVATE_NETWORKS: z.preprocess(
       emptyToUndefined,
       z
         .enum(['true', 'false'])
         .transform((value) => value === 'true')
         .optional(),
+    ),
+    // Livraisons de webhooks : nombre d'abandons consécutifs après lequel un webhook est désactivé.
+    WEBHOOK_DISABLE_AFTER: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(10_000).default(20),
     ),
     // Dossier des pièces jointes ; un chemin relatif part du dossier de travail de l'API (apps/api en développement).
     ATTACHMENTS_PATH: z.preprocess(

@@ -94,6 +94,7 @@ describe("administration : journal d'audit", () => {
       id: admin.userId,
       displayName: 'Camille Test',
       email: 'admin@example.test',
+      kind: 'person',
     })
     expect(byAction[`${category}.a`].actor).toBeNull()
     expect(Object.keys(byAction[`${category}.b`]).sort()).toEqual([

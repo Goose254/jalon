@@ -12,5 +12,6 @@ import { NotificationsModule } from '../notifications/notifications.module.js'
   imports: [IssuesModule, NotificationsModule],
   providers: [CommentRepo, CommentService],
   controllers: [CommentsController],
+  exports: [CommentService],
 })
 export class CommentsModule {}

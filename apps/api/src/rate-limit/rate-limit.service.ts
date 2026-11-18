@@ -15,6 +15,9 @@ export const tooManyAttempts = (): HttpException =>
     HttpStatus.TOO_MANY_REQUESTS,
   )
 
+/** Résultat de `hit` : l'admission et l'état de la fenêtre. */
+export type RateHit = { allowed: boolean; limit: number; remaining: number; resetMs: number }
+
 const unavailable = (): HttpException =>
   new HttpException(
     { statusCode: HttpStatus.SERVICE_UNAVAILABLE, message: 'Service indisponible.' },
@@ -46,6 +49,50 @@ export class RateLimitService {
     })
 
     return count <= limit
+  }
+
+  /**
+   * Compte une requête dans la fenêtre et rend de quoi renseigner les en-têtes `RateLimit` : si elle est admise,
+   * ce qu'il reste de la limite et les millisecondes avant la remise à zéro de la fenêtre.
+   */
+  async hit(scope: string, subject: string, limit: number, windowMs: number): Promise<RateHit> {
+    const key = `${PREFIX}${scope}:${hashToken(subject)}`
+    const [count, remainingMs] = await this.guarded(async () => {
+      const results = await this.valkey.client
+        .multi()
+        .incr(key)
+        .pexpire(key, windowMs, 'NX')
+        .pttl(key)
+        .exec()
+      const counted = results?.[0]
+      const ttl = results?.[2]
+      if (
+        counted === undefined ||
+        counted[0] !== null ||
+        typeof counted[1] !== 'number' ||
+        ttl === undefined ||
+        typeof ttl[1] !== 'number'
+      ) {
+        throw new Error('Réponse inattendue du compteur')
+      }
+
+      return [counted[1], ttl[1] > 0 ? ttl[1] : windowMs] as const
+    })
+
+    return {
+      allowed: count <= limit,
+      limit,
+      remaining: Math.max(0, limit - count),
+      resetMs: remainingMs,
+    }
+  }
+
+  /** Vrai quand le sujet a déjà atteint la limite de la fenêtre en cours, sans compter une tentative de plus. */
+  async reached(scope: string, subject: string, limit: number): Promise<boolean> {
+    const key = `${PREFIX}${scope}:${hashToken(subject)}`
+    const raw = await this.guarded(() => this.valkey.client.get(key))
+
+    return raw !== null && Number(raw) >= limit
   }
 
   /** Vrai tant que le verrou du compte est posé. */

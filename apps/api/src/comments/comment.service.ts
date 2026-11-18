@@ -16,6 +16,8 @@ import { decodeCursor, encodeCursor } from '../audit/audit-cursor.js'
 import { AuditService } from '../audit/audit.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
+import { DomainEvents } from '../domain-events/domain-events.service.js'
+import { toIssueRef } from '../domain-events/issue-event-data.js'
 import { IssueRefsService } from '../issues/issue-refs.service.js'
 import { IssueRepo } from '../issues/issue.repo.js'
 import type { IssueView } from '../issues/issue.types.js'
@@ -33,6 +35,7 @@ export class CommentService {
     private readonly authz: AuthzService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationService,
+    private readonly events: DomainEvents,
   ) {}
 
   /** Du plus ancien au plus récent ; `nextCursor` est celui du dernier commentaire servi quand il en reste. */
@@ -71,6 +74,13 @@ export class CommentService {
     const plan = await this.notifications.forComment(projectId, issue.id, caller.userId, mentioned)
     const created = await this.comments.create(issue.id, caller.userId, body, mentioned, plan)
     await this.notifications.deliver(plan, issue)
+    await this.events.emit({
+      name: 'issue.commented',
+      projectId,
+      actor: { kind: 'user', id: caller.userId },
+      issue: toIssueRef(issue),
+      commentId: created.id,
+    })
 
     return created
   }

@@ -25,7 +25,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
  * Notifications : les destinataires d'un événement, la lecture par leur propriétaire et l'envoi des deux courriels.
- * Un destinataire n'est jamais l'auteur de l'événement, et lit le projet au moment où l'événement est décidé.
+ * Un destinataire est une personne (jamais un compte de service), n'est jamais l'auteur de l'événement et lit le projet au moment où l'événement est décidé.
  */
 @Injectable()
 export class NotificationService {
@@ -177,9 +177,13 @@ export class NotificationService {
     if (kinds.size === 0) {
       return EMPTY_PLAN
     }
+    const persons = await this.repo.personIdsAmong([...kinds.keys()])
     const readers = await Promise.all(
       [...kinds.keys()].map(async (userId) =>
-        (await this.authz.keysAt({ userId }, { projectId })).has('project.read') ? userId : null,
+        persons.has(userId) &&
+        (await this.authz.keysAt({ userId }, { projectId })).has('project.read')
+          ? userId
+          : null,
       ),
     )
 

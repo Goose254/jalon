@@ -6,6 +6,8 @@ import { FIELD_ROWS } from './matrix.fields.js'
 import { GITLAB_ROWS } from './matrix.gitlab.js'
 import { PLANNING_ROWS } from './matrix.planning.js'
 import { SEARCH_ROWS } from './matrix.search.js'
+import { SERVICE_ACCOUNT_ROWS } from './matrix.service-accounts.js'
+import { WEBHOOK_ROWS } from './matrix.webhooks.js'
 import { PERSONAS } from './world.js'
 import type { Persona } from './world.js'
 
@@ -45,6 +47,7 @@ const INSTANCE_HOLDERS: Record<InstanceKey, readonly Persona[]> = {
   'instance.projects.create': ['instanceAdmin', 'projectCreator'],
   'instance.projects.administer': ['instanceAdmin'],
   'instance.integrations.manage': ['instanceAdmin'],
+  'instance.service_accounts.manage': ['instanceAdmin'],
   'instance.spaces.create': ['instanceAdmin', 'spaceCreator'],
 }
 
@@ -249,8 +252,14 @@ export const MATRIX: Record<string, Row> = {
   // Lien avec GitLab : connexions, liens, règles, développement des tickets : lignes dans matrix.gitlab.ts.
   ...GITLAB_ROWS,
 
+  // Webhooks sortants : destinations autorisées, webhooks de projet et livraisons : lignes dans matrix.webhooks.ts.
+  ...WEBHOOK_ROWS,
+
   // Espaces documentaires et pages : lignes dans matrix.documents.ts.
   ...DOCUMENT_ROWS,
+
+  // Comptes de service et jetons d'API : lignes dans matrix.service-accounts.ts.
+  ...SERVICE_ACCOUNT_ROWS,
 
   'GET /api/admin/projects': instanceKey(ADMINISTER, 200),
   'POST /api/admin/projects/:projectId/self-grant': instanceKey(ADMINISTER, 400),

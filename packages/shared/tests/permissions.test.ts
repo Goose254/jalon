@@ -23,7 +23,7 @@ describe('permissions', () => {
   it('les clés sont uniques et au format domaine.action', () => {
     expect(new Set(PERMISSION_KEYS).size).toBe(PERMISSION_KEYS.length)
     for (const key of PERMISSION_KEYS) {
-      expect(key).toMatch(/^[a-z]+(\.[a-z]+)+$/)
+      expect(key).toMatch(/^[a-z]+(\.[a-z_]+)+$/)
     }
   })
 

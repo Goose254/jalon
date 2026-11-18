@@ -86,6 +86,7 @@ describe('AuthzService', () => {
       'instance.projects.administer',
       'instance.projects.create',
       'instance.roles.manage',
+      'instance.service_accounts.manage',
       'instance.spaces.create',
       'instance.users.manage',
     ])

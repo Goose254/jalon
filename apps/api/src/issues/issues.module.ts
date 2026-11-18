@@ -55,6 +55,8 @@ import { WorkflowModule } from '../workflow/workflow.module.js'
     IssueKeyService,
     IssueTransitionService,
     IssueViewerService,
+    IssueService,
+    IssueUpdateService,
   ],
 })
 export class IssuesModule {}

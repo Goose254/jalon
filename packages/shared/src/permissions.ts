@@ -35,6 +35,7 @@ export const PERMISSIONS = {
   'project.workflow.manage': ['project'],
   'project.fields.manage': ['project'],
   'project.versions.manage': ['project'],
+  'project.webhooks.manage': ['project'],
   'instance.users.manage': ['instance'],
   'instance.roles.manage': ['instance'],
   'instance.groups.manage': ['instance'],
@@ -42,6 +43,7 @@ export const PERMISSIONS = {
   'instance.projects.create': ['instance'],
   'instance.projects.administer': ['instance'],
   'instance.integrations.manage': ['instance'],
+  'instance.service_accounts.manage': ['instance'],
   'instance.spaces.create': ['instance'],
 } as const satisfies Record<string, readonly PermissionScope[]>
 

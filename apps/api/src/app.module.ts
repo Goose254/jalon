@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common'
 // -- Imports internes --
 import { AccountModule } from './account/account.module.js'
 import { AdminModule } from './admin/admin.module.js'
+import { ApiV1Module } from './api-v1/api-v1.module.js'
 import { AttachmentsModule } from './attachments/attachments.module.js'
 import { AuditModule } from './audit/audit.module.js'
 import { AuthModule } from './auth/auth.module.js'
@@ -15,6 +16,7 @@ import { CredentialsModule } from './credentials/credentials.module.js'
 import { CryptoModule } from './crypto/crypto.module.js'
 import { DatabaseModule } from './database/database.module.js'
 import { DirectoryModule } from './directory/directory.module.js'
+import { DomainEventsModule } from './domain-events/domain-events.module.js'
 import { FieldsModule } from './fields/fields.module.js'
 import { FiltersModule } from './filters/filters.module.js'
 import { GitlabModule } from './gitlab/gitlab.module.js'
@@ -30,16 +32,19 @@ import { PageExportModule } from './page-export/page-export.module.js'
 import { PagesModule } from './pages/pages.module.js'
 import { PendingModule } from './pending/pending.module.js'
 import { PlanningModule } from './planning/planning.module.js'
+import { ProjectRefsModule } from './projects/project-refs.module.js'
 import { ProjectsModule } from './projects/projects.module.js'
 import { RateLimitModule } from './rate-limit/rate-limit.module.js'
 import { ReferencesModule } from './references/references.module.js'
 import { SearchModule } from './search/search.module.js'
 import { SecurityModule } from './security/security.module.js'
+import { ServiceAccountsModule } from './service-accounts/service-accounts.module.js'
 import { SessionModule } from './session/session.module.js'
 import { SpacesModule } from './spaces/spaces.module.js'
 import { ValkeyModule } from './valkey/valkey.module.js'
 import { VersionsModule } from './versions/versions.module.js'
 import { WatchersModule } from './watchers/watchers.module.js'
+import { WebhooksModule } from './webhooks/webhooks.module.js'
 import { WorkflowModule } from './workflow/workflow.module.js'
 
 @Module({
@@ -48,6 +53,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     DatabaseModule,
     ValkeyModule,
     CryptoModule,
+    DomainEventsModule,
     SessionModule,
     PendingModule,
     RateLimitModule,
@@ -57,11 +63,13 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     AuditModule,
     AuthzModule,
     SecurityModule,
+    ServiceAccountsModule,
     HealthModule,
     AuthModule,
     AccountModule,
     AdminModule,
     ProjectsModule,
+    ProjectRefsModule,
     SpacesModule,
     CollabModule,
     PagesModule,
@@ -82,6 +90,8 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     SearchModule,
     NotificationsModule,
     GitlabModule,
+    ApiV1Module,
+    WebhooksModule,
     DirectoryModule,
   ],
 })

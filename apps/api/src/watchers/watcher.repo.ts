@@ -6,13 +6,21 @@ import type { WatcherView } from './watcher.types.js'
 import type { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
 
-/** Ajoute des observateurs au ticket dans la transaction en cours ; ceux qui le sont déjà et les valeurs nulles sont ignorés. */
+/**
+ * Ajoute des observateurs au ticket dans la transaction en cours ; ceux qui le sont déjà, les valeurs nulles et les
+ * comptes de service (qui ne reçoivent aucune notification) sont ignorés.
+ */
 export const addWatchers = async (
   tx: Prisma.TransactionClient,
   issueId: string,
   userIds: readonly (string | null)[],
 ): Promise<void> => {
-  const ids = [...new Set(userIds.filter((id): id is string => id !== null))]
+  const candidates = [...new Set(userIds.filter((id): id is string => id !== null))]
+  const persons = await tx.user.findMany({
+    where: { id: { in: candidates }, kind: 'person' },
+    select: { id: true },
+  })
+  const ids = persons.map((person) => person.id)
   if (ids.length > 0) {
     await tx.issueWatcher.createMany({
       data: ids.map((userId) => ({ issueId, userId })),

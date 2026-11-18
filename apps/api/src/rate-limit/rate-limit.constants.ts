@@ -31,3 +31,11 @@ export const GITLAB_HOOK_REFUSED_PER_ADDRESS = 60
 /** Réconciliation d'un lien : demandes par fenêtre et par lien. */
 export const GITLAB_RECONCILE_PER_LINK = 3
 export const GITLAB_RECONCILE_WINDOW_MS = 10 * 60 * 1000
+
+/** API publique : requêtes par minute et par jeton, puis par adresse (une adresse peut porter plusieurs jetons). */
+export const API_PER_TOKEN = 600
+export const API_PER_ADDRESS = 1200
+export const API_WINDOW_MS = 60 * 1000
+
+/** API publique : authentifications refusées par fenêtre et par adresse ; au-delà, même un jeton valable est refusé. */
+export const API_AUTH_FAILURES_PER_ADDRESS = 30

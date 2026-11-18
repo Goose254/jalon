@@ -10,6 +10,7 @@
     "start": "node --env-file-if-exists=../../.env dist/main.js",
     "tsc": "tsc -p tsconfig.json",
     "cli": "tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env dist/cli.js",
+    "openapi": "tsc -p tsconfig.build.json && node dist/api-v1/openapi/write.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "postinstall": "prisma generate",

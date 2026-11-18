@@ -12,5 +12,6 @@ import { IssuesModule } from '../issues/issues.module.js'
   imports: [IssuesModule, AttachmentStorageModule],
   providers: [AttachmentRepo, AttachmentService],
   controllers: [AttachmentsController],
+  exports: [AttachmentService],
 })
 export class AttachmentsModule {}

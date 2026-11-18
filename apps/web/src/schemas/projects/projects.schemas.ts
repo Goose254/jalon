@@ -30,7 +30,7 @@ const roleSchema = z.object({
 
 const memberSchema = z.object({
   id: z.string(),
-  principalType: z.enum(['user', 'group']),
+  principalType: z.enum(['user', 'group', 'service_account']),
   principalId: z.string(),
   name: z.string(),
   email: z.string().nullable(),
