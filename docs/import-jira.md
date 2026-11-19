@@ -2,6 +2,8 @@
 
 `cli import:jira` reads a Jira Cloud site through its REST API and creates the matching projects, tickets, comments, attachments, links, history and custom fields in Jalon. It is meant for an administrator who is leaving Jira. It only reads from Jira, never writes to it, never creates user accounts and never sends mail.
 
+For the whole path from Jira and Confluence to Jalon (preparation, rehearsal, cutover checklist, rollback), see [Migrating from Atlassian](migrating-from-atlassian.md).
+
 By default the command is a **dry run**: it reads everything, prints a report and writes nothing. Nothing is written to Jalon until you add `--apply`.
 
 ## Before you start

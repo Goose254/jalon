@@ -87,21 +87,24 @@ It applies the migrations through the `migrate` service before the API starts, l
 
 The installer leaves a control script in the installation directory:
 
-| Command                      | Effect                                                                                |
-| ---------------------------- | ------------------------------------------------------------------------------------- |
-| `jalon start`                | Applies pending migrations, then starts the stack                                     |
-| `jalon stop`                 | Stops it; data is kept                                                                |
-| `jalon restart`              | Stops, then starts                                                                    |
-| `jalon status`               | Shows every service and its health                                                    |
-| `jalon logs [service]`       | Follows the logs of all services or one (`proxy`, `web`, `api`, `postgres`, `valkey`) |
-| `jalon admin-invite <email>` | Creates the first administrator's invitation (refused once one exists)                |
-| `jalon admin-reset <email>`  | Creates a password-reset invitation for an administrator                              |
-| `jalon backup`               | Writes `backups/<timestamp>/` with the database dump, the attachments and the version |
-| `jalon restore <directory>`  | Replaces the database and the attachments with a backup                               |
-| `jalon update [version]`     | Updates to a signed release; `--from-source <checkout>` for a source installation     |
-| `jalon version`              | Prints the installed version                                                          |
+| Command                                  | Effect                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `jalon start`                            | Applies pending migrations, then starts the stack                                                |
+| `jalon stop`                             | Stops it; data is kept                                                                           |
+| `jalon restart`                          | Stops, then starts                                                                               |
+| `jalon status`                           | Shows every service and its health                                                               |
+| `jalon logs [service]`                   | Follows the logs of all services or one (`proxy`, `web`, `api`, `postgres`, `valkey`)            |
+| `jalon admin-invite <email>`             | Creates the first administrator's invitation (refused once one exists)                           |
+| `jalon admin-reset <email>`              | Creates a password-reset invitation for an administrator                                         |
+| `jalon backup`                           | Writes `backups/<timestamp>/` with the database dump, the attachments, the version and checksums |
+| `jalon backup verify <directory>`        | Checks a backup is complete and readable, without touching the stack                             |
+| `jalon restore <directory>`              | Replaces the database and the attachments with a backup                                          |
+| `jalon restore <directory> --to-scratch` | Restore drill: loads the backup into a throwaway stack, checks it, removes it                    |
+| `jalon doctor`                           | Checks services, versions, migrations, secrets, backups, disk, mail, proxy and certificate       |
+| `jalon update [version]`                 | Updates to a signed release; `--from-source <checkout>` for a source installation                |
+| `jalon version`                          | Prints the installed version                                                                     |
 
-The control script is made of `jalon` and the files in `lib/` next to it; keep them together.
+The control script is made of `jalon` and the files in `lib/` next to it; keep them together. Day-to-day running, monitoring and recovery are in [`operations.md`](operations.md).
 
 ## Update
 
@@ -133,7 +136,7 @@ The API checks its database before it starts listening: it refuses to start, wit
 
 ## Backup and restore
 
-`jalon backup` writes `backups/<timestamp>/` (mode 700) holding `database.dump` (a PostgreSQL custom-format dump), `attachments.tar.gz` and `version`. `.env` is not copied, because it holds the secrets: keep it somewhere safe with your backups, since without `APP_ENCRYPTION_KEY` the stored second-factor secrets are unreadable. Copy backups off the machine; the ones on the same disk do not survive its loss.
+`jalon backup` writes `backups/<timestamp>/` (mode 700) holding `database.dump` (a PostgreSQL custom-format dump), `attachments.tar.gz`, `version` and `checksums`. `jalon backup verify <directory>` checks a backup and `jalon restore <directory> --to-scratch` proves it loads, both without touching the running stack; see [`operations.md`](operations.md#backups). `.env` is not copied, because it holds the secrets: keep it somewhere safe with your backups, since without `APP_ENCRYPTION_KEY` the stored second-factor secrets are unreadable. Copy backups off the machine; the ones on the same disk do not survive its loss.
 
 ```bash
 /opt/jalon/jalon restore /opt/jalon/backups/20260101T120000Z

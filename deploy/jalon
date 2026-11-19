@@ -26,6 +26,10 @@ ENV_FILE="$DIR/.env"
 . "$DIR/lib/common.sh"
 # shellcheck source=lib/backup.sh
 . "$DIR/lib/backup.sh"
+# shellcheck source=lib/drill.sh
+. "$DIR/lib/drill.sh"
+# shellcheck source=lib/doctor.sh
+. "$DIR/lib/doctor.sh"
 # shellcheck source=lib/release.sh
 . "$DIR/lib/release.sh"
 # shellcheck source=lib/update.sh
@@ -40,12 +44,21 @@ Commands:
   stop                   Stop the stack; data is kept.
   restart                Stop, then start.
   status                 Show the state of every service.
+  doctor                 Check the installation: services, versions, migrations, secrets, backups, disk, mail,
+                         proxy and certificate, Valkey. One line per check (OK, WARN, FAIL); exit 1 on a failure.
   logs [service]         Follow the logs (all services, or one: proxy, web, api, postgres, valkey).
   admin-invite <email>   Create the invitation of the first administrator and print its link.
   admin-reset <email>    Create a password-reset invitation for an administrator and print its link.
   backup                 Write a database dump and the attachments into backups/<timestamp>/.
+  backup verify <directory>
+                         Check a backup is complete and readable (files, version, checksums, archive, dump)
+                         without touching the running stack.
   restore <directory>    Replace the database and the attachments with a backup (--yes: no question,
                          --force: accept a backup taken at another version).
+  restore <directory> --to-scratch
+                         Restore drill: load the backup into a throwaway stack with no network route out, run
+                         the migrations check, a health check and counts, then remove it. The live stack is
+                         not touched.
   update [version]       Update to a signed release (the latest by default): backup, migrations, health
                          check, automatic rollback on failure.
   update --from-source <checkout>
@@ -76,12 +89,13 @@ case "$command" in
     cmd_start
     ;;
   status) compose ps --all ;;
+  doctor) cmd_doctor "$@" ;;
   logs) compose logs --follow --tail 200 "$@" ;;
   admin-invite | admin-reset)
     [ "$#" -eq 1 ] || die "Usage: jalon $command <email>"
     compose exec -T api node dist/cli.js "admin:${command#admin-}" "$1"
     ;;
-  backup) cmd_backup ;;
+  backup) cmd_backup "$@" ;;
   restore) cmd_restore "$@" ;;
   update) cmd_update "$@" ;;
   version)

@@ -12,14 +12,17 @@ WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
+COPY packages/editor/package.json packages/editor/
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --filter @jalon/web... --ignore-scripts
 
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
+COPY packages/editor packages/editor
 COPY apps/web apps/web
 
 RUN pnpm --filter @jalon/shared build \
+    && pnpm --filter @jalon/editor build \
     && pnpm --filter @jalon/web build
 
 # -- Étape 2 : serveur statique --

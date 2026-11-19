@@ -2,6 +2,8 @@
 
 `cli import:confluence` reads a Confluence Cloud site through its REST API and creates the matching document spaces, page trees, page bodies, attachments and images in Jalon. It is meant for an administrator who is leaving Confluence. It only reads from Confluence, never writes to it, never creates user accounts, never grants access to anybody and never sends mail. It is the sibling of the [Jira importer](import-jira.md) and works the same way.
 
+For the whole path from Jira and Confluence to Jalon (preparation, rehearsal, cutover checklist, rollback), see [Migrating from Atlassian](migrating-from-atlassian.md).
+
 By default the command is a **dry run**: it reads everything, prints a report and writes nothing. Nothing is written to Jalon until you add `--apply`.
 
 ## Before you start

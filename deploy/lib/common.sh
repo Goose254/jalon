@@ -73,3 +73,26 @@ acquire_lock() {
 }
 
 release_lock() { rm -rf "$LOCK_DIR"; }
+
+# -- Check results --
+
+# One line per check: OK, WARN or FAIL, then what was found and, for a problem, what to do. Used by backup verify, the
+# restore drill and doctor; the counters feed check_summary.
+CHECK_OK=0
+CHECK_WARN=0
+CHECK_FAIL=0
+check_ok() {
+  CHECK_OK=$((CHECK_OK + 1))
+  printf 'OK    %s\n' "$*"
+}
+check_warn() {
+  CHECK_WARN=$((CHECK_WARN + 1))
+  printf 'WARN  %s\n' "$*"
+}
+check_fail() {
+  CHECK_FAIL=$((CHECK_FAIL + 1))
+  printf 'FAIL  %s\n' "$*"
+}
+check_summary() {
+  printf '\n%d ok, %d warning(s), %d failure(s).\n' "$CHECK_OK" "$CHECK_WARN" "$CHECK_FAIL"
+}
