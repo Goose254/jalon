@@ -5,6 +5,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
+import { ActorName } from '@/components/ui/atoms/feedback/ActorName'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useRemovePageAttachment } from '@/hooks/spaces/usePageMutations'
@@ -17,6 +18,9 @@ import { formatFileSize } from '@/utils/file.utils'
 
 /** Types d'image que la route d'image sert en ligne. */
 const INLINE_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
+
+/** Sépare le poids, le type, le déposant et la date. */
+const META_SEPARATOR: string = ' - '
 
 /**
  * Une pièce jointe : vignette pour une image raster (servie par la route d'image), sinon une icône ; lien de
@@ -67,14 +71,18 @@ export const AttachmentItem = ({
           {attachment.fileName}
         </a>
         <span className={classes['faint']}>
-          {[
-            formatFileSize(attachment.size),
-            attachment.contentType,
-            attachment.uploader?.displayName,
-            formatRelative(attachment.createdAt),
-          ]
-            .filter((part: string | undefined): boolean => part !== undefined)
-            .join(' - ')}
+          {[formatFileSize(attachment.size), attachment.contentType].join(META_SEPARATOR)}
+          {attachment.uploader !== null && (
+            <>
+              {META_SEPARATOR}
+              <ActorName
+                name={attachment.uploader.displayName}
+                kind={attachment.uploader.kind}
+              />
+            </>
+          )}
+          {META_SEPARATOR}
+          {formatRelative(attachment.createdAt)}
         </span>
       </Box>
       <a

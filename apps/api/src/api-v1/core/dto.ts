@@ -1,6 +1,9 @@
 // -- Imports bibliothèques --
 import { z } from 'zod'
 
+// -- Imports internes --
+import type { UserRef } from '../../identity/user-ref.js'
+
 /** Instant au format ISO 8601, en UTC. */
 export const dateTime = z.iso.datetime().describe('ISO 8601 instant, UTC.')
 
@@ -13,14 +16,18 @@ export const isoOrNull = (date: Date | null): string | null =>
 
 /** Qui a fait quelque chose : une personne ou un compte de service, désigné par son nom. */
 export const actorSchema = z
-  .object({ id: z.uuid(), displayName: z.string() })
+  .object({
+    id: z.uuid(),
+    displayName: z.string(),
+    kind: z.enum(['person', 'service_account']).describe('`service_account` for an application.'),
+  })
   .meta({ id: 'Actor', description: 'A person or a service account.' })
 
 export type ActorDto = z.infer<typeof actorSchema>
 
 /** Une référence à un compte, telle que les vues internes la portent. */
-export const toActor = (ref: { id: string; displayName: string } | null): ActorDto | null =>
-  ref === null ? null : { id: ref.id, displayName: ref.displayName }
+export const toActor = (ref: UserRef | null): ActorDto | null =>
+  ref === null ? null : { id: ref.id, displayName: ref.displayName, kind: ref.kind }
 
 /** Un document de texte riche : l'arbre JSON de l'éditeur, valide ou refusé en entier. */
 export const documentJson = z

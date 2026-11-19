@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common'
 // -- Imports internes --
 import type { VersionDetail, VersionPerson, VersionSummary } from './page-version.types.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT } from '../identity/user-ref.js'
 
 const SELECT = {
   id: true,
@@ -84,7 +85,7 @@ export class PageVersionRepo {
     ].filter((id) => id !== '')
     const users = await this.prisma.user.findMany({
       where: { id: { in: ids } },
-      select: { id: true, displayName: true },
+      select: USER_REF_SELECT,
     })
     const byId = new Map<string, VersionPerson>(users.map((user) => [user.id, user]))
 

@@ -165,7 +165,11 @@ describe('tickets : création, lecture, modification, suppression', () => {
       expect([other.status, self.status, byLead.status, stranger.status]).toEqual([
         403, 201, 201, 400,
       ])
-      expect(self.body.assignee).toEqual({ id: world.member.id, displayName: 'member' })
+      expect(self.body.assignee).toEqual({
+        id: world.member.id,
+        displayName: 'member',
+        kind: 'person',
+      })
     })
   })
 
@@ -669,7 +673,11 @@ describe('tickets : création, lecture, modification, suppression', () => {
       ])
       expect(rest.body.changes.map((row: { after: string }) => row.after)).toEqual(['C'])
       expect(rest.body.nextCursor).toBeNull()
-      expect(rest.body.changes[0].actor).toEqual({ id: world.lead.id, displayName: 'Renommée' })
+      expect(rest.body.changes[0].actor).toEqual({
+        id: world.lead.id,
+        displayName: 'Renommée',
+        kind: 'person',
+      })
       expect(
         (await send(context, world.member, 'get', issuePath(1, '/history?cursor=zz'))).status,
       ).toBe(400)

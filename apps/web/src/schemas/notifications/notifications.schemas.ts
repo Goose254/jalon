@@ -22,7 +22,13 @@ const notificationSchema = z.object({
     projectId: z.string(),
     number: z.number(),
   }),
-  actor: z.object({ id: z.string(), displayName: z.string() }).nullable(),
+  actor: z
+    .object({
+      id: z.string(),
+      displayName: z.string(),
+      kind: z.enum(['person', 'service_account']).optional(),
+    })
+    .nullable(),
   source: sourceSchema.optional(),
   createdAt: z.string(),
   read: z.boolean(),

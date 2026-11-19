@@ -6,6 +6,7 @@ import { visibleTo } from './page-sql.repo.js'
 import type { ArchivedPage, PageChild, PageNode, PageRow, PageTree } from './page.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT } from '../identity/user-ref.js'
 
 /** Au plus ce nombre de pages dans l'arbre d'un espace. */
 export const TREE_LIMIT = 2000
@@ -26,8 +27,8 @@ const ROW_SELECTION = {
   updatedAt: true,
   viewRestrictors: true,
   editRestrictors: true,
-  author: { select: { id: true, displayName: true } },
-  lastEditor: { select: { id: true, displayName: true } },
+  author: { select: USER_REF_SELECT },
+  lastEditor: { select: USER_REF_SELECT },
 } as const
 
 type NodeRecord = {

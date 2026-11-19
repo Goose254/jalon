@@ -166,17 +166,26 @@ test.describe("accords d'un compte de service", () => {
     await expect(card(page).getByText('Aucun accord')).toBeVisible()
   })
 
-  test("sans la gestion des rôles, la liste des rôles échoue et la boîte l'explique", async ({
+  test('sans la gestion des rôles, la liste des rôles accordables se charge quand même', async ({
     page,
   }) => {
-    await installProjectsApi(page, { instancePermissions: ['instance.service_accounts.manage'] })
-    const state = await installIntegrationsApi(page)
-    state.failures['GET /admin/roles'] = { status: 403 }
-    await page.goto(`/administration/comptes-de-service/${ACCOUNT_IDS.bot}`)
-
+    const state = await open(page)
     await card(page).getByRole('button', { name: 'Ajouter un accord' }).click()
+    const dialog = page.getByRole('dialog', { name: /Accorder un rôle/ })
+
+    await expect(dialog.getByRole('combobox', { name: 'Rôle' }).locator('option')).toHaveCount(3)
+    await expect(dialog.getByText(/gestion des rôles est nécessaire/)).toHaveCount(0)
+    expect(state.calls['GET /admin/service-accounts/grantable-roles']).toBe(1)
+    expect(state.calls['GET /admin/roles']).toBeUndefined()
+  })
+
+  test('une panne de la liste des rôles accordables se signale', async ({ page }) => {
+    const state = await open(page)
+    state.failures['GET /admin/service-accounts/grantable-roles'] = { status: 500 }
+    await card(page).getByRole('button', { name: 'Ajouter un accord' }).click()
+
     await expect(
-      page.getByRole('dialog').getByText(/gestion des rôles est nécessaire/),
+      page.getByRole('dialog').getByText("La liste des rôles n'a pas pu être chargée."),
     ).toBeVisible()
   })
 })

@@ -1,7 +1,9 @@
 // -- Imports internes --
 import {
   parseCreatedToken,
+  parseGrantableRoles,
   parseServiceAccount,
+  parseServiceAccountDetail,
   parseServiceAccountGrant,
   parseServiceAccountGrants,
   parseServiceAccounts,
@@ -12,12 +14,14 @@ import type {
   ApiToken,
   CreatedApiToken,
   DeleteServiceAccountInput,
+  GrantableRole,
   NewGrantInput,
   NewServiceAccountInput,
   NewTokenInput,
   RemoveGrantInput,
   RevokeTokenInput,
   ServiceAccount,
+  ServiceAccountDetail,
   ServiceAccountGrant,
   UpdateServiceAccountInput,
 } from '@/types/integrations/serviceAccounts.types'
@@ -30,9 +34,13 @@ const accountPath = (id: string): string => `${BASE}/${encodeURIComponent(id)}`
 export const fetchServiceAccounts = async (): Promise<ServiceAccount[]> =>
   parseServiceAccounts(await apiClient.get<unknown>(BASE))
 
-/** Un compte de service. */
-export const fetchServiceAccount = async (id: string): Promise<ServiceAccount> =>
-  parseServiceAccount(await apiClient.get<unknown>(accountPath(id)))
+/** Un compte de service, avec les clés que ses accords lui donnent. */
+export const fetchServiceAccount = async (id: string): Promise<ServiceAccountDetail> =>
+  parseServiceAccountDetail(await apiClient.get<unknown>(accountPath(id)))
+
+/** Rôles de projet et d'espace que l'appelant peut accorder à un compte de service. */
+export const fetchGrantableRoles = async (): Promise<GrantableRole[]> =>
+  parseGrantableRoles(await apiClient.get<unknown>(`${BASE}/grantable-roles`))
 
 /** Crée un compte de service. */
 export const createServiceAccount = async (

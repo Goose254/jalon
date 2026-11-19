@@ -45,13 +45,16 @@ export const usersOfAwareness = (
   return [...seen.values()]
 }
 
-/** Ouvre la connexion d'une page ; en développement, une connexion simulée remplace le réseau quand la page le demande. */
+/**
+ * Ouvre la connexion d'une page ; en développement et dans le build des essais de navigateur (`--mode e2e`), une
+ * connexion simulée remplace le réseau quand la page le demande. Le build de production n'en porte aucune trace.
+ */
 export const openCollab = async (
   pageId: string,
   handlers: CollabHandlers,
 ): Promise<CollabConnection> => {
   if (
-    import.meta.env.DEV &&
+    (import.meta.env.DEV || import.meta.env.MODE === 'e2e') &&
     (window as { __JALON_FAKE_COLLAB__?: unknown }).__JALON_FAKE_COLLAB__ !== undefined
   ) {
     const { openFakeCollab } =

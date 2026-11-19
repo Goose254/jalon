@@ -114,8 +114,8 @@ describe('API publique : espaces et pages', () => {
     expect(Object.keys(created.body).sort()).toEqual(PAGE_KEYS)
     expect(created.body).toMatchObject({
       title: "Page de l'API",
-      author: { id: accountId, displayName: SA_NAME },
-      lastEditor: { id: accountId, displayName: SA_NAME },
+      author: { id: accountId, displayName: SA_NAME, kind: 'service_account' },
+      lastEditor: { id: accountId, displayName: SA_NAME, kind: 'service_account' },
       spaceKey: 'V1PG',
       parentId: null,
     })
@@ -134,6 +134,12 @@ describe('API publique : espaces et pages', () => {
 
     const versions = await send(context, owner, 'get', `/api/pages/${created.body.id}/versions`)
     expect(JSON.stringify(versions.body)).toContain(SA_NAME)
+    expect(JSON.stringify(versions.body)).toContain('"kind":"service_account"')
+    const internal = await send(context, owner, 'get', `/api/pages/${created.body.id}`)
+    expect(internal.body).toMatchObject({
+      author: { id: accountId, kind: 'service_account' },
+      lastEditor: { id: accountId, kind: 'service_account' },
+    })
   })
 
   it('range les pages en arbre : enfants, déplacement, titre, archivage et restauration', async () => {
@@ -221,7 +227,7 @@ describe('API publique : espaces et pages', () => {
     })
     expect(comment.status).toBe(201)
     expect(comment.body).toMatchObject({
-      author: { id: accountId, displayName: SA_NAME },
+      author: { id: accountId, displayName: SA_NAME, kind: 'service_account' },
       resolved: false,
       resolvedBy: null,
     })

@@ -1,7 +1,10 @@
 // -- Imports bibliothèques --
 import type { PageDocument } from '@jalon/editor'
 
-export type VersionPerson = { id: string; displayName: string }
+// -- Imports internes --
+import type { UserRef } from '../identity/user-ref.js'
+
+export type VersionPerson = UserRef
 
 /** Une version dans la liste de l'historique : de quoi la reconnaître, sans le contenu. */
 export type VersionSummary = {

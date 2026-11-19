@@ -1,6 +1,9 @@
 // -- Imports bibliothèques --
 import type { PermissionKey } from '@jalon/shared'
 
+// -- Imports internes --
+import type { UserRef } from '../identity/user-ref.js'
+
 /** Un nœud de l'arbre : de quoi l'afficher, sans le contenu. Les restrictions comprennent celles des ancêtres. */
 export type PageNode = {
   id: string
@@ -20,7 +23,7 @@ export type PageTree = { pages: PageNode[]; truncated: boolean }
 /** Une page archivée à la racine de ce qui a été archivé ensemble. */
 export type ArchivedPage = { id: string; title: string; parentId: string | null; archivedAt: Date }
 
-type PersonRef = { id: string; displayName: string }
+type PersonRef = UserRef
 
 /** Une page telle que la base la sert. */
 export type PageRow = {

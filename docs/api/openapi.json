@@ -4145,9 +4145,14 @@
           },
           "displayName": {
             "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["person", "service_account"],
+            "description": "`service_account` for an application."
           }
         },
-        "required": ["id", "displayName"],
+        "required": ["id", "displayName", "kind"],
         "additionalProperties": false,
         "description": "A person or a service account."
       },

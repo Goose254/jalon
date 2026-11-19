@@ -7,6 +7,8 @@ import type { PageCommentRecord, PageCommentView } from './page-comment.types.js
 import type { AuditCursor } from '../audit/audit.types.js'
 import type { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT } from '../identity/user-ref.js'
+import type { UserRef } from '../identity/user-ref.js'
 import { insertPageNotifications } from '../notifications/page-notification.repo.js'
 import { indexPageComments } from '../search/search-index.repo.js'
 
@@ -16,8 +18,8 @@ const SELECT = {
   createdAt: true,
   editedAt: true,
   resolvedAt: true,
-  author: { select: { id: true, displayName: true } },
-  resolvedBy: { select: { id: true, displayName: true } },
+  author: { select: USER_REF_SELECT },
+  resolvedBy: { select: USER_REF_SELECT },
 } as const
 
 type Row = {
@@ -26,8 +28,8 @@ type Row = {
   createdAt: Date
   editedAt: Date | null
   resolvedAt: Date | null
-  author: { id: string; displayName: string } | null
-  resolvedBy: { id: string; displayName: string } | null
+  author: UserRef | null
+  resolvedBy: UserRef | null
 }
 
 const toView = (row: Row): PageCommentView => ({

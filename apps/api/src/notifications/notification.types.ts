@@ -1,3 +1,6 @@
+// -- Imports internes --
+import type { UserRef } from '../identity/user-ref.js'
+
 /** Ce qui a déclenché une notification. */
 export const NOTIFICATION_KINDS = ['assigned', 'mentioned', 'comment', 'status_changed'] as const
 
@@ -26,7 +29,7 @@ export type NotificationView = {
   id: string
   kind: NotificationKind
   issue: { key: string; title: string; projectId: string; number: number }
-  actor: { id: string; displayName: string } | null
+  actor: UserRef | null
   /** Présente pour un changement de statut automatique ; absente des notifications d'une personne. */
   source?: NotificationSource
   createdAt: Date

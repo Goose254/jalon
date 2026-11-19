@@ -30,6 +30,24 @@ describe('notifications', () => {
     })
   })
 
+  it("lit la nature de l'auteur d'une notification", () => {
+    const page = parseNotificationPage({
+      notifications: [
+        {
+          id: 'n1',
+          kind: 'comment',
+          issue: { key: 'ALP-1', title: 'Titre', projectId: 'p1', number: 1 },
+          actor: { id: 'u1', displayName: 'Robot', kind: 'service_account' },
+          createdAt: '2026-11-17T09:00:00.000Z',
+          read: false,
+        },
+      ],
+      nextCursor: null,
+    })
+
+    expect(page.notifications[0]?.actor?.kind).toBe('service_account')
+  })
+
   it('lit la source d une notification automatique, absente des autres', () => {
     const base = {
       id: 'n1',

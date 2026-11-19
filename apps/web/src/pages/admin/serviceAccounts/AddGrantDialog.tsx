@@ -9,14 +9,12 @@ import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import { SegmentedFilter } from '@/components/ui/molecules/navigation/SegmentedFilter'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
-import { useRolesQuery } from '@/hooks/admin/useRoles'
-import { useGrantMutations } from '@/hooks/integrations/useServiceAccounts'
+import { useGrantMutations, useGrantableRolesQuery } from '@/hooks/integrations/useServiceAccounts'
 import classes from '@/pages/admin/serviceAccounts/ServiceAccounts.module.css'
 import { TargetPicker } from '@/pages/admin/serviceAccounts/TargetPicker'
 import type { AddGrantDialogProps } from '@/pages/admin/serviceAccounts/serviceAccounts.types'
 import { IntegrationError } from '@/pages/integrations/IntegrationError'
-import type { AdminRole } from '@/types/admin/authz.types'
-import type { GrantScope } from '@/types/integrations/serviceAccounts.types'
+import type { GrantableRole, GrantScope } from '@/types/integrations/serviceAccounts.types'
 import { roleLabel } from '@/utils/roleLabels'
 
 /**
@@ -26,7 +24,7 @@ import { roleLabel } from '@/utils/roleLabels'
 export const AddGrantDialog = ({ account, opened, onClose }: AddGrantDialogProps): ReactElement => {
   const { t } = useTranslation('integrations')
   const { add } = useGrantMutations()
-  const roles = useRolesQuery()
+  const roles = useGrantableRolesQuery()
   const [scope, setScope] = useState<GrantScope>('project')
   const [targetId, setTargetId] = useState<string>('')
   const [role, setRole] = useState<string>('')
@@ -35,8 +33,8 @@ export const AddGrantDialog = ({ account, opened, onClose }: AddGrantDialogProps
   const options: SelectOption[] = [
     { value: '', label: t('grants.add.rolePlaceholder') },
     ...(roles.data ?? [])
-      .filter((candidate: AdminRole): boolean => candidate.scope === scope)
-      .map((candidate: AdminRole): SelectOption => ({
+      .filter((candidate: GrantableRole): boolean => candidate.scope === scope)
+      .map((candidate: GrantableRole): SelectOption => ({
         value: candidate.id,
         label: roleLabel(candidate),
       })),

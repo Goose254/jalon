@@ -27,6 +27,7 @@ const manage = (ok: number): Row => ({
 
 export const SERVICE_ACCOUNT_ROWS: Record<string, Row> = {
   'GET /api/admin/service-accounts': manage(200),
+  'GET /api/admin/service-accounts/grantable-roles': manage(200),
   'POST /api/admin/service-accounts': manage(400),
   'GET /api/admin/service-accounts/:id': manage(404),
   'PATCH /api/admin/service-accounts/:id': manage(400),

@@ -13,6 +13,7 @@ import type {
 import type { AuditCursor } from '../audit/audit.types.js'
 import type { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT } from '../identity/user-ref.js'
 
 /** Écrit les notifications d'un événement dans la transaction qui le porte. */
 export const insertNotifications = async (
@@ -46,7 +47,7 @@ const SELECT = {
   source: true,
   readAt: true,
   createdAt: true,
-  actor: { select: { id: true, displayName: true } },
+  actor: { select: USER_REF_SELECT },
   issue: {
     select: { number: true, title: true, projectId: true, project: { select: { key: true } } },
   },

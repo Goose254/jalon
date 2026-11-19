@@ -34,14 +34,27 @@ type Row = {
   } | null
 }
 
-const toView = (row: Row, activeTokenCount: number): ServiceAccountView => ({
+/** Ce que la liste résume d'un compte : accords et jetons. */
+type Summary = Pick<
+  ServiceAccountView,
+  'grantCount' | 'activeTokenCount' | 'nextTokenExpiry' | 'lastUsedAt'
+>
+
+const EMPTY_SUMMARY: Summary = {
+  grantCount: 0,
+  activeTokenCount: 0,
+  nextTokenExpiry: null,
+  lastUsedAt: null,
+}
+
+const toView = (row: Row, summary: Summary): ServiceAccountView => ({
   id: row.id,
   name: row.displayName,
   description: row.serviceAccount?.description ?? '',
   active: row.status === 'active',
   createdAt: row.createdAt,
   createdBy: row.serviceAccount?.createdBy ?? null,
-  activeTokenCount,
+  ...summary,
 })
 
 /** Comptes de service : une ligne de "user" (nom, état, clé des auteurs) et sa ligne "service_account". */
@@ -55,9 +68,9 @@ export class ServiceAccountRepo {
       select: SELECTION,
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
     })
-    const counts = await this.activeTokenCounts(rows.map((row) => row.id))
+    const summaries = await this.summaries(rows.map((row) => row.id))
 
-    return rows.map((row) => toView(row, counts.get(row.id) ?? 0))
+    return rows.map((row) => toView(row, summaries.get(row.id) ?? EMPTY_SUMMARY))
   }
 
   async find(id: string): Promise<ServiceAccountView | null> {
@@ -69,7 +82,7 @@ export class ServiceAccountRepo {
       return null
     }
 
-    return toView(row, (await this.activeTokenCounts([id])).get(id) ?? 0)
+    return toView(row, (await this.summaries([id])).get(id) ?? EMPTY_SUMMARY)
   }
 
   /** Crée le compte et sa ligne de service dans une transaction. */
@@ -125,13 +138,50 @@ export class ServiceAccountRepo {
     return result.count > 0
   }
 
-  private async activeTokenCounts(ids: readonly string[]): Promise<Map<string, number>> {
-    const groups = await this.prisma.apiToken.groupBy({
-      by: ['serviceAccountId'],
-      where: { serviceAccountId: { in: [...ids] }, revokedAt: null, expiresAt: { gt: new Date() } },
-      _count: { _all: true },
-    })
+  /** Accords et jetons de tous les comptes demandés, en trois lectures groupées quel que soit leur nombre. */
+  private async summaries(ids: readonly string[]): Promise<Map<string, Summary>> {
+    const accountIds = [...ids]
+    const [grants, active, used] = await Promise.all([
+      this.prisma.roleBinding.groupBy({
+        by: ['principalId'],
+        where: { principalType: 'service_account', principalId: { in: accountIds } },
+        _count: { _all: true },
+      }),
+      this.prisma.apiToken.groupBy({
+        by: ['serviceAccountId'],
+        where: {
+          serviceAccountId: { in: accountIds },
+          revokedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+        _count: { _all: true },
+        _min: { expiresAt: true },
+      }),
+      this.prisma.apiToken.groupBy({
+        by: ['serviceAccountId'],
+        where: { serviceAccountId: { in: accountIds } },
+        _max: { lastUsedAt: true },
+      }),
+    ])
+    const summaries = new Map<string, Summary>()
+    const of = (id: string): Summary => {
+      const found = summaries.get(id) ?? { ...EMPTY_SUMMARY }
+      summaries.set(id, found)
 
-    return new Map(groups.map((group) => [group.serviceAccountId, group._count._all]))
+      return found
+    }
+    for (const group of grants) {
+      of(group.principalId).grantCount = group._count._all
+    }
+    for (const group of active) {
+      const summary = of(group.serviceAccountId)
+      summary.activeTokenCount = group._count._all
+      summary.nextTokenExpiry = group._min.expiresAt
+    }
+    for (const group of used) {
+      of(group.serviceAccountId).lastUsedAt = group._max.lastUsedAt
+    }
+
+    return summaries
   }
 }

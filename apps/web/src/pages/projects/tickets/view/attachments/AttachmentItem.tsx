@@ -5,6 +5,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
+import { ActorName } from '@/components/ui/atoms/feedback/ActorName'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { TicketError } from '@/pages/projects/tickets/shared/TicketError'
@@ -15,6 +16,9 @@ import { useAuthStore } from '@/store/useAuthStore'
 import type { AuthState } from '@/types/auth/auth.types'
 import { formatRelative } from '@/utils/date.utils'
 import { formatFileSize } from '@/utils/file.utils'
+
+/** Sépare le poids, le type, le déposant et la date. */
+const META_SEPARATOR: string = ' - '
 
 /**
  * Une pièce jointe : vignette pour une image (servie par la route de contenu, avec le cookie de session),
@@ -67,14 +71,18 @@ export const AttachmentItem = ({
           {attachment.fileName}
         </a>
         <span className={classes['commentDate']}>
-          {[
-            formatFileSize(attachment.size),
-            attachment.contentType,
-            attachment.uploader?.displayName,
-            formatRelative(attachment.createdAt),
-          ]
-            .filter((part: string | undefined): boolean => part !== undefined)
-            .join(' - ')}
+          {[formatFileSize(attachment.size), attachment.contentType].join(META_SEPARATOR)}
+          {attachment.uploader !== null && (
+            <>
+              {META_SEPARATOR}
+              <ActorName
+                name={attachment.uploader.displayName}
+                kind={attachment.uploader.kind}
+              />
+            </>
+          )}
+          {META_SEPARATOR}
+          {formatRelative(attachment.createdAt)}
         </span>
       </Box>
       <a

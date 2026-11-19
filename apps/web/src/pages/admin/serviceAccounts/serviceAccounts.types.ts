@@ -6,6 +6,7 @@ import type {
   ApiToken,
   GrantScope,
   ServiceAccount,
+  ServiceAccountDetail,
   ServiceAccountGrant,
 } from '@/types/integrations/serviceAccounts.types'
 
@@ -14,9 +15,10 @@ export type AccountsTableProps = {
   accounts: readonly ServiceAccount[]
 }
 
-/** Propriétés d'une cellule qui lit les accords ou les jetons d'un compte */
-export type AccountCellProps = {
-  accountId: string
+/** Propriétés de la cellule d'échéance des jetons d'un compte */
+export type TokenExpiryCellProps = {
+  /** Échéance la plus proche parmi les jetons actifs ; nulle sans jeton actif */
+  iso: string | null
 }
 
 /** Propriétés de la boîte de création d'un compte de service */
@@ -36,7 +38,7 @@ export type AccountDialogProps = {
 
 /** Propriétés d'une carte du détail d'un compte */
 export type AccountCardProps = {
-  account: ServiceAccount
+  account: ServiceAccountDetail
 }
 
 /** Propriétés du tableau des accords d'un compte */
@@ -89,7 +91,7 @@ export type NarrowingCellProps = {
 
 /** Propriétés de la boîte de création d'un jeton */
 export type TokenDialogProps = {
-  account: ServiceAccount
+  account: ServiceAccountDetail
   grants: readonly ServiceAccountGrant[]
   opened: boolean
   onClose: () => void
@@ -121,8 +123,8 @@ export type NarrowingFieldsProps = {
   grants: readonly ServiceAccountGrant[]
   draft: NarrowingDraft
   onChange: (draft: NarrowingDraft) => void
-  /** Clés que le compte détient, quand elles sont connues ; sinon tout le catalogue de projet et d'espace est proposé */
-  heldKeys: ReadonlySet<PermissionKey> | null
+  /** Clés de projet et d'espace que le compte détient : seules celles-ci se proposent */
+  heldKeys: ReadonlySet<PermissionKey>
 }
 
 /** Propriétés des pastilles d'échéance d'un jeton */
@@ -147,7 +149,7 @@ export type TokenMissing = 'name' | 'expiry' | null
 export type TokenFormProps = {
   draft: TokenDraft
   grants: readonly ServiceAccountGrant[]
-  heldKeys: ReadonlySet<PermissionKey> | null
+  heldKeys: ReadonlySet<PermissionKey>
   missing: TokenMissing
   onChange: (draft: TokenDraft) => void
   onSubmit: () => void

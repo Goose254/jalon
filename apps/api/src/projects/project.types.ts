@@ -1,6 +1,9 @@
 // -- Imports bibliothèques --
 import type { PermissionKey } from '@jalon/shared'
 
+// -- Imports internes --
+import type { UserRef } from '../identity/user-ref.js'
+
 /** Un projet tel que les routes le servent, avec les clés de l'appelant sur lui. */
 export type ProjectView = {
   id: string
@@ -8,7 +11,7 @@ export type ProjectView = {
   name: string
   description: string
   category: string | null
-  lead: { id: string; displayName: string } | null
+  lead: UserRef | null
   archivedAt: Date | null
   createdAt: Date
   /** Vrai quand le projet planifie par sprints. */

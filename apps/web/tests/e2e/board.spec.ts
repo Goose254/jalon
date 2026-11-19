@@ -151,6 +151,8 @@ test.describe('tableau', () => {
     await page.getByRole('button', { name: 'Prendre ALP-2 pour le déplacer' }).focus()
     await page.keyboard.press('Space')
     await expect(page.getByText("ALP-2 : place d'origine.")).toBeAttached()
+    // Le capteur clavier n'écoute les flèches qu'après un tour de minuterie : on laisse passer ce tour.
+    await page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
     await page.keyboard.press('ArrowRight')
     await expect(page.getByText(/ALP-2 : avant ou après ALP-5, colonne En cours/)).toBeAttached()
     await page.keyboard.press('Space')

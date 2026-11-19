@@ -1,3 +1,4 @@
+import { PERMISSION_KEYS } from '@jalon/shared'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -5,12 +6,10 @@ import {
   EMPTY_NARROWING,
   customBounds,
   expiryIso,
-  heldKeysOf,
   narrowingBody,
   targetsOf,
   tokenAreas,
 } from '@/pages/admin/serviceAccounts/tokenForm.utils'
-import type { AdminRole } from '@/types/admin/authz.types'
 import type { ServiceAccountGrant } from '@/types/integrations/serviceAccounts.types'
 
 const NOW = new Date(2026, 10, 18, 10, 0, 0)
@@ -63,14 +62,16 @@ describe('expiryIso', () => {
 
 describe('tokenAreas', () => {
   it("ne propose que les clés de projet et d'espace, jamais celles d'instance", () => {
-    const keys = tokenAreas(null).flatMap((area) => area.keys.map((entry) => entry.key))
+    const keys = tokenAreas(new Set(PERMISSION_KEYS)).flatMap((area) =>
+      area.keys.map((entry) => entry.key),
+    )
 
     expect(keys).toContain('project.read')
     expect(keys).toContain('space.settings.manage')
     expect(keys.some((key) => key.startsWith('instance.'))).toBe(false)
   })
 
-  it('se limite aux clés que le compte détient quand elles sont connues', () => {
+  it('se limite aux clés que le compte détient', () => {
     const areas = tokenAreas(new Set(['project.read', 'issue.create']))
 
     expect(areas.flatMap((area) => area.keys.map((entry) => entry.key)).sort()).toEqual([
@@ -101,7 +102,7 @@ describe('narrowingBody', () => {
   })
 })
 
-describe('targetsOf et heldKeysOf', () => {
+describe('targetsOf', () => {
   it('dédouble les projets et les espaces des accords', () => {
     const grants = [
       grant({ id: 'a' }),
@@ -116,25 +117,5 @@ describe('targetsOf et heldKeysOf', () => {
 
     expect(targetsOf(grants, 'project')).toHaveLength(1)
     expect(targetsOf(grants, 'space')).toEqual([{ id: 's1', key: 'WIKI', name: 'Wiki' }])
-  })
-
-  it('réunit les clés des rôles accordés, ou renvoie nul quand les rôles sont inconnus', () => {
-    const roles: AdminRole[] = [
-      {
-        id: 'r1',
-        slug: 'project-member',
-        name: 'Membre',
-        scope: 'project',
-        isSystem: true,
-        keys: ['project.read', 'issue.create'],
-        grantCount: 1,
-      },
-    ]
-
-    expect([...(heldKeysOf([grant({})], roles) ?? [])].sort()).toEqual([
-      'issue.create',
-      'project.read',
-    ])
-    expect(heldKeysOf([grant({})], undefined)).toBeNull()
   })
 })

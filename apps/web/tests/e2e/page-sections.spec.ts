@@ -77,7 +77,8 @@ test.describe('pièces jointes', () => {
       buffer: Buffer.from('x'),
     })
     await expect(panel(page).getByText('envoi.png')).toBeVisible()
-    expect(state.attachments[PAGE_IDS.home]).toHaveLength(2)
+    // Le nom s'affiche dès l'envoi lancé : on attend que le serveur simulé ait reçu le fichier.
+    await expect.poll(() => state.attachments[PAGE_IDS.home]?.length).toBe(2)
 
     await panel(page).getByRole('button', { name: 'Supprimer' }).first().click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Supprimer' }).click()

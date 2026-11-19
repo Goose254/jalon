@@ -22,7 +22,7 @@ import { AdminFailure } from '@/pages/admin/shared/AdminFailure'
 import { TableSkeleton } from '@/pages/admin/shared/TableSkeleton'
 import { ROUTES } from '@/router/constants'
 import { statusOf } from '@/services/api/error.utils'
-import type { ServiceAccount } from '@/types/integrations/serviceAccounts.types'
+import type { ServiceAccountDetail } from '@/types/integrations/serviceAccounts.types'
 
 /** Détail d'un compte de service : description, état, accords, jetons et aide d'emploi de l'API. */
 export const ServiceAccountDetailPage = (): ReactElement => {
@@ -32,7 +32,7 @@ export const ServiceAccountDetailPage = (): ReactElement => {
   const query = useServiceAccountQuery(accountId)
   const [activation, setActivation] = useState<boolean>(false)
   const [deletion, setDeletion] = useState<boolean>(false)
-  const account: ServiceAccount | undefined = query.data
+  const account: ServiceAccountDetail | undefined = query.data
 
   const back: ReactElement = (
     <Link

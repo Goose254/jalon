@@ -7,8 +7,10 @@ import { mayTake } from '../../../src/issues/transition-access.js'
 const keys = (...held: PermissionKey[]): ReadonlySet<PermissionKey> => new Set(held)
 const ME = 'me'
 const issue = (reporter: string | null, assignee: string | null) => ({
-  reporter: reporter === null ? null : { id: reporter, displayName: reporter },
-  assignee: assignee === null ? null : { id: assignee, displayName: assignee },
+  reporter:
+    reporter === null ? null : { id: reporter, displayName: reporter, kind: 'person' as const },
+  assignee:
+    assignee === null ? null : { id: assignee, displayName: assignee, kind: 'person' as const },
 })
 
 describe('droits de modification', () => {

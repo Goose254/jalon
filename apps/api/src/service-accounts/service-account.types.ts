@@ -12,6 +12,24 @@ export type ServiceAccountView = {
   createdBy: { id: string; displayName: string } | null
   /** Jetons ni révoqués ni expirés. */
   activeTokenCount: number
+  /** Accords du compte sur des projets et des espaces. */
+  grantCount: number
+  /** Échéance la plus proche parmi les jetons actifs ; `null` sans jeton actif. */
+  nextTokenExpiry: Date | null
+  /** Dernier usage parmi tous ses jetons ; `null` quand aucun n'a servi. */
+  lastUsedAt: Date | null
+}
+
+/** Le compte avec les clés de projet et d'espace qu'il tient effectivement, pour borner un jeton. */
+export type ServiceAccountDetail = ServiceAccountView & { effectiveKeys: PermissionKey[] }
+
+/** Un rôle que l'appelant peut accorder à un compte de service : de quoi le choisir, sans ses clés. */
+export type GrantableRoleView = {
+  id: string
+  slug: string
+  name: string
+  scope: 'project' | 'space'
+  isSystem: boolean
 }
 
 /** Un accord d'un compte de service : un rôle sur un projet ou un espace autonome. */

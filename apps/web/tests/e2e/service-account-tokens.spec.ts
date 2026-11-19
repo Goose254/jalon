@@ -162,6 +162,19 @@ test.describe("jetons d'un compte de service", () => {
     expect(body['spaces']).toBeUndefined()
   })
 
+  test('ne propose que les permissions que les accords du compte lui donnent', async ({ page }) => {
+    await open(page)
+    await card(page).getByRole('button', { name: 'Nouveau jeton' }).click()
+    const dialog = newDialog(page)
+    await dialog.getByLabel('Limiter les permissions').check()
+
+    await expect(dialog.getByLabel(/Consulter le projet/)).toHaveCount(1)
+    await expect(dialog.getByLabel(/Créer des tickets/)).toHaveCount(1)
+    await expect(dialog.getByLabel(/Lire les pages/)).toHaveCount(1)
+    await expect(dialog.getByLabel(/Supprimer des tickets/)).toHaveCount(0)
+    await expect(dialog.getByLabel(/Archiver le projet/)).toHaveCount(0)
+  })
+
   test('sans restriction, ni permissions ni ressources ne partent', async ({ page }) => {
     const state = await open(page)
     await card(page).getByRole('button', { name: 'Nouveau jeton' }).click()

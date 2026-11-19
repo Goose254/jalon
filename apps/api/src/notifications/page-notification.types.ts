@@ -1,9 +1,12 @@
+// -- Imports internes --
+import type { UserRef } from '../identity/user-ref.js'
+
 /** Une mention dans un commentaire de page, telle que les routes la servent. */
 export type PageNotificationView = {
   id: string
   kind: 'mentioned'
   page: { id: string; title: string; spaceId: string; spaceKey: string }
-  actor: { id: string; displayName: string } | null
+  actor: UserRef | null
   createdAt: Date
   read: boolean
 }

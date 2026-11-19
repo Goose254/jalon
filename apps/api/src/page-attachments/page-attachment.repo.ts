@@ -8,6 +8,7 @@ import type {
   NewAttachment,
 } from '../attachments/attachment.types.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT } from '../identity/user-ref.js'
 
 /** Nombre maximal de pièces jointes d'une page. */
 export const PAGE_ATTACHMENTS_MAX = 200
@@ -21,7 +22,7 @@ const SELECT = {
   storageKey: true,
   uploaderId: true,
   createdAt: true,
-  uploader: { select: { id: true, displayName: true } },
+  uploader: { select: USER_REF_SELECT },
 } as const
 
 const toView = (row: AttachmentRecord): AttachmentView => ({

@@ -4,6 +4,8 @@ import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT } from '../identity/user-ref.js'
+import type { UserRef } from '../identity/user-ref.js'
 import { createKnowledgeBase } from '../spaces/knowledge-base.repo.js'
 import { seedProjectWorkflow } from '../workflow/workflow-seed.repo.js'
 
@@ -27,7 +29,7 @@ export type ProjectRecord = {
 
 /** Un projet avec son responsable résolu, tel que les routes le servent. */
 export type ProjectRow = Omit<ProjectRecord, 'leadId'> & {
-  lead: { id: string; displayName: string } | null
+  lead: UserRef | null
   createdAt: Date
   sprintsEnabled: boolean
 }
@@ -44,7 +46,7 @@ export type ProjectAdminRow = {
   id: string
   key: string
   name: string
-  lead: { id: string; displayName: string } | null
+  lead: UserRef | null
   memberCount: number
   archivedAt: Date | null
 }
@@ -68,7 +70,7 @@ const ROW_SELECTION = {
   archivedAt: true,
   createdAt: true,
   sprintsEnabled: true,
-  lead: { select: { id: true, displayName: true } },
+  lead: { select: USER_REF_SELECT },
 } as const
 
 const isUniqueViolation = (error: unknown): boolean =>
@@ -202,7 +204,7 @@ export class ProjectRepo {
           key: true,
           name: true,
           archivedAt: true,
-          lead: { select: { id: true, displayName: true } },
+          lead: { select: USER_REF_SELECT },
         },
         orderBy: [{ key: 'asc' }],
       }),

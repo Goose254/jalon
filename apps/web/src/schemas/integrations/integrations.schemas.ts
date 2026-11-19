@@ -14,7 +14,9 @@ import { z } from 'zod'
 import type {
   ApiToken,
   CreatedApiToken,
+  GrantableRole,
   ServiceAccount,
+  ServiceAccountDetail,
   ServiceAccountGrant,
 } from '@/types/integrations/serviceAccounts.types'
 import type {
@@ -35,6 +37,9 @@ const accountSchema = z.object({
   createdAt: z.string(),
   createdBy: person.nullable(),
   activeTokenCount: z.number(),
+  grantCount: z.number(),
+  nextTokenExpiry: z.string().nullable(),
+  lastUsedAt: z.string().nullable(),
 })
 
 const target = z.object({ id: z.string(), key: z.string(), name: z.string() })
@@ -101,6 +106,26 @@ const destinationSchema = z.object({ id: z.string(), host: z.string(), createdAt
 /** Lit un compte de service. */
 export const parseServiceAccount = (payload: unknown): ServiceAccount =>
   accountSchema.parse(payload)
+
+/** Lit GET /api/admin/service-accounts/:id. */
+export const parseServiceAccountDetail = (payload: unknown): ServiceAccountDetail =>
+  accountSchema.extend({ effectiveKeys: z.array(permissionKey) }).parse(payload)
+
+/** Lit GET /api/admin/service-accounts/grantable-roles. */
+export const parseGrantableRoles = (payload: unknown): GrantableRole[] =>
+  z
+    .object({
+      roles: z.array(
+        z.object({
+          id: z.string(),
+          slug: z.string(),
+          name: z.string(),
+          scope: z.enum(['project', 'space']),
+          isSystem: z.boolean(),
+        }),
+      ),
+    })
+    .parse(payload).roles
 
 /** Lit GET /api/admin/service-accounts. */
 export const parseServiceAccounts = (payload: unknown): ServiceAccount[] =>

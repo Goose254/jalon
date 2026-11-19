@@ -1,8 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const webPort: number = Number(process.env['WEB_PORT'] ?? 5180)
+// Un port propre aux essais : jamais celui du serveur de développement, qu'un serveur déjà lancé ferait réutiliser.
+const webPort: number = Number(process.env['E2E_WEB_PORT'] ?? process.env['WEB_PORT'] ?? 5190)
 const baseURL: string = `http://localhost:${webPort}`
-// Le proxy du serveur de développement vise un port où rien n'écoute : la suite ne parle jamais à une vraie API.
+// Le proxy du serveur vise un port où rien n'écoute : la suite ne parle jamais à une vraie API.
 const deadApiPort: string = process.env['E2E_API_PORT'] ?? '3199'
 
 export default defineConfig({
@@ -16,11 +17,13 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Le build des essais (`--mode e2e`) est servi par `vite preview` : aucune page n'est compilée à la première visite,
+  // donc aucun délai ne dépend de la charge de la machine. Ce mode seul garde la co-édition simulée.
   webServer: {
-    command: 'pnpm dev',
-    env: { API_PORT: deadApiPort },
+    command: 'pnpm build:e2e && pnpm preview:e2e',
+    env: { API_PORT: deadApiPort, WEB_PORT: String(webPort) },
     url: baseURL,
     reuseExistingServer: !process.env['CI'],
-    timeout: 60_000,
+    timeout: 240_000,
   },
 })

@@ -8,13 +8,12 @@ import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
 import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
-import { GrantCountCell } from '@/pages/admin/serviceAccounts/GrantCountCell'
-import { LastUsedCell } from '@/pages/admin/serviceAccounts/LastUsedCell'
 import classes from '@/pages/admin/serviceAccounts/ServiceAccounts.module.css'
 import { TokenExpiryCell } from '@/pages/admin/serviceAccounts/TokenExpiryCell'
 import type { AccountsTableProps } from '@/pages/admin/serviceAccounts/serviceAccounts.types'
 import { serviceAccountPath } from '@/router/constants'
 import type { ServiceAccount } from '@/types/integrations/serviceAccounts.types'
+import { formatRelative } from '@/utils/date.utils'
 
 /** Comptes de service : nom, état, accords, jetons actifs, échéance la plus proche et dernière utilisation. */
 export const AccountsTable = ({ accounts }: AccountsTableProps): ReactElement => {
@@ -53,7 +52,8 @@ export const AccountsTable = ({ accounts }: AccountsTableProps): ReactElement =>
       header: t('accounts.table.grants'),
       nowrap: true,
       hideBelow: 700,
-      render: (account: ServiceAccount): ReactElement => <GrantCountCell accountId={account.id} />,
+      render: (account: ServiceAccount): string =>
+        t('accounts.table.grantCount', { count: account.grantCount }),
     },
     {
       key: 'tokens',
@@ -66,14 +66,22 @@ export const AccountsTable = ({ accounts }: AccountsTableProps): ReactElement =>
       key: 'expiry',
       header: t('accounts.table.expiry'),
       nowrap: true,
-      render: (account: ServiceAccount): ReactElement => <TokenExpiryCell accountId={account.id} />,
+      render: (account: ServiceAccount): ReactElement => (
+        <TokenExpiryCell iso={account.nextTokenExpiry} />
+      ),
     },
     {
       key: 'lastUsed',
       header: t('accounts.table.lastUsed'),
       nowrap: true,
       hideBelow: 880,
-      render: (account: ServiceAccount): ReactElement => <LastUsedCell accountId={account.id} />,
+      render: (account: ServiceAccount): ReactElement => (
+        <span className={classes['muted']}>
+          {account.lastUsedAt === null
+            ? t('accounts.table.neverUsed')
+            : formatRelative(account.lastUsedAt)}
+        </span>
+      ),
     },
   ]
 

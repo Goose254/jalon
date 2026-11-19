@@ -7,10 +7,11 @@ import type { IssueFilter, IssueSort, SortOrder } from './issue-filter.js'
 import type { JsonValue } from '../audit/audit.types.js'
 import type { CustomWrite } from '../fields/custom-values.service.js'
 import type { CustomFilter } from '../fields/field-filter.js'
+import type { UserRef } from '../identity/user-ref.js'
 
 export type JsonObject = { [key: string]: JsonValue }
 
-export type UserRef = { id: string; displayName: string }
+export type { UserRef }
 
 /** Un ticket tel que les routes le servent. */
 export type IssueView = {

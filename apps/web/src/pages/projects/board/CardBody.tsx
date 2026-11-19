@@ -67,7 +67,10 @@ const CardBodyView = ({ issue, projectId, pending, onMove }: CardBodyProps): Rea
             aria-label={t('board.card.assignee', { name: issue.assignee.displayName })}
             title={issue.assignee.displayName}
           >
-            <UserAvatar name={issue.assignee.displayName} />
+            <UserAvatar
+              name={issue.assignee.displayName}
+              application={issue.assignee.kind === 'service_account'}
+            />
           </span>
         )}
       </Box>

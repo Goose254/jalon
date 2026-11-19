@@ -54,8 +54,7 @@
       "tokenCount_one": "{{count}} jeton",
       "tokenCount_other": "{{count}} jetons",
       "noToken": "Aucun jeton",
-      "neverUsed": "Jamais utilisé",
-      "unknown": "Indisponible"
+      "neverUsed": "Jamais utilisé"
     },
     "empty": {
       "title": "Aucun compte de service",
@@ -139,7 +138,7 @@
       "rolePlaceholder": "Choisir un rôle",
       "roleHint": "Les rôles d'instance ne sont jamais proposés à un compte de service.",
       "roleMissing": "Choisissez un rôle.",
-      "rolesFailed": "La liste des rôles n'a pas pu être chargée : la gestion des rôles est nécessaire pour accorder un rôle depuis cet écran.",
+      "rolesFailed": "La liste des rôles n'a pas pu être chargée.",
       "forbidden": "Vous ne détenez pas toutes les permissions de ce rôle sur cette ressource : on ne peut accorder qu'un rôle dont on tient soi-même toutes les clés."
     },
     "remove": {

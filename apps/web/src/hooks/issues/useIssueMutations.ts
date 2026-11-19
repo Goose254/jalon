@@ -85,6 +85,8 @@ export const useIssueMutations = (projectId: string, number: number): IssueMutat
   })
   const remove: UseMutationResult<void, Error, void> = useMutation({
     mutationFn: (): Promise<void> => deleteIssue(projectId, number),
+    // Le ticket supprimé ne se relit plus : sa relecture rendrait un 404 et démonterait l'écran avant la navigation.
+    onSuccess: (): void => client.removeQueries({ queryKey: ISSUE_KEYS.detail(projectId, number) }),
     onSettled: settle,
   })
   const watch: UseMutationResult<void, Error, boolean> = useMutation({

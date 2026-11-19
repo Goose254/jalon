@@ -6,6 +6,7 @@ import type { IssuePriority, IssueStatusCategory } from '@jalon/shared'
 import type { IssueView, JsonObject } from './issue.types.js'
 import { resolveCustom } from '../fields/custom-values.js'
 import type { CustomFieldView } from '../fields/fields.types.js'
+import { USER_REF_SELECT } from '../identity/user-ref.js'
 
 /** Sélection Prisma d'un ticket avec tout ce que `IssueView` résout : projet, type, statut, personnes, parent, étiquettes. */
 export const ISSUE_SELECT = {
@@ -26,8 +27,8 @@ export const ISSUE_SELECT = {
   project: { select: { key: true } },
   type: { select: { id: true, name: true, icon: true, color: true, isEpic: true } },
   status: { select: { id: true, name: true, category: true } },
-  reporter: { select: { id: true, displayName: true } },
-  assignee: { select: { id: true, displayName: true } },
+  reporter: { select: USER_REF_SELECT },
+  assignee: { select: USER_REF_SELECT },
   parent: { select: { id: true, number: true, title: true } },
   sprint: { select: { id: true, name: true, state: true } },
   fixVersion: { select: { id: true, name: true, state: true } },

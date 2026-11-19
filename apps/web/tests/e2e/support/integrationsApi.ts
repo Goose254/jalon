@@ -245,7 +245,7 @@ export const installIntegrationsApi = async (
 
   await page.route(
     (url: URL) =>
-      /^\/api\/(admin\/(service-accounts|integrations\/webhook-destinations|roles)|projects\/[^/]+\/webhooks|spaces$)/.test(
+      /^\/api\/(admin\/(service-accounts|integrations\/webhook-destinations)|projects\/[^/]+\/webhooks|spaces$)/.test(
         url.pathname,
       ) || url.pathname === '/api/auth/me',
     async (route: Route) => {
@@ -273,9 +273,6 @@ export const installIntegrationsApi = async (
           signInMethod: 'local',
           instancePermissions: state.instancePermissions,
         })
-      }
-      if (path === '/admin/roles') {
-        return json(route, { roles: ROLES })
       }
       if (path === '/spaces') {
         return json(route, { spaces: SPACES })
@@ -415,9 +412,41 @@ const accountsRoute = (
     )
   if (!match) return refuse(route, 404)
   const [, id, sub, childId] = match
-  const view = (a: MockAccount): MockAccount & { activeTokenCount: number } => ({
-    ...a,
-    activeTokenCount: (state.tokens[a.id] ?? []).filter((t) => t.state === 'active').length,
+  if (path === '/admin/service-accounts/grantable-roles') {
+    return json(route, {
+      roles: ROLES.filter((r) => r.scope !== 'instance').map(
+        ({ id: roleId, slug, name, scope, isSystem }) => ({
+          id: roleId,
+          slug,
+          name,
+          scope,
+          isSystem,
+        }),
+      ),
+    })
+  }
+  const view = (a: MockAccount) => {
+    const tokens = state.tokens[a.id] ?? []
+    const active = tokens.filter((t) => t.state === 'active')
+    const used = tokens.map((t) => t.lastUsedAt).filter((d): d is string => d !== null)
+
+    return {
+      ...a,
+      activeTokenCount: active.length,
+      grantCount: (state.grants[a.id] ?? []).length,
+      nextTokenExpiry: active.map((t) => t.expiresAt).sort()[0] ?? null,
+      lastUsedAt: used.sort().at(-1) ?? null,
+    }
+  }
+  const detail = (a: MockAccount) => ({
+    ...view(a),
+    effectiveKeys: [
+      ...new Set(
+        (state.grants[a.id] ?? []).flatMap(
+          (g) => ROLES.find((r) => r.id === g.role.id)?.keys ?? [],
+        ),
+      ),
+    ].sort(),
   })
   if (id === undefined) {
     if (method === 'GET') return json(route, { serviceAccounts: state.accounts.map(view) })
@@ -433,7 +462,7 @@ const accountsRoute = (
   const target = state.accounts.find((a) => a.id === id)
   if (target === undefined) return refuse(route, 404)
   if (sub === undefined) {
-    if (method === 'GET') return json(route, view(target))
+    if (method === 'GET') return json(route, detail(target))
     if (method === 'PATCH') {
       Object.assign(target, body ?? {})
 

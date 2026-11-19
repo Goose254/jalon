@@ -14,6 +14,7 @@ import {
   createToken,
   deactivateServiceAccount,
   deleteServiceAccount,
+  fetchGrantableRoles,
   fetchServiceAccount,
   fetchServiceAccountGrants,
   fetchServiceAccounts,
@@ -25,7 +26,10 @@ import {
 } from '@/services/integrations/serviceAccounts.service'
 import type {
   ApiToken,
+  DeleteServiceAccountInput,
+  GrantableRole,
   ServiceAccount,
+  ServiceAccountDetail,
   ServiceAccountGrant,
 } from '@/types/integrations/serviceAccounts.types'
 
@@ -39,11 +43,18 @@ export const useServiceAccountsQuery = (): UseQueryResult<ServiceAccount[], Erro
   })
 
 /** Un compte de service, sans nouvelle tentative sur un refus : un 404 est une réponse. */
-export const useServiceAccountQuery = (id: string): UseQueryResult<ServiceAccount, Error> =>
-  useQuery<ServiceAccount, Error>({
+export const useServiceAccountQuery = (id: string): UseQueryResult<ServiceAccountDetail, Error> =>
+  useQuery<ServiceAccountDetail, Error>({
     queryKey: INTEGRATION_KEYS.account(id),
-    queryFn: (): Promise<ServiceAccount> => fetchServiceAccount(id),
+    queryFn: (): Promise<ServiceAccountDetail> => fetchServiceAccount(id),
     retry: false,
+  })
+
+/** Rôles que l'appelant peut accorder : ceux dont il tient toutes les clés. */
+export const useGrantableRolesQuery = (): UseQueryResult<GrantableRole[], Error> =>
+  useQuery<GrantableRole[], Error>({
+    queryKey: INTEGRATION_KEYS.grantableRoles,
+    queryFn: fetchGrantableRoles,
   })
 
 /** Accords d'un compte de service. */
@@ -70,7 +81,13 @@ export const useServiceAccountMutations = (): ServiceAccountMutations => {
     update: useMutation({ mutationFn: updateServiceAccount, onSettled: settle }),
     deactivate: useMutation({ mutationFn: deactivateServiceAccount, onSettled: settle }),
     reactivate: useMutation({ mutationFn: reactivateServiceAccount, onSettled: settle }),
-    remove: useMutation({ mutationFn: deleteServiceAccount, onSettled: settle }),
+    remove: useMutation({
+      mutationFn: deleteServiceAccount,
+      // Le compte supprimé ne se relit plus : sa relecture rendrait un 404 et démonterait l'écran avant la navigation.
+      onSuccess: (_deleted: void, { id }: DeleteServiceAccountInput): void =>
+        queryClient.removeQueries({ queryKey: INTEGRATION_KEYS.account(id) }),
+      onSettled: settle,
+    }),
   }
 }
 

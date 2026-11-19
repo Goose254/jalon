@@ -1,12 +1,12 @@
 // -- Imports bibliothèques --
-import { PERMISSION_KEYS, isPermissionKey, isValidInScope, type PermissionKey } from '@jalon/shared'
+import { PERMISSION_KEYS, isValidInScope, type PermissionKey } from '@jalon/shared'
 
 // -- Imports internes --
 import type {
   ExpiryChoice,
   NarrowingDraft,
 } from '@/pages/admin/serviceAccounts/serviceAccounts.types'
-import type { AdminRole, PermissionArea, PermissionEntry } from '@/types/admin/authz.types'
+import type { PermissionArea, PermissionEntry } from '@/types/admin/authz.types'
 import type {
   GrantScope,
   GrantTarget,
@@ -61,14 +61,14 @@ export const expiryIso = (
   return new Date(year, month - 1, day, 23, 59, 59).toISOString()
 }
 
-/** Clés de projet et d'espace du catalogue, par domaine ; limitées aux clés données quand elles sont connues. */
-export const tokenAreas = (held: ReadonlySet<PermissionKey> | null): PermissionArea[] => {
+/** Clés de projet et d'espace données, par domaine, dans l'ordre du catalogue. */
+export const tokenAreas = (held: ReadonlySet<PermissionKey>): PermissionArea[] => {
   const areas: Map<string, PermissionArea> = new Map<string, PermissionArea>()
   for (const key of PERMISSION_KEYS) {
     if (!isValidInScope(key, 'project') && !isValidInScope(key, 'space')) {
       continue
     }
-    if (held !== null && !held.has(key)) {
+    if (!held.has(key)) {
       continue
     }
     const name: string = key.slice(0, key.indexOf('.'))
@@ -109,23 +109,4 @@ export const targetsOf = (
   }
 
   return [...found.values()]
-}
-
-/** Clés que les rôles des accords donnent au compte, d'après la liste des rôles ; nul quand les rôles sont inconnus. */
-export const heldKeysOf = (
-  grants: readonly ServiceAccountGrant[],
-  roles: readonly AdminRole[] | undefined,
-): ReadonlySet<PermissionKey> | null => {
-  if (roles === undefined) {
-    return null
-  }
-  const held: Set<PermissionKey> = new Set<PermissionKey>()
-  for (const grant of grants) {
-    const role: AdminRole | undefined = roles.find(
-      (candidate: AdminRole): boolean => candidate.id === grant.role.id,
-    )
-    role?.keys.filter(isPermissionKey).forEach((key: PermissionKey): void => void held.add(key))
-  }
-
-  return held
 }

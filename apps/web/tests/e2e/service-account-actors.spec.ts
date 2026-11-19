@@ -1,6 +1,7 @@
 import { type Page } from '@playwright/test'
 
 import { installAdminApi } from '@tests/e2e/support/adminApi'
+import { installNotificationsApi } from '@tests/e2e/support/notificationsApi'
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { member, ROLES } from '@tests/e2e/support/projectsData'
 import { installSpacesApi } from '@tests/e2e/support/spacesApi'
@@ -216,5 +217,57 @@ test.describe('un compte de service comme auteur', () => {
     await expect(version).toContainText('Par Robot de livraison')
     await expect(version).toContainText('avec Sam Durand')
     await expect(version.getByText('Application', { exact: true })).toBeVisible()
+  })
+
+  test('une pièce jointe déposée par le compte de service porte la mention, sans lien de profil', async ({
+    page,
+  }) => {
+    const state = await installTicketScreens(page)
+    state.attachments[3] = [
+      {
+        id: 'b0000000-0000-4000-8000-000000000001',
+        fileName: 'rapport.pdf',
+        contentType: 'application/pdf',
+        size: 2048,
+        sha256: 'a'.repeat(64),
+        uploader: BOT as never,
+        createdAt: '2026-11-17T09:00:00.000Z',
+      },
+    ]
+    await page.goto(`/projets/${PROJECT_IDS.alpha}/tickets/3?tab=attachments`)
+
+    const item = page.getByRole('listitem').filter({ hasText: 'rapport.pdf' })
+    await expect(item).toContainText('Robot de livraison')
+    await expect(item.getByText('Application', { exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Robot de livraison/ })).toHaveCount(0)
+  })
+
+  test("la cloche marque d'une mention l'auteur d'une notification qui est un compte de service", async ({
+    page,
+  }) => {
+    await installTicketScreens(page)
+    await installNotificationsApi(page, {
+      notifications: [
+        {
+          id: 'n0000000-0000-4000-8000-000000000011',
+          kind: 'comment',
+          issue: {
+            key: 'ALP-2',
+            title: 'Page de connexion',
+            projectId: PROJECT_IDS.alpha,
+            number: 2,
+          },
+          actor: BOT as never,
+          createdAt: new Date(Date.now() - 60_000).toISOString(),
+          read: false,
+        },
+      ],
+    })
+    await page.goto(`/projets/${PROJECT_IDS.alpha}/tickets`)
+    await page.getByRole('button', { name: /^Notifications/ }).click()
+
+    const item = page.getByRole('dialog', { name: 'Notifications' }).getByRole('listitem')
+    await expect(item).toContainText('Robot de livraison a commenté ALP-2')
+    await expect(item.getByText('Application', { exact: true })).toBeVisible()
   })
 })

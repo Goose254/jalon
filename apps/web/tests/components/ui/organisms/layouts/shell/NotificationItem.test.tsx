@@ -70,4 +70,28 @@ describe('NotificationItem', () => {
     expect(screen.getByText('Sam Durand a changé le statut de ALP-2')).toBeInTheDocument()
     expect(screen.getByText('Un compte supprimé a commenté ALP-2')).toBeInTheDocument()
   })
+
+  it("marque d'une mention « Application » l'auteur qui est un compte de service, et d'aucune une personne", () => {
+    renderWithProviders(
+      <ul>
+        <NotificationItem
+          notification={notification({
+            kind: 'comment',
+            actor: { id: 'u3', displayName: 'Robot de livraison', kind: 'service_account' },
+          })}
+          onOpen={vi.fn()}
+        />
+        <NotificationItem
+          notification={notification({
+            id: 'n2',
+            kind: 'comment',
+            actor: { id: 'u2', displayName: 'Sam Durand', kind: 'person' },
+          })}
+          onOpen={vi.fn()}
+        />
+      </ul>,
+    )
+
+    expect(screen.getAllByText('Application')).toHaveLength(1)
+  })
 })

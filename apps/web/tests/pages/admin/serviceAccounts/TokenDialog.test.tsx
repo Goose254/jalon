@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react'
+import type { PermissionKey } from '@jalon/shared'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -16,6 +17,10 @@ const ACCOUNT = {
   createdAt: '2026-11-01T00:00:00.000Z',
   createdBy: null,
   activeTokenCount: 0,
+  grantCount: 1,
+  nextTokenExpiry: null,
+  lastUsedAt: null,
+  effectiveKeys: ['project.read', 'issue.create'] as PermissionKey[],
 }
 const CREATED = {
   id: 't1',
@@ -54,7 +59,6 @@ describe('TokenDialog', () => {
   it("montre la valeur une seule fois, ne se ferme qu'après confirmation, puis l'efface", async () => {
     mockApi({
       'POST /api/admin/service-accounts/a1/tokens': () => ({ status: 201, body: CREATED }),
-      'GET /api/admin/roles': () => ({ body: { roles: [] } }),
     })
     const onClose = vi.fn()
     renderWithProviders(<Harness onClose={onClose} />)
@@ -80,7 +84,7 @@ describe('TokenDialog', () => {
   })
 
   it('refuse une échéance libre hors des bornes avant tout envoi', async () => {
-    const fetchMock = mockApi({ 'GET /api/admin/roles': () => ({ body: { roles: [] } }) })
+    const fetchMock = mockApi({})
     renderWithProviders(
       <TokenDialog
         account={ACCOUNT}
@@ -100,5 +104,24 @@ describe('TokenDialog', () => {
     expect(
       fetchMock.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === 'POST'),
     ).toBe(false)
+  })
+
+  it('ne propose que les permissions que le compte détient effectivement', async () => {
+    mockApi({})
+    renderWithProviders(
+      <TokenDialog
+        account={ACCOUNT}
+        grants={[]}
+        opened
+        onClose={vi.fn()}
+      />,
+    )
+    const form = await screen.findByRole('dialog', { name: /Nouveau jeton/ })
+    await userEvent.click(within(form).getByText('Limiter les permissions'))
+
+    expect(within(form).getByLabelText(/Consulter le projet/)).toBeInTheDocument()
+    expect(within(form).getByLabelText(/Créer des tickets/)).toBeInTheDocument()
+    // Les deux cases de limitation et une case par clé tenue : rien d'autre n'est proposé.
+    expect(within(form).getAllByRole('checkbox')).toHaveLength(4)
   })
 })

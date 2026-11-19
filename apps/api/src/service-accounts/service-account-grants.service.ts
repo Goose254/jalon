@@ -3,7 +3,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 
 // -- Imports internes --
 import { ServiceAccountService } from './service-account.service.js'
-import type { ServiceAccountGrantView } from './service-account.types.js'
+import type { GrantableRoleView, ServiceAccountGrantView } from './service-account.types.js'
 import { AuditService } from '../audit/audit.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
@@ -12,7 +12,7 @@ import type { BindingScope } from '../authz/binding.repo.js'
 import type { GroupGrantRow } from '../authz/binding.types.js'
 import { conflict } from '../authz/conflict.js'
 import { GrantPolicy } from '../authz/grant-policy.js'
-import { keysOfRole } from '../authz/role-keys.js'
+import { keysOfRole, missingKeys } from '../authz/role-keys.js'
 import { RoleRepo } from '../authz/role.repo.js'
 import { SpaceRepo } from '../spaces/space.repo.js'
 
@@ -48,6 +48,31 @@ export class ServiceAccountGrantsService {
     await this.accounts.get(accountId)
 
     return (await this.bindings.listOfPrincipal('service_account', accountId)).map(toView)
+  }
+
+  /**
+   * Rôles de projet et d'espace que l'appelant peut accorder : ceux dont il tient toutes les clés à la portée
+   * (règle de non-escalade). Un rôle qu'il ne pourrait accorder nulle part est absent ; l'accord sur une
+   * ressource précise est contrôlé à nouveau à l'écriture.
+   */
+  async grantableRoles(caller: AuthzCaller): Promise<GrantableRoleView[]> {
+    const views: GrantableRoleView[] = []
+    for (const scope of ['project', 'space'] as const) {
+      const held = await this.policy.heldAtScope(caller, scope)
+      for (const role of await this.roles.listByScope(scope)) {
+        if (missingKeys(held, keysOfRole(role)).length === 0) {
+          views.push({
+            id: role.id,
+            slug: role.slug,
+            name: role.name,
+            scope,
+            isSystem: role.isSystem,
+          })
+        }
+      }
+    }
+
+    return views
   }
 
   async add(

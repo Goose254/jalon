@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 
 // -- Imports internes --
 import { GitlabMark } from '@/components/ui/atoms/brand/GitlabMark'
+import { ApplicationBadge } from '@/components/ui/atoms/feedback/ApplicationBadge'
 import classes from '@/components/ui/organisms/layouts/shell/notifications/Notifications.module.css'
 import type { NotificationItemProps } from '@/components/ui/organisms/types/shell.types'
 import { ticketPath } from '@/router/constants'
@@ -56,6 +57,7 @@ export const NotificationItem = ({ notification, onOpen }: NotificationItemProps
           </span>
           <span className={classes['ticketTitle']}>{issue.title}</span>
           <span className={classes['meta']}>
+            {actor?.kind === 'service_account' && <ApplicationBadge />}
             <time dateTime={createdAt}>{formatRelative(createdAt)}</time>
             {!read && (
               <span className={classes['unreadTag']}>{t('shell.notifications.unread')}</span>

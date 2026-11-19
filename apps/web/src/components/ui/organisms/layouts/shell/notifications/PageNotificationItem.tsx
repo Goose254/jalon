@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 // -- Imports internes --
+import { ApplicationBadge } from '@/components/ui/atoms/feedback/ApplicationBadge'
 import classes from '@/components/ui/organisms/layouts/shell/notifications/Notifications.module.css'
 import type { PageNotificationItemProps } from '@/components/ui/organisms/types/shell.types'
 import { spacePagePath } from '@/router/constants'
@@ -37,6 +38,7 @@ export const PageNotificationItem = ({
           </span>
           <span className={classes['ticketTitle']}>{page.title}</span>
           <span className={classes['meta']}>
+            {actor?.kind === 'service_account' && <ApplicationBadge />}
             <time dateTime={createdAt}>{formatRelative(createdAt)}</time>
             {!read && (
               <span className={classes['unreadTag']}>{t('shell.notifications.unread')}</span>

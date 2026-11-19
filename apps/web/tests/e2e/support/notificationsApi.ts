@@ -6,7 +6,7 @@ export type MockNotification = {
   id: string
   kind: 'assigned' | 'mentioned' | 'comment' | 'status_changed'
   issue: { key: string; title: string; projectId: string; number: number }
-  actor: { id: string; displayName: string } | null
+  actor: { id: string; displayName: string; kind?: 'person' | 'service_account' } | null
   source?: {
     system: 'gitlab'
     toStatus: string
@@ -20,7 +20,7 @@ export type MockPageNotification = {
   id: string
   kind: 'mentioned'
   page: { id: string; title: string; spaceId: string; spaceKey: string }
-  actor: { id: string; displayName: string } | null
+  actor: { id: string; displayName: string; kind?: 'person' | 'service_account' } | null
   createdAt: string
   read: boolean
 }

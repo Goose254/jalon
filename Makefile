@@ -74,11 +74,12 @@ vitest: ## Tests unitaires (paquet partagé, API sans base, web)
 test: up ## Tests de l'API contre la base jalon_test
 	$(PNPM) test:api
 
-e2e: ## Playwright (Chromium) : smoke test du web [navigateur : pnpm --filter @jalon/web exec playwright install chromium]
+e2e: ## Playwright (Chromium) sur le build des essais servi par vite preview [navigateur : pnpm --filter @jalon/web exec playwright install chromium]
 	$(PNPM) e2e
 
-build: ## Construit le paquet partagé, l'API et le web
+build: ## Construit le paquet partagé, l'API et le web, puis vérifie que le web ne porte pas la co-édition simulée
 	$(PNPM) build
+	$(PNPM) --filter @jalon/web check:bundle
 
 neutral: ## Refuse les termes interdits (NEUTRAL_FORBIDDEN ou .neutral-forbidden) dans les fichiers du dépôt
 	bin/dev/check-neutral

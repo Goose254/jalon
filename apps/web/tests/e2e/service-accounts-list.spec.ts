@@ -70,9 +70,18 @@ test.describe('administration des comptes de service', () => {
     ).toBe(true)
   })
 
-  test('signale par « Expiré » un compte dont tous les jetons non révoqués ont expiré', async ({
+  test("lit les accords, l'échéance et la dernière utilisation dans la liste, sans requête par ligne", async ({
     page,
   }) => {
+    const state = await open(page)
+
+    await expect(page.getByRole('row', { name: /Robot de livraison/ })).toContainText('2 accords')
+    expect(state.calls[`GET ${API}`]).toBe(1)
+    expect(state.calls[`GET ${API}/:id/grants`]).toBeUndefined()
+    expect(state.calls[`GET ${API}/:id/tokens`]).toBeUndefined()
+  })
+
+  test("un compte dont tous les jetons ont expiré n'annonce aucune échéance", async ({ page }) => {
     await open(page, undefined, {
       tokens: {
         [ACCOUNT_IDS.bot]: [],
@@ -82,9 +91,7 @@ test.describe('administration des comptes de service', () => {
       },
     })
 
-    await expect(
-      page.getByRole('row', { name: /Ancien connecteur/ }).getByText('Expiré', { exact: true }),
-    ).toBeVisible()
+    await expect(page.getByRole('row', { name: /Ancien connecteur/ })).toContainText('Aucun jeton')
   })
 
   test("crée un compte : le dialogue explique ce qu'est un compte de service puis ouvre son détail", async ({

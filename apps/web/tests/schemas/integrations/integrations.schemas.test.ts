@@ -5,6 +5,8 @@ import {
   parseCreatedToken,
   parseDeliveries,
   parseDestinations,
+  parseGrantableRoles,
+  parseServiceAccountDetail,
   parseServiceAccounts,
   parseTokens,
   parseWebhooks,
@@ -50,11 +52,48 @@ describe('schémas des intégrations', () => {
           createdAt: '2026-11-01T00:00:00.000Z',
           createdBy: null,
           activeTokenCount: 2,
+          grantCount: 3,
+          nextTokenExpiry: '2026-12-01T00:00:00.000Z',
+          lastUsedAt: null,
         },
       ],
     })
 
-    expect(accounts[0]?.activeTokenCount).toBe(2)
+    expect(accounts[0]).toMatchObject({
+      activeTokenCount: 2,
+      grantCount: 3,
+      nextTokenExpiry: '2026-12-01T00:00:00.000Z',
+      lastUsedAt: null,
+    })
+  })
+
+  it('lit le détail avec les clés effectives et les rôles accordables', () => {
+    const detail = parseServiceAccountDetail({
+      id: 'a1',
+      name: 'Robot',
+      description: '',
+      active: true,
+      createdAt: '2026-11-01T00:00:00.000Z',
+      createdBy: null,
+      activeTokenCount: 0,
+      grantCount: 1,
+      nextTokenExpiry: null,
+      lastUsedAt: null,
+      effectiveKeys: ['project.read'],
+    })
+    const roles = parseGrantableRoles({
+      roles: [
+        { id: 'r1', slug: 'project-viewer', name: 'Lecteur', scope: 'project', isSystem: true },
+      ],
+    })
+
+    expect(detail.effectiveKeys).toEqual(['project.read'])
+    expect(roles[0]?.scope).toBe('project')
+    expect(() =>
+      parseGrantableRoles({
+        roles: [{ id: 'r1', slug: 'x', name: 'X', scope: 'instance', isSystem: false }],
+      }),
+    ).toThrow()
   })
 
   it('lit les jetons sans valeur, et la valeur seulement dans la réponse de création', () => {

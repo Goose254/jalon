@@ -10,6 +10,7 @@ import { toBindingView } from '../authz/binding.view.js'
 import type { BindingView } from '../authz/binding.view.js'
 import { conflict } from '../authz/conflict.js'
 import { RoleRepo } from '../authz/role.repo.js'
+import type { UserRef } from '../identity/user-ref.js'
 import { ProjectRepo } from '../projects/project.repo.js'
 
 /** Un projet vu par l'administrateur de l'instance : de quoi le reconnaître, rien de son contenu. */
@@ -17,7 +18,7 @@ export type ProjectAdminView = {
   id: string
   key: string
   name: string
-  lead: { id: string; displayName: string } | null
+  lead: UserRef | null
   memberCount: number
   archived: boolean
 }

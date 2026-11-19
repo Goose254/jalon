@@ -7,6 +7,8 @@ import type { CommentRecord, CommentView } from './comment.types.js'
 import type { AuditCursor } from '../audit/audit.types.js'
 import type { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT } from '../identity/user-ref.js'
+import type { UserRef } from '../identity/user-ref.js'
 import { insertNotifications } from '../notifications/notification.repo.js'
 import { EMPTY_PLAN } from '../notifications/notification.types.js'
 import type { NotificationPlan } from '../notifications/notification.types.js'
@@ -18,7 +20,7 @@ const SELECT = {
   body: true,
   createdAt: true,
   editedAt: true,
-  author: { select: { id: true, displayName: true } },
+  author: { select: USER_REF_SELECT },
 } as const
 
 type Row = {
@@ -26,7 +28,7 @@ type Row = {
   body: unknown
   createdAt: Date
   editedAt: Date | null
-  author: { id: string; displayName: string } | null
+  author: UserRef | null
 }
 
 const toView = (row: Row): CommentView => ({ ...row, body: row.body as Document })

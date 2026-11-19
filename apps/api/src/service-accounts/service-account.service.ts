@@ -1,9 +1,10 @@
 // -- Imports bibliothèques --
+import type { PermissionKey } from '@jalon/shared'
 import { Injectable, NotFoundException } from '@nestjs/common'
 
 // -- Imports internes --
 import { ServiceAccountRepo } from './service-account.repo.js'
-import type { ServiceAccountView } from './service-account.types.js'
+import type { ServiceAccountDetail, ServiceAccountView } from './service-account.types.js'
 import { ApiTokenRepo } from './tokens/api-token.repo.js'
 import { AuditService } from '../audit/audit.service.js'
 import { AuthzService } from '../authz/authz.service.js'
@@ -32,6 +33,20 @@ export class ServiceAccountService {
     }
 
     return account
+  }
+
+  /** Le compte avec les clés de projet et d'espace que ses accords lui donnent : celles qu'un jeton peut restreindre. */
+  async detail(id: string): Promise<ServiceAccountDetail> {
+    const account = await this.get(id)
+    const held = await this.authz.snapshotFor(id)
+    const keys = new Set<PermissionKey>()
+    for (const byResource of [held.projects, held.spaces]) {
+      for (const resourceKeys of byResource.values()) {
+        resourceKeys.forEach((key) => keys.add(key))
+      }
+    }
+
+    return { ...account, effectiveKeys: [...keys].sort() }
   }
 
   async create(

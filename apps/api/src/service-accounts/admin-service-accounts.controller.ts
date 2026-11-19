@@ -10,7 +10,12 @@ import {
   updateServiceAccountBody,
 } from './service-account.schemas.js'
 import { ServiceAccountService } from './service-account.service.js'
-import type { ServiceAccountGrantView, ServiceAccountView } from './service-account.types.js'
+import type {
+  GrantableRoleView,
+  ServiceAccountDetail,
+  ServiceAccountGrantView,
+  ServiceAccountView,
+} from './service-account.types.js'
 import { resourceId } from '../admin/admin-params.js'
 import { parseBody } from '../auth/request-context.js'
 import { CurrentPrincipal } from '../security/principal.js'
@@ -33,6 +38,15 @@ export class AdminServiceAccountsController {
     return { serviceAccounts: await this.accounts.list() }
   }
 
+  /** Déclarée avant `:id` : "grantable-roles" ne doit pas être lu comme un identifiant. */
+  @RequirePermission(KEY)
+  @Get('grantable-roles')
+  async grantableRoles(
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<{ roles: GrantableRoleView[] }> {
+    return { roles: await this.grants.grantableRoles(principal) }
+  }
+
   @RequirePermission(KEY)
   @Post()
   create(
@@ -44,8 +58,8 @@ export class AdminServiceAccountsController {
 
   @RequirePermission(KEY)
   @Get(':id')
-  get(@Param('id') id: string): Promise<ServiceAccountView> {
-    return this.accounts.get(resourceId(id))
+  get(@Param('id') id: string): Promise<ServiceAccountDetail> {
+    return this.accounts.detail(resourceId(id))
   }
 
   @RequirePermission(KEY)

@@ -1,12 +1,12 @@
 // -- Imports bibliothèques --
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { PermissionKey } from '@jalon/shared'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { SecretReveal } from '@/components/ui/molecules/security/SecretReveal'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
-import { useRolesQuery } from '@/hooks/admin/useRoles'
 import { useTokenMutations } from '@/hooks/integrations/useServiceAccounts'
 import classes from '@/pages/admin/serviceAccounts/ServiceAccounts.module.css'
 import { TokenForm } from '@/pages/admin/serviceAccounts/TokenForm'
@@ -18,7 +18,6 @@ import type {
 import {
   EMPTY_NARROWING,
   expiryIso,
-  heldKeysOf,
   narrowingBody,
 } from '@/pages/admin/serviceAccounts/tokenForm.utils'
 import { IntegrationError } from '@/pages/integrations/IntegrationError'
@@ -44,7 +43,6 @@ export const TokenDialog = ({
 }: TokenDialogProps): ReactElement => {
   const { t } = useTranslation('integrations')
   const { create } = useTokenMutations()
-  const roles = useRolesQuery()
   const [draft, setDraft] = useState<TokenDraft>(EMPTY_DRAFT)
   const [missing, setMissing] = useState<TokenMissing>(null)
   const [secret, setSecret] = useState<string | null>(null)
@@ -130,7 +128,7 @@ export const TokenDialog = ({
         <TokenForm
           draft={draft}
           grants={grants}
-          heldKeys={heldKeysOf(grants, roles.data)}
+          heldKeys={new Set<PermissionKey>(account.effectiveKeys)}
           missing={missing}
           onChange={setDraft}
           onSubmit={submit}

@@ -1,6 +1,7 @@
 /*
  * Connexion simulée pour les essais de l'interface : aucun réseau, un document local et une présence qui se
- * pilote depuis la page par `window.__jalonCollab`. Elle n'est chargée qu'en développement, sur demande de la page.
+ * pilote depuis la page par `window.__jalonCollab`. Elle n'est chargée qu'en développement et dans le build des essais
+ * de navigateur, sur demande de la page.
  */
 
 // -- Imports bibliothèques --

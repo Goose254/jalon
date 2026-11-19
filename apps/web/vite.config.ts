@@ -7,7 +7,13 @@ import { defineConfig } from 'vitest/config'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // Les ports viennent du .env de la racine du dépôt, partagé avec l'API et Docker Compose.
+  const userNodeEnv: string | undefined = process.env['VITE_USER_NODE_ENV']
   const env: Record<string, string> = loadEnv(mode, resolve(import.meta.dirname, '../..'), '')
+  // loadEnv retient le NODE_ENV=development de ce .env : sans ce retrait, tout build local se croit en développement
+  // et embarque ce qui lui est réservé (la co-édition simulée).
+  if (userNodeEnv === undefined) {
+    delete process.env['VITE_USER_NODE_ENV']
+  }
   const webPort: number = Number(env['WEB_PORT'] ?? 5180)
   const apiPort: number = Number(env['API_PORT'] ?? 3100)
 

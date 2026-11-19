@@ -131,7 +131,7 @@ describe('API publique : projets, tickets, planification et recherche', () => {
       title: 'Créé par un jeton',
       priority: 'high',
       labels: ['api'],
-      reporter: { id: accountId, displayName: SA_NAME },
+      reporter: { id: accountId, displayName: SA_NAME, kind: 'service_account' },
       version: 1,
     })
     expect(created.body.createdAt).toMatch(/^\d{4}-\d\d-\d\dT.*Z$/)
@@ -334,7 +334,7 @@ describe('API publique : projets, tickets, planification et recherche', () => {
           actor: { displayName: string } | null
         }[]
       ).find((entry) => entry.kind === 'mentioned')
-      expect(mention?.actor).toMatchObject({ displayName: SA_NAME })
+      expect(mention?.actor).toMatchObject({ displayName: SA_NAME, kind: 'service_account' })
 
       const history = await send(
         context,
@@ -360,12 +360,12 @@ describe('API publique : projets, tickets, planification et recherche', () => {
       const actors = (
         history.body.changes as {
           field: string
-          actor: { id: string; displayName: string } | null
+          actor: { id: string; displayName: string; kind: string } | null
         }[]
       )
         .filter((change) => change.field === 'title')
         .map((change) => change.actor)
-      expect(actors).toEqual([{ id: accountId, displayName: SA_NAME }])
+      expect(actors).toEqual([{ id: accountId, displayName: SA_NAME, kind: 'service_account' }])
     })
 
     it('liste et télécharge les pièces jointes avec les en-têtes de téléchargement sûrs', async () => {

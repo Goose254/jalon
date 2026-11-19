@@ -6,6 +6,7 @@ import type { PageNotificationView } from './page-notification.types.js'
 import type { AuditCursor } from '../audit/audit.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import type { UserRef } from '../identity/user-ref.js'
 import { readablePage } from '../pages/page-sql.repo.js'
 import type { ReadableScope } from '../pages/page-sql.repo.js'
 
@@ -33,6 +34,7 @@ type Row = {
   space_key: string
   actor_id: string | null
   actor_name: string | null
+  actor_kind: UserRef['kind'] | null
 }
 
 /** Mentions de page d'un compte ; chaque lecture applique la lisibilité de la page à l'instant de la requête. */
@@ -53,7 +55,7 @@ export class PageNotificationRepo {
         : Prisma.sql`AND (n."created_at", n."id") < (${options.after.createdAt}, ${options.after.id}::uuid)`
     const rows = await this.prisma.$queryRaw<Row[]>`
       SELECT n."id", n."created_at", n."read_at", p."id" AS page_id, p."title", s."id" AS space_id,
-        s."key" AS space_key, u."id" AS actor_id, u."display_name" AS actor_name
+        s."key" AS space_key, u."id" AS actor_id, u."display_name" AS actor_name, u."kind"::text AS actor_kind
       FROM "page_notification" n
       JOIN "page" p ON p."id" = n."page_id"
       JOIN "space" s ON s."id" = p."space_id"
@@ -69,7 +71,13 @@ export class PageNotificationRepo {
         kind: 'mentioned',
         page: { id: row.page_id, title: row.title, spaceId: row.space_id, spaceKey: row.space_key },
         actor:
-          row.actor_id === null ? null : { id: row.actor_id, displayName: row.actor_name ?? '' },
+          row.actor_id === null
+            ? null
+            : {
+                id: row.actor_id,
+                displayName: row.actor_name ?? '',
+                kind: row.actor_kind ?? 'person',
+              },
         createdAt: row.created_at,
         read: row.read_at !== null,
       },
