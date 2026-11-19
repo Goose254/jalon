@@ -39,6 +39,7 @@ export type MockGrant = {
   project: { id: string; key: string; name: string } | null
   space: { id: string; key: string; name: string } | null
   grantedAt: string
+  delegable: boolean
 }
 
 export type MockToken = {
@@ -110,6 +111,7 @@ export const grant = (
     project: null,
     space: null,
     grantedAt: '2026-09-02T09:00:00.000Z',
+    delegable: true,
     ...rest,
   }
 }

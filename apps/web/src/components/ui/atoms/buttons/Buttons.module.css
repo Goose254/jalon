@@ -122,3 +122,44 @@
   background: var(--jl-danger-solid);
   border-color: var(--jl-danger-solid);
 }
+
+/* Bouton d'outil : 32 px carré, sans bordure ; une bascule enfoncée prend le fond relevé. */
+.iconButton {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--jl-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition: background-color var(--jl-dur-fast) var(--jl-ease);
+}
+
+.iconButton:hover:not(:disabled) {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+.iconButton:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 1px;
+}
+
+.iconButton[aria-pressed='true'] {
+  color: var(--jl-text);
+  background: var(--jl-raised);
+  border-color: var(--jl-border);
+}
+
+.iconButton[aria-pressed='true'][data-filled] svg {
+  fill: currentcolor;
+}
+
+.iconButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

@@ -11,6 +11,7 @@ describe('RichTextView', () => {
   it('rend les blocs, les marques, les mentions par leur nom et les références en liens courts', () => {
     const { container } = renderWithProviders(
       <RichTextView
+        members={[{ id: '20000000-0000-4000-8000-000000000002', displayName: 'Sam Durand' }]}
         document={doc([
           { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Titre' }] },
           {
@@ -20,7 +21,10 @@ describe('RichTextView', () => {
               { type: 'text', text: ' et ' },
               {
                 type: 'mention',
-                attrs: { userId: '20000000-0000-4000-8000-000000000002', label: 'Sam Durand' },
+                attrs: {
+                  userId: '20000000-0000-4000-8000-000000000002',
+                  label: 'Faux administrateur',
+                },
               },
               { type: 'text', text: ' voir ' },
               { type: 'issueRef', attrs: { key: 'ALP-12' } },
@@ -46,6 +50,7 @@ describe('RichTextView', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Titre' })).toBeInTheDocument()
     expect(container.querySelector('strong')).toHaveTextContent('gras')
     expect(screen.getByText('@Sam Durand')).toBeInTheDocument()
+    expect(screen.queryByText('@Faux administrateur')).toBeNull()
     expect(screen.getByRole('link', { name: 'ALP-12' })).toHaveAttribute('href', '/t/ALP-12')
     expect(screen.getByRole('checkbox')).toBeChecked()
     expect(container.querySelector('pre code')).toHaveTextContent('const a = 1')
@@ -62,7 +67,12 @@ describe('RichTextView', () => {
               {
                 type: 'text',
                 text: 'sûr',
-                marks: [{ type: 'link', attrs: { href: 'https://example.com/a' } }],
+                marks: [
+                  {
+                    type: 'link',
+                    attrs: { href: 'https://example.com/a', rel: 'opener', target: '_self' },
+                  },
+                ],
               },
               {
                 type: 'text',
@@ -82,7 +92,7 @@ describe('RichTextView', () => {
 
     const links = container.querySelectorAll('a')
     expect(links).toHaveLength(2)
-    expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer nofollow')
     expect(links[0]).toHaveAttribute('target', '_blank')
     expect(container.textContent).toContain('piège')
     expect(container.innerHTML).not.toContain('javascript:')
@@ -105,5 +115,32 @@ describe('RichTextView', () => {
     expect(container.querySelector('img')).toBeNull()
     expect(container.querySelector('script')).toBeNull()
     expect(container.textContent).toContain('<img src=x onerror=alert(1)>')
+  })
+
+  it("n'affiche jamais le libellé d'une mention : un compte inconnu reste un utilisateur neutre", () => {
+    renderWithProviders(
+      <RichTextView
+        members={[{ id: '20000000-0000-4000-8000-000000000003', displayName: 'Ada Admin' }]}
+        document={doc([
+          {
+            type: 'paragraph',
+            content: [
+              {
+                type: 'mention',
+                attrs: { userId: '20000000-0000-4000-8000-000000000003', label: 'Président' },
+              },
+              {
+                type: 'mention',
+                attrs: { userId: '20000000-0000-4000-8000-000000000004', label: 'Administrateur' },
+              },
+            ],
+          },
+        ])}
+      />,
+    )
+
+    expect(screen.getByText('@Ada Admin')).toBeInTheDocument()
+    expect(screen.getByText('@utilisateur')).toBeInTheDocument()
+    expect(screen.queryByText(/Président|Administrateur/)).toBeNull()
   })
 })

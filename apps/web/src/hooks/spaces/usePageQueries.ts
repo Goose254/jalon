@@ -10,8 +10,10 @@ import {
 // -- Imports internes --
 import { fetchPageAttachments } from '@/services/spaces/pageAttachments.service'
 import { fetchPageComments } from '@/services/spaces/pageComments.service'
+import { fetchFavourites, fetchRelations } from '@/services/spaces/pageLinks.service'
 import {
   fetchArchivedPages,
+  fetchListing,
   fetchPage,
   fetchPageTree,
   fetchRestrictions,
@@ -27,6 +29,8 @@ import type { Attachment } from '@/types/issues/related.types'
 import type {
   ArchivedPage,
   PageCommentPage,
+  PageListing,
+  PageRelation,
   PageRestrictions,
   PageTree,
   PageView,
@@ -158,4 +162,33 @@ export const useResolvedPageQuery = (pageId: string): UseQueryResult<ReferenceIt
       null,
     staleTime: RESOLVE_STALE_MS,
     retry: false,
+  })
+
+/** Contenu d'un dossier (ou racine de l'espace quand `pageId` est nul), en liste. */
+export const useListingQuery = (
+  spaceId: string,
+  pageId: string | null,
+): UseQueryResult<PageListing, Error> =>
+  useQuery<PageListing, Error>({
+    queryKey: PAGE_KEYS.listing(spaceId, pageId),
+    queryFn: (): Promise<PageListing> => fetchListing(spaceId, pageId),
+    retry: false,
+  })
+
+/** Liens explicites d'une page ; lus quand le panneau latéral est ouvert. */
+export const useRelationsQuery = (
+  pageId: string,
+  enabled: boolean,
+): UseQueryResult<PageRelation[], Error> =>
+  useQuery<PageRelation[], Error>({
+    queryKey: PAGE_KEYS.relations(pageId),
+    queryFn: (): Promise<PageRelation[]> => fetchRelations(pageId),
+    enabled,
+  })
+
+/** Favoris de la personne : une page devenue illisible n'y figure plus. */
+export const useFavouritesQuery = (): UseQueryResult<ReferenceItem[], Error> =>
+  useQuery<ReferenceItem[], Error>({
+    queryKey: PAGE_KEYS.favourites,
+    queryFn: fetchFavourites,
   })

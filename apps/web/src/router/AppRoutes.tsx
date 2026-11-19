@@ -3,7 +3,6 @@ import type { ReactElement } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 
 // -- Imports internes --
-import { AppShell } from '@/components/ui/organisms/layouts/AppShell'
 import { LazyAccountSecurityPage } from '@/pages/account/LazyAccountScreens'
 import { InvitationPage } from '@/pages/auth/InvitationPage'
 import { SignInPage } from '@/pages/auth/SignInPage'
@@ -26,6 +25,7 @@ import { ShortLinkPage } from '@/pages/projects/tickets/ShortLinkPage'
 import { TicketPage } from '@/pages/projects/tickets/view/TicketPage'
 import { ProjectVersionsTab } from '@/pages/projects/versions/ProjectVersionsTab'
 import { VersionPage } from '@/pages/projects/versions/VersionPage'
+import { DocumentsShell } from '@/pages/spaces/DocumentsShell'
 import {
   LazyProjectDocumentsTab,
   LazySpaceGeneralTab,
@@ -64,7 +64,7 @@ export const AppRoutes = (): ReactElement => {
         />
       </Route>
       <Route element={<RequireSession />}>
-        <Route element={<AppShell />}>
+        <Route element={<DocumentsShell />}>
           <Route
             path={ROUTES.home}
             element={

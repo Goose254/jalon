@@ -1,6 +1,6 @@
 // -- Imports bibliothèques --
 import type { Document } from '@jalon/editor'
-import type { PermissionKey } from '@jalon/shared'
+import type { PageIcon, PageIconColor, PageKind, PermissionKey } from '@jalon/shared'
 
 // -- Imports internes --
 import type { ActorKind } from '@/types/shared/actor.types'
@@ -42,6 +42,10 @@ export type PageNode = {
   id: string
   parentId: string | null
   title: string
+  /** `folder` pour un dossier : il range d'autres pages et n'a pas de contenu */
+  kind: PageKind
+  icon: PageIcon | null
+  iconColor: PageIconColor | null
   rank: string
   /** Vrai quand la page, ou un ancêtre, limite qui la voit */
   viewRestricted: boolean
@@ -79,6 +83,9 @@ export type PersonRef = {
 export type PageAncestor = {
   id: string
   title: string
+  kind: PageKind
+  icon: PageIcon | null
+  iconColor: PageIconColor | null
 }
 
 /** Page telle que l'API la sert, avec les permissions de la personne connectée sur elle */
@@ -88,6 +95,9 @@ export type PageView = {
   spaceKey: string
   parentId: string | null
   title: string
+  kind: PageKind
+  icon: PageIcon | null
+  iconColor: PageIconColor | null
   rank: string
   /** Contenu enregistré : l'éditeur collaboratif lit le sien depuis la connexion */
   content: unknown
@@ -111,7 +121,30 @@ export type PagePlacement = { before: string } | { after: string } | { at: 'top'
 export type CreatePageInput = {
   title: string
   parentId?: string | null
+  kind?: PageKind
+  icon?: PageIcon | null
+  iconColor?: PageIconColor | null
 } & Partial<PagePlacement>
+
+/** Corps de modification d'une page : une clé absente ne change rien, `null` efface l'icône ou la couleur */
+export type UpdatePageInput = {
+  title?: string
+  kind?: PageKind
+  icon?: PageIcon | null
+  iconColor?: PageIconColor | null
+}
+
+/** Ligne de la liste d'un dossier */
+export type ListingItem = PageChild & {
+  updatedAt: string
+  lastEditor: PersonRef | null
+}
+
+/** Contenu d'un dossier ou racine d'un espace, en liste bornée */
+export type PageListing = {
+  items: ListingItem[]
+  truncated: boolean
+}
 
 /** Variables d'un déplacement de page */
 export type MovePageInput = {
@@ -209,7 +242,16 @@ export type CommentFilter = 'all' | 'open' | 'resolved'
 
 /** Élément cité ou citant : une page ou un ticket lisibles */
 export type ReferenceItem =
-  | { kind: 'page'; id: string; title: string; spaceId: string; spaceKey: string }
+  | {
+      kind: 'page'
+      id: string
+      title: string
+      pageKind: PageKind
+      icon: PageIcon | null
+      iconColor: PageIconColor | null
+      spaceId: string
+      spaceKey: string
+    }
   | {
       kind: 'issue'
       id: string
@@ -260,3 +302,14 @@ export type CollabTicketResponse = {
   ticket: string
   readOnly: boolean
 }
+
+/** Lien explicite d'une page vers une autre page, un dossier ou un ticket */
+export type PageRelation = {
+  id: string
+  note: string
+  createdAt: string
+  target: ReferenceItem
+}
+
+/** Cible d'un nouveau lien : une page ou un dossier par identifiant, un ticket par sa clé */
+export type RelationTarget = { kind: 'page'; id: string } | { kind: 'issue'; key: string }

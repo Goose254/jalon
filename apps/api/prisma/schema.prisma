@@ -149,6 +149,8 @@ model User {
   pageAttachments       PageAttachment[]
   pageNotifsReceived    PageNotification[]   @relation("PageNotificationRecipient")
   pageNotifsCaused      PageNotification[]   @relation("PageNotificationActor")
+  pageFavourites        PageFavourite[]
+  pageRelationsMade     PageRelation[]
   serviceAccount        ServiceAccount?      @relation("ServiceAccountUser")
   serviceAccountsMade   ServiceAccount[]     @relation("ServiceAccountCreator")
 
@@ -508,6 +510,7 @@ model Issue {
   watchers        IssueWatcher[]
   notifications   Notification[]
   search          IssueSearch?
+  pageRelations   PageRelation[]
 
   @@unique([projectId, number])
   @@index([projectId, statusId])
@@ -884,12 +887,25 @@ model Space {
 /// les pages (elle-même comprise) qui portent une restriction de ce genre, de la plus haute à la plus proche, et
 /// `*_restriction_root_id` est la plus proche. Les deux sont recalculées dans la transaction qui change une
 /// restriction ou déplace une page ; le rang est comparé octet par octet (collation "C", posée par la migration).
+/// Un document qui s'ouvre dans l'éditeur, ou un dossier : un titre, une icône et des enfants, sans contenu.
+enum PageKind {
+  page
+  folder
+
+  @@map("page_kind")
+}
+
 model Page {
   id                    String    @id @default(uuid(7)) @db.Uuid
   spaceId               String    @map("space_id") @db.Uuid
   parentId              String?   @map("parent_id") @db.Uuid
   rank                  String    @default("")
   title                 String
+  kind                  PageKind  @default(page)
+  /// Nom d'icône du catalogue partagé, ou rien pour l'icône par défaut du genre.
+  icon                  String?
+  /// Nom de couleur du catalogue partagé.
+  iconColor             String?   @map("icon_color")
   /// Document riche, stocké tel quel.
   contentJson           Json      @map("content_json")
   /// Texte brut du contenu, pour la recherche ; dérivé avec le JSON à chaque enregistrement.
@@ -921,6 +937,9 @@ model Page {
   orphan        PageOrphan?
   notifications PageNotification[]
   imported      ImportedPage?
+  favourites    PageFavourite[]
+  relationsA    PageRelation[]     @relation("PageRelationA")
+  relationsB    PageRelation[]     @relation("PageRelationB")
 
   @@index([spaceId, parentId, rank])
   @@index([parentId])
@@ -1008,7 +1027,7 @@ model GitlabConnection {
 }
 
 /// Un projet Jalon relié à un projet GitLab d'une connexion, par son identifiant numérique. Le secret du webhook est
-/// propre au lien et chiffré ; `reconciled_at` est la date jusqu'à laquelle la réconciliation a relu GitLab.
+/// propre au lien et chiffré, absent (avec `hook_id`) pour un lien sans webhook ; `reconciled_at` est la date jusqu'à laquelle la réconciliation a relu GitLab.
 model GitlabLink {
   id               String    @id @default(uuid(7)) @db.Uuid
   projectId        String    @map("project_id") @db.Uuid
@@ -1019,7 +1038,7 @@ model GitlabLink {
   webUrl           String    @map("web_url")
   defaultBranch    String?   @map("default_branch")
   hookId           Int?      @map("hook_id")
-  hookSecretSealed String    @map("hook_secret_sealed")
+  hookSecretSealed String?   @map("hook_secret_sealed")
   enabled          Boolean   @default(true)
   syncReleasesIn   Boolean   @default(false) @map("sync_releases_in")
   syncReleasesOut  Boolean   @default(false) @map("sync_releases_out")
@@ -1453,4 +1472,42 @@ model ApiIdempotency {
   @@unique([tokenId, key])
   @@index([createdAt])
   @@map("api_idempotency")
+}
+
+/// Une page ou un dossier mis en favori par une personne. La lisibilité se juge à la lecture, sur la page.
+model PageFavourite {
+  userId    String   @map("user_id") @db.Uuid
+  pageId    String   @map("page_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@id([userId, pageId])
+  @@index([pageId])
+  @@map("page_favourite")
+}
+
+/// Un lien explicite entre une page (ou un dossier) et une autre page ou un ticket. Entre deux pages le lien est
+/// symétrique : la paire est rangée dans l'ordre des identifiants (`page_a_id` < `page_b_id`) et unique. Une
+/// contrainte de la base exige exactement une cible.
+model PageRelation {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  pageAId     String   @map("page_a_id") @db.Uuid
+  pageBId     String?  @map("page_b_id") @db.Uuid
+  issueId     String?  @map("issue_id") @db.Uuid
+  note        String   @default("")
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  pageA     Page   @relation("PageRelationA", fields: [pageAId], references: [id], onDelete: Cascade)
+  pageB     Page?  @relation("PageRelationB", fields: [pageBId], references: [id], onDelete: Cascade)
+  issue     Issue? @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  createdBy User?  @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([pageAId, pageBId])
+  @@unique([pageAId, issueId])
+  @@index([pageBId])
+  @@index([issueId])
+  @@map("page_relation")
 }

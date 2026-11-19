@@ -30,21 +30,26 @@ export class PageArchiveService {
   ) {}
 
   /**
-   * Archive la page ; refusée quand elle a des sous-pages vivantes et que `withChildren` n'est pas donné. L'événement
-   * ne porte que la page archivée, pas les sous-pages qui partent avec elle.
+   * Archive la page ; refusée quand elle a des sous-pages vivantes et que `withChildren` n'est pas donné, et quand
+   * le sous-arbre garde une page que `callerId` ne lit pas ou ne peut pas supprimer. L'événement ne porte que la
+   * page archivée, pas les sous-pages qui partent avec elle.
    */
   async archive(
+    callerId: string,
     pageId: string,
     withChildren: boolean,
     actorId: string | null = null,
   ): Promise<{ archivedCount: number }> {
     await this.pages.requireWritable(pageId)
-    const result = await this.writes.archive(pageId, withChildren)
+    const result = await this.writes.archive(pageId, withChildren, callerId)
     if (result.kind === 'not_found') {
       throw new NotFoundException()
     }
     if (result.kind === 'has_children') {
       throw conflict('page_has_children')
+    }
+    if (result.kind === 'protected') {
+      throw conflict('page_subtree_protected')
     }
     await this.authz.bumpVersion()
     await this.events.emit({

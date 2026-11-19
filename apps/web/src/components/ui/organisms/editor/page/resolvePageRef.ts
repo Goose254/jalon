@@ -27,6 +27,13 @@ export const resolvePageRef = async (
   })
 
   return item !== null && item.kind === 'page'
-    ? { id: item.id, title: item.title, spaceKey: item.spaceKey }
+    ? {
+        id: item.id,
+        title: item.title,
+        spaceKey: item.spaceKey,
+        pageKind: item.pageKind,
+        icon: item.icon,
+        iconColor: item.iconColor,
+      }
     : null
 }

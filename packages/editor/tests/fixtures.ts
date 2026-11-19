@@ -28,7 +28,6 @@ export const fullDocument = (): Document => ({
                 href: 'https://example.com/a',
                 target: '_blank',
                 rel: 'noopener noreferrer nofollow',
-                class: null,
               },
             },
           ],

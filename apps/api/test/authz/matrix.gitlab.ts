@@ -93,6 +93,10 @@ export const GITLAB_ROWS: Record<string, Row> = {
   [`POST /api/${BASE}/gitlab/links`]: onProject('project.settings.manage', 400),
   [`PATCH /api/${BASE}/gitlab/links/:linkId`]: onProject('project.settings.manage', 400),
   [`DELETE /api/${BASE}/gitlab/links/:linkId`]: onProject('project.settings.manage', 404),
+  [`POST /api/${BASE}/gitlab/links/:linkId/register-webhook`]: onProject(
+    'project.settings.manage',
+    404,
+  ),
   [`GET /api/${BASE}/gitlab/links/:linkId/health`]: onProject('project.settings.manage', 404),
   [`POST /api/${BASE}/gitlab/links/:linkId/reconcile`]: onProject('project.settings.manage', 404),
   [`GET /api/${BASE}/gitlab/events/dead`]: onProject('project.settings.manage', 200),

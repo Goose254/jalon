@@ -140,6 +140,9 @@ export class V1SpacesController {
           {
             title: input.title,
             parentId: input.parentId ?? null,
+            ...(input.kind === undefined ? {} : { kind: input.kind }),
+            ...(input.icon === undefined ? {} : { icon: input.icon }),
+            ...(input.iconColor === undefined ? {} : { iconColor: input.iconColor }),
             ...(input.content === undefined ? {} : { content: input.content }),
           },
           placementOfBody(input),

@@ -17,7 +17,10 @@ export const TreeBranch = ({ parentId, depth }: TreeBranchProps): ReactElement =
   const children: Children = useChildren(ctx.data, ctx.space.id, parentId)
 
   return (
-    <ul className={classes['list']}>
+    <ul
+      className={classes['list']}
+      role={depth === 0 ? undefined : 'group'}
+    >
       {children.isPending && (
         <li
           className={classes['hint']}

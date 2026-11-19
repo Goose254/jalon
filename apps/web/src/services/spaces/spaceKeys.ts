@@ -33,4 +33,12 @@ export const PAGE_KEYS = {
   references: (pageId: string): readonly unknown[] => ['pages', 'references', pageId],
   mentionedIn: (pageId: string): readonly unknown[] => ['pages', 'mentioned-in', pageId],
   resolved: (id: string): readonly unknown[] => ['pages', 'resolved', id],
+  relations: (pageId: string): readonly unknown[] => ['pages', 'relations', pageId],
+  listing: (spaceId: string, pageId: string | null): readonly unknown[] => [
+    'pages',
+    'listing',
+    spaceId,
+    pageId ?? 'root',
+  ],
+  favourites: ['pages', 'favourites'] as const,
 }

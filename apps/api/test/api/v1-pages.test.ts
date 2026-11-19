@@ -25,7 +25,10 @@ const PAGE_KEYS = [
   'content',
   'createdAt',
   'editRestricted',
+  'icon',
+  'iconColor',
   'id',
+  'kind',
   'lastEditor',
   'parentId',
   'permissions',
@@ -172,6 +175,39 @@ describe('API publique : espaces et pages', () => {
 
     const refused = await post(`/pages/${root.id}/archive`, {})
     expect(refused.status).toBe(403)
+  })
+
+  it('crée et change un dossier avec son icône, refuse son contenu, et sa lecture rend un document vide', async () => {
+    const created = await post(`/spaces/${space.id}/pages`, {
+      title: 'Dossier v1',
+      kind: 'folder',
+      icon: 'rocket',
+      iconColor: 'accent',
+    })
+    expect(created.status).toBe(201)
+    expect(created.body).toMatchObject({ kind: 'folder', icon: 'rocket', iconColor: 'accent' })
+
+    const changed = await v1(context, 'patch', `/pages/${created.body.id}`, token).send({
+      icon: null,
+      title: 'Renommé',
+    })
+    expect(changed.body).toMatchObject({ title: 'Renommé', icon: null, kind: 'folder' })
+
+    const content = await v1(context, 'put', `/pages/${created.body.id}/content`, token).send({
+      content: { type: 'doc', content: [{ type: 'paragraph' }] },
+    })
+    expect(content.status).toBe(409)
+    expect(content.body.error.reason).toBe('page_is_folder')
+    const markdown = await v1(context, 'get', `/pages/${created.body.id}?format=markdown`, token)
+    expect(markdown.status).toBe(409)
+
+    const tree = await v1(context, 'get', `/spaces/${space.id}/pages`, token)
+    expect(
+      tree.body.items.find((node: { id: string }) => node.id === created.body.id),
+    ).toMatchObject({
+      kind: 'folder',
+      icon: null,
+    })
   })
 
   it('remplace le contenu par le document collaboratif, refuse une base périmée et un document invalide', async () => {

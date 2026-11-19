@@ -130,7 +130,8 @@ export class AccountSecurityService {
     return codes
   }
 
-  private async confirmPassword(
+  /** Le mot de passe actuel, exigé de tout changement d'identifiant, y compris des clés d'accès. */
+  async confirmPassword(
     principal: Principal,
     current: string,
     ip: string | null,

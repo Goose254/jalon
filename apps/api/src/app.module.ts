@@ -29,6 +29,8 @@ import { NotificationsModule } from './notifications/notifications.module.js'
 import { PageAttachmentsModule } from './page-attachments/page-attachments.module.js'
 import { PageCommentsModule } from './page-comments/page-comments.module.js'
 import { PageExportModule } from './page-export/page-export.module.js'
+import { PageFavouritesModule } from './page-favourites/page-favourites.module.js'
+import { PageRelationsModule } from './page-relations/page-relations.module.js'
 import { PagesModule } from './pages/pages.module.js'
 import { PendingModule } from './pending/pending.module.js'
 import { PlanningModule } from './planning/planning.module.js'
@@ -77,6 +79,8 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     PageCommentsModule,
     PageAttachmentsModule,
     ReferencesModule,
+    PageRelationsModule,
+    PageFavouritesModule,
     PageExportModule,
     WorkflowModule,
     FieldsModule,

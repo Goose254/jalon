@@ -31,7 +31,7 @@ export class PageVersionService {
 
   /** De la plus récente à la plus ancienne ; `nextCursor` est le numéro de la dernière version servie quand il en reste. */
   async list(pageId: string, cursor: number | undefined, limit: number): Promise<VersionPage> {
-    await this.pages.requireLive(pageId)
+    await this.pages.requireDocument(pageId)
     const rows = await this.versions.list(pageId, cursor, limit + 1)
     const versions = rows.slice(0, limit)
     const last = versions.at(-1)
@@ -43,7 +43,7 @@ export class PageVersionService {
   }
 
   async read(pageId: string, versionId: string): Promise<VersionDetail> {
-    await this.pages.requireLive(pageId)
+    await this.pages.requireDocument(pageId)
 
     return this.require(await this.versions.find(pageId, versionId))
   }
@@ -53,7 +53,7 @@ export class PageVersionService {
    * version, aucune n'est créée : le nom éventuel va sur la dernière.
    */
   async create(caller: AuthzCaller, pageId: string, label: string | null): Promise<VersionCreated> {
-    await this.pages.requireWritable(pageId)
+    await this.pages.requireWritableDocument(pageId)
     const outcome = await this.snapshots.snapshot(pageId, {
       origin: 'manual',
       label,
@@ -70,7 +70,7 @@ export class PageVersionService {
   }
 
   async setLabel(pageId: string, versionId: string, label: string | null): Promise<VersionSummary> {
-    await this.pages.requireWritable(pageId)
+    await this.pages.requireWritableDocument(pageId)
 
     return this.require(await this.versions.setLabel(pageId, versionId, label))
   }
@@ -81,7 +81,7 @@ export class PageVersionService {
    * image dont la pièce jointe n'existe plus est retirée.
    */
   async restore(caller: AuthzCaller, pageId: string, versionId: string): Promise<PageView> {
-    await this.pages.requireWritable(pageId)
+    await this.pages.requireWritableDocument(pageId)
     const version = this.require(await this.versions.find(pageId, versionId))
     const parsed = parsePageDocument(version.content)
     if (!parsed.ok) {

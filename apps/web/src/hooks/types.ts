@@ -14,6 +14,8 @@ import type {
 export type UsePermissionsReturnValue = {
   /** Détermine si la personne connectée détient la permission à l'échelle de l'instance */
   hasInstancePermission: (key: PermissionKey) => boolean
+  /** Détermine si la personne connectée détient toutes les clés d'instance (condition pour toucher aux administrateurs) */
+  holdsEveryInstanceKey: boolean
 }
 
 /** Réglages du repère qui glisse sous l'élément actif d'un groupe */

@@ -1,9 +1,12 @@
 // -- Imports bibliothèques --
 import { useMemo, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { IconButton } from '@/components/ui/atoms/buttons/IconButton'
+import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { LazyPageContentView } from '@/components/ui/organisms/editor/page/LazyPageContentView'
 import { LazyPageEditor } from '@/components/ui/organisms/editor/page/LazyPageEditor'
 import type { PageRefOption } from '@/components/ui/organisms/types/pageEditor.types'
@@ -11,26 +14,24 @@ import { useIssueSearch } from '@/hooks/issues/useIssueSearch'
 import { usePageCollab } from '@/hooks/spaces/usePageCollab'
 import { useRestorePage } from '@/hooks/spaces/usePageMutations'
 import { useSession } from '@/hooks/useSession'
-import { ArchivePageDialog } from '@/pages/spaces/page/ArchivePageDialog'
 import classes from '@/pages/spaces/page/Page.module.css'
-import { PageActionsMenu } from '@/pages/spaces/page/PageActionsMenu'
+import { PageActions } from '@/pages/spaces/page/PageActions'
 import { PageBanners } from '@/pages/spaces/page/PageBanners'
 import { PageGone } from '@/pages/spaces/page/PageGone'
-import { PageSections } from '@/pages/spaces/page/PageSections'
-import { PageTitleBar } from '@/pages/spaces/page/PageTitleBar'
+import { PageSidePanel } from '@/pages/spaces/page/PageSidePanel'
+import { PageSlimBar } from '@/pages/spaces/page/PageSlimBar'
 import type { PagePanelProps } from '@/pages/spaces/page/page.types'
 import { accessOfPage } from '@/pages/spaces/page/pageAccess.utils'
-import { RestrictionsDialog } from '@/pages/spaces/page/restrictions/RestrictionsDialog'
 import { usePagePeople } from '@/pages/spaces/page/usePagePeople'
-import { MovePageDialog } from '@/pages/spaces/tree/MovePageDialog'
-import { RestrictionLostDialog } from '@/pages/spaces/tree/RestrictionLostDialog'
-import { useMoveFlow } from '@/pages/spaces/tree/useMoveFlow'
 import { usePageTreeData } from '@/pages/spaces/tree/usePageTreeData'
-import type { MovePageInput, PageNode } from '@/types/spaces/spaces.types'
+import { useDocsLayoutStore } from '@/store/useDocsLayoutStore'
+import type { DocsLayoutState } from '@/types/shell/docsLayout.types'
+import type { PageNode } from '@/types/spaces/spaces.types'
 
 /**
- * Page ouverte : titre et présence, bandeaux d'état, éditeur collaboratif (ou contenu en lecture pour une page
- * archivée), puis les sections. La connexion de co-édition vit ici et se ferme avec la page.
+ * Page ouverte : la barre fine (chemin, titre, présence, outils), les bandeaux d'état, l'éditeur collaboratif (ou le
+ * contenu en lecture pour une page archivée) et, à sa droite, le panneau des sections quand il est ouvert. La colonne
+ * du texte défile seule ; la connexion de co-édition vit ici et se ferme avec la page.
  */
 export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): ReactElement => {
   const { t } = useTranslation('spaces')
@@ -41,12 +42,29 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
   const people = usePagePeople(space)
   const searchIssues = useIssueSearch(space.projectId ?? '')
   const tree = usePageTreeData(space.id)
-  const flow = useMoveFlow()
   const restore = useRestorePage()
   const [restoreCount, setRestoreCount] = useState<number>(0)
-  const [restrictions, setRestrictions] = useState<boolean>(false)
-  const [archiving, setArchiving] = useState<boolean>(false)
-  const [moving, setMoving] = useState<boolean>(false)
+  const [search, setSearch] = useSearchParams()
+  const stored: boolean = useDocsLayoutStore((state: DocsLayoutState): boolean => state.panelOpen)
+  const fullWidth: boolean = useDocsLayoutStore(
+    (state: DocsLayoutState): boolean => state.fullWidth,
+  )
+  // Une adresse qui nomme un onglet (`?tab=`) ouvre le panneau sur lui.
+  const panelOpen: boolean = stored || search.has('tab')
+  const closePanel = (): void => {
+    useDocsLayoutStore.getState().setPanelOpen(false)
+    if (search.has('tab')) {
+      setSearch(
+        (current: URLSearchParams): URLSearchParams => {
+          const next: URLSearchParams = new URLSearchParams(current)
+          next.delete('tab')
+
+          return next
+        },
+        { replace: true },
+      )
+    }
+  }
   const pages: PageRefOption[] = useMemo(
     (): PageRefOption[] =>
       [...tree.byId.values()].map((node: PageNode): PageRefOption => ({
@@ -67,11 +85,10 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
 
   const editable: boolean =
     access.edit && !collab.readOnly && collab.status === 'connected' && collab.stop === null
-  const self: PageNode | undefined = tree.byId.get(page.id)
 
   return (
     <Box className={classes['page']}>
-      <PageTitleBar
+      <PageSlimBar
         space={space}
         page={page}
         access={access}
@@ -81,14 +98,24 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
         status={live ? collab.status : null}
         readOnly={live && collab.readOnly}
         actions={
-          <PageActionsMenu
-            page={page}
+          <PageActions
             space={space}
+            page={page}
             access={access}
-            onRestrictions={(): void => setRestrictions(true)}
-            onMove={(): void => setMoving(true)}
-            onArchive={(): void => setArchiving(true)}
+            pagePath={pagePath}
+            rootPath={rootPath}
           />
+        }
+        panelToggle={
+          <IconButton
+            label={t('panel.toggle')}
+            pressed={panelOpen}
+            onClick={(): void =>
+              panelOpen ? closePanel() : useDocsLayoutStore.getState().setPanelOpen(true)
+            }
+          >
+            <Icon name="panelRight" />
+          </IconButton>
         }
       />
       <PageBanners
@@ -102,76 +129,51 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
         onRestore={(): void => restore.mutate(page.id)}
         restoring={restore.isPending}
       />
-      <Box className={classes['editorFrame']}>
-        {!live ? (
-          <LazyPageContentView
-            pageId={page.id}
-            content={page.content}
-            label={t('page.editorLabel')}
-          />
-        ) : collab.session === null ? (
-          <p
-            className={classes['note']}
-            role="status"
-          >
-            {t('page.connecting')}
-          </p>
-        ) : (
-          <LazyPageEditor
-            pageId={page.id}
-            session={collab.session}
-            identity={{ userId: user?.id ?? '', name: user?.displayName ?? '' }}
-            editable={editable}
-            canEdit={access.edit && !collab.readOnly}
-            members={people}
-            searchIssues={space.projectId === null ? undefined : searchIssues}
-            pages={pages}
-            restoreCount={restoreCount}
-            label={t('page.editorLabel')}
+      <Box className={classes['docBody']}>
+        <Box
+          className={classes['docMain']}
+          data-full={fullWidth ? '' : undefined}
+        >
+          <Box className={classes['editorFrame']}>
+            {!live ? (
+              <LazyPageContentView
+                pageId={page.id}
+                content={page.content}
+                label={t('page.editorLabel')}
+              />
+            ) : collab.session === null ? (
+              <p
+                className={classes['note']}
+                role="status"
+              >
+                {t('page.connecting')}
+              </p>
+            ) : (
+              <LazyPageEditor
+                pageId={page.id}
+                session={collab.session}
+                identity={{ userId: user?.id ?? '', name: user?.displayName ?? '' }}
+                editable={editable}
+                canEdit={access.edit && !collab.readOnly}
+                members={people}
+                searchIssues={space.projectId === null ? undefined : searchIssues}
+                pages={pages}
+                restoreCount={restoreCount}
+                label={t('page.editorLabel')}
+              />
+            )}
+          </Box>
+        </Box>
+        {panelOpen && (
+          <PageSidePanel
+            space={space}
+            page={page}
+            access={access}
+            onRestored={(): void => setRestoreCount((count: number): number => count + 1)}
+            onClose={closePanel}
           />
         )}
       </Box>
-      <PageSections
-        space={space}
-        page={page}
-        access={access}
-        onRestored={(): void => setRestoreCount((count: number): number => count + 1)}
-      />
-      <RestrictionsDialog
-        space={space}
-        page={page}
-        opened={restrictions}
-        onClose={(): void => setRestrictions(false)}
-        pagePath={pagePath}
-      />
-      <ArchivePageDialog
-        page={archiving ? page : null}
-        rootPath={rootPath}
-        onClose={(): void => setArchiving(false)}
-      />
-      <MovePageDialog
-        page={moving && flow.lost === null && self !== undefined ? self : null}
-        data={tree}
-        pending={flow.pending}
-        error={flow.failure}
-        onClose={(): void => {
-          setMoving(false)
-          flow.dismiss()
-        }}
-        onMove={(request: MovePageInput): void =>
-          flow.request(request, (): void => setMoving(false))
-        }
-      />
-      <RestrictionLostDialog
-        request={flow.lost?.request ?? null}
-        kinds={flow.lost?.kinds ?? []}
-        canRelease={space.permissions.includes('page.restrict')}
-        pending={flow.pending}
-        onConfirm={(request: MovePageInput): void =>
-          flow.request(request, (): void => setMoving(false))
-        }
-        onCancel={flow.dismiss}
-      />
     </Box>
   )
 }

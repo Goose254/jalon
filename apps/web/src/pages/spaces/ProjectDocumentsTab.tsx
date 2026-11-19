@@ -40,10 +40,8 @@ export const ProjectDocumentsTab = (): ReactElement => {
     <SpaceWorkspace
       space={space}
       pageId={pageId}
-      inProject
       rootPath={projectDocumentsPath(project.id)}
       pagePath={(id: string): string => projectDocumentsPath(project.id, id)}
-      settingsPath={null}
     />
   )
 }

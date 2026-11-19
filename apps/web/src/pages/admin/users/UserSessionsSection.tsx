@@ -17,6 +17,7 @@ import { describeUserAgent } from '@/utils/userAgent.utils'
 /** Sessions ouvertes du compte : l'appareil en mots simples, l'adresse, la dernière activité, et de quoi révoquer. */
 export const UserSessionsSection = ({
   sessions,
+  locked,
   mutations,
   onError,
 }: UserSessionsSectionProps): ReactElement => {
@@ -78,7 +79,13 @@ export const UserSessionsSection = ({
         {t('detail.sessions.title', { count: sessions.length })}
       </SectionTitle>
       <DataTable
-        columns={columns}
+        columns={
+          locked
+            ? columns.filter(
+                (column: DataTableColumn<AdminSession>): boolean => column.key !== 'revoke',
+              )
+            : columns
+        }
         rows={sessions}
         getRowKey={(session: AdminSession): string => session.ref}
         caption={t('detail.sessions.caption')}

@@ -43,6 +43,7 @@
       "linkCancel": "Fermer",
       "linkInvalid": "Cette adresse n'est pas valide : seuls http, https et mailto sont acceptés.",
       "mentionList": "Personnes à mentionner",
+      "mentionUnknown": "utilisateur",
       "issueList": "Tickets à référencer",
       "noResult": "Aucun résultat",
       "invalidContent": "Ce contenu ne peut pas être enregistré tel quel.",
@@ -51,7 +52,65 @@
     "tabsMore": "Plus",
     "application": "Application",
     "serviceAccountHint": "Les comptes de service ne s'ajoutent pas ici : leurs accords se gèrent depuis l'administration.",
-    "serviceAccountLink": "Gérer les comptes de service"
+    "serviceAccountLink": "Gérer les comptes de service",
+    "iconPicker": {
+      "search": "Chercher une icône",
+      "icons": "Icônes",
+      "colors": "Couleur",
+      "none": "Aucune icône ne correspond.",
+      "reset": "Icône par défaut"
+    },
+    "pageIcons": {
+      "folder": "Dossier",
+      "book": "Livre",
+      "rocket": "Fusée",
+      "bug": "Bogue",
+      "calendar": "Calendrier",
+      "shield": "Bouclier",
+      "lightbulb": "Ampoule",
+      "star": "Étoile",
+      "flag": "Drapeau",
+      "target": "Cible",
+      "chart": "Graphique",
+      "code": "Code",
+      "database": "Base de données",
+      "cloud": "Nuage",
+      "globe": "Globe",
+      "key": "Clé",
+      "lock": "Cadenas",
+      "users": "Équipe",
+      "user": "Personne",
+      "mail": "Courrier",
+      "chat": "Discussion",
+      "bell": "Cloche",
+      "bookmark": "Marque-page",
+      "clipboard": "Presse-papiers",
+      "checklist": "Liste de contrôle",
+      "settings": "Réglages",
+      "wrench": "Clé à molette",
+      "tag": "Étiquette",
+      "heart": "Cœur",
+      "home": "Maison",
+      "image": "Image",
+      "link": "Lien",
+      "map": "Carte",
+      "package": "Colis",
+      "puzzle": "Puzzle",
+      "search": "Loupe",
+      "server": "Serveur",
+      "terminal": "Terminal",
+      "trophy": "Trophée",
+      "bolt": "Éclair"
+    },
+    "pageIconColors": {
+      "none": "Sans couleur",
+      "accent": "Vermillon",
+      "info": "Bleu",
+      "ok": "Vert",
+      "warn": "Ambre",
+      "danger": "Rouge",
+      "neutral": "Gris"
+    }
   },
   "authLayout": {
     "headline": "Chaque projet avance de jalon en jalon.",
@@ -80,7 +139,11 @@
       "mine": "Mes tickets",
       "allSpaces": "Espaces de l'instance",
       "pageOrphans": "Pages restreintes sans lecteur",
-      "serviceAccounts": "Comptes de service"
+      "serviceAccounts": "Comptes de service",
+      "open": "Ouvrir la navigation",
+      "collapse": "Replier la navigation",
+      "expand": "Déplier la navigation",
+      "resize": "Largeur de la navigation"
     },
     "topbar": {
       "search": "Rechercher un ticket ou une page (touche /)",
@@ -98,7 +161,8 @@
       "bell_zero": "Notifications, aucune non lue",
       "bell_one": "Notifications, {{count}} non lue",
       "bell_other": "Notifications, {{count}} non lues",
-      "kindPage": "Page"
+      "kindPage": "Page",
+      "kindFolder": "Dossier"
     },
     "crumbs": {
       "label": "Fil d'Ariane",

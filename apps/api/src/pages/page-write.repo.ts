@@ -1,11 +1,11 @@
 // -- Imports bibliothèques --
-import { emptyDocument } from '@jalon/editor'
+import { emptyDocument, isEmptyDocument, pageDocumentSchema } from '@jalon/editor'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { rankFor } from './page-rank.repo.js'
-import { lockSpaceTree } from './page-sql.repo.js'
-import type { NewPage, PagePlacement } from './page.types.js'
+import { editableBy, lockSpaceTree, visibleTo } from './page-sql.repo.js'
+import type { NewPage, PagePatch, PagePlacement } from './page.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
 import { indexPageTitle } from '../search/search-index.repo.js'
@@ -14,7 +14,10 @@ import { indexPageTitle } from '../search/search-index.repo.js'
 export type CreateResult = { kind: 'created'; id: string } | { kind: 'invalid' }
 
 export type ArchiveResult =
-  { kind: 'archived'; count: number } | { kind: 'not_found' } | { kind: 'has_children' }
+  | { kind: 'archived'; count: number }
+  | { kind: 'not_found' }
+  | { kind: 'has_children' }
+  | { kind: 'protected' }
 
 export type RestoreResult =
   | { kind: 'restored'; count: number }
@@ -61,6 +64,9 @@ export class PageWriteRepo {
           parentId: input.parentId,
           rank,
           title: input.title,
+          kind: input.kind,
+          icon: input.icon,
+          iconColor: input.iconColor,
           contentJson: emptyDocument() as unknown as Prisma.InputJsonValue,
           authorId: input.authorId,
           lastEditorId: input.authorId,
@@ -77,15 +83,15 @@ export class PageWriteRepo {
     })
   }
 
-  /** Change le titre ; renvoie `false` quand la page n'existe plus ou est archivée. */
-  async rename(id: string, title: string, editorId: string): Promise<boolean> {
+  /** Change le titre, l'icône ou la couleur ; renvoie `false` quand la page n'existe plus ou est archivée. */
+  async update(id: string, patch: PagePatch, editorId: string): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const result = await tx.page.updateMany({
         where: { id, archivedAt: null },
-        data: { title, lastEditorId: editorId },
+        data: { ...patch, lastEditorId: editorId },
       })
-      if (result.count > 0) {
-        await indexPageTitle(tx, id, title)
+      if (result.count > 0 && patch.title !== undefined) {
+        await indexPageTitle(tx, id, patch.title)
       }
 
       return result.count > 0
@@ -93,10 +99,44 @@ export class PageWriteRepo {
   }
 
   /**
-   * Archive la page et tout ce qui est encore vivant dans son sous-arbre, au même instant. Sans `withChildren`,
-   * une page qui a des sous-pages vivantes est refusée.
+   * Fait d'une page vide un dossier : refuse une page qui porte du contenu, des commentaires, des pièces jointes ou
+   * des versions. L'état collaboratif d'une page vide n'a rien à garder.
    */
-  archive(id: string, withChildren: boolean): Promise<ArchiveResult> {
+  convertToFolder(id: string, editorId: string): Promise<'converted' | 'not_empty' | 'not_found'> {
+    return this.prisma.$transaction(async (tx) => {
+      const page = await tx.page.findUnique({
+        where: { id },
+        select: {
+          archivedAt: true,
+          contentJson: true,
+          _count: { select: { comments: true, attachments: true, versions: true } },
+        },
+      })
+      if (page === null || page.archivedAt !== null) {
+        return 'not_found'
+      }
+      const { comments, attachments, versions } = page._count
+      const parsed = pageDocumentSchema.safeParse(page.contentJson)
+      const empty = parsed.success && isEmptyDocument(parsed.data)
+      if (!empty || comments + attachments + versions > 0) {
+        return 'not_empty'
+      }
+      await tx.pageYdoc.deleteMany({ where: { pageId: id } })
+      await tx.page.update({
+        where: { id },
+        data: { kind: 'folder', contentText: '', lastEditorId: editorId },
+      })
+
+      return 'converted'
+    })
+  }
+
+  /**
+   * Archive la page et tout ce qui est encore vivant dans son sous-arbre, au même instant. Sans `withChildren`,
+   * une page qui a des sous-pages vivantes est refusée. Un sous-arbre qui garde une page que l'appelant ne lit pas,
+   * ou sur laquelle une restriction d'édition lui retire `page.delete`, est refusé en bloc.
+   */
+  archive(id: string, withChildren: boolean, callerId: string): Promise<ArchiveResult> {
     return this.prisma.$transaction(async (tx): Promise<ArchiveResult> => {
       const page = await tx.page.findUnique({
         where: { id },
@@ -107,10 +147,26 @@ export class PageWriteRepo {
       }
       await lockSpaceTree(tx, page.spaceId)
       if (!withChildren) {
-        const alive = await tx.page.count({ where: { parentId: id, archivedAt: null } })
-        if (alive > 0) {
-          return { kind: 'has_children' }
+        const [children] = await tx.$queryRaw<{ alive: number; seen: number }[]>`
+          SELECT count(*)::int AS alive, (count(*) FILTER (WHERE ${visibleTo('c', callerId)}))::int AS seen
+          FROM "page" c WHERE c."parent_id" = ${id}::uuid AND c."archived_at" IS NULL`
+        if (children !== undefined && children.alive > 0) {
+          return { kind: children.seen > 0 ? 'has_children' : 'protected' }
         }
+      }
+      const [guarded] = await tx.$queryRaw<{ blocked: boolean }[]>`
+        WITH RECURSIVE sub AS (
+          SELECT c."id", c."view_restrictors", c."edit_restrictors" FROM "page" c
+          WHERE c."parent_id" = ${id}::uuid AND c."archived_at" IS NULL
+          UNION ALL
+          SELECT c."id", c."view_restrictors", c."edit_restrictors" FROM "page" c
+          JOIN sub ON c."parent_id" = sub."id" WHERE c."archived_at" IS NULL
+        )
+        SELECT EXISTS (
+          SELECT 1 FROM sub WHERE NOT ${visibleTo('sub', callerId)} OR NOT ${editableBy('sub', callerId)}
+        ) AS blocked`
+      if (guarded?.blocked === true) {
+        return { kind: 'protected' }
       }
       const count = await tx.$executeRaw`
         WITH RECURSIVE sub AS (

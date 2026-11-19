@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { PageIcon, PageIconColor, PageKind } from '@jalon/shared'
+
 // -- Imports internes --
 import type { DirectoryGroup, DirectoryUser } from '@/types/directory/directory.types'
 
@@ -82,4 +85,24 @@ export type GroupPickerProps = {
   disabled?: boolean
   /** Détermine si le champ reçoit le focus à l'affichage */
   autoFocus?: boolean
+}
+
+/** Choix d'icône et de couleur d'une page ou d'un dossier */
+export type IconChoice = {
+  icon: PageIcon | null
+  color: PageIconColor | null
+}
+
+/** Propriétés du sélecteur d'icône d'une page ou d'un dossier */
+export type IconPickerProps = {
+  /** Genre : décide de l'icône par défaut affichée sur le bouton */
+  kind: PageKind
+  /** Choix courant */
+  value: IconChoice
+  /** Appelé à chaque choix ; `null` pour une valeur par défaut */
+  onChange: (choice: IconChoice) => void
+  /** Nom du bouton qui ouvre le sélecteur, lu par les lecteurs d'écran */
+  label: string
+  /** Détermine si le choix est désactivé : le bouton montre l'icône sans ouvrir le sélecteur */
+  disabled?: boolean
 }

@@ -17,7 +17,7 @@ export const call = (
   const test = request(context.server())
     [method](path)
     .set('X-Jalon-CSRF', '1')
-    .set('Origin', TEST_APP_ORIGIN)
+    .set('Origin', context.origin ?? TEST_APP_ORIGIN)
 
   return session === undefined ? test : test.set('Cookie', session)
 }

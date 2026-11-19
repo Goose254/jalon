@@ -3,6 +3,7 @@ import { Global, Module } from '@nestjs/common'
 
 // -- Imports internes --
 import { AdminServiceAccountsController } from './admin-service-accounts.controller.js'
+import { DelegationPolicy } from './delegation-policy.js'
 import { ServiceAccountGrantsService } from './service-account-grants.service.js'
 import { ServiceAccountRepo } from './service-account.repo.js'
 import { ServiceAccountService } from './service-account.service.js'
@@ -18,6 +19,7 @@ import { SpacesModule } from '../spaces/spaces.module.js'
   imports: [SpacesModule],
   providers: [
     ServiceAccountRepo,
+    DelegationPolicy,
     ServiceAccountService,
     ServiceAccountGrantsService,
     ApiTokenRepo,

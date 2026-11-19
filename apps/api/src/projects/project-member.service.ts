@@ -115,6 +115,7 @@ export class ProjectMemberService {
   ): Promise<BindingView> {
     const role = await this.projectRole(roleRef)
     await this.policy.assertCanGrant(caller, keysOfRole(role), { projectId })
+    await this.assertHoldsCurrentRole(caller, projectId, bindingId)
     const result = await this.bindings.changeRole(
       { type: 'project', id: projectId },
       bindingId,
@@ -142,6 +143,7 @@ export class ProjectMemberService {
   }
 
   async remove(caller: AuthzCaller, projectId: string, bindingId: string): Promise<void> {
+    await this.assertHoldsCurrentRole(caller, projectId, bindingId)
     const result = await this.bindings.remove({ type: 'project', id: projectId }, bindingId)
     if (result.kind === 'not_found') {
       throw new NotFoundException()
@@ -156,6 +158,19 @@ export class ProjectMemberService {
       principalId: result.binding.principalId,
       role: result.binding.roleSlug,
     })
+  }
+
+  /** Retirer ou rétrograder un accord demande de tenir les clés de son rôle actuel, comme pour l'accorder. */
+  private async assertHoldsCurrentRole(
+    caller: AuthzCaller,
+    projectId: string,
+    bindingId: string,
+  ): Promise<void> {
+    const current = await this.bindings.findAt({ type: 'project', id: projectId }, bindingId, false)
+    if (current === null) {
+      throw new NotFoundException()
+    }
+    await this.policy.assertCanGrant(caller, current.role.keys, { projectId })
   }
 
   /** Un rôle de projet désigné par son identifiant stable ou son identifiant ; tout autre est une requête invalide. */

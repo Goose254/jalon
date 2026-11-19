@@ -5,18 +5,25 @@ import type { AccountsContext, SeededAccount } from './accounts.js'
 import type { SoftwareAuthenticator } from './software-authenticator.js'
 import { TEST_APP_ORIGIN } from './test-env.js'
 
-/** Requête authentifiée qui passe la garde CSRF, pour les routes du compte. */
+/**
+ * Requête authentifiée qui passe la garde CSRF, pour les routes du compte. Les routes des clés d'accès portent le mot
+ * de passe actuel (que le corps ajouté ensuite complète) ; `currentPassword` en choisit un autre.
+ */
 export const accountRequest = (
   context: AccountsContext,
   method: 'post' | 'delete',
   path: string,
   session: string,
-): request.Test =>
-  request(context.server())
+  currentPassword: string = PASSWORD,
+): request.Test => {
+  const test = request(context.server())
     [method](path)
     .set('X-Jalon-CSRF', '1')
     .set('Origin', TEST_APP_ORIGIN)
     .set('Cookie', session)
+
+  return path.startsWith('/api/account/passkeys') ? test.send({ currentPassword }) : test
+}
 
 /** Mot de passe puis code de l'authentificateur : renvoie le cookie de la session ouverte (un pas différent pour une seconde session). */
 export const signInWithTotp = async (

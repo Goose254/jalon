@@ -17,7 +17,7 @@ const STORE_RETRY_MS = 50
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** Ce que la co-édition lit de l'état d'une page : elle-même et son espace, archivés ou non. */
-export type PageLiveState = { archived: boolean; spaceArchived: boolean }
+export type PageLiveState = { archived: boolean; spaceArchived: boolean; folder: boolean }
 
 /** Contenu stocké d'une page : l'état Yjs s'il existe, et le dernier JSON valide. */
 export type StoredContent = { state: Uint8Array | null; json: unknown }
@@ -43,12 +43,16 @@ export class CollabRepo {
     }
     const page = await this.prisma.page.findUnique({
       where: { id: pageId },
-      select: { archivedAt: true, space: { select: { archivedAt: true } } },
+      select: { archivedAt: true, kind: true, space: { select: { archivedAt: true } } },
     })
 
     return page === null
       ? null
-      : { archived: page.archivedAt !== null, spaceArchived: page.space.archivedAt !== null }
+      : {
+          archived: page.archivedAt !== null,
+          spaceArchived: page.space.archivedAt !== null,
+          folder: page.kind === 'folder',
+        }
   }
 
   /** Le contenu stocké de la page, ou `null` quand elle n'existe pas. */

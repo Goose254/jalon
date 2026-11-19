@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { ISSUE_STATUS_CATEGORIES } from '@jalon/shared'
+import { ISSUE_STATUS_CATEGORIES, PAGE_ICON_COLORS, PAGE_ICONS, PAGE_KINDS } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -29,6 +29,9 @@ const pageHit = z.object({
   kind: z.literal('page'),
   id: z.uuid(),
   title: z.string(),
+  pageKind: z.enum(PAGE_KINDS),
+  icon: z.enum(PAGE_ICONS).nullable(),
+  iconColor: z.enum(PAGE_ICON_COLORS).nullable(),
   spaceId: z.uuid(),
   spaceKey: z.string(),
   excerpt,
@@ -59,6 +62,9 @@ export const toSearchHit = (hit: SearchHit): SearchHitDto =>
         kind: 'page',
         id: hit.id,
         title: hit.title,
+        pageKind: hit.pageKind,
+        icon: hit.icon,
+        iconColor: hit.iconColor,
         spaceId: hit.spaceId,
         spaceKey: hit.spaceKey,
         excerpt:

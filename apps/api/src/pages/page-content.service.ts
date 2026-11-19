@@ -27,7 +27,7 @@ export class PageContentService {
     content: PageDocument,
     baseUpdatedAt: string | undefined,
   ): Promise<PageView> {
-    const page = await this.pages.requireWritable(pageId)
+    const page = await this.pages.requireWritableDocument(pageId)
     if (
       baseUpdatedAt !== undefined &&
       new Date(baseUpdatedAt).getTime() !== page.updatedAt.getTime()

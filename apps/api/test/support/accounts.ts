@@ -42,6 +42,8 @@ export type AccountsContext = {
   valkey: ValkeyService
   mail: FakeMailTransport
   invitations: InvitationService
+  /** Origine que les requêtes d'écriture présentent, quand l'application en a une autre que celle des tests. */
+  origin?: string
   server: () => ReturnType<INestApplication['getHttpServer']>
 }
 

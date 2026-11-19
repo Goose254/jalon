@@ -112,6 +112,7 @@ export class SpaceMemberService {
     await this.assertWritable(spaceId)
     const role = await this.spaceRole(roleRef)
     await this.policy.assertCanGrant(caller, keysOfRole(role), { spaceId })
+    await this.assertHoldsCurrentRole(caller, spaceId, bindingId)
     const result = await this.bindings.changeRole(
       { type: 'space', id: spaceId },
       bindingId,
@@ -140,6 +141,7 @@ export class SpaceMemberService {
 
   async remove(caller: AuthzCaller, spaceId: string, bindingId: string): Promise<void> {
     await this.assertWritable(spaceId)
+    await this.assertHoldsCurrentRole(caller, spaceId, bindingId)
     const result = await this.bindings.remove({ type: 'space', id: spaceId }, bindingId)
     if (result.kind === 'not_found') {
       throw new NotFoundException()
@@ -154,6 +156,19 @@ export class SpaceMemberService {
       principalId: result.binding.principalId,
       role: result.binding.roleSlug,
     })
+  }
+
+  /** Retirer ou rétrograder un accord demande de tenir les clés de son rôle actuel, comme pour l'accorder. */
+  private async assertHoldsCurrentRole(
+    caller: AuthzCaller,
+    spaceId: string,
+    bindingId: string,
+  ): Promise<void> {
+    const current = await this.bindings.findAt({ type: 'space', id: spaceId }, bindingId, false)
+    if (current === null) {
+      throw new NotFoundException()
+    }
+    await this.policy.assertCanGrant(caller, current.role.keys, { spaceId })
   }
 
   /** Les membres d'un espace archivé ne changent plus : 409. */

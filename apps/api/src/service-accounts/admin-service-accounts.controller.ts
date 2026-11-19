@@ -113,8 +113,11 @@ export class AdminServiceAccountsController {
 
   @RequirePermission(KEY)
   @Get(':id/grants')
-  async listGrants(@Param('id') id: string): Promise<{ grants: ServiceAccountGrantView[] }> {
-    return { grants: await this.grants.list(resourceId(id)) }
+  async listGrants(
+    @CurrentPrincipal() principal: Principal,
+    @Param('id') id: string,
+  ): Promise<{ grants: ServiceAccountGrantView[] }> {
+    return { grants: await this.grants.list(principal, resourceId(id)) }
   }
 
   @RequirePermission(KEY)

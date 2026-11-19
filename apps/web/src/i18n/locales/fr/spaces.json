@@ -8,6 +8,7 @@
     "key_taken": "Cette clé est déjà utilisée par un projet ou un espace.",
     "space_archived": "Cet espace est archivé : il est en lecture seule.",
     "page_has_children": "Cette page a des sous-pages. Archivez-les avec elle ou déplacez-les d'abord.",
+    "page_subtree_protected": "Des pages situées en dessous sont protégées : vous ne pouvez pas archiver cet ensemble. Demandez à une personne qui y a accès, ou déplacez d'abord ces pages.",
     "page_restriction_lost": "Ce déplacement lèverait des restrictions héritées de la page.",
     "restriction_empty": "Une restriction doit désigner au moins une personne ou un groupe. Pour la retirer, levez-la.",
     "restriction_lockout": "Cette liste vous exclurait vous-même : vous ne pourriez plus accéder à la page.",
@@ -19,7 +20,10 @@
     "last_admin": "Un espace doit garder au moins un administrateur.",
     "already_granted": "Ce rôle est déjà accordé.",
     "inactive_user": "Ce compte est désactivé.",
-    "role_not_grantable": "Vous ne pouvez pas accorder ce rôle : il dépasse vos propres droits."
+    "role_not_grantable": "Vous ne pouvez pas accorder ce rôle : il dépasse vos propres droits.",
+    "page_not_empty": "Cette page a du contenu, des commentaires, des pièces jointes ou des versions : elle ne peut pas devenir un dossier.",
+    "page_is_folder": "Un dossier n'a pas de contenu : cette action concerne une page.",
+    "relation_exists": "Ces éléments sont déjà liés."
   },
   "failure": {
     "title": "Chargement impossible.",
@@ -64,7 +68,8 @@
       "title": "Aucun espace",
       "none": "Vous n'avez accès à aucun espace pour l'instant.",
       "filtered": "Aucun espace ne correspond à ce filtre ou à cette recherche."
-    }
+    },
+    "favourites": "Favoris"
   },
   "create": {
     "title": "Nouvel espace",
@@ -102,9 +107,6 @@
     "empty": "Aucune page.",
     "newPage": "Nouvelle page",
     "archivedButton": "Pages archivées",
-    "collapse": "Replier l'arbre des pages",
-    "expand": "Afficher l'arbre des pages",
-    "resize": "Largeur de l'arbre des pages",
     "settings": "Paramètres de l'espace",
     "truncated": "L'espace compte beaucoup de pages : les sous-pages se chargent quand on déplie une page.",
     "row": {
@@ -116,14 +118,20 @@
       "up": "Monter",
       "down": "Descendre",
       "viewRestricted": "Page dont la lecture est restreinte",
-      "editRestricted": "Page dont la modification est restreinte"
+      "editRestricted": "Page dont la modification est restreinte",
+      "newInFolder": "Nouvelle page ici",
+      "newFolder": "Nouveau sous-dossier"
     },
     "new": {
       "titleRoot": "Nouvelle page",
       "titleChild": "Nouvelle sous-page de {{title}}",
       "name": "Titre de la page",
       "required": "Donnez un titre à la page.",
-      "submit": "Créer la page"
+      "submit": "Créer la page",
+      "folderTitleRoot": "Nouveau dossier",
+      "folderTitleChild": "Nouveau dossier dans {{title}}",
+      "folderName": "Nom du dossier",
+      "folderSubmit": "Créer le dossier"
     },
     "move": {
       "title": "Déplacer {{title}}",
@@ -156,7 +164,8 @@
       "moved": "{{title}} a été déposée sur {{target}}.",
       "dropped": "{{title}} a été déposée hors de l'arbre.",
       "cancel": "Déplacement de {{title}} annulé."
-    }
+    },
+    "newFolder": "Nouveau dossier"
   },
   "page": {
     "connecting": "Connexion à la page en cours",
@@ -200,7 +209,11 @@
       "move": "Déplacer",
       "export": "Exporter en Markdown",
       "print": "Imprimer",
-      "archive": "Archiver"
+      "archive": "Archiver",
+      "toFolder": "Convertir en dossier",
+      "toPage": "Convertir en page",
+      "convertRefused": "Conversion impossible",
+      "convertClose": "Compris"
     },
     "archive": {
       "title": "Archiver {{title}} ?",
@@ -223,6 +236,18 @@
       "tooLarge": "La page est trop volumineuse pour être enregistrée : une modification dépasse la taille permise. Réduisez le contenu (images, tableaux) ou rechargez la page.",
       "unavailable": "La connexion à la page n'aboutit pas. Vérifiez votre réseau, puis réessayez.",
       "retry": "Réessayer"
+    },
+    "icon": {
+      "change": "Changer l'icône"
+    },
+    "favourite": {
+      "add": "Ajouter aux favoris",
+      "remove": "Retirer des favoris"
+    },
+    "layout": {
+      "fullWidth": "Texte en pleine largeur",
+      "focus": "Mode concentration (Échap pour quitter)",
+      "focusLeave": "Quitter le mode concentration"
     }
   },
   "editor": {
@@ -521,5 +546,56 @@
         "forbidden": "Vous n'avez pas le droit de lever cette restriction."
       }
     }
+  },
+  "sidebar": {
+    "allSpaces": "Tous les espaces",
+    "project": "Projet",
+    "favourites": "Favoris",
+    "recents": "Récentes",
+    "filter": {
+      "label": "Filtrer les pages par titre",
+      "placeholder": "Filtrer par titre",
+      "results": "Pages correspondantes",
+      "none": "Aucune page ne correspond."
+    }
+  },
+  "folder": {
+    "loading": "Chargement du contenu",
+    "empty": "Ce dossier est vide.",
+    "truncated": "La liste est tronquée : les premiers éléments seulement sont affichés.",
+    "newPage": "Nouvelle page",
+    "newFolder": "Nouveau dossier",
+    "table": {
+      "caption": "Contenu du dossier",
+      "title": "Titre",
+      "kind": "Genre",
+      "updated": "Modifié",
+      "editor": "Par"
+    },
+    "kind": {
+      "page": "Page",
+      "folder": "Dossier"
+    }
+  },
+  "panel": {
+    "label": "Informations de la page",
+    "title": "Détails",
+    "toggle": "Panneau de la page",
+    "close": "Fermer le panneau"
+  },
+  "relations": {
+    "title": "Pages liées",
+    "none": "Aucune page liée.",
+    "add": "Lier une page, un dossier ou un ticket",
+    "placeholder": "Titre ou clé de ticket",
+    "hint": "Cherche dans tout ce que vous pouvez lire, tous espaces confondus.",
+    "empty": "Aucun résultat.",
+    "searching": "Recherche en cours",
+    "searchFailed": "La recherche a échoué.",
+    "clear": "Retirer le choix",
+    "note": "Note (facultative)",
+    "submit": "Lier",
+    "remove": "Retirer le lien vers {{title}}",
+    "removeShort": "Retirer"
   }
 }

@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { PAGE_ICON_COLORS, PAGE_ICONS, PAGE_KINDS } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -39,6 +40,9 @@ export const pageNodeSchema = z
     id: z.uuid(),
     parentId: z.uuid().nullable(),
     title: z.string(),
+    kind: z.enum(PAGE_KINDS).describe('`page` opens in the editor; `folder` holds other pages.'),
+    icon: z.enum(PAGE_ICONS).nullable(),
+    iconColor: z.enum(PAGE_ICON_COLORS).nullable(),
     editRestricted: z.boolean(),
     hasChildren: z.boolean().optional().describe('Only when listing children.'),
   })
@@ -57,6 +61,9 @@ export const toPageNode = (node: PageNode | PageChild): z.infer<typeof pageNodeS
   id: node.id,
   parentId: node.parentId,
   title: node.title,
+  kind: node.kind,
+  icon: node.icon,
+  iconColor: node.iconColor,
   editRestricted: node.editRestricted,
   ...('hasChildren' in node ? { hasChildren: node.hasChildren } : {}),
 })
@@ -73,6 +80,11 @@ export const pageSchema = z
     spaceKey: z.string(),
     parentId: z.uuid().nullable(),
     title: z.string(),
+    kind: z
+      .enum(PAGE_KINDS)
+      .describe('A folder has an empty document and no versions, comments or attachments.'),
+    icon: z.enum(PAGE_ICONS).nullable(),
+    iconColor: z.enum(PAGE_ICON_COLORS).nullable(),
     content: documentJson,
     ancestors: z.array(z.object({ id: z.uuid(), title: z.string() })),
     author: actorSchema.nullable(),
@@ -93,6 +105,9 @@ export const toPage = (page: PageView): z.infer<typeof pageSchema> => ({
   spaceKey: page.spaceKey,
   parentId: page.parentId,
   title: page.title,
+  kind: page.kind,
+  icon: page.icon,
+  iconColor: page.iconColor,
   content: (page.content ?? {}) as Record<string, unknown>,
   ancestors: page.ancestors.map((ancestor) => ({ id: ancestor.id, title: ancestor.title })),
   author: toActor(page.author),

@@ -79,7 +79,9 @@ describe('pages : arbre, création, titre, déplacement, archivage', () => {
     expect(root.body.permissions).toContain('page.restrict')
     expect(child.status).toBe(201)
     expect(child.body).toMatchObject({ parentId: root.body.id, author: { id: member.id } })
-    expect(child.body.ancestors).toEqual([{ id: root.body.id, title: 'Accueil' }])
+    expect(child.body.ancestors).toEqual([
+      { id: root.body.id, title: 'Accueil', kind: 'page', icon: null, iconColor: null },
+    ])
     expect(child.body.permissions).not.toContain('page.restrict')
     await purgeSpaces(context, ['PGC'])
   })
@@ -159,6 +161,9 @@ describe('pages : arbre, création, titre, déplacement, archivage', () => {
       id: root,
       parentId: null,
       title: 'Racine',
+      kind: 'page',
+      icon: null,
+      iconColor: null,
       rank: expect.any(String),
       viewRestricted: false,
       editRestricted: false,

@@ -63,10 +63,9 @@ test.describe('sécurité du compte, compte à mot de passe', () => {
     await page.goto(PAGE)
 
     await page.getByRole('button', { name: "Supprimer la clé d'accès Clé de sécurité" }).click()
-    await page
-      .getByRole('alertdialog', { name: "Supprimer cette clé d'accès ?" })
-      .getByRole('button', { name: 'Supprimer' })
-      .click()
+    const removal = page.getByRole('alertdialog', { name: "Supprimer cette clé d'accès ?" })
+    await removal.getByLabel('Mot de passe actuel').fill('une phrase de passe assez rare 7!')
+    await removal.getByRole('button', { name: 'Supprimer' }).click()
 
     await expect(page.getByText("Clé d'accès supprimée.")).toBeVisible()
     await expect(page.getByText('Clé de sécurité', { exact: true })).toHaveCount(0)
@@ -78,6 +77,7 @@ test.describe('sécurité du compte, compte à mot de passe', () => {
 
     await page.getByRole('button', { name: "Supprimer la clé d'accès Clé de sécurité" }).click()
     const dialog = page.getByRole('alertdialog', { name: "Supprimer cette clé d'accès ?" })
+    await dialog.getByLabel('Mot de passe actuel').fill('une phrase de passe assez rare 7!')
     await dialog.getByRole('button', { name: 'Supprimer' }).click()
 
     await expect(dialog.getByRole('alert')).toHaveText(

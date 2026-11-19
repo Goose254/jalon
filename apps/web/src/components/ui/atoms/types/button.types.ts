@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { ComponentPropsWithoutRef, Ref } from 'react'
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react'
 import type { ButtonProps } from '@mantine/core'
 
 /** Tailles des boutons : 44 px par défaut, 36 px en petit */
@@ -18,4 +18,20 @@ export type UiButtonProps = Omit<ButtonProps, 'variant' | 'size'> &
 export type DangerButtonProps = UiButtonProps & {
   /** Détermine si le bouton est plein (confirmation) plutôt que cerné (déclenchement) */
   solid?: boolean
+}
+
+/** Propriétés du bouton d'outil, carré et sans texte */
+export type IconButtonProps = {
+  /** Nom du bouton, lu par les lecteurs d'écran et montré en info-bulle */
+  label: string
+  /** Icône du bouton */
+  children: ReactNode
+  /** Appelé au clic */
+  onClick: () => void
+  /** État d'un bouton à bascule ; absent, le bouton n'est pas une bascule */
+  pressed?: boolean
+  /** Détermine si l'icône se remplit quand la bascule est enfoncée (une étoile de favori) */
+  filled?: boolean
+  /** Détermine si le bouton est désactivé */
+  disabled?: boolean
 }

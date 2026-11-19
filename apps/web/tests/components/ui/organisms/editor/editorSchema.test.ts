@@ -122,4 +122,32 @@ describe("les extensions de l'éditeur produisent le format du schéma partagé"
 
     expect(parseDocument(made.getJSON()).ok).toBe(true)
   })
+
+  it('rend toujours le même rel et le même target, quoi que porte le document', () => {
+    const made = make({
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'lien',
+              marks: [
+                {
+                  type: 'link',
+                  attrs: { href: 'https://example.com/a', target: '_self', rel: 'opener' },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    })
+
+    const html = made.getHTML()
+    expect(html).toContain('rel="noopener noreferrer nofollow"')
+    expect(html).toContain('target="_blank"')
+    expect(html).not.toContain('opener"')
+  })
 })

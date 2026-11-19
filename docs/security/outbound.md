@@ -15,6 +15,8 @@ Everything Jalon sends to another system, and the rule that limits it. Routes th
 GitLab connections and webhooks share one policy (`apps/api/src/outbound/`):
 
 - In production the scheme must be `https`.
-- Loopback, link-local, private (RFC 1918), unique local, shared address space and unspecified addresses, `localhost` and `*.localhost` are refused in production, unless `OUTBOUND_ALLOW_PRIVATE_NETWORKS=true` (the former name `GITLAB_ALLOW_PRIVATE_NETWORKS` is still read when the new one is absent). Outside production they are allowed by default.
-- Webhooks check the resolved address on every connection, with the address the socket really connects to, and open one connection per delivery.
+- Loopback, link-local, private (RFC 1918), unique local, shared address space (`100.64.0.0/10`), unspecified, benchmarking, documentation, multicast and reserved addresses, `localhost` and `*.localhost` are refused in production, unless `OUTBOUND_ALLOW_PRIVATE_NETWORKS=true` (the former name `GITLAB_ALLOW_PRIVATE_NETWORKS` is still read when the new one is absent). Outside production they are allowed by default.
+- Addresses are classified from their parsed bytes with Node's `BlockList`, after the URL parser has normalised the host. Decimal, octal and hexadecimal IPv4 forms, IPv4-mapped IPv6 in either textual form (`::ffff:127.0.0.1`, `::ffff:7f00:1`), NAT64 (`64:ff9b::/96`) and 6to4 (`2002::/16`) addresses are judged by the IPv4 address they carry; IPv4-compatible `::/96`, Teredo (`2001::/32`) and `64:ff9b:1::/48` are refused whole.
+- An IP literal goes through the same check as a resolved name. A name whose resolution fails is refused.
+- GitLab calls and webhook deliveries check the resolved address on every connection, with the address the socket really connects to (a single resolution, so a name that changes its answer between a check and a connection gains nothing), and open one connection per call.
 - Redirects are never followed, and a response body is never kept.

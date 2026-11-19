@@ -51,6 +51,7 @@ const grantSchema = z.object({
   project: target.nullable(),
   space: target.nullable(),
   grantedAt: z.string(),
+  delegable: z.boolean(),
 })
 
 const permissionKey = z.custom<PermissionKey>(isPermissionKey)

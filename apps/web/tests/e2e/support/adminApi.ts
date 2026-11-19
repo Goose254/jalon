@@ -1,3 +1,4 @@
+import { keysValidInScope } from '@jalon/shared'
 import type { Page, Request, Route } from '@playwright/test'
 
 /** Identifiants fixes des données fictives, pour les retrouver dans les assertions. */
@@ -148,14 +149,7 @@ export const installAdminApi = async (
           email: 'ada.admin@example.com',
           displayName: 'Ada Admin',
           isInstanceAdmin: true,
-          instancePermissions: [
-            'instance.users.manage',
-            'instance.roles.manage',
-            'instance.groups.manage',
-            'instance.audit.read',
-            'instance.projects.create',
-            'instance.projects.administer',
-          ],
+          instancePermissions: keysValidInScope('instance'),
           signInMethod: 'local',
         })
       }

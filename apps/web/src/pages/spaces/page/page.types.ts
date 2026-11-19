@@ -11,7 +11,7 @@ import type {
 import type { SpaceAccess } from '@/pages/spaces/shared/spaces.shared.types'
 import type { PageView, SpaceView } from '@/types/spaces/spaces.types'
 
-/** Propriétés de l'espace de travail : l'arbre à gauche, la page à droite */
+/** Propriétés de l'espace de travail : la page ou le dossier ouvert, l'arbre étant dans la navigation */
 export type SpaceWorkspaceProps = {
   space: SpaceView
   /** Page ouverte ; nulle quand seule la racine de l'espace est affichée */
@@ -20,17 +20,6 @@ export type SpaceWorkspaceProps = {
   pagePath: (pageId: string) => string
   /** Adresse de la racine de l'espace dans le cadre courant */
   rootPath: string
-  /** Adresse des paramètres de l'espace ; nulle pour la base d'un projet, dont les paramètres sont ceux du projet */
-  settingsPath: string | null
-  /** Détermine si l'espace de travail est dans le cadre d'un projet, sous son en-tête et ses onglets */
-  inProject?: boolean
-}
-
-/** Propriétés du contenant en deux panneaux */
-export type SpaceLayoutProps = {
-  inProject: boolean
-  tree: (collapse: () => void) => ReactNode
-  children: ReactNode
 }
 
 /** Propriétés de la page ouverte */
@@ -60,18 +49,20 @@ export type PageAccess = SpaceAccess & {
   removePage: boolean
 }
 
-/** Propriétés de la barre de titre d'une page */
-export type PageTitleBarProps = {
+/** Propriétés de la barre fine d'une page ou d'un dossier */
+export type PageSlimBarProps = {
   space: SpaceView
   page: PageView
   access: PageAccess
   pagePath: (pageId: string) => string
   rootPath: string
   users: readonly CollabUser[]
-  /** État de la connexion ; nul quand la page n'est pas co-éditée (archivée) */
+  /** État de la connexion ; nul quand la page n'est pas co-éditée (archivée, dossier) */
   status: CollabStatus | null
   readOnly: boolean
   actions: ReactNode
+  /** Bouton qui ouvre ou ferme le panneau latéral ; absent pour un dossier */
+  panelToggle?: ReactNode
 }
 
 /** Propriétés de la liste des personnes connectées */
@@ -100,6 +91,8 @@ export type PageActionsMenuProps = {
   onRestrictions: () => void
   onMove: () => void
   onArchive: () => void
+  /** Change le genre de la page : page vide vers dossier, dossier vers page */
+  onConvert: () => void
 }
 
 /** Propriétés des bandeaux d'état au-dessus de l'éditeur */
@@ -129,6 +122,36 @@ export type PageSectionsProps = {
   access: PageAccess
   /** Appelé quand une version a été restaurée */
   onRestored: () => void
+}
+
+/** Propriétés du menu d'actions d'une page avec ses boîtes */
+export type PageActionsProps = {
+  space: SpaceView
+  page: PageView
+  access: PageAccess
+  pagePath: (pageId: string) => string
+  rootPath: string
+}
+
+/** Propriétés du panneau latéral d'une page */
+export type PageSidePanelProps = PageSectionsProps & {
+  onClose: () => void
+}
+
+/** Propriétés d'un dossier ouvert */
+export type FolderViewProps = {
+  space: SpaceView
+  page: PageView
+  pagePath: (pageId: string) => string
+  rootPath: string
+}
+
+/** Propriétés de la liste du contenu d'un dossier ou de la racine d'un espace */
+export type ListingTableProps = {
+  space: SpaceView
+  /** Dossier listé ; nul pour la racine de l'espace */
+  folderId: string | null
+  pagePath: (pageId: string) => string
 }
 
 /** Propriétés communes aux sections d'une page */

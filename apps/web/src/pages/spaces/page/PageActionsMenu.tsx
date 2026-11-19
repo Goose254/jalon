@@ -15,6 +15,7 @@ export const PageActionsMenu = ({
   onRestrictions,
   onMove,
   onArchive,
+  onConvert,
 }: PageActionsMenuProps): ReactElement => {
   const { t } = useTranslation('spaces')
 
@@ -23,12 +24,25 @@ export const PageActionsMenu = ({
       ? [{ key: 'restrictions', label: t('page.actions.restrictions'), onSelect: onRestrictions }]
       : []),
     ...(access.edit ? [{ key: 'move', label: t('page.actions.move'), onSelect: onMove }] : []),
-    {
-      key: 'export',
-      label: t('page.actions.export'),
-      onSelect: (): void => window.location.assign(pageExportUrl(page.id)),
-    },
-    { key: 'print', label: t('page.actions.print'), onSelect: (): void => window.print() },
+    ...(access.edit
+      ? [
+          {
+            key: 'convert',
+            label: t(page.kind === 'folder' ? 'page.actions.toPage' : 'page.actions.toFolder'),
+            onSelect: onConvert,
+          },
+        ]
+      : []),
+    ...(page.kind === 'folder'
+      ? []
+      : [
+          {
+            key: 'export',
+            label: t('page.actions.export'),
+            onSelect: (): void => window.location.assign(pageExportUrl(page.id)),
+          },
+          { key: 'print', label: t('page.actions.print'), onSelect: (): void => window.print() },
+        ]),
     ...(access.removePage
       ? [
           {

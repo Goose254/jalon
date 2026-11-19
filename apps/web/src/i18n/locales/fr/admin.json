@@ -127,6 +127,7 @@
       "renewedLabel": "Nouveau lien d'invitation, valable 72 heures",
       "mailFailed": "L'e-mail n'a pas pu être envoyé. Transmettez ce lien vous-même.",
       "selfDeactivate": "Vous ne pouvez pas désactiver votre propre compte.",
+      "adminLocked": "Ce compte administre l'instance : seule une personne qui détient toutes les clés d'instance peut le modifier.",
       "selfDemote": "Vous ne pouvez pas retirer votre propre rôle d'administrateur.",
       "conflict": "Action impossible dans l'état actuel du compte. Il est peut-être le dernier administrateur actif, ou son état a changé : actualisez puis réessayez.",
       "forbidden": "Vous n'avez plus les droits d'administration nécessaires pour cette action.",

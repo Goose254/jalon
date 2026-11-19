@@ -1,9 +1,12 @@
+import { randomUUID } from 'node:crypto'
+
 import type { SystemRoleSlug } from '@jalon/shared'
 import request from 'supertest'
 
 import type { AccountsContext } from './accounts.js'
 import { grantRole, grantSpaceRole } from './authz.js'
 import { AuthzService } from '../../src/authz/authz.service.js'
+import { DelegationPolicy } from '../../src/service-accounts/delegation-policy.js'
 import { ServiceAccountService } from '../../src/service-accounts/service-account.service.js'
 import type { CreatedApiToken } from '../../src/service-accounts/service-account.types.js'
 import { ApiTokenService } from '../../src/service-accounts/tokens/api-token.service.js'
@@ -48,6 +51,52 @@ export type TokenOptions = {
   spaces?: string[]
 }
 
+/**
+ * Qui émet un jeton doit tenir ce que le jeton porterait : pour un compte qui a des accords, un émetteur jetable
+ * reçoit les mêmes rôles sur les mêmes ressources (son adresse prolonge celle de `adminId`, donc le suffixe de
+ * nettoyage de la suite). L'administrateur émet lui-même quand il tient déjà tout.
+ */
+const issuerFor = async (
+  context: AccountsContext,
+  adminId: string,
+  accountId: string,
+): Promise<string> => {
+  const { prisma } = context
+  const holds = await context.app
+    .get(DelegationPolicy)
+    .assertCanDelegate({ userId: adminId }, accountId)
+    .then(
+      () => true,
+      () => false,
+    )
+  if (holds) {
+    return adminId
+  }
+  const grants = await prisma.roleBinding.findMany({
+    where: { principalType: 'service_account', principalId: accountId },
+  })
+  const admin = await prisma.user.findUniqueOrThrow({ where: { id: adminId } })
+  const issuer = await prisma.user.create({
+    data: {
+      email: `issuer-${randomUUID().slice(0, 8)}.${admin.email}`,
+      displayName: 'Emetteur',
+      status: 'active',
+    },
+  })
+  await prisma.roleBinding.createMany({
+    data: grants.map((grant) => ({
+      principalType: 'user' as const,
+      principalId: issuer.id,
+      roleId: grant.roleId,
+      scopeType: grant.scopeType,
+      scopeId: grant.scopeId,
+    })),
+  })
+  await context.app.get(AuthzService).bumpVersion()
+
+  return issuer.id
+}
+
 /** Jeton neuf d'un compte de service ; la valeur complète est celle de la création. */
 export const issueToken = async (
   context: AccountsContext,
@@ -55,13 +104,15 @@ export const issueToken = async (
   accountId: string,
   options: TokenOptions = {},
 ): Promise<CreatedApiToken> =>
-  context.app.get(ApiTokenService).create({ userId: adminId }, accountId, {
-    name: options.name ?? 'jeton de test',
-    expiresAt: new Date(Date.now() + (options.days ?? 30) * 86_400_000).toISOString(),
-    ...(options.permissions === undefined ? {} : { permissions: options.permissions }),
-    ...(options.projects === undefined ? {} : { projects: options.projects }),
-    ...(options.spaces === undefined ? {} : { spaces: options.spaces }),
-  } as never)
+  context.app
+    .get(ApiTokenService)
+    .create({ userId: await issuerFor(context, adminId, accountId) }, accountId, {
+      name: options.name ?? 'jeton de test',
+      expiresAt: new Date(Date.now() + (options.days ?? 30) * 86_400_000).toISOString(),
+      ...(options.permissions === undefined ? {} : { permissions: options.permissions }),
+      ...(options.projects === undefined ? {} : { projects: options.projects }),
+      ...(options.spaces === undefined ? {} : { spaces: options.spaces }),
+    } as never)
 
 /** Requête de l'API publique avec le jeton en en-tête, sans en-tête CSRF ni origine : un client de serveur n'en a pas. */
 export const v1 = (

@@ -19,14 +19,14 @@ const TITLE_MAX: number = 200
  */
 export const PageTitleEditor = ({ pageId, title, canEdit }: PageTitleEditorProps): ReactElement => {
   const { t } = useTranslation('spaces')
-  const { rename } = usePageMutations(pageId)
+  const { update } = usePageMutations(pageId)
   const [draft, setDraft] = useState<string | null>(null)
 
   const finish = (save: boolean): void => {
     const value: string = (draft ?? '').trim()
     setDraft(null)
     if (save && value !== '' && value !== title) {
-      rename.mutate(value)
+      update.mutate({ title: value })
     }
   }
 
@@ -40,7 +40,7 @@ export const PageTitleEditor = ({ pageId, title, canEdit }: PageTitleEditorProps
               className={classes['titleButton']}
               aria-label={t('page.title.edit', { title })}
               onClick={(): void => {
-                rename.reset()
+                update.reset()
                 setDraft(title)
               }}
             >
@@ -50,7 +50,7 @@ export const PageTitleEditor = ({ pageId, title, canEdit }: PageTitleEditorProps
             title
           )}
         </h1>
-        {rename.isError && <SpaceError error={rename.error} />}
+        {update.isError && <SpaceError error={update.error} />}
       </Box>
     )
   }

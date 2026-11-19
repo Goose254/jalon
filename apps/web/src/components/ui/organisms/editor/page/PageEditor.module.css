@@ -32,6 +32,11 @@
   gap: var(--jl-s3);
 }
 
+/* La surface d'écriture remplit la hauteur de la colonne. */
+.fill > :first-child {
+  flex: 1 1 auto;
+}
+
 /* Curseurs distants : fixes, sans clignotement. La couleur vient du serveur, posée en ligne par l'extension. */
 .content :global(.collaboration-carets__caret) {
   position: relative;
@@ -57,4 +62,10 @@
   white-space: nowrap;
   user-select: none;
   border-radius: var(--jl-s1) var(--jl-s1) var(--jl-s1) 0;
+}
+
+/* Mesure de lecture : le texte garde une largeur confortable au centre de la colonne, les tableaux gardent toute la largeur. */
+.content :global(.ProseMirror) > :not(table):not(:global(.tableWrapper)) {
+  max-width: var(--jl-measure, none);
+  margin-inline: auto;
 }

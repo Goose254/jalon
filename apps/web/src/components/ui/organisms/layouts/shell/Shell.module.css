@@ -10,6 +10,17 @@
 
 /* ==== Navigation latérale ==== */
 
+/* Mode concentration : ni navigation ni barre du haut, la zone principale prend toute la fenêtre. */
+.shell[data-focus] {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shell[data-focus] .nav,
+.shell[data-focus] .topbar {
+  display: none;
+}
+
 .nav {
   position: relative;
   display: flex;
@@ -41,6 +52,82 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--jl-faint);
+}
+
+/* Rayon de 10 px, 34 px de haut : les entrées se resserrent quand l'arbre des pages occupe la navigation. */
+.nav[data-docs] .navItem {
+  height: 2.125rem;
+}
+
+.nav[data-docs] .groupLabel {
+  padding-top: var(--jl-s3);
+  padding-bottom: var(--jl-s2);
+}
+
+/* Section de l'espace : elle prend la hauteur restante et défile en elle-même. */
+.docsSection {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: var(--jl-s3);
+  border-top: 1px solid var(--jl-border);
+}
+
+/* Ligne de groupe repliable : le titre de groupe devient un bouton qui déplie ses entrées. */
+.groupToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--jl-s2) var(--jl-s3);
+  font-family: var(--jl-font-text);
+  font-size: var(--jl-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jl-faint);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+}
+
+.groupToggle:hover {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+/* Bouton de repli du panneau, à droite de la marque, et liseré qui le remplace une fois replié. */
+.railToggle,
+.railButton {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--jl-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+
+.railToggle {
+  margin-left: auto;
+}
+
+.railToggle:hover,
+.railButton:hover {
+  background: var(--jl-hover);
+}
+
+.railButton {
+  margin: var(--jl-s3) auto;
+}
+
+.nav[data-rail] {
+  align-items: center;
+  padding: 0;
 }
 
 /* Pousse le groupe Administration au bas de la navigation. */
@@ -149,6 +236,78 @@
   color: var(--jl-neutral-text);
   background: var(--jl-neutral-bg);
   border-radius: 10px;
+}
+
+/* Bouton du tiroir de navigation, visible seulement en fenêtre étroite. */
+.navToggle {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--jl-text);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--jl-border);
+  border-radius: 10px;
+}
+
+.scrim {
+  display: none;
+}
+
+/* En fenêtre étroite, la navigation des documents devient un tiroir par-dessus la page. */
+@media (width <= 56rem) {
+  .shell[data-docs] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell[data-docs] .nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 200;
+    grid-row: auto;
+    width: min(20rem, 88vw);
+    transform: translateX(-100%);
+    transition: transform var(--jl-dur) var(--jl-ease);
+  }
+
+  /* Fermé, le tiroir sort de l'ordre de tabulation et de l'arbre d'accessibilité une fois replié. */
+  .shell[data-docs] .nav:not([data-open]) {
+    visibility: hidden;
+    transition:
+      transform var(--jl-dur) var(--jl-ease),
+      visibility 0s linear var(--jl-dur);
+  }
+
+  .shell[data-docs] .nav[data-open] {
+    box-shadow: var(--jl-shadow);
+    transform: none;
+  }
+
+  .shell[data-docs] .topbar {
+    grid-column: 1;
+    padding: 0 var(--jl-s4);
+  }
+
+  .shell[data-docs] .main {
+    grid-column: 1;
+  }
+
+  .shell[data-docs] .navToggle {
+    display: inline-grid;
+  }
+
+  .shell[data-drawer] .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: block;
+    cursor: default;
+    background: var(--jl-scrim);
+    border: 0;
+    animation: jl-fade var(--jl-dur) var(--jl-ease);
+  }
 }
 
 /* ==== Barre du haut ==== */
@@ -326,6 +485,26 @@
 .page {
   flex: 1 0 auto;
   width: 100%;
+}
+
+/* Dans un espace documentaire, la zone ne défile pas : la page gère ses défilements et remplit la hauteur. */
+.shell[data-docs] .main {
+  --jl-page-pad: var(--jl-s4);
+  --jl-page-pad-bottom: 0;
+
+  padding: var(--jl-s3) var(--jl-s4) 0;
+  overflow: hidden;
+}
+
+.shell[data-docs] .page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.shell[data-focus] .main {
+  padding-top: 0;
 }
 
 /* Lien d'évitement : visible au focus seulement. */

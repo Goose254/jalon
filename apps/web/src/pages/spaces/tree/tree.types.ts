@@ -1,5 +1,4 @@
 // -- Imports bibliothèques --
-import type { ReactNode } from 'react'
 import type {
   Announcements,
   DragCancelEvent,
@@ -9,6 +8,7 @@ import type {
   SensorDescriptor,
   SensorOptions,
 } from '@dnd-kit/core'
+import type { PageKind } from '@jalon/shared'
 
 // -- Imports internes --
 import type { SpaceAccess } from '@/pages/spaces/shared/spaces.shared.types'
@@ -49,7 +49,11 @@ export type TreeContextValue = {
   toggle: (pageId: string) => void
   pagePath: (pageId: string) => string
   drag: TreeDragState
-  onNewChild: (parentId: string) => void
+  /** Page dont le lien reçoit le focus au clavier (une seule à la fois) */
+  entryId: string | null
+  /** Retient la page dont le lien a le focus */
+  setRoving: (pageId: string) => void
+  onNewChild: (parentId: string, kind: PageKind) => void
   onMoveDialog: (page: PageNode) => void
   onShift: (page: PageNode, siblings: readonly PageNode[], direction: -1 | 1) => void
 }
@@ -61,9 +65,10 @@ export type PageTreePaneProps = {
   /** Ancêtres de la page courante, pour déplier leur chemin ; vide tant que la page n'est pas lue */
   currentAncestors: readonly string[]
   pagePath: (pageId: string) => string
+  /** Adresse de la racine de l'espace dans le cadre courant */
+  rootPath: string
   /** Adresse des paramètres de l'espace ; nulle quand l'espace n'en a pas en propre */
   settingsPath: string | null
-  onCollapse: () => void
 }
 
 /** Propriétés d'un embranchement de l'arbre */
@@ -82,6 +87,8 @@ export type TreeRowProps = {
 /** Propriétés de la boîte de création d'une page */
 export type NewPageDialogProps = {
   space: SpaceView
+  /** Genre de ce qu'on crée : une page ou un dossier */
+  kind: PageKind
   /** Parent de la nouvelle page ; nul pour la racine */
   parent: PageNode | null
   opened: boolean
@@ -137,16 +144,6 @@ export type UseTreeDnd = {
   onDragMove: (event: DragMoveEvent) => void
   onDragEnd: (event: DragEndEvent) => void
   onDragCancel: (event: DragCancelEvent) => void
-}
-
-/** Propriétés du contenant de l'arbre qui garde l'état de son panneau */
-export type TreeLayoutProps = {
-  collapsed: boolean
-  width: number
-  onResize: (width: number) => void
-  onToggle: () => void
-  tree: ReactNode
-  children: ReactNode
 }
 
 /** Déplacement d'une page et ses refus */

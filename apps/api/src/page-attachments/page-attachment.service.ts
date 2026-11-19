@@ -46,14 +46,14 @@ export class PageAttachmentService {
   ) {}
 
   async list(pageId: string): Promise<AttachmentView[]> {
-    await this.pages.requireLive(pageId)
+    await this.pages.requireDocument(pageId)
 
     return this.attachments.list(pageId)
   }
 
   /** Range le fichier de la requête puis l'inscrit ; un échec après l'écriture efface le fichier. */
   async upload(caller: AuthzCaller, pageId: string, request: Request): Promise<AttachmentView> {
-    await this.pages.requireWritable(pageId)
+    await this.pages.requireWritableDocument(pageId)
     const declared = Number(request.headers['content-length'])
     if (declared > this.config.ATTACHMENT_MAX_BYTES + ENVELOPE_BYTES) {
       throw new PayloadTooLargeException('Fichier trop volumineux.')
@@ -84,7 +84,7 @@ export class PageAttachmentService {
 
   /** Ouvre le fichier d'une pièce jointe de la page ; avec `imageOnly`, seule une image raster commune se sert. */
   async open(pageId: string, id: string, imageOnly: boolean): Promise<PageAttachmentDownload> {
-    await this.pages.requireLive(pageId)
+    await this.pages.requireDocument(pageId)
     const record = await this.attachments.find(pageId, id)
     if (record === null || (imageOnly && !isInlineImage(record.contentType))) {
       throw new NotFoundException()
@@ -106,7 +106,7 @@ export class PageAttachmentService {
    * la validation, un échec d'effacement est journalisé seulement.
    */
   async remove(caller: AuthzCaller, pageId: string, id: string): Promise<void> {
-    await this.pages.requireWritable(pageId)
+    await this.pages.requireWritableDocument(pageId)
     const record = await this.attachments.find(pageId, id)
     if (record === null) {
       throw new NotFoundException()

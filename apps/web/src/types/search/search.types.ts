@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { IssueStatusCategory } from '@jalon/shared'
+import type { IssueStatusCategory, PageIcon, PageIconColor, PageKind } from '@jalon/shared'
 
 /** Passage d'un texte qui correspond à la recherche : `start` inclus, `end` exclu */
 export type MatchRange = {
@@ -25,6 +25,10 @@ export type PageSearchHit = {
   kind: 'page'
   id: string
   title: string
+  /** `folder` pour un dossier trouvé par son titre */
+  pageKind: PageKind
+  icon: PageIcon | null
+  iconColor: PageIconColor | null
   titleMatches: MatchRange[]
   spaceId: string
   /** Clé de l'espace, pour l'ouvrir */

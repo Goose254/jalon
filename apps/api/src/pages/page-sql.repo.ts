@@ -2,20 +2,31 @@
 import { Prisma } from '../database/generated/client.js'
 
 /**
+ * Condition SQL : la liste `column` (restrictions `kind` de la page et de ses ancêtres) est vide, ou chaque page
+ * qu'elle contient porte le compte, directement ou par un groupe.
+ */
+const listsCaller = (column: Prisma.Sql, kind: 'view' | 'edit', userId: string): Prisma.Sql =>
+  Prisma.sql`(COALESCE(cardinality(${column}), 0) = 0 OR ${column} <@ ARRAY(
+    SELECT r."page_id" FROM "page_restriction" r
+    WHERE r."kind" = ${kind}::page_restriction_kind AND r."page_id" = ANY(${column})
+      AND ((r."principal_type" = 'user' AND r."principal_id" = ${userId}::uuid)
+        OR (r."principal_type" = 'group' AND r."principal_id" IN (
+          SELECT m."group_id" FROM "group_member" m WHERE m."user_id" = ${userId}::uuid)))))`
+
+/**
  * Condition SQL de lecture d'une page, pour l'alias `alias` : aucune restriction de lecture ne pèse sur elle, ou
  * chaque page de sa liste `view_restrictors` porte le compte (directement ou par un groupe). Une page cachée
  * entraîne ses descendants, qui héritent de la même liste.
  */
-export const visibleTo = (alias: string, userId: string): Prisma.Sql => {
-  const column = Prisma.raw(`${alias}."view_restrictors"`)
+export const visibleTo = (alias: string, userId: string): Prisma.Sql =>
+  listsCaller(Prisma.raw(`${alias}."view_restrictors"`), 'view', userId)
 
-  return Prisma.sql`(COALESCE(cardinality(${column}), 0) = 0 OR ${column} <@ ARRAY(
-    SELECT r."page_id" FROM "page_restriction" r
-    WHERE r."kind" = 'view' AND r."page_id" = ANY(${column})
-      AND ((r."principal_type" = 'user' AND r."principal_id" = ${userId}::uuid)
-        OR (r."principal_type" = 'group' AND r."principal_id" IN (
-          SELECT m."group_id" FROM "group_member" m WHERE m."user_id" = ${userId}::uuid)))))`
-}
+/**
+ * Condition SQL d'écriture d'une page, pour l'alias `alias` : mêmes règles que `visibleTo` sur la liste
+ * `edit_restrictors`. Une restriction d'édition qui ne liste pas le compte lui retire `page.delete` sur la page.
+ */
+export const editableBy = (alias: string, userId: string): Prisma.Sql =>
+  listsCaller(Prisma.raw(`${alias}."edit_restrictors"`), 'edit', userId)
 
 /** Où une personne lit des pages : les projets dont la base de connaissances se lit, et les espaces autonomes. */
 export type ReadableScope = { projectIds: readonly string[]; spaceIds: readonly string[] }

@@ -91,3 +91,15 @@ export type ThemeChoice = {
   /** Icône du choix */
   icon: IconName
 }
+
+/** Propriétés de la navigation latérale */
+export type SidebarProps = {
+  /** Section propre au contexte (l'arbre des pages d'un espace) ; absente, la navigation reste celle de l'application */
+  section?: ReactNode
+}
+
+/** Propriétés de la coque de l'application */
+export type AppShellProps = {
+  /** Section de navigation propre au contexte, affichée sous les entrées principales */
+  sidebarSection?: ReactNode
+}

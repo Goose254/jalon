@@ -71,7 +71,9 @@ export const DOCUMENT_ROWS: Record<string, Row> = {
   'GET /api/spaces/:spaceId/root-pages': onSpace('page.read', READERS_OF_S, 200),
   'GET /api/spaces/:spaceId/pages/archived': onSpace('page.delete', MANAGERS, 200),
   'POST /api/spaces/:spaceId/pages': onSpace('page.create', WRITERS, 400),
+  'GET /api/spaces/:spaceId/listing': onSpace('page.read', READERS_OF_S, 200),
   'GET /api/pages/:pageId': onSpace('page.read', READERS_OF_S, 200),
+  'GET /api/pages/:pageId/listing': onSpace('page.read', READERS_OF_S, 200),
   'GET /api/pages/:pageId/children': onSpace('page.read', READERS_OF_S, 200),
   'PATCH /api/pages/:pageId': onSpace('page.edit', WRITERS, 400),
   'PUT /api/pages/:pageId/content': onSpace('page.edit', WRITERS, 400),
@@ -118,6 +120,13 @@ export const DOCUMENT_ROWS: Record<string, Row> = {
 
   'GET /api/pages/:pageId/references': onSpace('page.read', READERS_OF_S, 200),
   'GET /api/pages/:pageId/mentioned-in': onSpace('page.read', READERS_OF_S, 200),
+  // Le corps vide d'un ajout est refusé (400) ; un lien inconnu répond 404 à tout porteur de la clé.
+  'GET /api/pages/:pageId/relations': onSpace('page.read', READERS_OF_S, 200),
+  'POST /api/pages/:pageId/relations': onSpace('page.edit', WRITERS, 400),
+  'DELETE /api/pages/:pageId/relations/:relationId': onSpace('page.edit', WRITERS, 404),
+  'GET /api/page-favourites': authenticated(200),
+  'PUT /api/pages/:pageId/favourite': onSpace('page.read', READERS_OF_S, 204),
+  'DELETE /api/pages/:pageId/favourite': onSpace('page.read', READERS_OF_S, 204),
   'GET /api/pages/:pageId/export.md': onSpace('page.read', READERS_OF_S, 200),
   'POST /api/references/resolve': authenticated(400),
 

@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import type { PageIcon, PageIconColor, PageKind } from '@jalon/shared'
 import type { Editor } from '@tiptap/core'
 import type { Awareness } from 'y-protocols/awareness'
 import type { Doc } from 'yjs'
@@ -72,6 +73,10 @@ export type ResolvedPageRef = {
   id: string
   title: string
   spaceKey: string
+  /** Genre, icône et couleur de la page citée, pour la pastille */
+  pageKind?: PageKind
+  icon?: PageIcon | null
+  iconColor?: PageIconColor | null
 }
 
 /** Ce que les extensions de page reçoivent de leur composant */

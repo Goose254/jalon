@@ -7,8 +7,9 @@ import type { PermissionKey } from '@jalon/shared'
 import type { Snapshot } from './authz.types.js'
 
 /**
- * Restriction d'un jeton d'API aux droits de son compte de service. Chaque liste absente (`null`) ne restreint
- * pas ; une liste présente ne garde que ses éléments.
+ * Restriction d'un jeton d'API aux droits de son compte de service. Une liste de clés absente (`null`) ne
+ * restreint pas ; les projets et les espaces sont soit tous deux `null` (aucune cible), soit tous deux présents,
+ * et ne gardent que leurs éléments.
  */
 export type Narrowing = {
   /** Compte dont le jeu de clés est restreint : aucun autre compte n'est touché. */

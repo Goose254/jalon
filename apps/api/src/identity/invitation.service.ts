@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { keysValidInScope } from '@jalon/shared'
 import { Inject, Injectable } from '@nestjs/common'
 import { z } from 'zod'
 
@@ -14,6 +15,7 @@ import type {
 } from './invitation.types.js'
 import { AuditService } from '../audit/audit.service.js'
 import { AuthzService } from '../authz/authz.service.js'
+import { GrantPolicy } from '../authz/grant-policy.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
 import { generateToken, hashToken, isToken, safeEqual } from '../crypto/token.js'
@@ -54,6 +56,7 @@ export class InvitationService {
     private readonly audit: AuditService,
     private readonly sessions: SessionService,
     private readonly authz: AuthzService,
+    private readonly policy: GrantPolicy,
   ) {}
 
   /** Crée le compte invité (ou réutilise celui qui l'est déjà), envoie le courriel et renvoie le lien. */
@@ -170,6 +173,9 @@ export class InvitationService {
     }
     if (row.purpose !== 'invite' || row.acceptedAt !== null || row.userStatus !== 'invited') {
       throw new InvitationError('user_exists')
+    }
+    if (row.grantsAdmin) {
+      await this.policy.assertCanGrant({ userId: actorId }, keysValidInScope('instance'))
     }
     const issued = await this.create(
       { email: row.email, grantsAdmin: row.grantsAdmin, invitedById: actorId },

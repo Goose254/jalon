@@ -1,3 +1,4 @@
+import { keysValidInScope } from '@jalon/shared'
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -30,5 +31,27 @@ describe('usePermissions', () => {
 
     expect(result.current.hasInstancePermission('instance.users.manage')).toBe(true)
     expect(result.current.hasInstancePermission('issue.create')).toBe(false)
+  })
+
+  it("ne dit tenir toutes les clés d'instance que de qui les détient toutes", () => {
+    const { result } = renderHook(usePermissions)
+    const user = {
+      id: 'u1',
+      email: 'ada@example.test',
+      displayName: 'Ada',
+      isInstanceAdmin: false,
+    }
+
+    act((): void => {
+      useAuthStore.getState().setUser({ ...user, instancePermissions: ['instance.users.manage'] })
+    })
+    expect(result.current.holdsEveryInstanceKey).toBe(false)
+
+    act((): void => {
+      useAuthStore
+        .getState()
+        .setUser({ ...user, instancePermissions: [...keysValidInScope('instance')] })
+    })
+    expect(result.current.holdsEveryInstanceKey).toBe(true)
   })
 })

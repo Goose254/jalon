@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { fullDocument, nestedLists, textDocument, USER_ID } from './fixtures.js'
-import { DOCUMENT_MAX_NODES, documentSchema, parseDocument } from '../src/index.js'
+import {
+  DOCUMENT_MAX_NODES,
+  LINK_REL,
+  LINK_TARGET,
+  documentSchema,
+  parseDocument,
+} from '../src/index.js'
 
 const reason = (input: unknown): string | null => {
   const result = parseDocument(input)
@@ -157,6 +163,28 @@ describe('parseDocument : entrées hostiles', () => {
     '',
   ])('refuse le lien %j', (href) => {
     expect(reason(withLink(href))).toBe('bad_link')
+  })
+
+  it.each([
+    { target: '_self', rel: 'opener' },
+    { target: '_blank', rel: 'noopener' },
+    { target: null, rel: null },
+    { class: null },
+    {},
+  ])("ne garde jamais le target ni le rel que l'auteur fournit (%j)", (extra) => {
+    const result = parseDocument(
+      withInline({
+        type: 'text',
+        text: 'x',
+        marks: [{ type: 'link', attrs: { href: 'https://example.com', ...extra } }],
+      }),
+    )
+
+    expect(result).toMatchObject({ ok: true })
+    expect(JSON.stringify(result)).toContain(
+      JSON.stringify({ href: 'https://example.com', target: LINK_TARGET, rel: LINK_REL }),
+    )
+    expect(JSON.stringify(result)).not.toContain('opener"')
   })
 
   it("refuse un lien sans adresse ou dont l'adresse n'est pas du texte", () => {

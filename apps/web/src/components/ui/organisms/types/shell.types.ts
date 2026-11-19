@@ -14,6 +14,8 @@ export type TopbarProps = {
   userEmail: string
   /** Appelé au clic sur « Se déconnecter » */
   onSignOut: () => void
+  /** Ouvre le tiroir de navigation ; absent, la barre n'offre pas ce bouton */
+  onOpenNav?: () => void
 }
 
 /** Propriétés de la recherche globale */

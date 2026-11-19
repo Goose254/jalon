@@ -144,6 +144,20 @@ test.describe('la page ouverte', () => {
     expect(state.sent[`POST /pages/${PAGE_IDS.home}/archive`]?.[1]).toEqual({ withChildren: true })
   })
 
+  test("un sous-arbre qui garde une page protégée ne s'archive pas", async ({ page }) => {
+    const state = await installSpacesApi(page, { hidden: [PAGE_IDS.procedures] })
+    await page.goto(OPEN)
+
+    await page.getByRole('button', { name: 'Actions sur la page' }).click()
+    await page.getByRole('menuitem', { name: 'Archiver' }).click()
+    const dialog = page.getByRole('alertdialog', { name: 'Archiver Accueil ?' })
+    await dialog.getByRole('button', { name: 'Archiver' }).click()
+    await dialog.getByRole('button', { name: 'Archiver' }).click()
+
+    await expect(dialog.getByText(/Des pages situées en dessous sont protégées/)).toBeVisible()
+    expect(state.pages.find((p) => p.id === PAGE_IDS.home)?.archivedAt).toBeNull()
+  })
+
   test('une page archivée est en lecture seule et se restaure', async ({ page }) => {
     const state = await installSpacesApi(page)
     await page.goto(`/espaces/WIKI/pages/${PAGE_IDS.archivedOld}`)

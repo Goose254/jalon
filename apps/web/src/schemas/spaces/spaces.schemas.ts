@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import { documentSchema } from '@jalon/editor'
+import { PAGE_ICON_COLORS, PAGE_ICONS, PAGE_KINDS } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -10,6 +11,8 @@ import type {
   CreatedVersion,
   PageChild,
   PageComment,
+  PageListing,
+  PageRelation,
   PageCommentPage,
   PageNotificationPage,
   PageOrphan,
@@ -40,16 +43,30 @@ const spaceSchema = z.object({
   permissions: z.array(z.string()),
 })
 
+// Un nom hors du catalogue (écrit par une version plus récente) se lit comme absent.
+const iconSchema = z.enum(PAGE_ICONS).nullable().catch(null).default(null)
+const iconColorSchema = z.enum(PAGE_ICON_COLORS).nullable().catch(null).default(null)
+const kindSchema = z.enum(PAGE_KINDS).catch('page').default('page')
+
 const nodeSchema = z.object({
   id: z.string(),
   parentId: z.string().nullable(),
   title: z.string(),
+  kind: kindSchema,
+  icon: iconSchema,
+  iconColor: iconColorSchema,
   rank: z.string(),
   viewRestricted: z.boolean(),
   editRestricted: z.boolean(),
 })
 
-const ancestorSchema = z.object({ id: z.string(), title: z.string() })
+const ancestorSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  kind: kindSchema,
+  icon: iconSchema,
+  iconColor: iconColorSchema,
+})
 
 const pageSchema = z.object({
   id: z.string(),
@@ -57,6 +74,9 @@ const pageSchema = z.object({
   spaceKey: z.string(),
   parentId: z.string().nullable(),
   title: z.string(),
+  kind: kindSchema,
+  icon: iconSchema,
+  iconColor: iconColorSchema,
   rank: z.string(),
   content: z.unknown(),
   contentFlagged: z.boolean(),
@@ -98,6 +118,9 @@ const referenceSchema = z.discriminatedUnion('kind', [
     kind: z.literal('page'),
     id: z.string(),
     title: z.string(),
+    pageKind: kindSchema,
+    icon: iconSchema,
+    iconColor: iconColorSchema,
     spaceId: z.string(),
     spaceKey: z.string(),
   }),
@@ -249,3 +272,33 @@ export const parsePageCommentPage = (payload: unknown): PageCommentPage =>
   z
     .object({ comments: z.array(commentSchema), nextCursor: z.string().nullable() })
     .parse(payload) as PageCommentPage
+
+/** Lit GET /api/pages/:id/listing et /api/spaces/:id/listing. */
+export const parsePageListing = (payload: unknown): PageListing =>
+  z
+    .object({
+      items: z.array(
+        nodeSchema.extend({
+          hasChildren: z.boolean(),
+          updatedAt: z.string(),
+          lastEditor: personRef.nullable(),
+        }),
+      ),
+      truncated: z.boolean(),
+    })
+    .parse(payload) as PageListing
+
+const relationSchema = z.object({
+  id: z.string(),
+  note: z.string(),
+  createdAt: z.string(),
+  target: referenceSchema,
+})
+
+/** Lit un lien explicite. */
+export const parseRelation = (payload: unknown): PageRelation =>
+  relationSchema.parse(payload) as PageRelation
+
+/** Lit GET /api/pages/:id/relations. */
+export const parseRelations = (payload: unknown): PageRelation[] =>
+  z.object({ items: z.array(relationSchema) }).parse(payload).items as PageRelation[]

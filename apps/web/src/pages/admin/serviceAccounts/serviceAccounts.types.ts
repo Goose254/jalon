@@ -125,6 +125,8 @@ export type NarrowingFieldsProps = {
   onChange: (draft: NarrowingDraft) => void
   /** Clés de projet et d'espace que le compte détient : seules celles-ci se proposent */
   heldKeys: ReadonlySet<PermissionKey>
+  /** Vrai quand la limite aux projets et espaces est cochée sans aucun choix */
+  targetsMissing: boolean
 }
 
 /** Propriétés des pastilles d'échéance d'un jeton */
@@ -143,7 +145,7 @@ export type TokenDraft = {
 }
 
 /** Champ du formulaire d'un jeton que la validation a refusé */
-export type TokenMissing = 'name' | 'expiry' | null
+export type TokenMissing = 'name' | 'expiry' | 'targets' | null
 
 /** Propriétés du formulaire de création d'un jeton */
 export type TokenFormProps = {
@@ -153,4 +155,10 @@ export type TokenFormProps = {
   missing: TokenMissing
   onChange: (draft: TokenDraft) => void
   onSubmit: () => void
+}
+
+/** Part de la phrase qui dit ce qu'un jeton atteint : le texte, et s'il nomme quelque chose */
+export type ReachPart = {
+  present: boolean
+  text: string
 }

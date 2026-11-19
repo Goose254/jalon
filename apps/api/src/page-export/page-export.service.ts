@@ -34,7 +34,7 @@ export class PageExportService {
   ) {}
 
   async export(caller: AuthzCaller, pageId: string): Promise<MarkdownExport> {
-    const page = await this.pages.requireLive(pageId)
+    const page = await this.pages.requireDocument(pageId)
     const parsed = parsePageDocument(page.content)
     if (!parsed.ok) {
       throw conflict('content_flagged')

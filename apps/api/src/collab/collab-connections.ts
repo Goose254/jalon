@@ -35,6 +35,18 @@ export class CollabConnections {
     return [...this.sockets].find((socket) => socket.socketId === socketId)
   }
 
+  /** Pages que ce compte tient ouvertes sur d'autres sockets que `except`, chacune comptée une fois. */
+  openPagesOf(userId: string, except: LiveSocket): Set<string> {
+    const pages = new Set<string>()
+    for (const socket of this.sockets) {
+      if (socket !== except && socket.userId === userId && socket.pageId !== null) {
+        pages.add(socket.pageId)
+      }
+    }
+
+    return pages
+  }
+
   allSockets(): LiveSocket[] {
     return [...this.sockets]
   }

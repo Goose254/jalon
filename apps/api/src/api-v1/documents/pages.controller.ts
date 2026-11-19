@@ -19,7 +19,7 @@ import {
   archivePageBody,
   movePageBody,
   placementOfBody,
-  renamePageBody,
+  updatePageBody,
   writeContentBody,
 } from '../../pages/page.schemas.js'
 import { PageService } from '../../pages/page.service.js'
@@ -68,11 +68,13 @@ const children = {
   errors: [404],
 } as const
 
-const rename = {
-  id: 'renamePage',
-  summary: 'Rename a page',
+const update = {
+  id: 'updatePage',
+  summary: 'Update a page',
+  description:
+    'Title, icon, icon colour (`null` clears them) and kind. A page becomes a folder only when it is empty and has no comments, attachments or versions, otherwise 409 `page_not_empty`.',
   tag: TAG,
-  body: renamePageBody,
+  body: updatePageBody,
   response: pageSchema,
   errors: [400, 403, 404, 409],
 } as const
@@ -91,7 +93,7 @@ const archive = {
   id: 'archivePage',
   summary: 'Archive a page',
   description:
-    'A page with children needs `withChildren: true`, otherwise 409 `page_has_children`.',
+    'A page with children needs `withChildren: true`, otherwise 409 `page_has_children`. A subtree that holds a page the caller cannot read or delete is refused with 409 `page_subtree_protected`, whatever `withChildren` says.',
   tag: TAG,
   body: archivePageBody,
   response: archivedSchema,
@@ -117,7 +119,7 @@ const replaceContent = {
   errors: [400, 403, 404, 409],
 } as const
 
-/** Pages : lecture, enfants, titre, déplacement, archivage et contenu. */
+/** Pages : lecture, enfants, titre et icône, déplacement, archivage et contenu. */
 @ApiV1('pages')
 export class V1PagesController {
   constructor(
@@ -161,14 +163,21 @@ export class V1PagesController {
   }
 
   @RequirePermission('page.edit', PAGE)
-  @Operation(rename)
+  @Operation(update)
   @Patch(':pageId')
-  async rename(
+  async update(
     @CurrentPrincipal() principal: Principal,
     @Param('pageId') pageId: string,
-    @V1Body() body: z.infer<typeof renamePageBody>,
+    @V1Body() body: z.infer<typeof updatePageBody>,
   ): Promise<ReturnType<typeof toPage>> {
-    return toPage(await this.pages.rename(principal, pageId, body.title))
+    return toPage(
+      await this.pages.update(principal, pageId, {
+        ...(body.title === undefined ? {} : { title: body.title }),
+        ...(body.kind === undefined ? {} : { kind: body.kind }),
+        ...(body.icon === undefined ? {} : { icon: body.icon }),
+        ...(body.iconColor === undefined ? {} : { iconColor: body.iconColor }),
+      }),
+    )
   }
 
   @RequirePermission('page.edit', PAGE)
@@ -203,10 +212,11 @@ export class V1PagesController {
   @Operation(archive)
   @Post(':pageId/archive')
   archive(
+    @CurrentPrincipal() principal: Principal,
     @Param('pageId') pageId: string,
     @V1Body() body: z.infer<typeof archivePageBody>,
   ): Promise<{ archivedCount: number }> {
-    return this.archives.archive(pageId, body.withChildren ?? false)
+    return this.archives.archive(principal.userId, pageId, body.withChildren ?? false)
   }
 
   @RequirePermission('page.delete', PAGE)

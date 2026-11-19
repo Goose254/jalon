@@ -235,9 +235,10 @@
         }
       },
       "patch": {
-        "operationId": "renamePage",
+        "operationId": "updatePage",
         "tags": ["Pages"],
-        "summary": "Rename a page",
+        "summary": "Update a page",
+        "description": "Title, icon, icon colour (`null` clears them) and kind. A page becomes a folder only when it is empty and has no comments, attachments or versions, otherwise 409 `page_not_empty`.",
         "x-required-permission": "page.edit",
         "parameters": [
           {
@@ -261,9 +262,75 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 200
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["page", "folder"]
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "folder",
+                          "book",
+                          "rocket",
+                          "bug",
+                          "calendar",
+                          "shield",
+                          "lightbulb",
+                          "star",
+                          "flag",
+                          "target",
+                          "chart",
+                          "code",
+                          "database",
+                          "cloud",
+                          "globe",
+                          "key",
+                          "lock",
+                          "users",
+                          "user",
+                          "mail",
+                          "chat",
+                          "bell",
+                          "bookmark",
+                          "clipboard",
+                          "checklist",
+                          "settings",
+                          "wrench",
+                          "tag",
+                          "heart",
+                          "home",
+                          "image",
+                          "link",
+                          "map",
+                          "package",
+                          "puzzle",
+                          "search",
+                          "server",
+                          "terminal",
+                          "trophy",
+                          "bolt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "iconColor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
-                "required": ["title"],
                 "additionalProperties": false
               }
             }
@@ -376,7 +443,7 @@
         "operationId": "archivePage",
         "tags": ["Pages"],
         "summary": "Archive a page",
-        "description": "A page with children needs `withChildren: true`, otherwise 409 `page_has_children`.",
+        "description": "A page with children needs `withChildren: true`, otherwise 409 `page_has_children`. A subtree that holds a page the caller cannot read or delete is refused with 409 `page_subtree_protected`, whatever `withChildren` says.",
         "x-required-permission": "page.delete",
         "parameters": [
           {
@@ -2643,6 +2710,73 @@
                     "minLength": 1,
                     "maxLength": 200
                   },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["page", "folder"]
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "folder",
+                          "book",
+                          "rocket",
+                          "bug",
+                          "calendar",
+                          "shield",
+                          "lightbulb",
+                          "star",
+                          "flag",
+                          "target",
+                          "chart",
+                          "code",
+                          "database",
+                          "cloud",
+                          "globe",
+                          "key",
+                          "lock",
+                          "users",
+                          "user",
+                          "mail",
+                          "chat",
+                          "bell",
+                          "bookmark",
+                          "clipboard",
+                          "checklist",
+                          "settings",
+                          "wrench",
+                          "tag",
+                          "heart",
+                          "home",
+                          "image",
+                          "link",
+                          "map",
+                          "package",
+                          "puzzle",
+                          "search",
+                          "server",
+                          "terminal",
+                          "trophy",
+                          "bolt"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "iconColor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "parentId": {
                     "anyOf": [
                       {
@@ -4365,6 +4499,74 @@
           "title": {
             "type": "string"
           },
+          "kind": {
+            "type": "string",
+            "enum": ["page", "folder"],
+            "description": "A folder has an empty document and no versions, comments or attachments."
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "folder",
+                  "book",
+                  "rocket",
+                  "bug",
+                  "calendar",
+                  "shield",
+                  "lightbulb",
+                  "star",
+                  "flag",
+                  "target",
+                  "chart",
+                  "code",
+                  "database",
+                  "cloud",
+                  "globe",
+                  "key",
+                  "lock",
+                  "users",
+                  "user",
+                  "mail",
+                  "chat",
+                  "bell",
+                  "bookmark",
+                  "clipboard",
+                  "checklist",
+                  "settings",
+                  "wrench",
+                  "tag",
+                  "heart",
+                  "home",
+                  "image",
+                  "link",
+                  "map",
+                  "package",
+                  "puzzle",
+                  "search",
+                  "server",
+                  "terminal",
+                  "trophy",
+                  "bolt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "iconColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "content": {
             "type": "object",
             "propertyNames": {
@@ -4453,6 +4655,9 @@
           "spaceKey",
           "parentId",
           "title",
+          "kind",
+          "icon",
+          "iconColor",
           "content",
           "ancestors",
           "author",
@@ -4610,6 +4815,74 @@
           "title": {
             "type": "string"
           },
+          "kind": {
+            "type": "string",
+            "enum": ["page", "folder"],
+            "description": "`page` opens in the editor; `folder` holds other pages."
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "folder",
+                  "book",
+                  "rocket",
+                  "bug",
+                  "calendar",
+                  "shield",
+                  "lightbulb",
+                  "star",
+                  "flag",
+                  "target",
+                  "chart",
+                  "code",
+                  "database",
+                  "cloud",
+                  "globe",
+                  "key",
+                  "lock",
+                  "users",
+                  "user",
+                  "mail",
+                  "chat",
+                  "bell",
+                  "bookmark",
+                  "clipboard",
+                  "checklist",
+                  "settings",
+                  "wrench",
+                  "tag",
+                  "heart",
+                  "home",
+                  "image",
+                  "link",
+                  "map",
+                  "package",
+                  "puzzle",
+                  "search",
+                  "server",
+                  "terminal",
+                  "trophy",
+                  "bolt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "iconColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "editRestricted": {
             "type": "boolean"
           },
@@ -4618,7 +4891,7 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "parentId", "title", "editRestricted"],
+        "required": ["id", "parentId", "title", "kind", "icon", "iconColor", "editRestricted"],
         "additionalProperties": false
       },
       "PageTree": {
@@ -4828,6 +5101,73 @@
               "title": {
                 "type": "string"
               },
+              "pageKind": {
+                "type": "string",
+                "enum": ["page", "folder"]
+              },
+              "icon": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "folder",
+                      "book",
+                      "rocket",
+                      "bug",
+                      "calendar",
+                      "shield",
+                      "lightbulb",
+                      "star",
+                      "flag",
+                      "target",
+                      "chart",
+                      "code",
+                      "database",
+                      "cloud",
+                      "globe",
+                      "key",
+                      "lock",
+                      "users",
+                      "user",
+                      "mail",
+                      "chat",
+                      "bell",
+                      "bookmark",
+                      "clipboard",
+                      "checklist",
+                      "settings",
+                      "wrench",
+                      "tag",
+                      "heart",
+                      "home",
+                      "image",
+                      "link",
+                      "map",
+                      "package",
+                      "puzzle",
+                      "search",
+                      "server",
+                      "terminal",
+                      "trophy",
+                      "bolt"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "iconColor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "spaceId": {
                 "type": "string",
                 "format": "uuid",
@@ -4876,7 +5216,17 @@
                 ]
               }
             },
-            "required": ["kind", "id", "title", "spaceId", "spaceKey", "excerpt"],
+            "required": [
+              "kind",
+              "id",
+              "title",
+              "pageKind",
+              "icon",
+              "iconColor",
+              "spaceId",
+              "spaceKey",
+              "excerpt"
+            ],
             "additionalProperties": false
           }
         ]

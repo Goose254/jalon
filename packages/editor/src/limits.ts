@@ -21,6 +21,10 @@ export const HREF_MAX_LENGTH = 2_000
 /** Seuls schémas acceptés pour un lien : tout autre (`javascript:`, `data:`, `file:`...) est refusé. */
 export const LINK_PROTOCOLS: readonly string[] = ['http:', 'https:', 'mailto:']
 
+/** Attributs imposés à tout lien : le document ne les choisit pas, ils sont posés à la validation et au rendu. */
+export const LINK_REL = 'noopener noreferrer nofollow'
+export const LINK_TARGET = '_blank'
+
 /** Bornes d'un document de page : plus larges que celles d'un ticket, pour les tableaux et les longs textes. */
 export const PAGE_DOCUMENT_MAX_DEPTH = 20
 export const PAGE_DOCUMENT_MAX_NODES = 50_000

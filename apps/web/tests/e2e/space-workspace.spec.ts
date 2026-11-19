@@ -153,29 +153,33 @@ test.describe("l'espace : l'arbre et la page", () => {
     ).toHaveCount(0)
   })
 
-  test("le repli de l'arbre est gardé par personne dans le stockage du navigateur", async ({
+  test('la navigation se replie en liseré, se déplie, et le garde au rechargement', async ({
     page,
   }) => {
     await installSpacesApi(page)
     await page.goto(`/espaces/WIKI/pages/${PAGE_IDS.home}`)
 
-    await page.getByRole('button', { name: "Replier l'arbre des pages" }).click()
+    await page.getByRole('button', { name: 'Replier la navigation' }).click()
     await expect(tree(page)).toHaveCount(0)
     await page.reload()
     await expect(tree(page)).toHaveCount(0)
-    await page.getByRole('button', { name: "Afficher l'arbre des pages" }).click()
+    await page.getByRole('button', { name: 'Déplier la navigation' }).click()
     await expect(tree(page).getByRole('link', { name: 'Accueil' })).toBeVisible()
   })
 
-  test("l'arbre se redimensionne au clavier", async ({ page }) => {
+  test('la navigation se redimensionne au clavier et le double clic rend la largeur de départ', async ({
+    page,
+  }) => {
     await installSpacesApi(page)
     await page.goto(`/espaces/WIKI/pages/${PAGE_IDS.home}`)
 
-    const separator = page.getByRole('separator', { name: "Largeur de l'arbre des pages" })
+    const separator = page.getByRole('separator', { name: 'Largeur de la navigation' })
     const before = Number(await separator.getAttribute('aria-valuenow'))
     await separator.focus()
     await page.keyboard.press('ArrowRight')
     await expect(separator).toHaveAttribute('aria-valuenow', String(before + 16))
+    await separator.dblclick()
+    await expect(separator).toHaveAttribute('aria-valuenow', String(before))
   })
 
   test('un espace vide invite à créer la première page', async ({ page }) => {

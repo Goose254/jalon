@@ -171,9 +171,9 @@ export const MATRIX: Record<string, Row> = {
   'GET /api/auth/oidc/callback': open(404),
 
   'GET /api/account/passkeys': authenticated(200),
-  'POST /api/account/passkeys/options': authenticated(200),
+  'POST /api/account/passkeys/options': authenticated(400),
   'POST /api/account/passkeys/verify': authenticated(400),
-  'DELETE /api/account/passkeys/:id': authenticated(404),
+  'DELETE /api/account/passkeys/:id': authenticated(400),
   'GET /api/account/security': authenticated(200),
   'POST /api/account/password': authenticated(400),
   'POST /api/account/totp/start': authenticated(400),

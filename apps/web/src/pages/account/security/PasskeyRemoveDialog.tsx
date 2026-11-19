@@ -1,18 +1,16 @@
 // -- Imports bibliothèques --
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box } from '@mantine/core'
 
 // -- Imports internes --
-import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useAccountMutation } from '@/hooks/account/useAccountMutation'
-import classes from '@/pages/account/security/Security.module.css'
+import { CurrentPasswordForm } from '@/pages/account/security/CurrentPasswordForm'
 import type { PasskeyRemoveDialogProps } from '@/pages/account/security/types'
 import { useFailureText } from '@/pages/account/security/useFailureText'
 import { removePasskey } from '@/services/account/passkeys.service'
 
-/** Retrait d'une clé d'accès, après confirmation ; un 409 dit qu'elle est la dernière seconde vérification. */
+/** Retrait d'une clé d'accès, confirmé par le mot de passe ; un 409 dit qu'elle est la dernière seconde vérification. */
 export const PasskeyRemoveDialog = ({
   id,
   name,
@@ -21,10 +19,15 @@ export const PasskeyRemoveDialog = ({
 }: PasskeyRemoveDialogProps): ReactElement => {
   const { t } = useTranslation('account')
   const failureText = useFailureText()
-  const mutation = useAccountMutation(removePasskey)
-  const failure: string | null = failureText(mutation.error, {
-    conflict: t('passkeys.removeDialog.lastFactor'),
-  })
+  const [password, setPassword] = useState<string>('')
+  const mutation = useAccountMutation(removePasskey, { secret: true })
+
+  const submit = (): void => {
+    if (password === '') {
+      return
+    }
+    mutation.mutate({ id, currentPassword: password }, { onSuccess: onDone })
+  }
 
   return (
     <ConfirmDialog
@@ -33,13 +36,19 @@ export const PasskeyRemoveDialog = ({
       title={t('passkeys.removeDialog.title')}
       confirmLabel={t('passkeys.removeDialog.confirm')}
       loading={mutation.isPending}
-      onConfirm={(): void => mutation.mutate(id, { onSuccess: onDone })}
+      onConfirm={submit}
       onCancel={onClose}
     >
-      <Box className={classes['dialog']}>
-        <p className={classes['dialogLead']}>{t('passkeys.removeDialog.lead', { name })}</p>
-        {failure && <InlineAlert tone="danger">{failure}</InlineAlert>}
-      </Box>
+      <CurrentPasswordForm
+        lead={t('passkeys.removeDialog.lead', { name })}
+        value={password}
+        onChange={(value: string): void => {
+          setPassword(value)
+          mutation.reset()
+        }}
+        onSubmit={submit}
+        failure={failureText(mutation.error, { conflict: t('passkeys.removeDialog.lastFactor') })}
+      />
     </ConfirmDialog>
   )
 }

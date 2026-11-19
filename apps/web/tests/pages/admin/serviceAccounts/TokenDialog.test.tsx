@@ -124,4 +124,46 @@ describe('TokenDialog', () => {
     // Les deux cases de limitation et une case par clé tenue : rien d'autre n'est proposé.
     expect(within(form).getAllByRole('checkbox')).toHaveLength(4)
   })
+
+  it("n'offre que les projets que l'appelant détient et impose la limite quand le compte en porte d'autres", async () => {
+    const fetchMock = mockApi({
+      'POST /api/admin/service-accounts/a1/tokens': () => ({ status: 201, body: CREATED }),
+    })
+    const grant = (id: string, key: string, delegable: boolean) => ({
+      id,
+      role: { id: 'r', slug: 'project-lead', name: 'Responsable', isSystem: true },
+      scopeType: 'project' as const,
+      project: { id: `p-${key}`, key, name: key },
+      space: null,
+      grantedAt: '2026-11-01T00:00:00.000Z',
+      delegable,
+    })
+    renderWithProviders(
+      <TokenDialog
+        account={ACCOUNT}
+        grants={[grant('g1', 'ALP', true), grant('g2', 'SEC', false)]}
+        opened
+        onClose={(): void => undefined}
+      />,
+    )
+
+    const form = await screen.findByRole('dialog', { name: /Nouveau jeton de Robot de livraison/ })
+    expect(
+      within(form).getByText(/Vous ne détenez pas tous les droits que porte ce compte/),
+    ).toBeInTheDocument()
+    expect(within(form).getByRole('checkbox', { name: /ALP/ })).toBeInTheDocument()
+    expect(within(form).queryByRole('checkbox', { name: /SEC/ })).toBeNull()
+
+    await userEvent.type(within(form).getByLabelText('Nom du jeton'), 'ci')
+    await userEvent.click(within(form).getByRole('button', { name: 'Créer le jeton' }))
+    expect(within(form).getByText(/Cochez au moins un projet ou un espace/)).toBeInTheDocument()
+
+    await userEvent.click(within(form).getByRole('checkbox', { name: /ALP/ }))
+    await userEvent.click(within(form).getByRole('button', { name: 'Créer le jeton' }))
+
+    await waitFor(() => {
+      const sent = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+      expect(JSON.parse(String(sent?.[1]?.body))).toMatchObject({ projects: ['p-ALP'] })
+    })
+  })
 })

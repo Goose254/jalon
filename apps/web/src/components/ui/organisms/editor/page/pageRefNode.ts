@@ -9,6 +9,11 @@ import type { Node } from '@tiptap/core'
 import type { Node as ProseNode } from '@tiptap/pm/model'
 
 // -- Imports internes --
+import {
+  DEFAULT_FOLDER_PATH,
+  DEFAULT_PAGE_PATH,
+  PAGE_ICON_PATHS,
+} from '@/components/ui/atoms/constants/pageIcon.constants'
 import { normalizeSearch } from '@/components/ui/organisms/editor/editor.utils'
 import { createReferenceNode } from '@/components/ui/organisms/editor/extensions/referenceNode'
 import type { SuggestionBridge, SuggestionItem } from '@/components/ui/organisms/types/editor.types'
@@ -40,6 +45,26 @@ const pageItems = (options: PageExtensionOptions, query: string): SuggestionItem
     .map((page: PageRefOption): SuggestionItem => ({ id: page.id, primary: page.title }))
 }
 
+/** Petite icône de la page citée : celle choisie, ou celle par défaut du genre. */
+const iconOf = (page: ResolvedPageRef): SVGSVGElement => {
+  const svg: SVGSVGElement = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  const path: SVGPathElement = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('focusable', 'false')
+  path.setAttribute(
+    'd',
+    page.icon !== null && page.icon !== undefined
+      ? PAGE_ICON_PATHS[page.icon]
+      : page.pageKind === 'folder'
+        ? DEFAULT_FOLDER_PATH
+        : DEFAULT_PAGE_PATH,
+  )
+  svg.appendChild(path)
+
+  return svg
+}
+
 /** Pastille dessinée à la main : elle attend la résolution du titre, puis le montre ou se déclare inaccessible. */
 const pageRefView =
   (options: PageExtensionOptions): ((props: { node: ProseNode }) => PageRefNodeView) =>
@@ -62,7 +87,8 @@ const pageRefView =
         dom.textContent = i18n.t('spaces:editor.pageRefInaccessible')
       } else {
         dom.removeAttribute('data-state')
-        dom.textContent = page.title
+        dom.replaceChildren(iconOf(page), document.createTextNode(page.title))
+        dom.setAttribute('data-icon-color', page.iconColor ?? '')
         dom.setAttribute('href', spacePagePath(page.spaceKey, page.id))
       }
     })

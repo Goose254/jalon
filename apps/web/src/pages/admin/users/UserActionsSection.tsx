@@ -31,6 +31,7 @@ export const UserActionsSection = ({
   user,
   sessionCount,
   isSelf,
+  canManageAdmins,
   mutations,
   onError,
 }: UserActionsSectionProps): ReactElement => {
@@ -44,7 +45,10 @@ export const UserActionsSection = ({
     (mutation: { isPending: boolean }): boolean => mutation.isPending,
   )
   const invitationId: string | null = user.openLink?.purpose === 'invite' ? user.openLink.id : null
-  const canReset: boolean = user.status === 'active' && user.signInProviders.includes('local')
+  // Le serveur refuse ces actions sans toutes les clés d'instance ; l'écran suit.
+  const locked: boolean = user.isInstanceAdmin && !canManageAdmins
+  const canReset: boolean =
+    !locked && user.status === 'active' && user.signInProviders.includes('local')
 
   const settle: { onError: (error: Error) => void } = { onError }
   const show =
@@ -96,6 +100,7 @@ export const UserActionsSection = ({
         {user.status === 'invited' && invitationId === null && (
           <p className={classes['muted']}>{t('detail.actions.noInvitation')}</p>
         )}
+        {locked && <p className={classes['muted']}>{t('detail.actions.adminLocked')}</p>}
         {shown && (
           <SecretLink
             label={
@@ -109,7 +114,7 @@ export const UserActionsSection = ({
             mailFailedText={t('detail.actions.mailFailed')}
           />
         )}
-        {sessionCount > 0 && user.status !== 'invited' && (
+        {sessionCount > 0 && user.status !== 'invited' && !locked && (
           <DefaultButton
             loading={revokeAll.isPending}
             disabled={busy}
@@ -118,7 +123,7 @@ export const UserActionsSection = ({
             {t('detail.actions.revokeAll')}
           </DefaultButton>
         )}
-        {user.status === 'active' && (
+        {user.status === 'active' && canManageAdmins && (
           <Box className={classes['actionBlock']}>
             <DefaultButton
               loading={setRole.isPending}
@@ -142,7 +147,7 @@ export const UserActionsSection = ({
             )}
           </Box>
         )}
-        {user.status === 'active' && (
+        {user.status === 'active' && !locked && (
           <Box className={classes['actionBlock']}>
             <DangerButton
               disabled={busy || isSelf}
@@ -164,7 +169,7 @@ export const UserActionsSection = ({
             )}
           </Box>
         )}
-        {user.status === 'deactivated' && (
+        {user.status === 'deactivated' && !locked && (
           <DefaultButton
             loading={reactivate.isPending}
             disabled={busy}

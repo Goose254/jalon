@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import type { PageDocument } from '@jalon/editor'
+import type { PageIcon, PageIconColor, PageKind } from '@jalon/shared'
 import {
   ForbiddenException,
   Injectable,
@@ -10,7 +11,15 @@ import {
 // -- Imports internes --
 import { PageReadRepo } from './page-read.repo.js'
 import { PageWriteRepo } from './page-write.repo.js'
-import type { PageChild, PagePlacement, PageRow, PageTree, PageView } from './page.types.js'
+import type {
+  ListingItem,
+  PageChild,
+  PagePatch,
+  PagePlacement,
+  PageRow,
+  PageTree,
+  PageView,
+} from './page.types.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { conflict } from '../authz/conflict.js'
@@ -67,7 +76,14 @@ export class PageService {
   async create(
     caller: AuthzCaller,
     spaceId: string,
-    input: { title: string; parentId: string | null; content?: PageDocument },
+    input: {
+      title: string
+      parentId: string | null
+      kind?: PageKind
+      icon?: PageIcon | null
+      iconColor?: PageIconColor | null
+      content?: PageDocument
+    },
     placement: PagePlacement,
   ): Promise<PageView> {
     if (input.parentId !== null) {
@@ -76,20 +92,22 @@ export class PageService {
     }
     await this.assertAnchorVisible(caller, placement)
     await this.assertSpaceWritable(spaceId)
-    const { content, ...page } = input
+    const { content, kind = 'page', icon = null, iconColor = null, ...page } = input
     const result = await this.writes.create(
       spaceId,
-      { ...page, authorId: caller.userId },
+      { ...page, kind, icon, iconColor, authorId: caller.userId },
       placement,
     )
     if (result.kind === 'invalid') {
       throw new BadRequestException('Requête invalide.')
     }
-    await this.events.emit({
-      name: 'page.created',
-      pageId: result.id,
-      actor: { kind: 'user', id: caller.userId },
-    })
+    if (kind === 'page') {
+      await this.events.emit({
+        name: 'page.created',
+        pageId: result.id,
+        actor: { kind: 'user', id: caller.userId },
+      })
+    }
     if (content !== undefined) {
       await this.writer.applyContent(result.id, caller, content)
     }
@@ -97,18 +115,66 @@ export class PageService {
     return this.get(caller, result.id)
   }
 
-  async rename(caller: AuthzCaller, pageId: string, title: string): Promise<PageView> {
-    await this.requireWritable(pageId)
-    if (!(await this.writes.rename(pageId, title, caller.userId))) {
+  /**
+   * Change le titre, l'icône, la couleur ou le genre. Une page ne devient un dossier que vide (409 sinon) ; un
+   * dossier redevient une page sans condition. Les dossiers n'émettent pas d'événement de page.
+   */
+  async update(caller: AuthzCaller, pageId: string, patch: PagePatch): Promise<PageView> {
+    const page = await this.requireWritable(pageId)
+    const { kind, ...fields } = patch
+    if (kind === 'folder' && page.kind === 'page') {
+      const outcome = await this.writes.convertToFolder(pageId, caller.userId)
+      if (outcome === 'not_empty') {
+        throw conflict('page_not_empty')
+      }
+      if (outcome === 'not_found') {
+        throw new NotFoundException()
+      }
+    }
+    const changes: PagePatch = kind === 'page' ? { ...fields, kind } : fields
+    if (
+      Object.keys(changes).length > 0 &&
+      !(await this.writes.update(pageId, changes, caller.userId))
+    ) {
       throw new NotFoundException()
     }
-    await this.events.emit({
-      name: 'page.updated',
-      pageId,
-      actor: { kind: 'user', id: caller.userId },
-    })
+    if ((kind ?? page.kind) === 'page') {
+      await this.events.emit({
+        name: 'page.updated',
+        pageId,
+        actor: { kind: 'user', id: caller.userId },
+      })
+    }
 
     return this.get(caller, pageId)
+  }
+
+  /** La liste du contenu d'un dossier (ou de la racine de l'espace quand `pageId` est nul), bornée. */
+  listing(
+    caller: AuthzCaller,
+    spaceId: string,
+    parentId: string | null,
+    limit: number,
+  ): Promise<{ items: ListingItem[]; truncated: boolean }> {
+    return this.reads.listing(spaceId, parentId, caller.userId, limit)
+  }
+
+  /** La page vivante qui a un contenu : un dossier répond 409 `page_is_folder`. */
+  async requireDocument(pageId: string): Promise<PageRow> {
+    return this.rejectFolder(await this.requireLive(pageId))
+  }
+
+  /** Comme `requireWritable`, pour une page qui a un contenu. */
+  async requireWritableDocument(pageId: string): Promise<PageRow> {
+    return this.rejectFolder(await this.requireWritable(pageId))
+  }
+
+  private rejectFolder(page: PageRow): PageRow {
+    if (page.kind === 'folder') {
+      throw conflict('page_is_folder')
+    }
+
+    return page
   }
 
   /** La page, ou 404 quand elle n'existe pas ou est archivée. */

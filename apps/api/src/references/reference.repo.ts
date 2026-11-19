@@ -1,11 +1,13 @@
 // -- Imports bibliothèques --
 import { formatIssueKey, parseIssueKey } from '@jalon/shared'
+import type { PageKind } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import type { IssueLink, PageLink, ReferenceEnd } from './reference.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { knownIcon, knownIconColor } from '../pages/page-read.repo.js'
 import { readablePage } from '../pages/page-sql.repo.js'
 import type { ReadableScope } from '../pages/page-sql.repo.js'
 
@@ -37,13 +39,14 @@ export class ReferenceRepo {
     const here = columns(fixedSide)
     const there = columns(fixedSide === 'source' ? 'target' : 'source')
 
-    return this.prisma.$queryRaw<PageLink[]>`
-      SELECT 'page' AS kind, p."id", p."title", s."id" AS "spaceId", s."key" AS "spaceKey"
+    return this.prisma.$queryRaw<PageRow[]>`
+      SELECT p."id", p."title", p."kind" AS "pageKind", p."icon", p."icon_color" AS "iconColor",
+        s."id" AS "spaceId", s."key" AS "spaceKey"
       FROM "content_reference" r
       JOIN "page" p ON p."id" = ${there.id} JOIN "space" s ON s."id" = p."space_id"
       WHERE ${here.kind} = ${fixed.kind}::reference_kind AND ${here.id} = ${fixed.id}::uuid
         AND ${there.kind} = 'page'::reference_kind AND ${readablePage('p', scope, userId)}
-      ORDER BY p."title", p."id" LIMIT ${LINKS_LIMIT}`
+      ORDER BY p."title", p."id" LIMIT ${LINKS_LIMIT}`.then((rows) => rows.map(toPageLink))
   }
 
   /** Les tickets des projets lisibles de l'autre côté des références dont `fixed` occupe le côté `fixedSide`. */
@@ -71,10 +74,13 @@ export class ReferenceRepo {
       return Promise.resolve([])
     }
 
-    return this.prisma.$queryRaw<PageLink[]>`
-      SELECT 'page' AS kind, p."id", p."title", s."id" AS "spaceId", s."key" AS "spaceKey"
+    return this.prisma.$queryRaw<PageRow[]>`
+      SELECT p."id", p."title", p."kind" AS "pageKind", p."icon", p."icon_color" AS "iconColor",
+        s."id" AS "spaceId", s."key" AS "spaceKey"
       FROM "page" p JOIN "space" s ON s."id" = p."space_id"
-      WHERE p."id" = ANY(${[...ids]}::uuid[]) AND ${readablePage('p', scope, userId)}`
+      WHERE p."id" = ANY(${[...ids]}::uuid[]) AND ${readablePage('p', scope, userId)}`.then(
+      (rows) => rows.map(toPageLink),
+    )
   }
 
   /** Les tickets des projets lisibles parmi ces identifiants et ces clés. */
@@ -104,6 +110,28 @@ export class ReferenceRepo {
     return rows.map(toIssueLink)
   }
 }
+
+export type PageRow = {
+  id: string
+  title: string
+  pageKind: PageKind
+  icon: string | null
+  iconColor: string | null
+  spaceId: string
+  spaceKey: string
+}
+
+/** Une ligne de page en lien servi : l'icône ou la couleur hors catalogue se lit comme absente. */
+export const toPageLink = (row: PageRow): PageLink => ({
+  kind: 'page',
+  id: row.id,
+  title: row.title,
+  pageKind: row.pageKind,
+  icon: knownIcon(row.icon),
+  iconColor: knownIconColor(row.iconColor),
+  spaceId: row.spaceId,
+  spaceKey: row.spaceKey,
+})
 
 type IssueRow = {
   id: string

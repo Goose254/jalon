@@ -1,10 +1,12 @@
 // -- Imports bibliothèques --
+import type { PageKind } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { ANGLE_CLOSE, ANGLE_OPEN, MARK_START, MARK_STOP } from './excerpt.js'
 import type { PageSearchRow } from './search.types.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { knownIcon, knownIconColor } from '../pages/page-read.repo.js'
 import { readablePage } from '../pages/page-sql.repo.js'
 import type { ReadableScope } from '../pages/page-sql.repo.js'
 
@@ -16,6 +18,9 @@ type RawRow = {
   title: string
   space_id: string
   space_key: string
+  page_kind: PageKind
+  icon: string | null
+  icon_color: string | null
   title_marked: string
   body_marked: string
   rank: number
@@ -54,6 +59,7 @@ export class SearchPageRepo {
         LIMIT ${limit}
       )
       SELECT p."id", p."title", sp."id" AS space_id, sp."key" AS space_key, top.rank,
+             p."kind" AS page_kind, p."icon", p."icon_color",
              ts_headline(
                'jalon_french',
                translate(translate(top."title", ${reserved}, ''), '<>', ${angles}),
@@ -85,6 +91,9 @@ export class SearchPageRepo {
     return rows.map((row) => ({
       id: row.id,
       title: row.title,
+      pageKind: row.page_kind,
+      icon: knownIcon(row.icon),
+      iconColor: knownIconColor(row.icon_color),
       spaceId: row.space_id,
       spaceKey: row.space_key,
       titleMarked: row.title_marked,

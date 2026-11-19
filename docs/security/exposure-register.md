@@ -47,5 +47,8 @@ Aucune pour le moment.
 
 Les appels que Jalon émet vers l'extérieur (GitLab, fournisseur d'identité, courrier, webhooks sortants) ne sont pas des ouvertures de route : ils sont listés avec leurs contrôles dans [`outbound.md`](outbound.md).
 
+Les clés d'instance qui valent l'administration de l'instance, et celles qui se délèguent sans risque, sont décrites dans
+[`administration.md`](administration.md).
+
 Les sondes de santé, les métriques et la documentation de l'API restent hors du routeur public : elles ne
 figurent donc pas ici comme ouvertures.

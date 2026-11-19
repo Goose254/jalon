@@ -1,0 +1,99 @@
+// -- Imports bibliothèques --
+import { useState, type ReactElement } from 'react'
+import { useTranslation } from 'react-i18next'
+
+// -- Imports internes --
+import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
+import { usePageMutations } from '@/hooks/spaces/usePageMutations'
+import { ArchivePageDialog } from '@/pages/spaces/page/ArchivePageDialog'
+import { PageActionsMenu } from '@/pages/spaces/page/PageActionsMenu'
+import type { PageActionsProps } from '@/pages/spaces/page/page.types'
+import { RestrictionsDialog } from '@/pages/spaces/page/restrictions/RestrictionsDialog'
+import { SpaceError } from '@/pages/spaces/shared/SpaceError'
+import { MovePageDialog } from '@/pages/spaces/tree/MovePageDialog'
+import { RestrictionLostDialog } from '@/pages/spaces/tree/RestrictionLostDialog'
+import { useMoveFlow } from '@/pages/spaces/tree/useMoveFlow'
+import { usePageTreeData } from '@/pages/spaces/tree/usePageTreeData'
+import type { MovePageInput, PageNode } from '@/types/spaces/spaces.types'
+
+/**
+ * Le menu d'actions d'une page ou d'un dossier et les boîtes qu'il ouvre : restrictions, déplacement (avec la
+ * confirmation quand il lèverait des restrictions héritées) et archivage.
+ */
+export const PageActions = ({
+  space,
+  page,
+  access,
+  pagePath,
+  rootPath,
+}: PageActionsProps): ReactElement => {
+  const tree = usePageTreeData(space.id)
+  const flow = useMoveFlow()
+  const [restrictions, setRestrictions] = useState<boolean>(false)
+  const [archiving, setArchiving] = useState<boolean>(false)
+  const [moving, setMoving] = useState<boolean>(false)
+  const { t } = useTranslation('spaces')
+  const { update } = usePageMutations(page.id)
+  const [refused, setRefused] = useState<Error | null>(null)
+  const self: PageNode | undefined = tree.byId.get(page.id)
+  const request = (input: MovePageInput): void => flow.request(input, (): void => setMoving(false))
+
+  return (
+    <>
+      <PageActionsMenu
+        page={page}
+        space={space}
+        access={access}
+        onRestrictions={(): void => setRestrictions(true)}
+        onMove={(): void => setMoving(true)}
+        onArchive={(): void => setArchiving(true)}
+        onConvert={(): void =>
+          update.mutate(
+            { kind: page.kind === 'folder' ? 'page' : 'folder' },
+            { onError: setRefused },
+          )
+        }
+      />
+      <ConfirmDialog
+        opened={refused !== null}
+        title={t('page.actions.convertRefused')}
+        confirmLabel={t('page.actions.convertClose')}
+        onConfirm={(): void => setRefused(null)}
+        onCancel={(): void => setRefused(null)}
+      >
+        {refused !== null && <SpaceError error={refused} />}
+      </ConfirmDialog>
+      <RestrictionsDialog
+        space={space}
+        page={page}
+        opened={restrictions}
+        onClose={(): void => setRestrictions(false)}
+        pagePath={pagePath}
+      />
+      <ArchivePageDialog
+        page={archiving ? page : null}
+        rootPath={rootPath}
+        onClose={(): void => setArchiving(false)}
+      />
+      <MovePageDialog
+        page={moving && flow.lost === null && self !== undefined ? self : null}
+        data={tree}
+        pending={flow.pending}
+        error={flow.failure}
+        onClose={(): void => {
+          setMoving(false)
+          flow.dismiss()
+        }}
+        onMove={request}
+      />
+      <RestrictionLostDialog
+        request={flow.lost?.request ?? null}
+        kinds={flow.lost?.kinds ?? []}
+        canRelease={space.permissions.includes('page.restrict')}
+        pending={flow.pending}
+        onConfirm={request}
+        onCancel={flow.dismiss}
+      />
+    </>
+  )
+}

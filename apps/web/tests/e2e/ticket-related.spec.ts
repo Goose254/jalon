@@ -88,7 +88,7 @@ test.describe('commentaires', () => {
     await expect(comment.locator('strong')).toHaveText('important')
     await expect(comment.getByRole('link', { name: 'https://example.com/aide' })).toHaveAttribute(
       'rel',
-      'noopener noreferrer',
+      'noopener noreferrer nofollow',
     )
     expect(state.sent[`POST ${API}/2/comments`]).toHaveLength(1)
   })

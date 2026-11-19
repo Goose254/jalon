@@ -36,7 +36,7 @@ const render = (
     [`GET ${GITLAB}/automations`]: () => ({
       body: {
         automations: [AUTOMATION],
-        links: [{ id: 'l1', repository: 'equipe/portail', enabled: true }],
+        links: [{ id: 'l1', repository: 'equipe/portail', enabled: true, webhook: true }],
       },
     }),
     [`GET ${GITLAB}/events/dead`]: () => ({ body: { events: [] } }),

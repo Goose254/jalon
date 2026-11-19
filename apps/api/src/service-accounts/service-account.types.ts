@@ -40,6 +40,8 @@ export type ServiceAccountGrantView = {
   project: { id: string; key: string; name: string } | null
   space: { id: string; key: string; name: string } | null
   grantedAt: Date
+  /** Vrai quand l'appelant tient toutes les clés du rôle sur la ressource : lui seul peut en porter un jeton. */
+  delegable: boolean
 }
 
 /** Restriction d'un jeton : chaque liste présente borne les droits du compte. */

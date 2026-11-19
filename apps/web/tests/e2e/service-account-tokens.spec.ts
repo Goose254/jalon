@@ -45,7 +45,9 @@ test.describe("jetons d'un compte de service", () => {
     await expect(main.getByText('Actif', { exact: true })).toBeVisible()
 
     const narrow = table.getByRole('row', { name: /ci-lecture/ })
-    await expect(narrow).toContainText('Limité à : ALP - Refonte du portail')
+    await expect(narrow).toContainText(
+      'Limité à : le projet ALP - Refonte du portail; aucun espace',
+    )
     await narrow.getByRole('button', { name: '2 permissions' }).click()
     await expect(
       page.getByRole('listitem').filter({ hasText: 'Consulter le projet' }),

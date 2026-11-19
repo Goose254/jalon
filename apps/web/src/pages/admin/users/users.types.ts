@@ -65,6 +65,8 @@ export type UserAccountSectionProps = {
 /** Propriétés de la section des sessions */
 export type UserSessionsSectionProps = {
   sessions: readonly AdminSession[]
+  /** Vrai quand les sessions sont celles d'un administrateur que le viewer ne peut pas modifier */
+  locked: boolean
   mutations: UserMutations
   onError: (error: Error | null) => void
 }
@@ -74,6 +76,8 @@ export type UserActionsSectionProps = {
   user: AdminUser
   sessionCount: number
   isSelf: boolean
+  /** Vrai quand le viewer tient toutes les clés d'instance : seul il touche aux administrateurs */
+  canManageAdmins: boolean
   mutations: UserMutations
   onError: (error: Error | null) => void
 }

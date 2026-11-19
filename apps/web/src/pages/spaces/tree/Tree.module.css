@@ -1,77 +1,145 @@
 /* ==== Panneau de l'arbre des pages ==== */
 
+/* Section de la navigation latérale : elle remplit la hauteur et seule la liste défile. */
 .pane {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--jl-s3);
+  gap: var(--jl-s2);
   min-height: 0;
-  height: 100%;
-  padding: var(--jl-s4) var(--jl-s3);
+  padding: var(--jl-s3) 0 0;
   overflow: hidden;
-  background: var(--jl-surface);
 }
 
 .head {
-  display: flex;
-  gap: var(--jl-s2);
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  gap: var(--jl-s1);
+  padding: 0 var(--jl-s3);
 }
 
-.paneTitle {
-  margin: 0;
-}
-
-.collapse {
-  display: inline-grid;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  color: var(--jl-muted);
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--jl-s2);
-  place-items: center;
-}
-
-.collapse svg {
-  width: 1rem;
-  height: 1rem;
-  transform: rotate(180deg);
-}
-
-.collapse:hover {
+.spaceName {
+  overflow: hidden;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-body);
+  font-weight: 650;
   color: var(--jl-text);
-  background: var(--jl-hover);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.collapse:focus-visible {
-  outline: 2px solid var(--jl-accent);
-  outline-offset: 1px;
+.spaceName:hover {
+  text-decoration: underline;
 }
 
-.settingsLink {
-  margin-left: auto;
+.headLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s1) var(--jl-s3);
+}
+
+.headLink {
   font-size: var(--jl-fs-caption);
   color: var(--jl-muted);
 }
 
-.settingsLink:hover {
+.headLink:hover {
   color: var(--jl-text);
 }
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--jl-s2);
+  padding: 0 var(--jl-s1);
+}
+
+.actions > * {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.actions button[data-size] {
+  padding-inline: var(--jl-s2);
+  font-size: var(--jl-fs-caption);
+}
+
+.footer {
+  flex: none;
+  padding: var(--jl-s2) var(--jl-s1) var(--jl-s3);
+  border-top: 1px solid var(--jl-border);
 }
 
 .body {
   flex: 1;
   min-height: 0;
-  margin: 0 calc(-1 * var(--jl-s1));
+  padding: 0 var(--jl-s1) var(--jl-s3);
   overflow: auto;
+}
+
+/* Favoris et récentes : une ligne de titre qui replie, puis des liens de page. */
+.pinned {
+  margin-bottom: var(--jl-s2);
+}
+
+.pinnedToggle {
+  display: flex;
+  gap: var(--jl-s1);
+  align-items: center;
+  width: 100%;
+  padding: var(--jl-s1) var(--jl-s2);
+  font-family: var(--jl-font-text);
+  font-size: var(--jl-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jl-faint);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--jl-s2);
+}
+
+.pinnedToggle:hover {
+  color: var(--jl-text);
+}
+
+.pinnedToggle svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  transition: transform var(--jl-dur-fast) var(--jl-ease);
+}
+
+.resultLink {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 var(--jl-s2);
+  font-size: var(--jl-fs-small);
+  color: var(--jl-text);
+  text-decoration: none;
+  border-radius: var(--jl-s2);
+}
+
+.resultLink:hover {
+  background: var(--jl-hover);
+  text-decoration: none;
+}
+
+.resultLink[aria-current='page'] {
+  font-weight: 650;
+  background: var(--jl-raised);
+  box-shadow: inset 0 0 0 1px var(--jl-border);
+}
+
+.resultParent {
+  margin-left: auto;
+  overflow: hidden;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .list {
@@ -86,6 +154,8 @@
 
 .row {
   position: relative;
+  cursor: pointer;
+  touch-action: none;
   display: flex;
   gap: var(--jl-s1);
   align-items: center;
@@ -98,10 +168,32 @@
   background: var(--jl-hover);
 }
 
+/* Page courante : le fond et le jalon rayé de l'entrée active de la navigation. */
 .row[data-current] {
   font-weight: 650;
   background: var(--jl-raised);
-  box-shadow: inset 3px 0 0 var(--jl-accent);
+  box-shadow:
+    var(--jl-shadow-sm),
+    inset 0 0 0 1px var(--jl-border);
+}
+
+.row[data-current]::before {
+  position: absolute;
+  top: 8px;
+  left: 3px;
+  width: 5px;
+  height: 20px;
+  content: '';
+  background: linear-gradient(
+    180deg,
+    var(--jl-accent) 0 34%,
+    var(--jl-raised) 34% 50%,
+    var(--jl-accent) 50% 84%,
+    var(--jl-ink) 84%
+  );
+  border-radius: 3px;
+  transform: rotate(8deg);
+  animation: jl-fade var(--jl-dur) var(--jl-ease) backwards;
 }
 
 .row[data-dragging] {
@@ -168,41 +260,39 @@
   transform: rotate(90deg);
 }
 
-.grip {
-  display: inline-grid;
-  flex: none;
-  width: 1rem;
-  color: var(--jl-faint);
-  cursor: grab;
-  touch-action: none;
-  place-items: center;
-  opacity: 0;
-}
-
-.grip svg {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
-.row:hover .grip,
-.row:focus-within .grip {
-  opacity: 1;
-}
-
 .title {
+  display: flex;
   flex: 1;
+  gap: var(--jl-s2);
+  align-items: center;
   min-width: 0;
   padding: var(--jl-s1) 0;
   overflow: hidden;
   font-size: var(--jl-fs-small);
   color: var(--jl-text);
   text-decoration: none;
+}
+
+.title:hover {
+  text-decoration: none;
+}
+
+.title:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 1px;
+  border-radius: var(--jl-s1);
+}
+
+.titleText {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.title:hover {
-  text-decoration: underline;
+.pageIcon {
+  width: 1rem;
+  height: 1rem;
 }
 
 .lock {
@@ -249,7 +339,6 @@
 }
 
 @media (hover: none) {
-  .grip,
   .menu {
     opacity: 1;
   }

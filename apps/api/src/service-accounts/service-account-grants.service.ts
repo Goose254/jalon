@@ -7,6 +7,7 @@ import type { GrantableRoleView, ServiceAccountGrantView } from './service-accou
 import { AuditService } from '../audit/audit.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
+import type { ProjectResource, SpaceResource } from '../authz/authz.types.js'
 import { BindingRepo } from '../authz/binding.repo.js'
 import type { BindingScope } from '../authz/binding.repo.js'
 import type { GroupGrantRow } from '../authz/binding.types.js'
@@ -18,13 +19,14 @@ import { SpaceRepo } from '../spaces/space.repo.js'
 
 export type NewServiceAccountGrant = { role: string; projectId?: string; spaceId?: string }
 
-const toView = (row: GroupGrantRow): ServiceAccountGrantView => ({
+const toView = (row: GroupGrantRow, delegable: boolean): ServiceAccountGrantView => ({
   id: row.id,
   role: { id: row.role.id, slug: row.role.slug, name: row.role.name, isSystem: row.role.isSystem },
   scopeType: row.scopeType === 'space' ? 'space' : 'project',
   project: row.project,
   space: row.space,
   grantedAt: row.grantedAt,
+  delegable,
 })
 
 /**
@@ -44,10 +46,25 @@ export class ServiceAccountGrantsService {
     private readonly audit: AuditService,
   ) {}
 
-  async list(accountId: string): Promise<ServiceAccountGrantView[]> {
+  async list(caller: AuthzCaller, accountId: string): Promise<ServiceAccountGrantView[]> {
     await this.accounts.get(accountId)
+    const rows = await this.bindings.listOfPrincipal('service_account', accountId)
 
-    return (await this.bindings.listOfPrincipal('service_account', accountId)).map(toView)
+    return Promise.all(
+      rows.map(async (row) => {
+        const resource: ProjectResource | SpaceResource | null =
+          row.scopeType === 'space'
+            ? row.space === null
+              ? null
+              : { spaceId: row.space.id, projectId: null }
+            : row.project === null
+              ? null
+              : { projectId: row.project.id }
+        const held = resource === null ? null : await this.authz.keysAt(caller, resource)
+
+        return toView(row, held !== null && missingKeys(held, row.role.keys).length === 0)
+      }),
+    )
   }
 
   /**
@@ -123,7 +140,7 @@ export class ServiceAccountGrantsService {
       throw new NotFoundException()
     }
 
-    return toView(added)
+    return toView(added, true)
   }
 
   async remove(caller: AuthzCaller, accountId: string, bindingId: string): Promise<void> {

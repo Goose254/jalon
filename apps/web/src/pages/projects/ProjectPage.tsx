@@ -23,6 +23,8 @@ export const ProjectPage = (): ReactElement => {
   const project: Project | undefined = query.data
   // Un ticket s'ouvre sur toute la page : il porte son propre en-tête, sans celui du projet ni ses onglets.
   const onTicket: boolean = useMatch(ROUTES.projectTicket) !== null
+  // Un document ouvert dans l'onglet « Documents » réduit l'en-tête pour laisser la hauteur à l'éditeur.
+  const onDocument: boolean = useMatch(ROUTES.projectDocumentPage) !== null
 
   if (query.isError && HIDDEN_STATUSES.includes(statusOf(query.error) ?? 0)) {
     return <ProjectNotFound />
@@ -45,8 +47,14 @@ export const ProjectPage = (): ReactElement => {
 
   return (
     <>
-      <ProjectHeader project={project} />
-      <ProjectTabs project={project}>
+      <ProjectHeader
+        project={project}
+        compact={onDocument}
+      />
+      <ProjectTabs
+        project={project}
+        compact={onDocument}
+      >
         <Outlet context={{ project }} />
       </ProjectTabs>
     </>

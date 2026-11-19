@@ -3,6 +3,7 @@ import type { PermissionKey } from '@jalon/shared'
 import { Injectable, NotFoundException } from '@nestjs/common'
 
 // -- Imports internes --
+import { DelegationPolicy } from './delegation-policy.js'
 import { ServiceAccountRepo } from './service-account.repo.js'
 import type { ServiceAccountDetail, ServiceAccountView } from './service-account.types.js'
 import { ApiTokenRepo } from './tokens/api-token.repo.js'
@@ -19,6 +20,7 @@ export class ServiceAccountService {
     private readonly tokens: ApiTokenRepo,
     private readonly authz: AuthzService,
     private readonly audit: AuditService,
+    private readonly delegation: DelegationPolicy,
   ) {}
 
   list(): Promise<ServiceAccountView[]> {
@@ -89,6 +91,9 @@ export class ServiceAccountService {
   }
 
   async reactivate(caller: AuthzCaller, id: string): Promise<ServiceAccountView> {
+    await this.get(id)
+    await this.delegation.assertCanDelegate(caller, id)
+
     return this.setActive(caller, id, true)
   }
 

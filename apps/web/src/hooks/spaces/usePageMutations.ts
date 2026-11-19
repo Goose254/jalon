@@ -11,14 +11,15 @@ import {
   removePageComment,
   setCommentResolved,
 } from '@/services/spaces/pageComments.service'
+import { addRelation, removeRelation, setFavourite } from '@/services/spaces/pageLinks.service'
 import {
   archivePage,
   createPage,
   liftRestriction,
   movePage,
-  renamePage,
   restorePage,
   setRestriction,
+  updatePage,
 } from '@/services/spaces/pages.service'
 import { createVersion, labelVersion, restoreVersion } from '@/services/spaces/versions.service'
 import type {
@@ -29,7 +30,10 @@ import type {
   PageComment,
   PageView,
   PrincipalRef,
+  PageRelation,
+  RelationTarget,
   RestrictionKind,
+  UpdatePageInput,
   VersionSummary,
 } from '@/types/spaces/spaces.types'
 
@@ -55,7 +59,7 @@ export const useRestorePage = (): UseMutationResult<void, Error, string> =>
 
 /** Mutations d'une page ouverte */
 export type PageMutations = {
-  rename: UseMutationResult<PageView, Error, string>
+  update: UseMutationResult<PageView, Error, UpdatePageInput>
   setRestriction: UseMutationResult<
     void,
     Error,
@@ -66,7 +70,9 @@ export type PageMutations = {
 
 /** Titre et restrictions d'une page. */
 export const usePageMutations = (pageId: string): PageMutations => ({
-  rename: useSpaceMutation((title: string): Promise<PageView> => renamePage(pageId, title)),
+  update: useSpaceMutation((input: UpdatePageInput): Promise<PageView> =>
+    updatePage(pageId, input),
+  ),
   setRestriction: useSpaceMutation(
     ({ kind, principals }: { kind: RestrictionKind; principals: PrincipalRef[] }): Promise<void> =>
       setRestriction(pageId, kind, principals),
@@ -124,3 +130,20 @@ export const useRemovePageAttachment = (pageId: string): UseMutationResult<void,
   useSpaceMutation((attachmentId: string): Promise<void> =>
     removePageAttachment(pageId, attachmentId),
   )
+
+/** Ajout d'un lien explicite depuis une page. */
+export const useAddRelation = (
+  pageId: string,
+): UseMutationResult<PageRelation, Error, { target: RelationTarget; note: string }> =>
+  useSpaceMutation(
+    ({ target, note }: { target: RelationTarget; note: string }): Promise<PageRelation> =>
+      addRelation(pageId, target, note),
+  )
+
+/** Retrait d'un lien explicite d'une page. */
+export const useRemoveRelation = (pageId: string): UseMutationResult<void, Error, string> =>
+  useSpaceMutation((relationId: string): Promise<void> => removeRelation(pageId, relationId))
+
+/** Mise en favori ou retrait d'une page ou d'un dossier. */
+export const useSetFavourite = (pageId: string): UseMutationResult<void, Error, boolean> =>
+  useSpaceMutation((starred: boolean): Promise<void> => setFavourite(pageId, starred))

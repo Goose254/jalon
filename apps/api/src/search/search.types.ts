@@ -1,4 +1,4 @@
-import type { IssueStatusCategory } from '@jalon/shared'
+import type { IssueStatusCategory, PageIcon, PageIconColor, PageKind } from '@jalon/shared'
 
 /** Un passage du texte en clair qui correspond à la recherche, en positions de caractères (`start` inclus, `end` exclu). */
 export type MatchRange = { start: number; end: number }
@@ -25,6 +25,10 @@ export type PageSearchHit = {
   kind: 'page'
   id: string
   title: string
+  /** `folder` quand le titre d'un dossier correspond : un dossier n'a pas de texte. */
+  pageKind: PageKind
+  icon: PageIcon | null
+  iconColor: PageIconColor | null
   titleMatches: MatchRange[]
   spaceId: string
   spaceKey: string
@@ -56,6 +60,9 @@ export type SearchRow = {
 export type PageSearchRow = {
   id: string
   title: string
+  pageKind: PageKind
+  icon: PageIcon | null
+  iconColor: PageIconColor | null
   spaceId: string
   spaceKey: string
   titleMarked: string

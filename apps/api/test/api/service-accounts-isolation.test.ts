@@ -37,7 +37,7 @@ describe('un compte de service est un compte à part', () => {
     await grantToServiceAccount(context, accountId, 'project-lead', { projectId: world.projectId })
     space = await newSpace(context, 'SAISOS', world.admin)
     await grantToServiceAccount(context, accountId, 'space-admin', { spaceId: space.id })
-    token = (await issueToken(context, admin.id, accountId)).token
+    token = (await issueToken(context, world.admin.id, accountId)).token
     pageId = await newPage(context, space.id, 'Page', null, world.admin)
   })
 

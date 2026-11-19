@@ -5,7 +5,7 @@
  */
 
 // -- Imports bibliothèques --
-import { isSafeHref } from '@jalon/editor'
+import { isSafeHref, LINK_REL, LINK_TARGET } from '@jalon/editor'
 import { parseIssueKey } from '@jalon/shared'
 import type { AnyExtension } from '@tiptap/core'
 import { Extension } from '@tiptap/core'
@@ -16,7 +16,7 @@ import TaskList from '@tiptap/extension-task-list'
 import StarterKit from '@tiptap/starter-kit'
 
 // -- Imports internes --
-import { normalizeSearch } from '@/components/ui/organisms/editor/editor.utils'
+import { memberName, normalizeSearch } from '@/components/ui/organisms/editor/editor.utils'
 import { createReferenceNode } from '@/components/ui/organisms/editor/extensions/referenceNode'
 import type {
   EditorExtensionOptions,
@@ -24,15 +24,29 @@ import type {
   IssueSuggestion,
   SuggestionItem,
 } from '@/components/ui/organisms/types/editor.types'
+import i18n from '@/i18n'
 
 /** Nombre de propositions affichées. */
 const SUGGESTIONS_MAX: number = 8
 
-/** Lien : sans l'attribut `title` que le schéma refuse, et seulement vers des adresses sûres. */
+/**
+ * Lien : sans l'attribut `title` que le schéma refuse, seulement vers des adresses sûres, et toujours avec le même
+ * `rel` et le même `target` au rendu, quelle que soit la valeur que porte le document.
+ */
 const SafeLink = Link.extend({
   addAttributes(): Record<string, unknown> {
     const attributes: Record<string, unknown> = { ...this.parent?.() }
     delete attributes['title']
+    attributes['rel'] = {
+      default: LINK_REL,
+      parseHTML: (): string => LINK_REL,
+      renderHTML: (): Record<string, string> => ({ rel: LINK_REL }),
+    }
+    attributes['target'] = {
+      default: LINK_TARGET,
+      parseHTML: (): string => LINK_TARGET,
+      renderHTML: (): Record<string, string> => ({ target: LINK_TARGET }),
+    }
 
     return attributes
   },
@@ -41,7 +55,7 @@ const SafeLink = Link.extend({
   autolink: true,
   linkOnPaste: true,
   isAllowedUri: (url: string): boolean => isSafeHref(url),
-  HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' },
+  HTMLAttributes: { rel: LINK_REL, target: LINK_TARGET },
 })
 
 const memberItems = (members: readonly EditorMember[], query: string): SuggestionItem[] => {
@@ -98,7 +112,8 @@ export const createMentionNode = (options: EditorExtensionOptions): AnyExtension
     name: 'mention',
     char: '@',
     attrs: { userId: 'data-user-id', label: 'data-label' },
-    display: (attrs: Record<string, string>): string => `@${attrs['label'] ?? ''}`,
+    display: (attrs: Record<string, string>): string =>
+      `@${memberName(options.getMembers(), attrs['userId'] ?? '') ?? i18n.t('ui.editor.mentionUnknown')}`,
     items: (query: string): SuggestionItem[] => memberItems(options.getMembers(), query),
     attrsOf: (item: SuggestionItem): Record<string, string> => ({
       userId: item.id,

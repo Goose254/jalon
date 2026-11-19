@@ -114,7 +114,10 @@ export const CommentItem = ({
           }
         />
       ) : (
-        <RichTextView document={comment.body} />
+        <RichTextView
+          document={comment.body}
+          members={people}
+        />
       )}
       <ConfirmDialog
         opened={confirming}

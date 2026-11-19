@@ -8,6 +8,7 @@ import { TextField } from '@/components/ui/atoms/fields/TextField'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import type { InvitationMutations } from '@/hooks/admin/types'
 import { useInvitationMutations } from '@/hooks/admin/useInvitationMutations'
+import { usePermissions } from '@/hooks/usePermissions'
 import { statusOf } from '@/pages/admin/shared/adminError.utils'
 import { SecretLink } from '@/pages/admin/users/SecretLink'
 import type { InviteDialogProps } from '@/pages/admin/users/users.types'
@@ -17,6 +18,7 @@ import type { IssuedInvitation } from '@/types/admin/users.types'
 export const InviteDialog = ({ opened, onClose }: InviteDialogProps): ReactElement => {
   const { t } = useTranslation('admin')
   const { invite }: InvitationMutations = useInvitationMutations()
+  const { holdsEveryInstanceKey } = usePermissions()
   const [email, setEmail] = useState<string>('')
   const [grantsAdmin, setGrantsAdmin] = useState<boolean>(false)
   const [issued, setIssued] = useState<IssuedInvitation | null>(null)
@@ -89,13 +91,15 @@ export const InviteDialog = ({ opened, onClose }: InviteDialogProps): ReactEleme
           }
         }}
       />
-      <CheckField
-        label={t('invite.admin')}
-        hint={t('invite.adminHint')}
-        checked={grantsAdmin}
-        disabled={issued !== null}
-        onChange={setGrantsAdmin}
-      />
+      {holdsEveryInstanceKey && (
+        <CheckField
+          label={t('invite.admin')}
+          hint={t('invite.adminHint')}
+          checked={grantsAdmin}
+          disabled={issued !== null}
+          onChange={setGrantsAdmin}
+        />
+      )}
       {issued !== null && (
         <SecretLink
           label={t('invite.link')}

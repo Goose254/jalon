@@ -45,7 +45,11 @@ const CONFLICTS = {
   connection_in_use: 'Des projets sont encore reliés à cette connexion GitLab.',
   gitlab_link_exists: 'Ce projet GitLab est déjà relié à ce projet.',
   gitlab_project_not_found: "Ce projet GitLab n'existe pas ou le jeton n'y a pas accès.",
-  hook_refused: "GitLab a refusé de créer le webhook : le jeton n'a pas les droits sur ce projet.",
+  hook_forbidden: "Le jeton n'a pas le droit de gérer les webhooks de ce projet GitLab.",
+  hook_url_rejected: "GitLab a refusé l'adresse du webhook.",
+  app_origin_unreachable:
+    "GitLab ne peut pas appeler l'adresse de cette instance : elle est locale.",
+  webhook_exists: 'Ce lien reçoit déjà ses événements par webhook.',
   link_disabled: 'Ce lien est désactivé.',
   link_required: 'Plusieurs liens sont actifs : indiquer lequel utiliser.',
   no_link: "Ce projet n'a aucun lien GitLab actif.",
@@ -57,11 +61,17 @@ const CONFLICTS = {
   automation_invalid: "Cette règle n'est pas valide pour ce projet.",
   event_not_dead: "Cet événement n'est pas abandonné.",
   page_has_children: 'Cette page a des sous-pages : les archiver avec elle ou les déplacer.',
+  page_subtree_protected:
+    'Des pages situées en dessous sont protégées : cet ensemble ne peut pas être archivé.',
   page_cycle: 'Une page ne se déplace ni sous elle-même ni sous un de ses descendants.',
   page_restriction_lost:
     'Ce déplacement retire des restrictions héritées : confirmer pour les lever.',
   page_not_archived: "Cette page n'est pas archivée.",
   page_parent_archived: "Le parent de cette page est archivé : le restaurer d'abord.",
+  page_is_folder: "Un dossier n'a pas de contenu : cette action concerne une page.",
+  page_not_empty:
+    'Cette page a du contenu, des commentaires, des pièces jointes ou des versions : elle ne devient pas un dossier.',
+  relation_exists: 'Ces éléments sont déjà liés.',
   page_stale: 'Cette page a changé depuis sa lecture.',
   space_archived: 'Cet espace est archivé : ses pages ne se modifient plus.',
   restriction_empty: 'Une restriction garde au moins un compte actif.',

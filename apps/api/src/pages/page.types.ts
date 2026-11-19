@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { PermissionKey } from '@jalon/shared'
+import type { PageIconColor, PageIcon, PageKind, PermissionKey } from '@jalon/shared'
 
 // -- Imports internes --
 import type { UserRef } from '../identity/user-ref.js'
@@ -9,6 +9,9 @@ export type PageNode = {
   id: string
   parentId: string | null
   title: string
+  kind: PageKind
+  icon: PageIcon | null
+  iconColor: PageIconColor | null
   rank: string
   viewRestricted: boolean
   editRestricted: boolean
@@ -31,6 +34,9 @@ export type PageRow = {
   spaceId: string
   parentId: string | null
   title: string
+  kind: PageKind
+  icon: PageIcon | null
+  iconColor: PageIconColor | null
   rank: string
   content: unknown
   /** Vrai quand le dernier état collaboratif ne donne pas un document valide : `content` est alors le dernier valide. */
@@ -44,11 +50,20 @@ export type PageRow = {
   editRestricted: boolean
 }
 
+/** Un ancêtre dans le chemin d'une page : de quoi le nommer et lui donner son icône. */
+export type PageAncestor = {
+  id: string
+  title: string
+  kind: PageKind
+  icon: PageIcon | null
+  iconColor: PageIconColor | null
+}
+
 /** Une page telle que les routes la servent : son espace, son chemin et les clés de l'appelant sur elle. */
 export type PageView = PageRow & {
   spaceKey: string
   /** Du plus haut ancêtre au parent ; tous sont lisibles par qui lit la page. */
-  ancestors: { id: string; title: string }[]
+  ancestors: PageAncestor[]
   permissions: PermissionKey[]
 }
 
@@ -56,7 +71,21 @@ export type NewPage = {
   title: string
   parentId: string | null
   authorId: string
+  kind?: PageKind
+  icon?: PageIcon | null
+  iconColor?: PageIconColor | null
 }
+
+/** Ce que la modification d'une page peut changer ; une clé absente ne change rien, `null` efface l'icône ou la couleur. */
+export type PagePatch = {
+  title?: string
+  kind?: PageKind
+  icon?: PageIcon | null
+  iconColor?: PageIconColor | null
+}
+
+/** Une ligne de la liste d'un dossier : de quoi l'afficher, avec la dernière modification. */
+export type ListingItem = PageChild & { updatedAt: Date; lastEditor: PersonRef | null }
 
 /** La place voulue parmi les pages sœurs. */
 export type PagePlacement = { before: string } | { after: string } | { at: 'top' | 'bottom' }

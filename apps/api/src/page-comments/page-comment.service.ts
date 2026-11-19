@@ -36,7 +36,7 @@ export class PageCommentService {
 
   /** Du plus ancien au plus récent ; `nextCursor` est celui du dernier commentaire servi quand il en reste. */
   async list(pageId: string, cursor: string | undefined, limit: number): Promise<PageCommentPage> {
-    await this.pages.requireLive(pageId)
+    await this.pages.requireDocument(pageId)
     const after = cursor === undefined ? undefined : decodeCursor(cursor)
     if (after === null) {
       throw new BadRequestException('Requête invalide.')
@@ -55,7 +55,7 @@ export class PageCommentService {
   }
 
   async create(caller: AuthzCaller, pageId: string, body: Document): Promise<PageCommentView> {
-    const page = await this.pages.requireWritable(pageId)
+    const page = await this.pages.requireWritableDocument(pageId)
     const recipients = await this.notifications.recipients(
       pageId,
       caller.userId,
@@ -74,7 +74,7 @@ export class PageCommentService {
     commentId: string,
     body: Document,
   ): Promise<PageCommentView> {
-    const page = await this.pages.requireWritable(pageId)
+    const page = await this.pages.requireWritableDocument(pageId)
     const current = await this.require(pageId, commentId)
     if (current.authorId !== caller.userId) {
       throw new ForbiddenException()
@@ -93,7 +93,7 @@ export class PageCommentService {
 
   /** L'auteur supprime le sien ; un autre compte doit détenir `page.comment.moderate`, et son geste est audité. */
   async remove(caller: AuthzCaller, pageId: string, commentId: string): Promise<void> {
-    await this.pages.requireWritable(pageId)
+    await this.pages.requireWritableDocument(pageId)
     const current = await this.require(pageId, commentId)
     const own = current.authorId === caller.userId
     if (!own && !(await this.moderates(caller, pageId))) {
@@ -120,7 +120,7 @@ export class PageCommentService {
     commentId: string,
     resolved: boolean,
   ): Promise<PageCommentView> {
-    await this.pages.requireWritable(pageId)
+    await this.pages.requireWritableDocument(pageId)
     const current = await this.require(pageId, commentId)
     if (current.authorId !== caller.userId && !(await this.moderates(caller, pageId))) {
       throw new ForbiddenException()

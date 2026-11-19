@@ -388,3 +388,38 @@
   align-items: center;
   margin-top: var(--jl-s2);
 }
+
+/* ==== Poignée de redimensionnement ==== */
+
+/* Bande de 8 px sur le bord droit du panneau ; le filet de 2 px n'apparaît qu'au survol et au focus. */
+.resizeHandle {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  bottom: 0;
+  z-index: 5;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resizeHandle::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  content: '';
+  background: var(--jl-accent);
+  opacity: 0;
+  transition: opacity var(--jl-dur-fast) var(--jl-ease);
+}
+
+.resizeHandle:hover::after,
+.resizeHandle:focus-visible::after {
+  opacity: 1;
+}
+
+.resizeHandle:focus-visible {
+  outline: none;
+}

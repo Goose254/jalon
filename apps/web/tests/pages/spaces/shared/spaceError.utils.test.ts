@@ -11,6 +11,7 @@ describe('spaceErrorKey', () => {
     'key_taken',
     'space_archived',
     'page_has_children',
+    'page_subtree_protected',
     'restriction_empty',
     'restriction_lockout',
     'attachment_in_use',

@@ -188,14 +188,32 @@ describe('références entre pages et tickets', () => {
       expect(response.status).toBe(200)
       expect(response.body.resolved).toEqual(
         expect.arrayContaining([
-          { kind: 'page', id: visible, title: 'Visible', spaceId: kb, spaceKey: PROJECT_KEY },
+          {
+            kind: 'page',
+            id: visible,
+            title: 'Visible',
+            pageKind: 'page',
+            icon: null,
+            iconColor: null,
+            spaceId: kb,
+            spaceKey: PROJECT_KEY,
+          },
           expect.objectContaining({ kind: 'issue', id: issueId, key: 'PRF-1', number: 1 }),
         ]),
       )
       expect(response.body.resolved).toHaveLength(2)
       expect(JSON.stringify(response.body)).not.toMatch(/Cachée|Archivée/)
       expect(asOwner.body.resolved).toEqual([
-        { kind: 'page', id: alone, title: 'Isolée', spaceId: standalone, spaceKey: SPACE_KEY },
+        {
+          kind: 'page',
+          id: alone,
+          title: 'Isolée',
+          pageKind: 'page',
+          icon: null,
+          iconColor: null,
+          spaceId: standalone,
+          spaceKey: SPACE_KEY,
+        },
       ])
     })
 

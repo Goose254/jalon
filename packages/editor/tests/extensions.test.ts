@@ -34,4 +34,32 @@ describe('extensions de page', () => {
       expect.arrayContaining(['table', 'image', 'callout', 'pageRef', 'mention']),
     )
   })
+
+  it("le lien d'une page garde le rel et le target imposés, même sur un document qui en porte d'autres", () => {
+    const node = pageSchema().nodeFromJSON({
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'x',
+              marks: [
+                {
+                  type: 'link',
+                  attrs: { href: 'https://example.com', rel: 'opener', target: '_self' },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    })
+
+    const result = parsePageDocument(node.toJSON())
+
+    expect(JSON.stringify(result)).toContain('"rel":"noopener noreferrer nofollow"')
+    expect(JSON.stringify(result)).toContain('"target":"_blank"')
+  })
 })

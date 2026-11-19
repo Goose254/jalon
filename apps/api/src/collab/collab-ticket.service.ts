@@ -11,6 +11,7 @@ import {
   TICKET_TTL_SECONDS,
   TICKETS_PER_USER,
 } from './collab.constants.js'
+import { conflict } from '../authz/conflict.js'
 import { generateToken, hashToken, isToken } from '../crypto/token.js'
 import { RateLimitService, tooManyAttempts } from '../rate-limit/rate-limit.service.js'
 import { ValkeyService } from '../valkey/valkey.service.js'
@@ -56,7 +57,7 @@ export class CollabTicketService {
     }
     const verdict = await this.access.evaluate({ ...caller, pageId })
     if (verdict.kind === 'closed') {
-      throw new NotFoundException()
+      throw verdict.reason === 'folder' ? conflict('page_is_folder') : new NotFoundException()
     }
     const ticket = generateToken()
     const grant: TicketGrant = {

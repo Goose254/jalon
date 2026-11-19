@@ -158,6 +158,7 @@ describe('AdminUsersPage', () => {
     })
     renderWithProviders(<AdminUsersPage />)
 
+    useAuthStore.getState().setUser(SELF_ME as never)
     await user.click(await screen.findByRole('button', { name: 'Inviter' }))
     const dialog = await screen.findByRole('dialog', { name: 'Inviter un utilisateur' })
     await user.type(

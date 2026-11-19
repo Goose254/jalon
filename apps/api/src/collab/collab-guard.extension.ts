@@ -33,6 +33,8 @@ export type CollabGuardOptions = {
   maxUpdateBytes: number
   maxDocumentBytes: number
   maxOpenDocuments: number
+  /** Pages qu'un même compte tient ouvertes en même temps. */
+  maxDocumentsPerUser: number
   tickets: CollabTicketService
   access: CollabAccessService
   connections: CollabConnections
@@ -124,6 +126,10 @@ export class CollabGuardExtension implements Extension {
     }
     if (this.isFull(data.documentName)) {
       return fail(COLLAB_CLOSE.busy, 'too-many-open-pages')
+    }
+    const mine = connections.openPagesOf(socket.userId, socket)
+    if (!mine.has(data.documentName) && mine.size >= this.options.maxDocumentsPerUser) {
+      return fail(COLLAB_CLOSE.busy, 'too-many-user-pages')
     }
     socket.pageId = data.documentName
     data.connectionConfig.readOnly = !verdict.canEdit

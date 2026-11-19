@@ -136,6 +136,7 @@ describe('évaluation des droits : existence des projets', () => {
         ['patch', `/gitlab/links/${UNKNOWN}`],
         ['delete', `/gitlab/links/${UNKNOWN}`],
         ['get', `/gitlab/links/${UNKNOWN}/health`],
+        ['post', `/gitlab/links/${UNKNOWN}/register-webhook`],
         ['post', `/gitlab/links/${UNKNOWN}/reconcile`],
         ['get', '/gitlab/events/dead'],
         ['post', `/gitlab/events/${UNKNOWN}/replay`],

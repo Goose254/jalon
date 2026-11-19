@@ -1,9 +1,12 @@
 // -- Imports bibliothèques --
+import { keysValidInScope } from '@jalon/shared'
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 
 // -- Imports internes --
 import { AuditService } from '../audit/audit.service.js'
+import { AuthzRepo } from '../authz/authz.repo.js'
 import { AuthzService } from '../authz/authz.service.js'
+import { GrantPolicy } from '../authz/grant-policy.js'
 import { CredentialSummaryService } from '../credentials/credential-summary.service.js'
 import type { CredentialSummary } from '../credentials/credential.types.js'
 import { InvitationError, InvitationService } from '../identity/invitation.service.js'
@@ -43,6 +46,8 @@ export class UserAdminService {
     private readonly summaries: CredentialSummaryService,
     private readonly audit: AuditService,
     private readonly authz: AuthzService,
+    private readonly policy: GrantPolicy,
+    private readonly authzRepo: AuthzRepo,
   ) {}
 
   async list(filter: UserFilter): Promise<{ users: UserListItem[]; counts: StatusCounts }> {
@@ -65,6 +70,7 @@ export class UserAdminService {
     if (id === actorId) {
       throw stateConflict()
     }
+    await this.assertMayActOn(id, actorId)
     const user = await this.change(id, { status: 'deactivated' })
     const revokedSessions = await this.sessions.destroyAll(id)
     await this.record(actorId, 'user.deactivate', id, { revokedSessions })
@@ -73,6 +79,7 @@ export class UserAdminService {
   }
 
   async reactivate(id: string, actorId: string): Promise<UserRecord> {
+    await this.assertMayActOn(id, actorId)
     const user = await this.change(id, { status: 'active' })
     await this.record(actorId, 'user.reactivate', id)
 
@@ -84,6 +91,7 @@ export class UserAdminService {
     isInstanceAdmin: boolean,
     actorId: string,
   ): Promise<UserRecord> {
+    await this.assertHoldsEveryInstanceKey(actorId)
     if (id === actorId && !isInstanceAdmin) {
       throw stateConflict()
     }
@@ -95,6 +103,7 @@ export class UserAdminService {
 
   /** Lien de réinitialisation d'un compte actif ; un compte invité ou désactivé n'en reçoit pas. */
   async resetLink(id: string, actorId: string): Promise<IssuedInvitation> {
+    await this.assertMayActOn(id, actorId)
     const user = await this.users.findById(id)
     if (user === null) {
       throw new NotFoundException()
@@ -113,6 +122,7 @@ export class UserAdminService {
   }
 
   async revokeAllSessions(id: string, actorId: string): Promise<number> {
+    await this.assertMayActOn(id, actorId)
     await this.requireUser(id)
     const revoked = await this.sessions.destroyAll(id)
     await this.record(actorId, 'user.sessions_revoked', id, { revoked })
@@ -122,11 +132,24 @@ export class UserAdminService {
 
   /** Révoque une session de ce compte, désignée par sa référence ; une référence d'un autre compte est inconnue. */
   async revokeSession(id: string, ref: string, actorId: string): Promise<void> {
+    await this.assertMayActOn(id, actorId)
     await this.requireUser(id)
     if (!(await this.sessions.destroyByRef(id, ref))) {
       throw new NotFoundException()
     }
     await this.record(actorId, 'user.session_revoked', id)
+  }
+
+  /** Seul qui tient toutes les clés d'instance fait d'un compte un administrateur : même règle que pour un rôle. */
+  async assertHoldsEveryInstanceKey(actorId: string): Promise<void> {
+    await this.policy.assertCanGrant({ userId: actorId }, keysValidInScope('instance'))
+  }
+
+  /** Un compte administrateur de l'instance n'est touché que par qui tient toutes les clés d'instance. */
+  private async assertMayActOn(id: string, actorId: string): Promise<void> {
+    if ((await this.authzRepo.instanceAdminIdsAmong([id])).has(id)) {
+      await this.assertHoldsEveryInstanceKey(actorId)
+    }
   }
 
   private async requireUser(id: string): Promise<void> {

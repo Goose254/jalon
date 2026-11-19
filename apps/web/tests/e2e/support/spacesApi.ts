@@ -34,6 +34,10 @@ export type SpacesApiState = {
   orphans: unknown[]
   /** Pages que la résolution des références ne rend pas */
   unresolvable: string[]
+  /** Liens explicites par page de départ */
+  relations: Record<string, { id: string; note: string; createdAt: string; target: object }[]>
+  /** Identifiants des pages en favori */
+  favourites: string[]
 }
 
 const json = (route: Route, body: unknown, status: number = 200): Promise<void> =>
@@ -86,14 +90,43 @@ const view = (state: SpacesApiState, current: MockPage): object => {
     author: ADA,
     createdAt: '2026-10-02T09:00:00.000Z',
     updatedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
-    ancestors: chain.map((p) => ({ id: p.id, title: p.title })),
+    kind: current.kind ?? 'page',
+    icon: current.icon ?? null,
+    iconColor: current.iconColor ?? null,
+    ancestors: chain.map((p) => ({
+      id: p.id,
+      title: p.title,
+      kind: p.kind ?? 'page',
+      icon: p.icon ?? null,
+      iconColor: p.iconColor ?? null,
+    })),
   }
 }
+
+/** Une page sans texte, que le faux serveur laisse devenir un dossier. */
+const isEmpty = (p: MockPage): boolean => !JSON.stringify(p.content).includes('"text"')
+
+/** Le contenu d'un dossier (ou la racine de l'espace) en liste, comme la route du même nom. */
+const listing = (state: SpacesApiState, spaceId: string, parentId: string | null): object => ({
+  items: state.pages
+    .filter((p) => p.spaceId === spaceId && p.parentId === parentId && p.archivedAt === null)
+    .filter((p) => !state.hidden.includes(p.id))
+    .map((p) => ({
+      ...node(p),
+      hasChildren: state.pages.some((c) => c.parentId === p.id),
+      updatedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+      lastEditor: p.lastEditor,
+    })),
+  truncated: false,
+})
 
 const node = (p: MockPage): object => ({
   id: p.id,
   parentId: p.parentId,
   title: p.title,
+  kind: p.kind ?? 'page',
+  icon: p.icon ?? null,
+  iconColor: p.iconColor ?? null,
   rank: p.rank,
   viewRestricted: p.viewRestricted,
   editRestricted: p.editRestricted,
@@ -194,6 +227,8 @@ export const installSpacesApi = async (
     searchHits: [],
     orphans: [],
     unresolvable: [],
+    relations: {},
+    favourites: [],
     ...over,
   }
   let counter = 200
@@ -204,7 +239,7 @@ export const installSpacesApi = async (
 
   await page.route(
     (url: URL) =>
-      /^\/api\/(auth\/me|spaces|pages|references|search|page-notifications|notifications|admin\/spaces|admin\/page-orphans|directory)/.test(
+      /^\/api\/(auth\/me|spaces|pages|page-favourites|references|search|page-notifications|notifications|admin\/spaces|admin\/page-orphans|directory)/.test(
         url.pathname,
       ),
     async (route: Route) => {
@@ -296,11 +331,31 @@ export const installSpacesApi = async (
             kind: 'page',
             id: p.id,
             title: p.title,
+            pageKind: p.kind ?? 'page',
+            icon: p.icon ?? null,
+            iconColor: p.iconColor ?? null,
             spaceId: p.spaceId,
             spaceKey: state.spaces.find((s) => s.id === p.spaceId)!.key,
           }))
 
         return json(route, { resolved })
+      }
+      if (path === '/page-favourites') {
+        const items = state.favourites
+          .map((id) => state.pages.find((p) => p.id === id))
+          .filter((p): p is MockPage => p !== undefined && !state.hidden.includes(p.id))
+          .map((p) => ({
+            kind: 'page',
+            id: p.id,
+            title: p.title,
+            pageKind: p.kind ?? 'page',
+            icon: p.icon ?? null,
+            iconColor: p.iconColor ?? null,
+            spaceId: p.spaceId,
+            spaceKey: state.spaces.find((s) => s.id === p.spaceId)!.key,
+          }))
+
+        return json(route, { items })
       }
       if (path === '/admin/spaces') {
         return json(route, {
@@ -456,6 +511,9 @@ export const installSpacesApi = async (
               .map((p) => ({ ...node(p), hasChildren: inSpace.some((c) => c.parentId === p.id) })),
           })
         }
+        if (section === 'listing') {
+          return json(route, listing(state, current.id, null))
+        }
         if (section === 'pages/archived') {
           return json(route, {
             pages: inSpace
@@ -470,7 +528,12 @@ export const installSpacesApi = async (
         }
         if (section === 'pages' && method === 'POST') {
           counter += 1
-          const input = body as { title: string; parentId?: string | null }
+          const input = body as {
+            title: string
+            parentId?: string | null
+            kind?: 'page' | 'folder'
+            icon?: string | null
+          }
           const created: MockPage = {
             ...SEED_PAGES()[0]!,
             id: `60000000-0000-4000-8000-${String(counter).padStart(12, '0')}`,
@@ -478,6 +541,8 @@ export const installSpacesApi = async (
             parentId: input.parentId ?? null,
             title: input.title,
             rank: 'z',
+            kind: input.kind ?? 'page',
+            icon: input.icon ?? null,
           }
           state.pages.push(created)
 
@@ -496,10 +561,79 @@ export const installSpacesApi = async (
         const space = state.spaces.find((s) => s.id === current.spaceId)!
         if (section === undefined) {
           if (method === 'PATCH') {
-            current.title = String((body as { title: string }).title)
+            const patch = body as {
+              title?: string
+              kind?: 'page' | 'folder'
+              icon?: string | null
+              iconColor?: string | null
+            }
+            if (patch.kind === 'folder' && !isEmpty(current)) {
+              return conflict(route, 'page_not_empty')
+            }
+            current.title = patch.title ?? current.title
+            current.kind = patch.kind ?? current.kind
+            if (patch.icon !== undefined) {
+              current.icon = patch.icon
+            }
+            if (patch.iconColor !== undefined) {
+              current.iconColor = patch.iconColor
+            }
           }
 
           return json(route, view(state, current))
+        }
+        if (section === 'listing') {
+          return json(route, listing(state, space.id, current.id))
+        }
+        if (section === 'favourite') {
+          state.favourites = state.favourites.filter((id) => id !== current.id)
+          if (method === 'PUT') {
+            state.favourites.unshift(current.id)
+          }
+
+          return route.fulfill({ status: 204 })
+        }
+        if (section === 'relations' || section.startsWith('relations/')) {
+          const list = (state.relations[current.id] ??= [])
+          if (method === 'GET') {
+            return json(route, { items: list })
+          }
+          if (method === 'POST') {
+            const input = body as {
+              target: { kind: string; id?: string; key?: string }
+              note?: string
+            }
+            const other = state.pages.find((p) => p.id === input.target.id)
+            if (other === undefined || state.hidden.includes(other.id)) {
+              return json(route, NOT_FOUND, 404)
+            }
+            if (list.some((relation) => (relation.target as { id: string }).id === other.id)) {
+              return conflict(route, 'relation_exists')
+            }
+            counter += 1
+            const created = {
+              id: `b0000000-0000-4000-8000-${String(counter).padStart(12, '0')}`,
+              note: input.note ?? '',
+              createdAt: new Date().toISOString(),
+              target: {
+                kind: 'page',
+                id: other.id,
+                title: other.title,
+                pageKind: other.kind ?? 'page',
+                icon: other.icon ?? null,
+                iconColor: other.iconColor ?? null,
+                spaceId: other.spaceId,
+                spaceKey: state.spaces.find((s) => s.id === other.spaceId)!.key,
+              },
+            }
+            list.push(created)
+
+            return json(route, created, 201)
+          }
+          const relationId = section.split('/')[1]
+          state.relations[current.id] = list.filter((relation) => relation.id !== relationId)
+
+          return route.fulfill({ status: 204 })
         }
         if (section === 'children') {
           return json(route, {
@@ -531,6 +665,13 @@ export const installSpacesApi = async (
           )
           if (hasChildren && (body as { withChildren?: boolean }).withChildren !== true) {
             return conflict(route, 'page_has_children')
+          }
+          const below = (id: string): string[] =>
+            state.pages
+              .filter((p) => p.parentId === id && p.archivedAt === null)
+              .flatMap((p) => [p.id, ...below(p.id)])
+          if (below(current.id).some((id) => state.hidden.includes(id))) {
+            return conflict(route, 'page_subtree_protected')
           }
           current.archivedAt = '2026-11-18T09:00:00.000Z'
 
@@ -715,6 +856,9 @@ export const installSpacesApi = async (
               kind: 'page',
               id: p.id,
               title: p.title,
+              pageKind: p.kind ?? 'page',
+              icon: p.icon ?? null,
+              iconColor: p.iconColor ?? null,
               spaceId: p.spaceId,
               spaceKey: space.key,
             })),

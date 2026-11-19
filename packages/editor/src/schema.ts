@@ -9,7 +9,7 @@ import { parseIssueKey } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
-import { MARKS_MAX } from './limits.js'
+import { LINK_REL, LINK_TARGET, MARKS_MAX } from './limits.js'
 import { isSafeHref } from './link.js'
 import { pageBlockSchemas, pageInlineSchemas } from './page-schema.js'
 import type { PageDocument } from './page-types.js'
@@ -25,12 +25,16 @@ const markSchema: z.ZodType<Mark> = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('code') }),
   z.strictObject({
     type: z.literal('link'),
-    attrs: z.strictObject({
-      href: z.string().refine(isSafeHref),
-      target: z.enum(['_blank', '_self']).nullable().optional(),
-      rel: z.string().max(100).nullable().optional(),
-      class: z.null().optional(),
-    }),
+    // `target` et `rel` sont lus pour que les anciens documents restent valides, mais jamais conservés : la copie validée
+    // porte toujours les valeurs imposées.
+    attrs: z
+      .strictObject({
+        href: z.string().refine(isSafeHref),
+        target: z.enum(['_blank', '_self']).nullable().optional(),
+        rel: z.string().max(100).nullable().optional(),
+        class: z.null().optional(),
+      })
+      .transform(({ href }) => ({ href, target: LINK_TARGET, rel: LINK_REL }) as const),
   }),
 ])
 

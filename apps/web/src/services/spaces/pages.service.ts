@@ -3,6 +3,7 @@ import {
   parseArchivedPages,
   parsePage,
   parsePageChildren,
+  parsePageListing,
   parsePageTree,
   parseRestrictions,
 } from '@/schemas/spaces/spaces.schemas'
@@ -12,11 +13,13 @@ import type {
   CreatePageInput,
   MovePageInput,
   PageChild,
+  PageListing,
   PageRestrictions,
   PageTree,
   PageView,
   PrincipalRef,
   RestrictionKind,
+  UpdatePageInput,
 } from '@/types/spaces/spaces.types'
 
 const spacePath = (id: string): string => `/spaces/${encodeURIComponent(id)}`
@@ -45,7 +48,19 @@ export const createPage = async (spaceId: string, input: CreatePageInput): Promi
   parsePage(await apiClient.post<unknown>(`${spacePath(spaceId)}/pages`, input))
 
 export const renamePage = async (pageId: string, title: string): Promise<PageView> =>
-  parsePage(await apiClient.patch<unknown>(pagePath(pageId), { title }))
+  updatePage(pageId, { title })
+
+/** Titre, icône, couleur ou genre d'une page. */
+export const updatePage = async (pageId: string, input: UpdatePageInput): Promise<PageView> =>
+  parsePage(await apiClient.patch<unknown>(pagePath(pageId), input))
+
+/** Contenu d'un dossier, en liste ; la racine de l'espace quand `pageId` est nul. */
+export const fetchListing = async (spaceId: string, pageId: string | null): Promise<PageListing> =>
+  parsePageListing(
+    await apiClient.get<unknown>(
+      pageId === null ? `${spacePath(spaceId)}/listing` : `${pagePath(pageId)}/listing`,
+    ),
+  )
 
 export const movePage = async (input: MovePageInput): Promise<void> => {
   await apiClient.post<unknown>(`${pagePath(input.pageId)}/move`, {

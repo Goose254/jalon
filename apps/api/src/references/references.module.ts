@@ -11,6 +11,6 @@ import { IssuesModule } from '../issues/issues.module.js'
   imports: [IssuesModule],
   providers: [ReferenceRepo, ReferenceService],
   controllers: [ReferencesController],
-  exports: [ReferenceService],
+  exports: [ReferenceService, ReferenceRepo],
 })
 export class ReferencesModule {}

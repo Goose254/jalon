@@ -110,6 +110,8 @@ export type EditorExtensionOptions = {
 export type RichTextViewProps = {
   /** Document à afficher */
   document: Document
+  /** Personnes que la personne connectée voit : les mentions s'affichent par leur nom, jamais par le libellé du document */
+  members?: readonly EditorMember[]
   /** Nom de la zone pour les lecteurs d'écran ; absent, la zone n'est pas nommée */
   label?: string
 }
@@ -137,4 +139,10 @@ export type SuggestionListProps = {
   menu: SuggestionMenuState
   /** Appelé quand la souris survole une proposition */
   onHover: (index: number) => void
+}
+
+/** Propriétés d'une mention affichée */
+export type MentionChipProps = {
+  /** Compte mentionné */
+  userId: string
 }

@@ -64,7 +64,10 @@ export const DescriptionSection = ({ context }: TicketSectionProps): ReactElemen
       ) : issue.description === null ? (
         <p className={classes['empty']}>{t('description.none')}</p>
       ) : (
-        <RichTextView document={issue.description} />
+        <RichTextView
+          document={issue.description}
+          members={people}
+        />
       )}
     </Box>
   )

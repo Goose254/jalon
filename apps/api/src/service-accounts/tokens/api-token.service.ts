@@ -10,6 +10,7 @@ import { AuthzService } from '../../authz/authz.service.js'
 import type { AuthzCaller } from '../../authz/authz.service.js'
 import { conflict } from '../../authz/conflict.js'
 import { hashToken } from '../../crypto/token.js'
+import { DelegationPolicy } from '../delegation-policy.js'
 import type { CreateTokenBody } from '../service-account.schemas.js'
 import { ServiceAccountService } from '../service-account.service.js'
 import type { ApiTokenView, CreatedApiToken, TokenNarrowing } from '../service-account.types.js'
@@ -32,6 +33,7 @@ export class ApiTokenService {
     private readonly tokens: ApiTokenRepo,
     private readonly authz: AuthzService,
     private readonly audit: AuditService,
+    private readonly delegation: DelegationPolicy,
   ) {}
 
   async list(accountId: string): Promise<ApiTokenView[]> {
@@ -55,6 +57,7 @@ export class ApiTokenService {
       throw invalid()
     }
     const narrowing = await this.narrowingOf(accountId, body)
+    await this.delegation.assertCanDelegate(caller, accountId, narrowing)
     const token = generateApiToken()
     const created = await this.tokens.create({
       serviceAccountId: accountId,

@@ -137,9 +137,76 @@
   }
 }
 
-/* Espace entre la barre d'onglets et le contenu. */
+/* Espace entre la barre d'onglets et le contenu ; réduit, la barre porte aussi le nom du projet. */
 .tabs {
+  display: flex;
+  gap: var(--jl-s4);
+  align-items: center;
   margin-bottom: var(--jl-s6);
+  transition: margin-bottom var(--jl-dur) var(--jl-ease);
+}
+
+.tabs[data-compact] {
+  margin-bottom: var(--jl-s1);
+}
+
+.tabsGrow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Clé et nom du projet à gauche des onglets : ils n'ont de largeur qu'en-tête réduit. */
+.compactName {
+  display: flex;
+  flex: none;
+  gap: var(--jl-s2);
+  align-items: baseline;
+  max-width: 0;
+  overflow: hidden;
+  font-size: var(--jl-fs-small);
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width var(--jl-dur) var(--jl-ease),
+    opacity var(--jl-dur) var(--jl-ease);
+}
+
+.compactName[data-compact] {
+  max-width: 18rem;
+  opacity: 1;
+}
+
+.compactTitle {
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+
+/* L'en-tête haut se replie sur lui-même : la hauteur passe de son contenu à zéro. */
+.headCollapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--jl-dur) var(--jl-ease),
+    opacity var(--jl-dur) var(--jl-ease);
+}
+
+.headCollapse[data-compact] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.headInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* L'onglet « Documents » remplit la hauteur restante : la page défile dans ses colonnes. */
+.tabPanelFill {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* ==== Membres ==== */

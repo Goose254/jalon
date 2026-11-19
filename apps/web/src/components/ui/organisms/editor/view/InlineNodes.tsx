@@ -1,10 +1,11 @@
 // -- Imports bibliothèques --
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { isSafeHref, type InlineNode, type Mark } from '@jalon/editor'
+import { isSafeHref, LINK_REL, LINK_TARGET, type InlineNode, type Mark } from '@jalon/editor'
 
 // -- Imports internes --
 import classes from '@/components/ui/organisms/editor/Prose.module.css'
+import { MentionChip } from '@/components/ui/organisms/editor/view/MentionChip'
 
 /** Chemin du lien court d'un ticket. */
 const issuePath = (key: string): string => `/t/${encodeURIComponent(key)}`
@@ -25,8 +26,8 @@ const wrap = (content: ReactNode, mark: Mark, key: string): ReactNode => {
         <a
           key={key}
           href={mark.attrs.href}
-          target="_blank"
-          rel="noopener noreferrer"
+          target={LINK_TARGET}
+          rel={LINK_REL}
         >
           {content}
         </a>
@@ -55,13 +56,10 @@ export const renderInline = (node: InlineNode, key: string): ReactNode => {
       return <br key={key} />
     case 'mention':
       return (
-        <span
+        <MentionChip
           key={key}
-          className={classes['mention']}
-        >
-          {'@'}
-          {node.attrs.label}
-        </span>
+          userId={node.attrs.userId}
+        />
       )
     case 'issueRef':
       return (

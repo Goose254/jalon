@@ -9,33 +9,25 @@ import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { Card } from '@/components/ui/molecules/cards/Card'
 import { CardBody } from '@/components/ui/molecules/cards/CardBody'
-import { useAccountMutation } from '@/hooks/account/useAccountMutation'
 import { usePasskeysQuery } from '@/hooks/account/useAccountQueries'
 import { CardState } from '@/pages/account/security/CardState'
+import { PasskeyAddDialog } from '@/pages/account/security/PasskeyAddDialog'
 import { PasskeyRemoveDialog } from '@/pages/account/security/PasskeyRemoveDialog'
 import { PasskeyRow } from '@/pages/account/security/PasskeyRow'
 import classes from '@/pages/account/security/Security.module.css'
 import { isLastPasskey } from '@/pages/account/security/security.utils'
 import type { SummaryCardProps } from '@/pages/account/security/types'
-import { useFailureText } from '@/pages/account/security/useFailureText'
-import { addPasskey } from '@/services/account/passkeys.service'
 import { isPasskeySupported } from '@/services/auth/webauthn.service'
 import type { AccountPasskey } from '@/types/account/passkeys.types'
 
 /** Clés d'accès : liste, ajout (l'invite du navigateur s'ouvre au clic) et retrait. */
 export const PasskeysCard = ({ summary }: SummaryCardProps): ReactElement => {
   const { t } = useTranslation('account')
-  const failureText = useFailureText()
   const query = usePasskeysQuery(true)
-  const add = useAccountMutation(addPasskey)
+  const [adding, setAdding] = useState<boolean>(false)
   const [removing, setRemoving] = useState<AccountPasskey | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const lastFactor: boolean = isLastPasskey(summary)
-  const addFailure: string | null = failureText(add.error, {
-    conflict: t('passkeys.duplicate'),
-    rejected: t('passkeys.addFailed'),
-    unknown: t('passkeys.addFailed'),
-  })
 
   return (
     <Card
@@ -46,10 +38,9 @@ export const PasskeysCard = ({ summary }: SummaryCardProps): ReactElement => {
           <DefaultButton
             size="sm"
             leftSection={<Icon name="plus" />}
-            loading={add.isPending}
             onClick={(): void => {
               setNotice(null)
-              add.mutate(undefined, { onSuccess: (): void => setNotice(t('passkeys.addDone')) })
+              setAdding(true)
             }}
           >
             {t('passkeys.add')}
@@ -60,11 +51,6 @@ export const PasskeysCard = ({ summary }: SummaryCardProps): ReactElement => {
       {notice && (
         <Box className={classes['notice']}>
           <InlineAlert tone="ok">{notice}</InlineAlert>
-        </Box>
-      )}
-      {addFailure && (
-        <Box className={classes['notice']}>
-          <InlineAlert tone="danger">{addFailure}</InlineAlert>
         </Box>
       )}
       {query.isPending || query.isError ? (
@@ -96,6 +82,15 @@ export const PasskeysCard = ({ summary }: SummaryCardProps): ReactElement => {
             />
           ))}
         </Box>
+      )}
+      {adding && (
+        <PasskeyAddDialog
+          onClose={(): void => setAdding(false)}
+          onDone={(): void => {
+            setAdding(false)
+            setNotice(t('passkeys.addDone'))
+          }}
+        />
       )}
       {removing && (
         <PasskeyRemoveDialog

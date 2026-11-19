@@ -25,13 +25,27 @@ import {
   tableNode,
   tableRowNode,
 } from './nodes.js'
+import { LINK_REL, LINK_TARGET } from '../limits.js'
 import { isSafeHref } from '../link.js'
 
-/** Lien sans l'attribut `title` que le schéma refuse. */
+/**
+ * Lien sans l'attribut `title` que le schéma refuse, et toujours rendu avec le même `rel` et le même `target`,
+ * quelle que soit la valeur que porte le document.
+ */
 const SafeLink = Link.extend({
   addAttributes(): Record<string, unknown> {
     const attributes: Record<string, unknown> = { ...this.parent?.() }
     delete attributes['title']
+    attributes['rel'] = {
+      default: LINK_REL,
+      parseHTML: (): string => LINK_REL,
+      renderHTML: (): Record<string, string> => ({ rel: LINK_REL }),
+    }
+    attributes['target'] = {
+      default: LINK_TARGET,
+      parseHTML: (): string => LINK_TARGET,
+      renderHTML: (): Record<string, string> => ({ target: LINK_TARGET }),
+    }
 
     return attributes
   },

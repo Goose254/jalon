@@ -5,12 +5,13 @@ import { ADA, PAGE_IDS, READER, doc } from '@tests/e2e/support/spacesData'
 import { expect, test } from '@tests/e2e/support/test'
 
 const OPEN = `/espaces/WIKI/pages/${PAGE_IDS.home}`
+const COMMENTS = `${OPEN}?tab=comments`
 const panel = (page: Page): Locator => page.getByRole('tabpanel')
 
 test.describe('commentaires', () => {
   test('liste, filtre ouverts ou résolus, résout et rouvre', async ({ page }) => {
     const state = await installSpacesApi(page)
-    await page.goto(OPEN)
+    await page.goto(COMMENTS)
 
     await expect(page.getByText('Un point à vérifier')).toBeVisible()
     await expect(page.getByText('Point traité')).toBeVisible()
@@ -31,7 +32,7 @@ test.describe('commentaires', () => {
 
   test('ajoute un commentaire par le champ, avec Ctrl+Entrée', async ({ page }) => {
     const state = await installSpacesApi(page)
-    await page.goto(OPEN)
+    await page.goto(COMMENTS)
 
     const field = page.getByRole('textbox', { name: 'Ajouter un commentaire' })
     await field.click()
@@ -46,7 +47,7 @@ test.describe('commentaires', () => {
   }) => {
     const state = await installSpacesApi(page)
     state.comments[PAGE_IDS.home]![0]!.author = ADA
-    await page.goto(OPEN)
+    await page.goto(COMMENTS)
 
     await page.getByRole('button', { name: 'Supprimer' }).first().click()
     const dialog = page.getByRole('alertdialog', { name: 'Supprimer ce commentaire ?' })
@@ -57,7 +58,7 @@ test.describe('commentaires', () => {
   test('sans le droit de commenter : ni champ, ni résolution', async ({ page }) => {
     const state = await installSpacesApi(page)
     state.pages.find((p) => p.id === PAGE_IDS.home)!.permissions = READER
-    await page.goto(OPEN)
+    await page.goto(COMMENTS)
 
     await expect(page.getByText('Un point à vérifier')).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Ajouter un commentaire' })).toHaveCount(0)

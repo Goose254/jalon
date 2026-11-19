@@ -14,7 +14,7 @@ import { z } from 'zod'
 
 // -- Imports internes --
 import { resourceId } from './admin-params.js'
-import { stateConflict } from './user-admin.service.js'
+import { UserAdminService, stateConflict } from './user-admin.service.js'
 import { parseBody } from '../auth/request-context.js'
 import { InvitationError, InvitationService } from '../identity/invitation.service.js'
 import type { IssuedInvitation } from '../identity/invitation.types.js'
@@ -30,7 +30,10 @@ export type IssuedInvitationResponse = IssuedInvitation
 /** Invitations à créer un compte : pose, renouvellement et révocation. */
 @Controller('admin/invitations')
 export class AdminInvitationsController {
-  constructor(private readonly invitations: InvitationService) {}
+  constructor(
+    private readonly invitations: InvitationService,
+    private readonly users: UserAdminService,
+  ) {}
 
   @RequirePermission('instance.users.manage')
   @Post()
@@ -40,6 +43,9 @@ export class AdminInvitationsController {
     @Body() body: unknown,
   ): Promise<IssuedInvitationResponse> {
     const { email, grantsAdmin } = parseBody(inviteBody, body)
+    if (grantsAdmin === true) {
+      await this.users.assertHoldsEveryInstanceKey(principal.userId)
+    }
     try {
       return await this.invitations.create({
         email,

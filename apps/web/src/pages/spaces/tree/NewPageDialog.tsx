@@ -18,6 +18,7 @@ const TITLE_MAX: number = 200
 /** Création d'une page à la racine de l'espace ou sous une page : son titre, puis elle s'ouvre. */
 export const NewPageDialog = ({
   space,
+  kind,
   parent,
   opened,
   onClose,
@@ -45,7 +46,7 @@ export const NewPageDialog = ({
       return
     }
     create.mutate(
-      { title: title.trim(), parentId: parent?.id ?? null },
+      { title: title.trim(), parentId: parent?.id ?? null, kind },
       {
         onSuccess: (page: PageView): void => {
           setTitle('')
@@ -60,18 +61,22 @@ export const NewPageDialog = ({
     <ConfirmDialog
       opened={opened}
       title={
-        parent === null
-          ? t('tree.new.titleRoot')
-          : t('tree.new.titleChild', { title: parent.title })
+        kind === 'folder'
+          ? parent === null
+            ? t('tree.new.folderTitleRoot')
+            : t('tree.new.folderTitleChild', { title: parent.title })
+          : parent === null
+            ? t('tree.new.titleRoot')
+            : t('tree.new.titleChild', { title: parent.title })
       }
-      confirmLabel={t('tree.new.submit')}
+      confirmLabel={kind === 'folder' ? t('tree.new.folderSubmit') : t('tree.new.submit')}
       loading={create.isPending}
       onConfirm={submit}
       onCancel={close}
     >
       <Box className={classes['dialogBody']}>
         <TextField
-          label={t('tree.new.name')}
+          label={kind === 'folder' ? t('tree.new.folderName') : t('tree.new.name')}
           autoComplete="off"
           autoFocus
           maxLength={TITLE_MAX}

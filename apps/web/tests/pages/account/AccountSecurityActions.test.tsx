@@ -196,9 +196,13 @@ describe("clés d'accès", () => {
     renderWithProviders(<AccountSecurityPage />)
 
     await userEvent.click(await screen.findByRole('button', { name: "Ajouter une clé d'accès" }))
+    const dialog = await screen.findByRole('dialog', { name: "Ajouter une clé d'accès" })
+    await userEvent.type(within(dialog).getByLabelText('Mot de passe actuel'), PASSWORD)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Continuer' }))
 
     expect(await screen.findByText("Clé d'accès ajoutée.")).toBeInTheDocument()
     expect(promptRegistration).toHaveBeenCalledWith({ challenge: 'abc' })
+    expect(sent['POST /api/account/passkeys/options']).toEqual([{ currentPassword: PASSWORD }])
     expect(sent['POST /api/account/passkeys/verify']).toEqual([{ response: { id: 'cred' } }])
   })
 
@@ -211,23 +215,31 @@ describe("clés d'accès", () => {
     renderWithProviders(<AccountSecurityPage />)
 
     await userEvent.click(await screen.findByRole('button', { name: "Ajouter une clé d'accès" }))
+    const dialog = await screen.findByRole('dialog', { name: "Ajouter une clé d'accès" })
+    await userEvent.type(within(dialog).getByLabelText('Mot de passe actuel'), PASSWORD)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Continuer' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       "L'ajout de la clé d'accès n'a pas abouti. Réessayez.",
     )
     expect(sent['POST /api/account/passkeys/verify']).toBeUndefined()
   })
 
   it('supprime une clé après confirmation', async () => {
-    mockAuthApi({ ...LOCAL_READS, 'DELETE /api/account/passkeys/k1': { status: 204 } })
+    const { sent } = mockAuthApi({
+      ...LOCAL_READS,
+      'DELETE /api/account/passkeys/k1': { status: 204 },
+    })
     const dialog = await openDialog(
       "Supprimer la clé d'accès Ordinateur portable",
       "Supprimer cette clé d'accès ?",
       'alertdialog',
     )
+    await userEvent.type(within(dialog).getByLabelText('Mot de passe actuel'), PASSWORD)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Supprimer' }))
 
     expect(await screen.findByText("Clé d'accès supprimée.")).toBeInTheDocument()
+    expect(sent['DELETE /api/account/passkeys/k1']).toEqual([{ currentPassword: PASSWORD }])
   })
 
   it('annonce un 409 à la suppression', async () => {
@@ -237,6 +249,7 @@ describe("clés d'accès", () => {
       "Supprimer cette clé d'accès ?",
       'alertdialog',
     )
+    await userEvent.type(within(dialog).getByLabelText('Mot de passe actuel'), PASSWORD)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Supprimer' }))
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(

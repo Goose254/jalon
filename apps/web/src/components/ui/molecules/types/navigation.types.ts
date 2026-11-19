@@ -114,3 +114,19 @@ export type CopyFieldProps = {
 
 /** Icône d'une entrée de navigation */
 export type NavIconName = IconName
+
+/** Propriétés de la poignée de redimensionnement d'un panneau */
+export type ResizeHandleProps = {
+  /** Largeur courante du panneau, en pixels */
+  value: number
+  /** Largeur minimale */
+  min: number
+  /** Largeur maximale */
+  max: number
+  /** Nom de la poignée, lu par les lecteurs d'écran */
+  label: string
+  /** Appelé avec la largeur demandée ; l'appelant la ramène dans les bornes */
+  onChange: (width: number) => void
+  /** Appelé au double clic ou à Entrée : rend la largeur de départ */
+  onReset: () => void
+}

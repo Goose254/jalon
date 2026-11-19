@@ -55,6 +55,9 @@ export type MockPage = {
   editRestricted: boolean
   permissions: string[]
   lastEditor: { id: string; displayName: string } | null
+  kind?: 'page' | 'folder'
+  icon?: string | null
+  iconColor?: string | null
 }
 
 export type MockVersion = {

@@ -254,4 +254,39 @@ describe("clés d'accès du compte connecté", () => {
     expect(events).not.toContain(authenticator.credentialId)
     expect(events).not.toContain(Buffer.from(stored.publicKey).toString('base64url'))
   })
+
+  const bare = (method: 'post' | 'delete', path: string, session: string) =>
+    request(server())
+      [method](path)
+      .set('X-Jalon-CSRF', '1')
+      .set('Origin', TEST_APP_ORIGIN)
+      .set('Cookie', session)
+
+  it("exige le mot de passe actuel pour commencer l'ajout d'une clé", async () => {
+    const { session, userId } = await signedIn()
+
+    const noPassword = await bare('post', '/api/account/passkeys/options', session)
+    const wrong = await accountRequest(
+      context,
+      'post',
+      '/api/account/passkeys/options',
+      session,
+      'pas le bon mot de passe',
+    )
+
+    expect([noPassword.status, wrong.status]).toEqual([400, 403])
+    expect(await context.prisma.webauthnCredential.count({ where: { userId } })).toBe(0)
+  })
+
+  it('exige le mot de passe actuel pour retirer une clé', async () => {
+    const { session, userId } = await signedIn()
+    const added = await addPasskey(context, session, new SoftwareAuthenticator())
+    const path = `/api/account/passkeys/${added.body.id}`
+
+    const noPassword = await bare('delete', path, session)
+    const wrong = await accountRequest(context, 'delete', path, session, 'pas le bon mot de passe')
+
+    expect([noPassword.status, wrong.status]).toEqual([400, 403])
+    expect(await context.prisma.webauthnCredential.count({ where: { userId } })).toBe(1)
+  })
 })

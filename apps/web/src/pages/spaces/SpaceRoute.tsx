@@ -30,7 +30,6 @@ export const SpaceRoute = (): ReactElement => {
       pageId={pageId}
       rootPath={spacePath(space.key)}
       pagePath={(id: string): string => spacePagePath(space.key, id)}
-      settingsPath={spacePath(space.key) + '/parametres'}
     />
   )
 }

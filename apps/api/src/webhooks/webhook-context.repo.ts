@@ -41,18 +41,20 @@ export class WebhookContextRepo {
         }
   }
 
+  /** La page vue par les webhooks ; un dossier n'émet aucun événement, il se lit comme une page absente. */
   async page(id: string): Promise<PageInfo | null> {
     const row = await this.prisma.page.findUnique({
       where: { id },
       select: {
         id: true,
         title: true,
+        kind: true,
         viewRestrictionRootId: true,
         space: { select: { key: true, projectId: true } },
       },
     })
 
-    return row === null
+    return row === null || row.kind === 'folder'
       ? null
       : {
           id: row.id,

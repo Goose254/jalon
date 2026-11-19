@@ -74,6 +74,7 @@ export class CollabServer {
           maxUpdateBytes: config.COLLAB_MAX_UPDATE_BYTES,
           maxDocumentBytes: config.COLLAB_MAX_DOCUMENT_BYTES,
           maxOpenDocuments: config.COLLAB_MAX_OPEN_DOCUMENTS,
+          maxDocumentsPerUser: config.COLLAB_MAX_DOCUMENTS_PER_USER,
           tickets,
           access,
           connections,

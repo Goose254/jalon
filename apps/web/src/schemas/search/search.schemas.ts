@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { ISSUE_STATUS_CATEGORIES } from '@jalon/shared'
+import { ISSUE_STATUS_CATEGORIES, PAGE_ICON_COLORS, PAGE_ICONS, PAGE_KINDS } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -24,6 +24,9 @@ const pageHitSchema = z.object({
   kind: z.literal('page'),
   id: z.string(),
   title: z.string(),
+  pageKind: z.enum(PAGE_KINDS).catch('page').default('page'),
+  icon: z.enum(PAGE_ICONS).nullable().catch(null).default(null),
+  iconColor: z.enum(PAGE_ICON_COLORS).nullable().catch(null).default(null),
   titleMatches: z.array(range),
   spaceId: z.string(),
   spaceKey: z.string(),

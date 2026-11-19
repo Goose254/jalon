@@ -1,48 +1,257 @@
 /* ==== Page ouverte : titre, bandeaux, éditeur et sections ==== */
 
-.page {
-  display: grid;
-  gap: var(--jl-s4);
-  min-width: 0;
-}
-
-.titleBar {
-  display: grid;
-  gap: var(--jl-s2);
-}
-
-.path ol {
+/* L'espace remplit la hauteur de la zone ; la page défile dans sa colonne et son panneau, jamais en entier. */
+.workspace {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.page {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ==== Barre fine : une ligne qui remplace le grand titre ==== */
+
+.slimBar {
+  display: flex;
+  flex: none;
+  gap: var(--jl-s3);
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--jl-s1) 0;
+  border-bottom: 1px solid var(--jl-border);
+  container-type: inline-size;
+}
+
+.slimPath {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.slimPath ol {
+  display: flex;
   gap: var(--jl-s1);
   padding: 0;
   margin: 0;
   font-size: var(--jl-fs-caption);
+  white-space: nowrap;
   list-style: none;
   color: var(--jl-muted);
 }
 
-.path li:not(:last-child)::after {
+.slimPath li {
+  min-width: 2rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slimPath li::after {
   margin-left: var(--jl-s1);
   content: '/';
 }
 
-.path a {
+.slimCrumb {
+  display: inline-flex;
+  gap: var(--jl-s1);
+  align-items: center;
+}
+
+.crumbIcon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.slimPath a {
   color: var(--jl-muted);
   text-decoration: none;
 }
 
-.path a:hover {
+.slimPath a:hover {
   color: var(--jl-text);
   text-decoration: underline;
 }
 
-.titleRow {
+.slimTitle {
+  display: flex;
+  flex: 1 1 10rem;
+  gap: var(--jl-s1);
+  align-items: center;
+  min-width: 8rem;
+}
+
+.slimTitle .titleLine {
+  min-width: 0;
+}
+
+.slimTitle .title {
+  overflow: hidden;
+  font-size: var(--jl-fs-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slimMeta {
+  flex: none;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+@container (width < 56rem) {
+  .slimMeta {
+    display: none;
+  }
+}
+
+.slimTools {
+  display: flex;
+  flex: none;
+  gap: var(--jl-s1);
+  align-items: center;
+}
+
+/* ==== Colonne du texte et panneau latéral ==== */
+
+.docBody {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* La colonne défile seule ; le texte garde sa mesure, les tableaux la largeur entière. */
+.docMain {
+  --jl-measure: 46rem;
+
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--jl-s4) var(--jl-s4) var(--jl-s6) 0;
+  overflow: auto;
+}
+
+.docMain[data-full] {
+  --jl-measure: none;
+}
+
+.sidePanel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 26rem;
+  min-height: 0;
+  margin: var(--jl-s3) 0 var(--jl-s3) var(--jl-s2);
+  overflow: hidden;
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+  animation: jl-fade var(--jl-dur) var(--jl-ease);
+}
+
+.sidePanelHead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--jl-s2) var(--jl-s3);
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.sidePanelTitle {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-body);
+  font-weight: 650;
+}
+
+.sidePanelBody {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--jl-s3) var(--jl-s4);
+  overflow: auto;
+}
+
+/* Fenêtre étroite : le panneau recouvre la colonne au lieu de la rétrécir. */
+@media (width <= 72rem) {
+  .sidePanel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    margin: 0;
+    box-shadow: var(--jl-shadow);
+  }
+
+  .docBody {
+    position: relative;
+  }
+}
+
+/* ==== Dossier ouvert ==== */
+
+.folderBody {
+  display: grid;
+  gap: var(--jl-s4);
+  align-content: start;
+  max-width: 64rem;
+}
+
+.folderActions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--jl-s3);
-  align-items: flex-start;
+  gap: var(--jl-s2);
+}
+
+.listingTitle {
+  display: inline-flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-weight: 600;
+  color: var(--jl-text);
+  text-decoration: none;
+}
+
+.listingTitle:hover {
+  text-decoration: underline;
+}
+
+/* ==== Liens explicites ==== */
+
+.relations {
+  display: grid;
+  gap: var(--jl-s2);
+}
+
+.relation {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
   justify-content: space-between;
+}
+
+.relationMain {
+  display: grid;
+  min-width: 0;
+}
+
+.relationLink {
+  display: inline-flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-weight: 600;
+}
+
+.relationAdd {
+  display: grid;
+  gap: var(--jl-s2);
+  margin-top: var(--jl-s2);
 }
 
 .titleLine {
@@ -79,19 +288,6 @@
 .titleButton:focus-visible {
   outline: 2px solid var(--jl-accent);
   outline-offset: 2px;
-}
-
-.titleTools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--jl-s2);
-  align-items: center;
-}
-
-.meta {
-  margin: 0;
-  font-size: var(--jl-fs-caption);
-  color: var(--jl-muted);
 }
 
 .presence {
@@ -133,11 +329,18 @@
 }
 
 .editorFrame {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 100%;
+}
+
+.editorFrame > * {
+  flex: 1 1 auto;
 }
 
 .sections {
-  margin-top: var(--jl-s4);
+  margin-top: 0;
 }
 
 /* ==== Sections ==== */

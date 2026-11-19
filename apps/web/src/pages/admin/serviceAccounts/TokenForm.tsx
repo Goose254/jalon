@@ -86,6 +86,7 @@ export const TokenForm = ({
         grants={grants}
         heldKeys={heldKeys}
         draft={draft.narrowing}
+        targetsMissing={missing === 'targets'}
         onChange={(narrowing: NarrowingDraft): void => onChange({ ...draft, narrowing })}
       />
     </form>

@@ -89,111 +89,43 @@
   white-space: nowrap;
 }
 
-/* ==== Deux panneaux qui remplissent la zone : l'arbre, puis la page ==== */
+/* ==== Favoris, sous la liste des espaces ==== */
 
-.workspace {
+.favourites {
   display: grid;
-  grid-template-columns: var(--jl-tree-w) 0.5rem minmax(0, 1fr);
-  height: calc(100dvh - var(--jl-topbar-h) - var(--jl-page-pad) - var(--jl-page-pad-bottom));
-  min-height: 26rem;
-  overflow: hidden;
-  background: var(--jl-bg);
+  gap: var(--jl-s2);
+  margin-top: var(--jl-s6);
+}
+
+.favouriteList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.favouriteLink {
+  display: inline-flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  padding: var(--jl-s2) var(--jl-s3);
+  font-weight: 600;
+  color: var(--jl-text);
+  text-decoration: none;
+  background: var(--jl-raised);
   border: 1px solid var(--jl-border);
   border-radius: var(--jl-radius);
 }
 
-/* Dans un projet, l'en-tête et les onglets du projet prennent leur place au-dessus. */
-.workspace[data-in-project] {
-  height: calc(
-    100dvh - var(--jl-topbar-h) - var(--jl-page-pad) - var(--jl-page-pad-bottom) - 11rem
-  );
-}
-
-.workspace[data-collapsed] {
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-}
-
-.tree {
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--jl-surface);
-}
-
-.separator {
-  cursor: col-resize;
-  touch-action: none;
-  background: var(--jl-border);
-  background-clip: content-box;
-  border-right: 3px solid transparent;
-  border-left: 3px solid transparent;
-}
-
-.separator:hover,
-.separator:focus-visible {
-  background-color: var(--jl-accent);
-  outline: none;
-}
-
-.rail {
-  display: flex;
-  justify-content: center;
-  padding-top: var(--jl-s3);
-  background: var(--jl-surface);
-  border-right: 1px solid var(--jl-border);
-}
-
-.railButton {
-  display: inline-grid;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  color: var(--jl-muted);
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--jl-s2);
-  place-items: center;
-}
-
-.railButton:hover {
-  color: var(--jl-text);
+.favouriteLink:hover {
   background: var(--jl-hover);
 }
 
-.railButton:focus-visible {
-  outline: 2px solid var(--jl-accent);
-  outline-offset: 1px;
-}
-
-.railButton svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.main {
-  min-width: 0;
-  min-height: 0;
-  padding: var(--jl-s5) var(--jl-s6);
-  overflow: auto;
-}
-
-@media print {
-  .workspace {
-    display: block;
-    height: auto;
-    overflow: visible;
-    border: 0;
-  }
-
-  .tree,
-  .separator,
-  .rail {
-    display: none;
-  }
-
-  .main {
-    padding: 0;
-    overflow: visible;
-  }
+.favouriteSpace {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-caption);
+  font-weight: 500;
+  color: var(--jl-muted);
 }

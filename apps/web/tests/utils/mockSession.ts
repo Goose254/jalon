@@ -1,14 +1,8 @@
+import { keysValidInScope } from '@jalon/shared'
 import { vi } from 'vitest'
 
 /** Clés d'instance d'un administrateur. */
-export const ADMIN_KEYS: string[] = [
-  'instance.users.manage',
-  'instance.roles.manage',
-  'instance.groups.manage',
-  'instance.audit.read',
-  'instance.projects.create',
-  'instance.projects.administer',
-]
+export const ADMIN_KEYS: string[] = [...keysValidInScope('instance')]
 
 /** Réponses de GET /api/auth/me utilisées par les tests. */
 export const ADMIN_ME = {

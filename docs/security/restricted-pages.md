@@ -29,6 +29,10 @@ Instance administrators (`instance.projects.administer`) see the orphaned pages 
 
 A page that is not flagged answers 404 to the second route, the same as an unknown page.
 
+## Archiving a subtree
+
+Archiving a page together with its sub-pages is refused with 409 `page_subtree_protected` when the subtree holds a live page or folder that the caller cannot read, or on which an edit restriction removes `page.delete` from them; nothing is archived, and the answer carries no count, id or title. Without `withChildren`, a page whose only live children are hidden from the caller gets the same answer instead of `page_has_children`, and an instance administrator off the lists has no bypass.
+
 ## Archived spaces
 
 An archived space, and the knowledge base of an archived project, is read-only: every write on its pages, comments,

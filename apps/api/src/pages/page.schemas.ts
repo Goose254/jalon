@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import { pageDocumentSchema } from '@jalon/editor'
+import { PAGE_ICON_COLORS, PAGE_ICONS, PAGE_KINDS } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -7,6 +8,9 @@ import type { PagePlacement } from './page.types.js'
 import { atMostOnePlacement, placementFields, placementOf } from '../planning/rank/rank.schemas.js'
 
 const title = z.string().trim().min(1).max(200)
+const kind = z.enum(PAGE_KINDS)
+const icon = z.enum(PAGE_ICONS)
+const iconColor = z.enum(PAGE_ICON_COLORS)
 
 /**
  * Créer une page : son titre, son parent (la racine par défaut), son contenu (vide par défaut) et, au choix, sa place
@@ -15,12 +19,16 @@ const title = z.string().trim().min(1).max(200)
 export const createPageBody = z
   .object({
     title,
+    kind: kind.optional(),
+    icon: icon.nullable().optional(),
+    iconColor: iconColor.nullable().optional(),
     parentId: z.uuid().nullable().optional(),
     content: pageDocumentSchema.optional(),
     ...placementFields,
   })
   .strict()
   .refine(atMostOnePlacement)
+  .refine((body) => body.kind !== 'folder' || body.content === undefined)
 
 /** Remplacer le contenu d'une page ; `baseUpdatedAt` (la date lue avec la page) refuse l'écriture si la page a changé depuis. */
 export const writeContentBody = z
@@ -30,7 +38,16 @@ export const writeContentBody = z
   })
   .strict()
 
-export const renamePageBody = z.object({ title }).strict()
+/** Modifier une page : son titre, son genre, son icône et sa couleur (`null` les efface) ; au moins un champ. */
+export const updatePageBody = z
+  .object({
+    title: title.optional(),
+    kind: kind.optional(),
+    icon: icon.nullable().optional(),
+    iconColor: iconColor.nullable().optional(),
+  })
+  .strict()
+  .refine((body) => Object.keys(body).length > 0)
 
 /** Déplacer une page : son nouveau parent (`null` pour la racine), sa place, et l'accord de lever les restrictions héritées. */
 export const movePageBody = z

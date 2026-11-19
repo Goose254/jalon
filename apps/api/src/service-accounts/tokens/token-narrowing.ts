@@ -25,11 +25,19 @@ export const readNarrowing = (value: unknown): TokenNarrowing | null | undefined
   return parsed.success ? (parsed.data as TokenNarrowing) : undefined
 }
 
-/** La restriction que l'évaluateur applique aux droits du compte pour la durée d'une requête. */
-export const toNarrowing = (userId: string, narrowing: TokenNarrowing | null): Narrowing => ({
-  userId,
-  permissions:
-    narrowing?.permissions === undefined ? null : new Set<PermissionKey>(narrowing.permissions),
-  projects: narrowing?.projects === undefined ? null : new Set(narrowing.projects),
-  spaces: narrowing?.spaces === undefined ? null : new Set(narrowing.spaces),
-})
+/**
+ * La restriction que l'évaluateur applique aux droits du compte pour la durée d'une requête. Les projets et
+ * les espaces forment une seule cible : dès que l'une des deux listes est présente, l'autre, si elle manque,
+ * est vide.
+ */
+export const toNarrowing = (userId: string, narrowing: TokenNarrowing | null): Narrowing => {
+  const targeted = narrowing?.projects !== undefined || narrowing?.spaces !== undefined
+
+  return {
+    userId,
+    permissions:
+      narrowing?.permissions === undefined ? null : new Set<PermissionKey>(narrowing.permissions),
+    projects: targeted ? new Set(narrowing?.projects ?? []) : null,
+    spaces: targeted ? new Set(narrowing?.spaces ?? []) : null,
+  }
+}

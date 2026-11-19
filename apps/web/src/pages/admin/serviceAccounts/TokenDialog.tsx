@@ -11,6 +11,7 @@ import { useTokenMutations } from '@/hooks/integrations/useServiceAccounts'
 import classes from '@/pages/admin/serviceAccounts/ServiceAccounts.module.css'
 import { TokenForm } from '@/pages/admin/serviceAccounts/TokenForm'
 import type {
+  NarrowingDraft,
   TokenDialogProps,
   TokenDraft,
   TokenMissing,
@@ -21,7 +22,10 @@ import {
   narrowingBody,
 } from '@/pages/admin/serviceAccounts/tokenForm.utils'
 import { IntegrationError } from '@/pages/integrations/IntegrationError'
-import type { CreatedApiToken } from '@/types/integrations/serviceAccounts.types'
+import type {
+  CreatedApiToken,
+  ServiceAccountGrant,
+} from '@/types/integrations/serviceAccounts.types'
 
 const EMPTY_DRAFT: TokenDraft = {
   name: '',
@@ -68,13 +72,22 @@ export const TokenDialog = ({
     if (expiresAt === null) {
       return setMissing('expiry')
     }
+    const narrowing: NarrowingDraft = {
+      ...draft.narrowing,
+      limitTargets:
+        draft.narrowing.limitTargets ||
+        grants.some((grant: ServiceAccountGrant): boolean => !grant.delegable),
+    }
+    if (narrowing.limitTargets && narrowing.projects.size === 0 && narrowing.spaces.size === 0) {
+      return setMissing('targets')
+    }
     setMissing(null)
     create.mutate(
       {
         accountId: account.id,
         name: draft.name.trim(),
         expiresAt,
-        ...narrowingBody(draft.narrowing),
+        ...narrowingBody(narrowing),
       },
       {
         onSuccess: (created: CreatedApiToken): void => {
@@ -133,7 +146,12 @@ export const TokenDialog = ({
           onChange={setDraft}
           onSubmit={submit}
         />
-        {create.isError && <IntegrationError error={create.error} />}
+        {create.isError && (
+          <IntegrationError
+            error={create.error}
+            forbidden={t('tokens.dialog.forbidden')}
+          />
+        )}
       </Box>
     </ConfirmDialog>
   )

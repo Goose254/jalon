@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { keysValidInScope } from '@jalon/shared'
 import type { PermissionKey } from '@jalon/shared'
 
 // -- Imports internes --
@@ -12,5 +13,7 @@ export const usePermissions = (): UsePermissionsReturnValue => {
   const hasInstancePermission = (key: PermissionKey): boolean =>
     user?.instancePermissions.includes(key) ?? false
 
-  return { hasInstancePermission }
+  const holdsEveryInstanceKey: boolean = keysValidInScope('instance').every(hasInstancePermission)
+
+  return { hasInstancePermission, holdsEveryInstanceKey }
 }

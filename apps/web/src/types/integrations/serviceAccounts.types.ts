@@ -72,6 +72,8 @@ export type ServiceAccountGrant = {
   project: GrantTarget | null
   space: GrantTarget | null
   grantedAt: string
+  /** Vrai quand la personne connectée détient tout ce que le rôle donne sur la ressource : elle seule peut en porter un jeton */
+  delegable: boolean
 }
 
 /** Saisie d'un accord : un rôle et un projet ou un espace */

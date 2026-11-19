@@ -114,6 +114,12 @@ describe('évaluation des droits : espaces et pages cachés', () => {
       ['get', `/api/pages/${pageId}/references`],
       ['get', `/api/pages/${pageId}/mentioned-in`],
       ['get', `/api/pages/${pageId}/export.md`],
+      ['get', `/api/pages/${pageId}/listing`],
+      ['get', `/api/pages/${pageId}/relations`],
+      ['post', `/api/pages/${pageId}/relations`, { target: { kind: 'page', id: UNKNOWN } }],
+      ['delete', `/api/pages/${pageId}/relations/${UNKNOWN}`],
+      ['put', `/api/pages/${pageId}/favourite`],
+      ['delete', `/api/pages/${pageId}/favourite`],
     ] as const
 
   const expectHidden = async (who: Person, pageId: string, label: string): Promise<void> => {
@@ -140,6 +146,7 @@ describe('évaluation des droits : espaces et pages cachés', () => {
         ['get', '/pages'],
         ['get', '/root-pages'],
         ['get', '/pages/archived'],
+        ['get', '/listing'],
         ['post', '/pages'],
       ] as const
       for (const who of [outsider, instanceAdmin]) {

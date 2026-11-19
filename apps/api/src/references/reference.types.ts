@@ -1,8 +1,13 @@
-/** Une page liée : de quoi l'afficher et l'ouvrir. */
+import type { PageIcon, PageIconColor, PageKind } from '@jalon/shared'
+
+/** Une page ou un dossier lié : de quoi l'afficher et l'ouvrir. */
 export type PageLink = {
   kind: 'page'
   id: string
   title: string
+  pageKind: PageKind
+  icon: PageIcon | null
+  iconColor: PageIconColor | null
   spaceId: string
   spaceKey: string
 }

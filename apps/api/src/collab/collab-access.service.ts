@@ -53,6 +53,11 @@ export class CollabAccessService {
         : closed(COLLAB_CLOSE.unauthenticated, 'account')
     }
 
+    // Un dossier n'a pas de contenu à co-éditer.
+    if (state.folder) {
+      return closed(COLLAB_CLOSE.forbidden, 'folder')
+    }
+
     return { kind: 'open', canEdit: keys.has('page.edit') && !state.spaceArchived }
   }
 }

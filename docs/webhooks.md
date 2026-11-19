@@ -47,7 +47,7 @@ A project can tell other systems what happens in it. A project administrator reg
 | `page.updated`       | A page is renamed or its content is saved                                     |
 | `page.archived`      | A page is archived (only the page itself, not the sub-pages archived with it) |
 
-`page.*` events exist only for pages of the project's knowledge base, and never for a page under a view restriction, nor for the pages below it. The restriction is checked when the event happens and again just before sending: a page restricted in between is dropped (its delivery ends `skipped`, with the error code `page_restricted`). While a page is being edited, `page.updated` is coalesced: at most one delivery per page and per webhook per minute, carrying the latest title.
+`page.*` events exist only for pages of the project's knowledge base, never for folders (a page whose `kind` is `folder`), and never for a page under a view restriction, nor for the pages below it. The restriction is checked when the event happens and again just before sending: a page restricted in between is dropped (its delivery ends `skipped`, with the error code `page_restricted`). While a page is being edited, `page.updated` is coalesced: at most one delivery per page and per webhook per minute, carrying the latest title.
 
 ## Payload
 

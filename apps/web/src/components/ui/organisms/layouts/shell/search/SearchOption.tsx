@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
 import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
+import { PageIcon } from '@/components/ui/atoms/icons/PageIcon'
 import { HighlightedText } from '@/components/ui/organisms/layouts/shell/search/HighlightedText'
 import classes from '@/components/ui/organisms/layouts/shell/search/Search.module.css'
 import type { SearchOptionProps } from '@/components/ui/organisms/types/shell.types'
@@ -37,6 +38,13 @@ export const SearchOption = ({
         <span className={classes['optionKey']}>
           {hit.kind === 'issue' ? hit.key : hit.spaceKey}
         </span>
+        {hit.kind === 'page' && (
+          <PageIcon
+            kind={hit.pageKind}
+            icon={hit.icon}
+            color={hit.iconColor}
+          />
+        )}
         <span className={classes['optionTitle']}>
           <HighlightedText
             text={hit.title}
@@ -48,7 +56,9 @@ export const SearchOption = ({
             status={{ id: hit.key, name: hit.status.name, category: hit.status.category }}
           />
         ) : (
-          <StatusBadge tone="outline">{t('shell.topbar.kindPage')}</StatusBadge>
+          <StatusBadge tone="outline">
+            {hit.pageKind === 'folder' ? t('shell.topbar.kindFolder') : t('shell.topbar.kindPage')}
+          </StatusBadge>
         )}
       </span>
       {hit.excerpt !== null && (

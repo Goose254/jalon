@@ -22,6 +22,7 @@ const grant = (over: Partial<ServiceAccountGrant>): ServiceAccountGrant => ({
   project: { id: 'p1', key: 'ALP', name: 'Portail' },
   space: null,
   grantedAt: '2026-11-01T00:00:00.000Z',
+  delegable: true,
   ...over,
 })
 

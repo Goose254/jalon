@@ -9,3 +9,11 @@ export type AccountPasskey = {
   /** Dernière utilisation, au format ISO, ou null si la clé n'a jamais servi */
   lastUsedAt: string | null
 }
+
+/** Retrait d'une clé d'accès */
+export type PasskeyRemoval = {
+  /** Identifiant de la clé */
+  id: string
+  /** Mot de passe actuel, exigé du retrait */
+  currentPassword: string
+}

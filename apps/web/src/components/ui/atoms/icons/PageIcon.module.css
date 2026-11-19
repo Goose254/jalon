@@ -1,0 +1,26 @@
+/* ==== Icône d'une page ou d'un dossier ==== */
+
+/* Les couleurs nomment des jetons du thème : jamais une valeur en dur. */
+.accent {
+  color: var(--jl-accent-text);
+}
+
+.info {
+  color: var(--jl-info-text);
+}
+
+.ok {
+  color: var(--jl-ok-text);
+}
+
+.warn {
+  color: var(--jl-warn-text);
+}
+
+.danger {
+  color: var(--jl-danger-text);
+}
+
+.neutral {
+  color: var(--jl-neutral-text);
+}

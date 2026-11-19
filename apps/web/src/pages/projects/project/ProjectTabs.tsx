@@ -16,9 +16,14 @@ import { MOTION_CLASS } from '@/theme/motion'
 /**
  * Onglets du projet, un par chemin, et le panneau de l'onglet courant. L'onglet « Paramètres » regroupe les
  * réglages, les membres, le workflow et les champs : il n'existe que si au moins une de ces sections est ouverte
- * à la personne. Ajouter un onglet tient en une ligne de `items`.
+ * à la personne. Ajouter un onglet tient en une ligne de `items`. Quand l'en-tête est réduit (`compact`), la clé et le nom
+ * du projet passent en petit à gauche des onglets, sur la même ligne.
  */
-export const ProjectTabs = ({ project, children }: ProjectTabsProps): ReactElement => {
+export const ProjectTabs = ({
+  project,
+  children,
+  compact = false,
+}: ProjectTabsProps): ReactElement => {
   const { t } = useTranslation('projects')
   const { t: tPlanning } = useTranslation('planning')
   const { t: tReleases } = useTranslation('releases')
@@ -46,18 +51,33 @@ export const ProjectTabs = ({ project, children }: ProjectTabsProps): ReactEleme
 
   return (
     <>
-      <Box className={classes['tabs']}>
-        <CounterTabs
-          items={items}
-          value={active}
-          onChange={(value: string): void => void navigate(projectPath(project.id, value))}
-        />
+      <Box
+        className={classes['tabs']}
+        data-compact={compact ? '' : undefined}
+      >
+        <span
+          className={classes['compactName']}
+          data-compact={compact ? '' : undefined}
+        >
+          <span className={classes['keyCell']}>{project.key}</span>
+          <span className={classes['compactTitle']}>{project.name}</span>
+        </span>
+        <Box className={classes['tabsGrow']}>
+          <CounterTabs
+            items={items}
+            value={active}
+            onChange={(value: string): void => void navigate(projectPath(project.id, value))}
+          />
+        </Box>
       </Box>
       <Box
         key={active}
         role="tabpanel"
         aria-label={items.find((item: CounterTabItem): boolean => item.value === active)?.label}
-        className={MOTION_CLASS.fade}
+        className={[
+          MOTION_CLASS.fade,
+          active === PROJECT_TABS.documents ? classes['tabPanelFill'] : '',
+        ].join(' ')}
       >
         {children}
       </Box>

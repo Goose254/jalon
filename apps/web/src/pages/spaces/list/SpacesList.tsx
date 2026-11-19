@@ -11,6 +11,7 @@ import { SegmentedFilter } from '@/components/ui/molecules/navigation/SegmentedF
 import type { SegmentedFilterOption } from '@/components/ui/molecules/types/navigation.types'
 import { useSpacesQuery } from '@/hooks/spaces/useSpaceQueries'
 import { TableSkeleton } from '@/pages/admin/shared/TableSkeleton'
+import { FavouritesList } from '@/pages/spaces/list/FavouritesList'
 import { SpacesTable } from '@/pages/spaces/list/SpacesTable'
 import type { SpacesListProps } from '@/pages/spaces/list/list.types'
 import { SpaceFailure } from '@/pages/spaces/shared/SpaceFailure'
@@ -101,6 +102,7 @@ export const SpacesList = ({ canCreate, onCreate }: SpacesListProps): ReactEleme
         </Box>
       </Box>
       {content}
+      <FavouritesList />
     </>
   )
 }

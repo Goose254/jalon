@@ -2,7 +2,7 @@
 import { isEmptyDocument, parseDocument, type Document } from '@jalon/editor'
 
 // -- Imports internes --
-import type { EditorSnapshot } from '@/components/ui/organisms/types/editor.types'
+import type { EditorMember, EditorSnapshot } from '@/components/ui/organisms/types/editor.types'
 
 /** Texte sans accents ni casse, pour comparer une saisie à un nom. */
 export const normalizeSearch = (text: string): string =>
@@ -31,3 +31,7 @@ export const toHref = (input: string): string => {
 
   return /^[^\s/@]+@[^\s/@]+$/.test(value) ? `mailto:${value}` : `https://${value}`
 }
+
+/** Nom de la personne mentionnée parmi celles que l'on voit, ou `null` quand elle ne se résout pas. */
+export const memberName = (members: readonly EditorMember[], userId: string): string | null =>
+  members.find((member: EditorMember): boolean => member.id === userId)?.displayName ?? null

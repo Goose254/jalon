@@ -100,9 +100,14 @@
     "addFailed": "L'ajout de la clé d'accès n'a pas abouti. Réessayez.",
     "duplicate": "Cette clé d'accès est déjà enregistrée. Utilisez-en une autre.",
     "addDone": "Clé d'accès ajoutée.",
+    "addDialog": {
+      "title": "Ajouter une clé d'accès",
+      "lead": "Confirmez votre mot de passe, puis suivez l'invite de votre navigateur pour enregistrer la clé.",
+      "confirm": "Continuer"
+    },
     "removeDialog": {
       "title": "Supprimer cette clé d'accès ?",
-      "lead": "La clé « {{name}} » ne pourra plus servir à vous connecter.",
+      "lead": "La clé « {{name}} » ne pourra plus servir à vous connecter. Confirmez votre mot de passe pour continuer.",
       "confirm": "Supprimer",
       "lastFactor": "C'est votre seule seconde vérification : elle ne peut pas être supprimée.",
       "done": "Clé d'accès supprimée."

@@ -19,6 +19,7 @@ import type { Request } from 'express'
 import { z } from 'zod'
 
 // -- Imports internes --
+import { AccountSecurityService } from './account-security.service.js'
 import { AuditService } from '../audit/audit.service.js'
 import { originOf, parseBody } from '../auth/request-context.js'
 import { APP_CONFIG } from '../config/config.module.js'
@@ -32,6 +33,7 @@ import type { Principal } from '../security/principal.js'
 import { Authenticated } from '../security/route-markers.js'
 
 const idSchema = z.uuid()
+const currentBody = z.object({ currentPassword: z.string().max(1000) })
 
 /** Clés d'accès du compte connecté : liste, ajout, retrait. Chaque requête ne touche que les clés de l'appelant. */
 @Controller('account/passkeys')
@@ -41,6 +43,7 @@ export class AccountPasskeysController {
     private readonly passkeys: PasskeyService,
     private readonly users: UserService,
     private readonly audit: AuditService,
+    private readonly security: AccountSecurityService,
   ) {}
 
   @Authenticated()
@@ -54,7 +57,15 @@ export class AccountPasskeysController {
   @HttpCode(200)
   async options(
     @CurrentPrincipal() principal: Principal,
+    @Body() body: unknown,
+    @Req() request: Request,
   ): Promise<PublicKeyCredentialCreationOptionsJSON> {
+    const { currentPassword } = parseBody(currentBody, body)
+    await this.security.confirmPassword(
+      principal,
+      currentPassword,
+      originOf(request, this.config).ip,
+    )
     const user = await this.users.findById(principal.userId)
     if (user === null) {
       throw new UnauthorizedException()
@@ -110,11 +121,18 @@ export class AccountPasskeysController {
   async remove(
     @CurrentPrincipal() principal: Principal,
     @Param('id') id: string,
+    @Body() body: unknown,
     @Req() request: Request,
   ): Promise<void> {
     if (!idSchema.safeParse(id).success) {
       throw new NotFoundException()
     }
+    const { currentPassword } = parseBody(currentBody, body)
+    await this.security.confirmPassword(
+      principal,
+      currentPassword,
+      originOf(request, this.config).ip,
+    )
     const outcome = await this.passkeys.remove(principal.userId, id)
     if (outcome === 'not_found') {
       throw new NotFoundException()

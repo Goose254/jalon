@@ -94,6 +94,10 @@ const envSchema = z
       emptyToUndefined,
       z.coerce.number().int().min(1).max(10_000).default(200),
     ),
+    COLLAB_MAX_DOCUMENTS_PER_USER: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(10_000).default(20),
+    ),
     COLLAB_STORE_DELAY_MS: z.preprocess(
       emptyToUndefined,
       z.coerce.number().int().min(50).max(60_000).default(3000),
