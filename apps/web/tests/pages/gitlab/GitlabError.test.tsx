@@ -8,10 +8,46 @@ import { renderWithProviders } from '@tests/utils/renderWithProviders'
 describe('GitlabError', () => {
   it('explique un motif nommé en alerte', () => {
     renderWithProviders(
-      <GitlabError error={new ApiClientError(409, 'x', { reason: 'hook_refused' })} />,
+      <GitlabError error={new ApiClientError(409, 'x', { reason: 'hook_forbidden' })} />,
     )
 
-    expect(screen.getByRole('alert')).toHaveTextContent(/refusé de créer le webhook/)
+    expect(screen.getByRole('alert')).toHaveTextContent(/rôle Maintainer ou Owner/)
+  })
+
+  it("insère l'origine de l'application et la classe du refus d'adresse, rien d'autre du corps", () => {
+    renderWithProviders(
+      <GitlabError
+        error={
+          new ApiClientError(409, 'x', {
+            reason: 'hook_url_rejected',
+            cause: 'local_address',
+            origin: 'http://10.0.0.5:5180',
+            message: 'glpat-secret-0042',
+          })
+        }
+      />,
+    )
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /refusé l'adresse http:\/\/10\.0\.0\.5:5180/,
+    )
+    expect(screen.getByRole('alert')).not.toHaveTextContent('glpat')
+  })
+
+  it("ignore une origine qui n'en a pas la forme", () => {
+    renderWithProviders(
+      <GitlabError
+        error={
+          new ApiClientError(409, 'x', {
+            reason: 'app_origin_unreachable',
+            origin: '<script>alert(1)</script>',
+          })
+        }
+      />,
+    )
+
+    expect(screen.getByRole('alert')).toHaveTextContent("l'adresse de Jalon")
+    expect(screen.getByRole('alert')).not.toHaveTextContent('script')
   })
 
   it("n'affiche jamais le message ni le corps du serveur", () => {

@@ -22,6 +22,7 @@ export const toLinkView = (link: LinkRecord): LinkView => {
     },
     defaultBranch: link.defaultBranch,
     enabled: link.enabled,
+    webhook: link.hookSecretSealed !== null,
     syncReleasesIn: link.syncReleasesIn,
     syncReleasesOut: link.syncReleasesOut,
     reconciledAt: link.reconciledAt,

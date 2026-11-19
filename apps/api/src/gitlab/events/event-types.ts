@@ -28,8 +28,8 @@ export type PushEvent = {
   actorId: number | null
   projectWebUrl: string | null
   commits: PushCommit[]
-  /** Nombre total de commits de l'envoi : GitLab n'en détaille que 20. */
-  total: number
+  /** Nombre total de commits de l'envoi : GitLab n'en détaille que 20. Nul quand la source ne le dit pas. */
+  total: number | null
 }
 
 export type TagEvent = {

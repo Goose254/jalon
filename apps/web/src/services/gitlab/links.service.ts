@@ -39,6 +39,10 @@ export const fetchLinks = async (projectId: string): Promise<GitlabLink[]> =>
 export const createLink = async (projectId: string, input: NewLinkInput): Promise<GitlabLink> =>
   parseLink(await apiClient.post<unknown>(`${base(projectId)}/links`, input))
 
+/** Enregistre le webhook d'un dépôt lié sans webhook. */
+export const registerWebhook = async (projectId: string, linkId: string): Promise<GitlabLink> =>
+  parseLink(await apiClient.post<unknown>(`${linkPath(projectId, linkId)}/register-webhook`))
+
 /** Active, désactive ou règle la synchronisation des releases d'un lien. */
 export const updateLink = async (
   projectId: string,

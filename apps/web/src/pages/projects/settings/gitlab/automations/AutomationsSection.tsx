@@ -18,7 +18,7 @@ import { AutomationsTable } from '@/pages/projects/settings/gitlab/automations/A
 import { DeleteAutomationDialog } from '@/pages/projects/settings/gitlab/automations/DeleteAutomationDialog'
 import type { GitlabSectionProps } from '@/pages/projects/settings/gitlab/gitlab.types'
 import { useDialogTarget } from '@/pages/projects/settings/shared/useDialogTarget'
-import type { GitlabAutomation } from '@/types/gitlab/gitlab.types'
+import type { AutomationLink, GitlabAutomation } from '@/types/gitlab/gitlab.types'
 
 /** Règles d'automatisation : lisibles par tout membre, écrites par qui gère le workflow. */
 export const AutomationsSection = ({ project }: GitlabSectionProps): ReactElement => {
@@ -29,6 +29,8 @@ export const AutomationsSection = ({ project }: GitlabSectionProps): ReactElemen
   const form = useDialogTarget<GitlabAutomation>()
   const removal = useDialogTarget<GitlabAutomation>()
   const links = query.data?.links ?? []
+  const manualOnly: boolean =
+    links.length > 0 && links.every((link: AutomationLink): boolean => !link.webhook)
 
   let content: ReactElement
   if (query.isError) {
@@ -81,6 +83,7 @@ export const AutomationsSection = ({ project }: GitlabSectionProps): ReactElemen
     >
       <Box className={classes['padded']}>
         <InlineAlert tone="info">{t('automations.workflowNote')}</InlineAlert>
+        {manualOnly && <InlineAlert tone="neutral">{t('automations.manualNote')}</InlineAlert>}
         {!canManage && <InlineAlert tone="neutral">{t('automations.readOnly')}</InlineAlert>}
         {update.isError && <GitlabError error={update.error} />}
       </Box>

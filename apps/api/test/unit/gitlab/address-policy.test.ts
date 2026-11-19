@@ -4,6 +4,7 @@ import {
   AddressRefusal,
   checkAddress,
   isInternalAddress,
+  isLocalOnlyHost,
 } from '../../../src/gitlab/client/address-policy.js'
 import { policyOf } from '../../../src/gitlab/client/gitlab-policy.js'
 
@@ -45,7 +46,7 @@ describe('politique d adresse des connexions GitLab', () => {
       '8.8.8.8',
       '172.32.0.1',
       '192.169.0.1',
-      '2001:db8::1',
+      '2606:4700:4700::1111',
       'gitlab.example.com',
     ]) {
       expect(isInternalAddress(address), address).toBe(false)
@@ -101,5 +102,39 @@ describe('politique d adresse des connexions GitLab', () => {
       policyOf({ NODE_ENV: 'development', GITLAB_ALLOW_PRIVATE_NETWORKS: false })
         .allowPrivateNetworks,
     ).toBe(false)
+  })
+})
+
+describe('hôtes que seule la machine locale joint', () => {
+  it('reconnaît localhost, la boucle locale, le lien local et l adresse non spécifiée', () => {
+    for (const host of [
+      'localhost',
+      'app.localhost',
+      '127.0.0.1',
+      '127.8.8.8',
+      '0.0.0.0',
+      '169.254.1.1',
+      '[::1]',
+      '::',
+      'fe80::1',
+      '::ffff:127.0.0.1',
+    ]) {
+      expect(isLocalOnlyHost(host), host).toBe(true)
+    }
+  })
+
+  it('laisse passer un réseau privé, une adresse publique et un nom de domaine', () => {
+    for (const host of [
+      '10.0.0.5',
+      '192.168.1.10',
+      '172.16.0.1',
+      '100.64.0.1',
+      'fd00::1',
+      '8.8.8.8',
+      'jalon.example.com',
+      'localhost.example.com',
+    ]) {
+      expect(isLocalOnlyHost(host), host).toBe(false)
+    }
   })
 })

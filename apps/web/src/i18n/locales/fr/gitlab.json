@@ -14,7 +14,14 @@
     "connection_in_use": "Des projets sont encore liés à cette connexion. Déliez-les d'abord.",
     "gitlab_link_exists": "Ce dépôt GitLab est déjà lié à ce projet.",
     "gitlab_project_not_found": "Ce projet GitLab n'existe pas, ou le jeton de la connexion n'y a pas accès.",
-    "hook_refused": "GitLab a refusé de créer le webhook, le dépôt n'a pas été lié. Le jeton doit avoir le rôle Maintainer sur le projet, et GitLab doit pouvoir joindre cette instance de Jalon.",
+    "hook_forbidden": "GitLab a refusé de créer le webhook et le dépôt n'a pas été lié : le jeton de la connexion ne peut pas gérer les webhooks de ce projet GitLab. Il faut que son compte y ait le rôle Maintainer ou Owner (un jeton d'administrateur GitLab convient aussi). Vérifiez son rôle sur ce projet, ou liez le dépôt sans webhook.",
+    "hook_url_rejected": "GitLab a refusé l'adresse {{origin}} sans en donner la raison. Vérifiez que GitLab peut joindre cette adresse, ou liez le dépôt sans webhook.",
+    "hook_url_rejected_local_address": "GitLab a refusé l'adresse {{origin}} : par défaut il ne laisse pas un webhook appeler une adresse locale ou d'un réseau privé. Un administrateur de GitLab peut l'autoriser (Admin area, Settings, Network, Outbound requests : « Allow requests to the local network from webhooks and integrations »), ou l'adresse publique de Jalon doit être celle que GitLab joint. Sinon, liez le dépôt sans webhook.",
+    "hook_url_rejected_unresolved_host": "GitLab a refusé l'adresse {{origin}} : il n'arrive pas à en résoudre le nom. Vérifiez que ce nom est connu du serveur GitLab, ou liez le dépôt sans webhook.",
+    "hook_url_rejected_invalid_url": "GitLab a refusé l'adresse {{origin}} : il ne la trouve pas valide. Vérifiez l'adresse de Jalon dans la configuration du serveur (APP_ORIGIN, en http ou https), ou liez le dépôt sans webhook.",
+    "app_origin_unreachable": "Jalon est configuré à l'adresse {{origin}}, une adresse locale que GitLab ne peut pas appeler : un webhook n'y arriverait jamais. Donnez à Jalon une adresse que GitLab peut joindre (APP_ORIGIN dans la configuration du serveur), ou liez le dépôt sans webhook : Jalon relira alors GitLab à votre demande.",
+    "webhook_exists": "Ce dépôt reçoit déjà ses événements par webhook.",
+    "originUnknown": "l'adresse de Jalon",
     "link_disabled": "Le lien avec ce dépôt est désactivé. Activez-le dans les paramètres du projet.",
     "link_required": "Plusieurs dépôts sont liés à ce projet : choisissez-en un.",
     "no_link": "Aucun dépôt GitLab n'est lié à ce projet.",
@@ -27,7 +34,7 @@
     "event_not_dead": "Cet événement n'est plus en échec : il a déjà été rejoué ou traité.",
     "gitlab_unreachable": "GitLab n'est pas joignable. Vérifiez l'adresse et que le serveur est en ligne, puis réessayez.",
     "gitlab_token_rejected": "GitLab a refusé le jeton. Il est peut-être expiré ou révoqué.",
-    "gitlab_forbidden": "Le jeton n'a pas les droits nécessaires dans GitLab. Il faut le rôle Maintainer sur le projet.",
+    "gitlab_forbidden": "Le jeton n'a pas les droits nécessaires dans GitLab pour cette action sur ce projet.",
     "gitlab_error": "GitLab a refusé la demande.",
     "gitlab_unexpected": "La réponse de GitLab n'a pas la forme attendue. La version de GitLab est peut-être trop ancienne ou trop récente.",
     "forbidden": "Vous n'avez plus le droit d'effectuer cette action.",
@@ -68,7 +75,7 @@
     "dialog": {
       "addTitle": "Ajouter une connexion GitLab",
       "editTitle": "Modifier la connexion",
-      "help": "Utilisez un jeton d'accès de projet ou de groupe (ou d'un compte robot) avec le rôle Maintainer et la portée api. Il est enregistré chiffré et n'est plus jamais affiché.",
+      "help": "Utilisez le jeton d'accès d'un compte qui peut gérer les webhooks des dépôts à lier : le rôle Maintainer ou Owner sur ces dépôts, ou un compte administrateur de GitLab. Portée requise : api. Un compte dédié (un robot) est recommandé, pour que les actions de Jalon ne soient pas attribuées à une personne. Le jeton est enregistré chiffré et n'est plus jamais affiché.",
       "name": "Nom de la connexion",
       "nameMissing": "Donnez un nom à la connexion.",
       "baseUrl": "Adresse de GitLab",
@@ -144,6 +151,10 @@
       "unreachable": {
         "label": "Injoignable",
         "text": "Jalon n'a pas pu joindre GitLab. Réessayez plus tard."
+      },
+      "no_webhook": {
+        "label": "Synchronisation manuelle",
+        "text": "Aucun webhook : Jalon relit GitLab quand vous cliquez sur Resynchroniser. Les pipelines, les envois en direct et les règles d'automatisation à l'ouverture d'une merge request ne sont pas suivis."
       }
     },
     "sync": {
@@ -154,15 +165,20 @@
       "enable": "Activer le lien",
       "disable": "Désactiver le lien",
       "reconcile": "Resynchroniser",
-      "unlink": "Délier le dépôt"
+      "unlink": "Délier le dépôt",
+      "register": "Activer le webhook"
     },
     "reconcile": {
       "pending": "Resynchronisation de {{repository}} en cours.",
-      "done": "Resynchronisation de {{repository}} terminée : {{mergeRequests}} et {{tags}}.",
+      "done": "Resynchronisation de {{repository}} terminée : {{counts}}.",
       "mergeRequests_one": "{{count}} merge request relue",
       "mergeRequests_other": "{{count}} merge requests relues",
       "tags_one": "{{count}} étiquette relue",
-      "tags_other": "{{count}} étiquettes relues"
+      "tags_other": "{{count}} étiquettes relues",
+      "branches_one": "{{count}} branche liée à un ticket",
+      "branches_other": "{{count}} branches liées à un ticket",
+      "commits_one": "{{count}} commit relu",
+      "commits_other": "{{count}} commits relus"
     },
     "dialog": {
       "title": "Lier un dépôt GitLab",
@@ -181,7 +197,19 @@
         "admin": "Aucune connexion n'est configurée sur cette instance. Ajoutez-en une dans l'administration, puis revenez lier le dépôt.",
         "member": "Aucune connexion n'est configurée sur cette instance. Demandez à un administrateur de l'instance d'en ajouter une.",
         "open": "Ouvrir les intégrations"
-      }
+      },
+      "mode": {
+        "label": "Réception des événements",
+        "webhook": {
+          "title": "Recevoir les événements par webhook",
+          "text": "GitLab prévient Jalon en direct : pipelines, envois et règles d'automatisation à l'ouverture. Il faut que GitLab puisse joindre Jalon et que le jeton puisse gérer les webhooks du dépôt."
+        },
+        "manual": {
+          "title": "Sans webhook, synchronisation manuelle",
+          "text": "Rien n'est enregistré sur GitLab. Les branches, commits et merge requests se relisent à la demande avec Resynchroniser ; pas de pipelines ni de règles à l'ouverture."
+        }
+      },
+      "withoutWebhook": "Lier sans webhook"
     },
     "unlink": {
       "title": "Délier le dépôt {{repository}} ?",
@@ -189,7 +217,16 @@
       "text": "Le webhook sera supprimé sur GitLab : Jalon ne recevra plus rien de ce dépôt, et les règles d'automatisation qui le visent seront supprimées.",
       "history": "Les branches, commits et merge requests déjà liés aux tickets disparaissent des tickets.",
       "hookRemoved": "Le dépôt est délié et le webhook a été supprimé sur GitLab.",
-      "hookKept": "Le dépôt est délié, mais GitLab n'a pas répondu : le webhook y est resté. Supprimez-le à la main dans les paramètres de webhooks du projet GitLab."
+      "hookKept": "Le dépôt est délié, mais GitLab n'a pas répondu : le webhook y est resté. Supprimez-le à la main dans les paramètres de webhooks du projet GitLab.",
+      "textManual": "Ce dépôt est lié sans webhook : rien n'est à retirer sur GitLab. Les règles d'automatisation qui le visent seront supprimées.",
+      "hookNone": "Le dépôt est délié. Il n'avait pas de webhook : rien n'est resté sur GitLab."
+    },
+    "mode": {
+      "manual": "Synchronisation manuelle"
+    },
+    "register": {
+      "pending": "Enregistrement du webhook de {{repository}} en cours.",
+      "done": "Le webhook de {{repository}} est enregistré : GitLab enverra désormais ses événements à Jalon."
     }
   },
   "automations": {
@@ -257,7 +294,8 @@
       "fromDone": "Aussi depuis un statut terminé",
       "fromDoneHint": "Sans cette option, un ticket déjà terminé n'est pas déplacé.",
       "enabled": "Règle active"
-    }
+    },
+    "manualNote": "Aucun dépôt de ce projet n'a de webhook : les règles ne s'appliquent qu'à la resynchronisation d'un dépôt. Une merge request fusionnée ou fermée applique ses règles ; une merge request seulement ouverte est enregistrée sans déclencher la règle « ouverte »."
   },
   "events": {
     "title": "Événements en échec",

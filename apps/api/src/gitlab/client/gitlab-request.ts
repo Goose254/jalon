@@ -6,12 +6,18 @@
  * adresse journalisée.
  */
 
+// -- Imports bibliothèques --
+import type { LookupFunction } from 'node:net'
+
 // -- Imports internes --
-import { checkResolvedHost } from './address-policy.js'
+import { AddressRefusal } from './address-policy.js'
 import type { AddressPolicy } from './address-policy.js'
 import { GitlabRequestError } from './gitlab-errors.js'
 import type { GitlabFailure } from './gitlab-errors.js'
+import { classifyHookRejection } from './hook-rejection.js'
+import type { HookRejection } from './hook-rejection.js'
 import { retryDelay } from '../../import/jira/jira-request.js'
+import { guardedFetch } from '../../outbound/guarded-fetch.js'
 
 const DEFAULT_REQUESTS_PER_SECOND = 10
 const DEFAULT_TIMEOUT_MS = 15_000
@@ -26,7 +32,8 @@ export type GitlabRequesterOptions = {
   policy: AddressPolicy
   requestsPerSecond?: number
   timeoutMs?: number
-  /** Seams de test : le transport, l'attente et l'horloge. */
+  /** Seams de test : la résolution de noms, le transport, l'attente et l'horloge. */
+  lookup?: LookupFunction
   fetchImpl?: typeof fetch
   sleep?: (ms: number) => Promise<void>
   now?: () => number
@@ -34,22 +41,34 @@ export type GitlabRequesterOptions = {
 
 export type GitlabQuery = Record<string, string | number | boolean | readonly string[]>
 
+/** Ce que le corps d'une réponse en échec apprend : une famille ou, pour un webhook, la classe du refus. */
+type Inspection = { failure?: GitlabFailure; hookRejection?: HookRejection }
+
 /**
- * Famille de l'échec. GitLab répond 400 à la création d'une branche qui existe déjà : seul ce cas lit le corps, pour
- * y reconnaître la formule, et le texte n'est conservé nulle part.
+ * Famille de l'échec. GitLab répond 400 à la création d'une branche qui existe déjà : ce cas lit le corps, pour y
+ * reconnaître la formule. La création d'un webhook refusée (400 ou 422) le lit pour classer le refus de l'adresse.
+ * Dans les deux cas le texte n'est conservé nulle part.
  */
-const failureOf = async (response: Response | null): Promise<GitlabFailure | undefined> => {
+const inspect = async (
+  response: Response | null,
+  method: string,
+  url: URL,
+): Promise<Inspection> => {
   if (response === null) {
-    return undefined
+    return {}
   }
-  if (response.status !== 400) {
+  const hookCreation = method === 'POST' && /\/hooks$/.test(url.pathname)
+  if (response.status !== 400 && !(hookCreation && response.status === 422)) {
     await response.body?.cancel()
 
-    return undefined
+    return {}
   }
   const text = (await response.text().catch(() => '')).slice(0, 500)
+  if (hookCreation) {
+    return { hookRejection: classifyHookRejection(text) }
+  }
 
-  return /already exists/i.test(text) ? 'conflict' : undefined
+  return /already exists/i.test(text) ? { failure: 'conflict' } : {}
 }
 
 const realSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
@@ -65,7 +84,6 @@ export class GitlabRequester {
   private readonly sleep: (ms: number) => Promise<void>
   private readonly now: () => number
   private nextSlot = 0
-  private hostChecked = false
 
   constructor(options: GitlabRequesterOptions) {
     const base = new URL(options.baseUrl)
@@ -75,7 +93,7 @@ export class GitlabRequester {
     this.policy = options.policy
     this.gap = 1000 / (options.requestsPerSecond ?? DEFAULT_REQUESTS_PER_SECOND)
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
-    this.fetchImpl = options.fetchImpl ?? fetch
+    this.fetchImpl = options.fetchImpl ?? guardedFetch(options.policy, options.lookup)
     this.sleep = options.sleep ?? realSleep
     this.now = options.now ?? Date.now
   }
@@ -96,7 +114,6 @@ export class GitlabRequester {
     if (this.policy.requireHttps && url.protocol !== 'https:') {
       throw new GitlabRequestError(0, label, 'unsafe')
     }
-    await this.checkHost(label)
     const response = await this.send(method, url, label, options.body)
     const text = await this.readText(response, label)
 
@@ -110,18 +127,6 @@ export class GitlabRequester {
     }
 
     return url
-  }
-
-  private async checkHost(label: string): Promise<void> {
-    if (this.hostChecked) {
-      return
-    }
-    try {
-      await checkResolvedHost(new URL(this.origin).hostname, this.policy)
-    } catch {
-      throw new GitlabRequestError(0, label, 'unsafe')
-    }
-    this.hostChecked = true
   }
 
   private parse(text: string, label: string): unknown {
@@ -163,7 +168,10 @@ export class GitlabRequester {
           },
           ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         })
-      } catch {
+      } catch (error) {
+        if (error instanceof AddressRefusal) {
+          throw new GitlabRequestError(0, label, 'unsafe')
+        }
         // Réseau coupé ou délai dépassé : traité comme une erreur de serveur.
       }
       if (response !== null && response.status >= 300 && response.status < 400) {
@@ -176,7 +184,8 @@ export class GitlabRequester {
       const status = response?.status ?? 0
       const retryable = status === 429 || (method === 'GET' && (status === 0 || status >= 500))
       if (!retryable || attempt >= MAX_RETRIES) {
-        throw new GitlabRequestError(status, label, await failureOf(response))
+        const found = await inspect(response, method, url)
+        throw new GitlabRequestError(status, label, found.failure, found.hookRejection)
       }
       const delay = retryDelay(response?.headers.get('retry-after') ?? null, attempt)
       await response?.body?.cancel()

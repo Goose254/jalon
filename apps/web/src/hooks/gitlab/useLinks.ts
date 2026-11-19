@@ -18,6 +18,7 @@ import {
   fetchLinkHealth,
   fetchLinks,
   reconcileLink,
+  registerWebhook,
   replayEvent,
   updateLink,
 } from '@/services/gitlab/links.service'
@@ -110,6 +111,10 @@ export const useLinkMutations = (projectId: string): LinkMutations => {
     }),
     remove: useMutation({
       mutationFn: (linkId: string): Promise<UnlinkResult> => deleteLink(projectId, linkId),
+      onSettled: settle,
+    }),
+    register: useMutation({
+      mutationFn: (linkId: string): Promise<GitlabLink> => registerWebhook(projectId, linkId),
       onSettled: settle,
     }),
     reconcile: useMutation({

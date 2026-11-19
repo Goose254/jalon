@@ -42,6 +42,14 @@ export type FakeRelease = {
   released_at: string
   description: string
 }
+export type FakeCommit = {
+  id: string
+  title: string
+  message: string
+  author_name: string
+  committed_date: string
+  web_url: string
+}
 export type FakeProject = {
   id: number
   name: string
@@ -51,6 +59,8 @@ export type FakeProject = {
   hooks: FakeHook[]
   branches: Map<string, FakeBranch>
   mergeRequests: FakeMergeRequest[]
+  /** Commits d'une demande de fusion, par numéro. */
+  mergeRequestCommits: Map<number, FakeCommit[]>
   tags: FakeTag[]
   releases: FakeRelease[]
 }
@@ -71,6 +81,8 @@ export type FakeGitlab = {
   failOnce: Map<string, number>
   /** Réponses forcées de façon durable. */
   failAlways: Map<string, number>
+  /** Quand vrai, un webhook dont l'adresse est locale ou privée est refusé en 422, comme GitLab par défaut. */
+  blocksLocalWebhooks: boolean
   /** Quand faux, `personal_access_tokens/self` répond 404, comme une version plus ancienne. */
   exposesTokenInfo: boolean
   tokenScopes: string[]
@@ -82,6 +94,28 @@ export type FakeGitlab = {
   reset: () => void
   close: () => Promise<void>
 }
+
+/** Texte de refus de GitLab pour l'adresse d'un webhook : `{"message": {"url": ["is blocked: ..."]}}`. */
+export const hookUrlError = (text: string): { message: { url: string[] } } => ({
+  message: { url: [text] },
+})
+export const BLOCKED_LOCAL_URL = hookUrlError('is blocked: Requests to localhost are not allowed')
+export const BLOCKED_NETWORK_URL = hookUrlError(
+  'is blocked: Requests to the local network are not allowed',
+)
+export const INVALID_URL = hookUrlError('is blocked: URI is invalid')
+
+const FORCED_MESSAGES: Record<number, string> = {
+  401: '401 Unauthorized',
+  403: '403 Forbidden',
+  404: '404 Not Found',
+}
+
+/** Vrai pour un hôte que GitLab refuse par défaut dans un webhook : boucle locale, réseau privé, lien local. */
+const isLocalHost = (host: string): boolean =>
+  host === 'localhost' ||
+  /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) ||
+  host === '[::1]'
 
 const json = (response: ServerResponse, body: unknown, status = 200): void => {
   response.writeHead(status, { 'content-type': 'application/json' })
@@ -104,9 +138,13 @@ export const startFakeGitlab = async (): Promise<FakeGitlab> => {
   let projects = new Map<number, FakeProject>()
   let nextHook = 1
   let nextMr = 1000
-  const state: Pick<FakeGitlab, 'failOnce' | 'failAlways' | 'exposesTokenInfo' | 'tokenScopes'> = {
+  const state: Pick<
+    FakeGitlab,
+    'failOnce' | 'failAlways' | 'exposesTokenInfo' | 'tokenScopes' | 'blocksLocalWebhooks'
+  > = {
     failOnce: new Map(),
     failAlways: new Map(),
+    blocksLocalWebhooks: false,
     exposesTokenInfo: true,
     tokenScopes: ['api'],
   }
@@ -129,6 +167,7 @@ export const startFakeGitlab = async (): Promise<FakeGitlab> => {
       hooks: [],
       branches: new Map(),
       mergeRequests: [],
+      mergeRequestCommits: new Map(),
       tags: [],
       releases: [],
     }
@@ -189,7 +228,7 @@ export const startFakeGitlab = async (): Promise<FakeGitlab> => {
     }
     const always = state.failAlways.get(key)
     if (always !== undefined) {
-      json(response, { message: 'forced failure' }, always)
+      json(response, { message: FORCED_MESSAGES[always] ?? 'forced failure' }, always)
 
       return
     }
@@ -258,6 +297,12 @@ export const startFakeGitlab = async (): Promise<FakeGitlab> => {
     response: ServerResponse,
   ): void => {
     if (method === 'POST' && id === undefined) {
+      const refusal = hookRefusal(String(body?.['url']))
+      if (refusal !== null) {
+        json(response, refusal, 422)
+
+        return
+      }
       const hook: FakeHook = {
         id: nextHook++,
         url: String(body?.['url']),
@@ -285,6 +330,24 @@ export const startFakeGitlab = async (): Promise<FakeGitlab> => {
     }
   }
 
+  /** Le refus de GitLab pour l'adresse d'un webhook, ou `null` quand elle convient. */
+  const hookRefusal = (address: string): typeof INVALID_URL | null => {
+    let url: URL
+    try {
+      url = new URL(address)
+    } catch {
+      return INVALID_URL
+    }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      return INVALID_URL
+    }
+    if (!state.blocksLocalWebhooks || !isLocalHost(url.hostname)) {
+      return null
+    }
+
+    return url.hostname === 'localhost' ? BLOCKED_LOCAL_URL : BLOCKED_NETWORK_URL
+  }
+
   const codeRoute = (
     method: string,
     rest: string,
@@ -309,6 +372,14 @@ export const startFakeGitlab = async (): Promise<FakeGitlab> => {
         project.branches.set(name, created)
         json(response, created, 201)
       }
+    } else if (method === 'GET' && rest === '/repository/branches') {
+      const pattern = new RegExp((url.searchParams.get('regex') ?? '').replace(/^\(\?i\)/, ''), 'i')
+      const page = Number(url.searchParams.get('page') ?? 1)
+      const size = Number(url.searchParams.get('per_page') ?? 20)
+      const all = [...project.branches.values()]
+        .filter((branch) => pattern.test(branch.name))
+        .sort((a, b) => a.name.localeCompare(b.name))
+      json(response, all.slice((page - 1) * size, page * size))
     } else if (method === 'GET' && rest.startsWith('/repository/branches/')) {
       const branch = project.branches.get(
         decodeURIComponent(rest.slice('/repository/branches/'.length)),
@@ -340,6 +411,10 @@ export const startFakeGitlab = async (): Promise<FakeGitlab> => {
         author: { id: FAKE_BOT.id },
       })
       json(response, created, 201)
+    } else if (method === 'GET' && /^\/merge_requests\/\d+\/commits$/.test(rest)) {
+      const iid = Number(rest.split('/')[2])
+      const size = Number(url.searchParams.get('per_page') ?? 20)
+      json(response, (project.mergeRequestCommits.get(iid) ?? []).slice(0, size))
     } else if (method === 'GET' && rest === '/merge_requests') {
       const since = new Date(url.searchParams.get('updated_after') ?? 0).getTime()
       const page = Number(url.searchParams.get('page') ?? 1)
@@ -417,6 +492,12 @@ export const startFakeGitlab = async (): Promise<FakeGitlab> => {
     get exposesTokenInfo() {
       return state.exposesTokenInfo
     },
+    get blocksLocalWebhooks() {
+      return state.blocksLocalWebhooks
+    },
+    set blocksLocalWebhooks(value: boolean) {
+      state.blocksLocalWebhooks = value
+    },
     set exposesTokenInfo(value: boolean) {
       state.exposesTokenInfo = value
     },
@@ -434,6 +515,7 @@ export const startFakeGitlab = async (): Promise<FakeGitlab> => {
       state.failOnce.clear()
       state.failAlways.clear()
       state.exposesTokenInfo = true
+      state.blocksLocalWebhooks = false
       state.tokenScopes = ['api']
     },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),

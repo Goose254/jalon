@@ -51,6 +51,7 @@ const linkSchema = z.object({
   }),
   defaultBranch: z.string().nullable(),
   enabled: z.boolean(),
+  webhook: z.boolean(),
   syncReleasesIn: z.boolean(),
   syncReleasesOut: z.boolean(),
   reconciledAt: z.string().nullable(),
@@ -62,6 +63,7 @@ const HEALTH_STATES = [
   'hook_missing',
   'hook_disabled',
   'hook_url_changed',
+  'no_webhook',
   'project_missing',
   'token_rejected',
   'unreachable',
@@ -196,14 +198,24 @@ export const parseReconcile = (payload: unknown): ReconcileResult =>
     .object({
       mergeRequests: z.number(),
       tags: z.number(),
+      branches: z.number().optional(),
+      commits: z.number().optional(),
       since: z.string().nullable().optional(),
     })
     .transform(
       (result: {
         mergeRequests: number
         tags: number
+        branches?: number
+        commits?: number
         since?: string | null
-      }): ReconcileResult => ({ ...result, since: result.since ?? null }),
+      }): ReconcileResult => ({
+        mergeRequests: result.mergeRequests,
+        tags: result.tags,
+        branches: result.branches ?? 0,
+        commits: result.commits ?? 0,
+        since: result.since ?? null,
+      }),
     )
     .parse(payload)
 
@@ -230,7 +242,14 @@ export const parseAutomations = (payload: unknown): AutomationList =>
   z
     .object({
       automations: z.array(automationSchema),
-      links: z.array(z.object({ id: z.string(), repository: z.string(), enabled: z.boolean() })),
+      links: z.array(
+        z.object({
+          id: z.string(),
+          repository: z.string(),
+          enabled: z.boolean(),
+          webhook: z.boolean(),
+        }),
+      ),
     })
     .parse(payload)
 

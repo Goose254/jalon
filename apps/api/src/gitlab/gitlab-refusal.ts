@@ -9,7 +9,7 @@ import { BadGatewayException, BadRequestException } from '@nestjs/common'
 // -- Imports internes --
 import { GitlabRequestError, GitlabShapeError } from './client/gitlab-errors.js'
 import type { GitlabFailure } from './client/gitlab-errors.js'
-import { conflict } from '../authz/conflict.js'
+import { conflict, conflictWith } from '../authz/conflict.js'
 import type { ConflictReason } from '../authz/conflict.js'
 
 const BAD_REQUESTS = {
@@ -73,4 +73,22 @@ export const rethrowGitlab = (
   overrides: Partial<Record<GitlabFailure, ConflictReason>> = {},
 ): never => {
   throw fromGitlab(error, overrides)
+}
+
+/**
+ * La réponse HTTP d'un refus à la création d'un webhook. Chaque refus a son motif : droits insuffisants, adresse refusée
+ * par GitLab (avec la classe du refus et l'origine que l'application a proposée, jamais le texte de GitLab), projet
+ * disparu. Le reste devient un 502 comme ailleurs.
+ */
+export const fromHookCreation = (error: unknown, origin: string): Error => {
+  if (error instanceof GitlabRequestError) {
+    if (error.failure === 'forbidden' || error.failure === 'unauthorized') {
+      return conflict('hook_forbidden')
+    }
+    if (error.failure === 'rejected' && error.hookRejection !== undefined) {
+      return conflictWith('hook_url_rejected', { origin, cause: error.hookRejection })
+    }
+  }
+
+  return fromGitlab(error, { not_found: 'gitlab_project_not_found' })
 }

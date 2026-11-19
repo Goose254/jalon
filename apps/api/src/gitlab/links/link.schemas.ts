@@ -6,6 +6,8 @@ export const createLinkBody = z
     connectionId: z.uuid(),
     /** Identifiant numérique du projet GitLab, ou son chemin complet (`groupe/projet`). */
     project: z.string().trim().min(1).max(300),
+    /** Faux : le lien n'enregistre aucun webhook et se resynchronise à la main. */
+    webhook: z.boolean().optional(),
     syncReleasesIn: z.boolean().optional(),
     syncReleasesOut: z.boolean().optional(),
   })

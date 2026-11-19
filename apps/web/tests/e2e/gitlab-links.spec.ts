@@ -200,6 +200,7 @@ test.describe('paramètres GitLab : dépôts liés', () => {
     expect(state.sent[`POST ${API}/links`]?.at(-1)).toEqual({
       connectionId: GITLAB_IDS.team,
       project: 'equipe/outils',
+      webhook: true,
       syncReleasesIn: false,
       syncReleasesOut: true,
     })
@@ -208,7 +209,7 @@ test.describe('paramètres GitLab : dépôts liés', () => {
   const refusals: [string, string, RegExp][] = [
     ['gitlab_project_not_found', 'missing/project', /n'existe pas, ou le jeton de la connexion/],
     ['gitlab_link_exists', 'equipe/portail', /déjà lié à ce projet/],
-    ['hook_refused', 'refused/hook', /refusé de créer le webhook/],
+    ['hook_forbidden', 'refused/hook', /rôle Maintainer ou Owner/],
     ['gitlab_unreachable', 'down/repo', /GitLab n'est pas joignable/],
   ]
   for (const [reason, project, message] of refusals) {

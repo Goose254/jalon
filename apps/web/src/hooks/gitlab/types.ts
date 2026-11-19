@@ -32,6 +32,7 @@ export type LinkMutations = {
   create: UseMutationResult<GitlabLink, Error, NewLinkInput>
   update: UseMutationResult<GitlabLink, Error, UpdateLinkInput>
   remove: UseMutationResult<UnlinkResult, Error, string>
+  register: UseMutationResult<GitlabLink, Error, string>
   reconcile: UseMutationResult<ReconcileResult, Error, string>
 }
 

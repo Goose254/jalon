@@ -35,6 +35,11 @@ export const LinkHealth = ({ projectId, linkId, part }: LinkHealthProps): ReactE
     )
   }
   if (part === 'badge') {
+    // Le mode manuel a sa pastille propre dans la ligne : l'état de santé n'y ajoute rien.
+    if (query.data === 'no_webhook') {
+      return null
+    }
+
     return (
       <StatusBadge tone={HEALTH_TONES[query.data]}>
         {t(`links.health.${query.data}.label`)}

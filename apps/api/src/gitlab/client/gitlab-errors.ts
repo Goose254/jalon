@@ -1,3 +1,6 @@
+// -- Imports internes --
+import type { HookRejection } from './hook-rejection.js'
+
 /** Famille d'un échec de GitLab : ce que l'appelant peut en conclure sans lire le contenu de la réponse. */
 export type GitlabFailure =
   | 'unreachable'
@@ -40,6 +43,8 @@ export class GitlabRequestError extends Error {
     readonly status: number,
     readonly endpoint: string,
     readonly failure: GitlabFailure = failureOfStatus(status),
+    /** Classe du refus d'une adresse de webhook ; renseignée seulement pour la création d'un webhook. */
+    readonly hookRejection?: HookRejection,
   ) {
     super(`GitLab request failed (${failure}) on ${endpoint}`)
     this.name = 'GitlabRequestError'

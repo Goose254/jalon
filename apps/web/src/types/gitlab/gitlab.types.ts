@@ -47,6 +47,8 @@ export type GitlabLink = {
   gitlabProject: { id: number; path: string; name: string; webUrl: string | null }
   defaultBranch: string | null
   enabled: boolean
+  /** Faux pour un lien sans webhook : rien n'est reçu, tout se relit par la resynchronisation */
+  webhook: boolean
   syncReleasesIn: boolean
   syncReleasesOut: boolean
   reconciledAt: string | null
@@ -57,6 +59,8 @@ export type GitlabLink = {
 export type NewLinkInput = {
   connectionId: string
   project: string
+  /** Faux : le dépôt est lié sans webhook, avec une synchronisation manuelle */
+  webhook: boolean
   syncReleasesIn: boolean
   syncReleasesOut: boolean
 }
@@ -80,6 +84,7 @@ export type GitlabHealthState =
   | 'hook_missing'
   | 'hook_disabled'
   | 'hook_url_changed'
+  | 'no_webhook'
   | 'project_missing'
   | 'token_rejected'
   | 'unreachable'
@@ -88,6 +93,10 @@ export type GitlabHealthState =
 export type ReconcileResult = {
   mergeRequests: number
   tags: number
+  /** Branches dont le nom cite un ticket du projet */
+  branches: number
+  /** Commits relus sur les merge requests ouvertes */
+  commits: number
   since: string | null
 }
 
@@ -125,6 +134,8 @@ export type AutomationLink = {
   id: string
   repository: string
   enabled: boolean
+  /** Faux pour un dépôt lié sans webhook */
+  webhook: boolean
 }
 
 /** Règles d'un projet et dépôts qu'elles peuvent viser */

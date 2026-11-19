@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import { ApiClientError } from '@/services/api/client'
-import { GITLAB_REASONS, gitlabErrorKey } from '@/services/gitlab/gitlabFailure.utils'
+import {
+  GITLAB_REASONS,
+  gitlabErrorKey,
+  gitlabRefusalDetail,
+  gitlabTextKey,
+} from '@/services/gitlab/gitlabFailure.utils'
 
 describe('gitlabErrorKey', () => {
   it.each(GITLAB_REASONS)('reconnaît le motif %s', (reason: string) => {
@@ -30,5 +35,29 @@ describe('gitlabErrorKey', () => {
       'generic',
     )
     expect(gitlabErrorKey(new Error('réseau'))).toBe('generic')
+  })
+
+  it("lit l'origine et la classe d'un refus d'adresse, et rejette le reste", () => {
+    const error = new ApiClientError(409, 'x', {
+      reason: 'hook_url_rejected',
+      cause: 'unresolved_host',
+      origin: 'https://jalon.example.com',
+    })
+
+    expect(gitlabRefusalDetail(error)).toEqual({
+      origin: 'https://jalon.example.com',
+      cause: 'unresolved_host',
+    })
+    expect(gitlabTextKey(error)).toBe('hook_url_rejected_unresolved_host')
+    const odd = new ApiClientError(409, 'x', {
+      reason: 'hook_url_rejected',
+      cause: 'inconnue',
+      origin: 'pas une origine',
+    })
+    expect(gitlabRefusalDetail(odd)).toEqual({ origin: null, cause: 'other' })
+    expect(gitlabTextKey(odd)).toBe('hook_url_rejected')
+    expect(gitlabTextKey(new ApiClientError(409, 'x', { reason: 'hook_forbidden' }))).toBe(
+      'hook_forbidden',
+    )
   })
 })

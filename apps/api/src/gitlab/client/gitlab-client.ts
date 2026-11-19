@@ -11,6 +11,7 @@ import { GitlabRequestError } from './gitlab-errors.js'
 import type { GitlabRequester } from './gitlab-request.js'
 import {
   branchSchema,
+  commitSchema,
   hookSchema,
   mergeRequestSchema,
   projectSchema,
@@ -21,6 +22,7 @@ import {
 } from './gitlab-schemas.js'
 import type {
   GitlabBranch,
+  GitlabCommit,
   GitlabHook,
   GitlabMergeRequest,
   GitlabProject,
@@ -31,7 +33,10 @@ import type {
 } from './gitlab-schemas.js'
 import { parseShape } from './shape.js'
 
-const PAGE_SIZE = 100
+/** Taille des pages demandées à GitLab (son maximum). */
+export const PAGE_SIZE = 100
+/** Commits relus par demande de fusion : autant que le détail d'un envoi par webhook. */
+const COMMITS_PER_REQUEST = 20
 
 /** Un projet se désigne par son identifiant numérique ou par son chemin, encodé dans l'adresse. */
 const projectPath = (project: number | string): string =>
@@ -118,6 +123,26 @@ export class GitlabClient {
     const path = `${projectPath(project)}/repository/branches/${encodeURIComponent(name)}`
 
     return parseShape(branchSchema, await this.requester.json('GET', path), 'GET branch')
+  }
+
+  /** Une page de branches dont le nom correspond à l'expression (re2) ; une version qui l'ignore rend toutes les branches. */
+  async branchesMatching(project: number, regex: string, page: number): Promise<GitlabBranch[]> {
+    const body = await this.requester.json('GET', `${projectPath(project)}/repository/branches`, {
+      query: { regex, per_page: PAGE_SIZE, page },
+    })
+
+    return parseShape(z.array(branchSchema), body, 'GET /projects/:id/repository/branches')
+  }
+
+  /** Les commits les plus récents d'une demande de fusion (une page). */
+  async mergeRequestCommits(project: number, iid: number): Promise<GitlabCommit[]> {
+    const body = await this.requester.json(
+      'GET',
+      `${projectPath(project)}/merge_requests/${iid}/commits`,
+      { query: { per_page: COMMITS_PER_REQUEST } },
+    )
+
+    return parseShape(z.array(commitSchema), body, 'GET /projects/:id/merge_requests/:iid/commits')
   }
 
   async createMergeRequest(

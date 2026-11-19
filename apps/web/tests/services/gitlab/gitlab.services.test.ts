@@ -111,19 +111,27 @@ describe('service des liens', () => {
     await createLink('p1', {
       connectionId: 'k1',
       project: 'equipe/portail',
+      webhook: true,
       syncReleasesIn: false,
       syncReleasesOut: true,
     })
     await updateLink('p1', { id: 'l1', change: { enabled: false } })
     expect(await deleteLink('p1', 'l1')).toEqual({ hookRemoved: true })
     expect(await fetchLinkHealth('p1', 'l1')).toBe('ok')
-    expect(await reconcileLink('p1', 'l1')).toEqual({ mergeRequests: 2, tags: 0, since: null })
+    expect(await reconcileLink('p1', 'l1')).toEqual({
+      mergeRequests: 2,
+      tags: 0,
+      branches: 0,
+      commits: 0,
+      since: null,
+    })
     expect(await fetchDeadEvents('p1')).toEqual([])
     await replayEvent('p1', 'e1')
 
     expect(bodyOf(fetchMock, 2)).toEqual({
       connectionId: 'k1',
       project: 'equipe/portail',
+      webhook: true,
       syncReleasesIn: false,
       syncReleasesOut: true,
     })

@@ -66,7 +66,9 @@ test.describe('administration des intégrations', () => {
 
     await page.getByRole('button', { name: 'Ajouter une connexion' }).click()
     const dialog = page.getByRole('dialog', { name: 'Ajouter une connexion GitLab' })
-    await expect(dialog.getByText(/rôle Maintainer et la portée api/)).toBeVisible()
+    await expect(
+      dialog.getByText(/Maintainer ou Owner sur ces dépôts.*Portée requise : api.*robot/),
+    ).toBeVisible()
     await dialog.getByLabel('Nom de la connexion').fill('GitLab des sous-traitants')
     await dialog.getByLabel('Adresse de GitLab').fill('https://git.sous-traitants.example.com')
     await dialog.getByLabel("Jeton d'accès").fill('glpat-secret-token-0042')

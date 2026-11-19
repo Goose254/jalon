@@ -10,21 +10,22 @@ import type { LinkHealthState, LinkPatch, LinkRecord, LinkView } from './link.ty
 import { toLinkView } from './link.view.js'
 import { AuditService } from '../../audit/audit.service.js'
 import type { AuthzCaller } from '../../authz/authz.service.js'
-import { conflict } from '../../authz/conflict.js'
+import { conflict, conflictWith } from '../../authz/conflict.js'
 import { APP_CONFIG } from '../../config/config.module.js'
 import type { Env } from '../../config/env.js'
 import { SecretBoxService } from '../../crypto/secret-box.service.js'
 import { generateToken } from '../../crypto/token.js'
+import { isLocalOnlyHost } from '../../outbound/address-policy.js'
 import { GitlabRequestError } from '../client/gitlab-errors.js'
 import { ConnectionRepo } from '../connections/connection.repo.js'
 import { GitlabClients } from '../connections/gitlab-clients.service.js'
-import { fromGitlab } from '../gitlab-refusal.js'
+import { fromGitlab, fromHookCreation } from '../gitlab-refusal.js'
 
 /** Adresse que GitLab appelle pour ce lien. */
 export const hookUrlOf = (config: Pick<Env, 'APP_ORIGIN'>, linkId: string): string =>
   `${config.APP_ORIGIN}/hooks/gitlab/${linkId}`
 
-/** Liens d'un projet avec des projets GitLab : le lien enregistre un webhook, le délien le retire. */
+/** Liens d'un projet avec des projets GitLab : le lien enregistre un webhook (sauf s'il en est dispensé), le délien le retire. */
 @Injectable()
 export class LinkService {
   private readonly logger = new Logger(LinkService.name)
@@ -47,6 +48,10 @@ export class LinkService {
     if (connection === null) {
       throw new NotFoundException()
     }
+    const webhook = body.webhook ?? true
+    if (webhook) {
+      this.requireReachableOrigin()
+    }
     const client = this.clients.forConnection(connection)
     let target
     try {
@@ -61,18 +66,8 @@ export class LinkService {
       throw conflict('gitlab_link_exists')
     }
     const id = randomUUID()
-    const secret = generateToken()
-    let hookId: number
-    try {
-      hookId = (await client.createHook(target.id, hookUrlOf(this.config, id), secret)).id
-    } catch (error) {
-      throw fromGitlab(error, {
-        forbidden: 'hook_refused',
-        unauthorized: 'hook_refused',
-        rejected: 'hook_refused',
-        not_found: 'gitlab_project_not_found',
-      })
-    }
+    const secret = webhook ? generateToken() : null
+    const hookId = secret === null ? null : await this.registerHook(client, target.id, id, secret)
     const created = await this.repo
       .create({
         id,
@@ -84,16 +79,16 @@ export class LinkService {
         webUrl: target.web_url,
         defaultBranch: target.default_branch ?? null,
         hookId,
-        hookSecretSealed: this.secrets.seal(secret),
+        hookSecretSealed: secret === null ? null : this.secrets.seal(secret),
         syncReleasesIn: body.syncReleasesIn ?? false,
         syncReleasesOut: body.syncReleasesOut ?? false,
       })
       .catch(async (error: unknown) => {
-        await this.removeHook(client, target.id, hookId)
+        await this.discardHook(client, target.id, hookId)
         throw error
       })
     if (created === null) {
-      await this.removeHook(client, target.id, hookId)
+      await this.discardHook(client, target.id, hookId)
       throw conflict('gitlab_link_exists')
     }
     await this.audit.record({
@@ -101,10 +96,46 @@ export class LinkService {
       action: 'gitlab.link_created',
       targetType: 'gitlab_link',
       targetId: created.id,
-      data: { projectId, gitlabProjectId: target.id, path: target.path_with_namespace },
+      data: {
+        projectId,
+        gitlabProjectId: target.id,
+        path: target.path_with_namespace,
+        webhook,
+      },
     })
 
     return toLinkView(created)
+  }
+
+  /** Enregistre le webhook d'un lien qui n'en a pas : mêmes refus qu'à la création d'un lien avec webhook. */
+  async registerWebhook(caller: AuthzCaller, projectId: string, linkId: string): Promise<LinkView> {
+    const link = await this.require(projectId, linkId)
+    if (link.hookSecretSealed !== null) {
+      throw conflict('webhook_exists')
+    }
+    this.requireReachableOrigin()
+    const client = this.clients.forConnection(link.connection)
+    const secret = generateToken()
+    const hookId = await this.registerHook(client, link.gitlabProjectId, link.id, secret)
+    const updated = await this.repo
+      .update(link.id, { hookId, hookSecretSealed: this.secrets.seal(secret) })
+      .catch(async (error: unknown) => {
+        await this.discardHook(client, link.gitlabProjectId, hookId)
+        throw error
+      })
+    if (updated === null) {
+      await this.discardHook(client, link.gitlabProjectId, hookId)
+      throw new NotFoundException()
+    }
+    await this.audit.record({
+      actorId: caller.userId,
+      action: 'gitlab.webhook_registered',
+      targetType: 'gitlab_link',
+      targetId: link.id,
+      data: { projectId, gitlabProjectId: link.gitlabProjectId },
+    })
+
+    return toLinkView(updated)
   }
 
   async update(
@@ -166,6 +197,9 @@ export class LinkService {
     try {
       const target = await client.project(link.gitlabProjectId)
       await this.refreshDisplay(link, target)
+      if (link.hookSecretSealed === null) {
+        return { state: 'no_webhook' }
+      }
       if (link.hookId === null) {
         return { state: 'hook_missing' }
       }
@@ -220,6 +254,39 @@ export class LinkService {
     }
     if (Object.keys(patch).length > 0) {
       await this.repo.update(link.id, patch)
+    }
+  }
+
+  /** GitLab ne peut pas appeler une adresse locale : le webhook n'a de sens que sur une adresse que d'autres machines joignent. */
+  private requireReachableOrigin(): void {
+    const origin = new URL(this.config.APP_ORIGIN)
+    if (isLocalOnlyHost(origin.hostname)) {
+      throw conflictWith('app_origin_unreachable', { origin: origin.origin })
+    }
+  }
+
+  /** Crée le webhook du lien sur GitLab ; rend son identifiant. */
+  private async registerHook(
+    client: ReturnType<GitlabClients['forConnection']>,
+    gitlabProjectId: number,
+    linkId: string,
+    secret: string,
+  ): Promise<number> {
+    try {
+      return (await client.createHook(gitlabProjectId, hookUrlOf(this.config, linkId), secret)).id
+    } catch (error) {
+      throw fromHookCreation(error, new URL(this.config.APP_ORIGIN).origin)
+    }
+  }
+
+  /** Retire le webhook d'un lien qui n'a pas pu être écrit ; rien à faire pour un lien sans webhook. */
+  private async discardHook(
+    client: ReturnType<GitlabClients['forConnection']>,
+    gitlabProjectId: number,
+    hookId: number | null,
+  ): Promise<void> {
+    if (hookId !== null) {
+      await this.removeHook(client, gitlabProjectId, hookId)
     }
   }
 

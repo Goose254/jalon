@@ -35,6 +35,7 @@ export type MockGitlabLink = {
   gitlabProject: { id: number; path: string; name: string; webUrl: string | null }
   defaultBranch: string | null
   enabled: boolean
+  webhook: boolean
   syncReleasesIn: boolean
   syncReleasesOut: boolean
   reconciledAt: string | null
@@ -145,6 +146,7 @@ export const link = (
   },
   defaultBranch: 'main',
   enabled: true,
+  webhook: true,
   syncReleasesIn: false,
   syncReleasesOut: false,
   reconciledAt: null,

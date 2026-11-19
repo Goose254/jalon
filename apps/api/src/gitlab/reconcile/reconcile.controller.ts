@@ -53,7 +53,12 @@ export class ReconcileController {
       action: 'gitlab.link_reconciled',
       targetType: 'gitlab_link',
       targetId: link.id,
-      data: { mergeRequests: result.mergeRequests, tags: result.tags },
+      data: {
+        mergeRequests: result.mergeRequests,
+        tags: result.tags,
+        branches: result.branches,
+        commits: result.commits,
+      },
     })
 
     return result

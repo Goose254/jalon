@@ -20,7 +20,7 @@ import { IDS } from '@tests/e2e/support/settingsApi'
 export { GITLAB_IDS }
 
 /** Refus à renvoyer pour une route : statut, motif et, pour un 429, rien de plus. */
-export type MockFailure = { status: number; reason?: string }
+export type MockFailure = { status: number; reason?: string; extra?: Record<string, unknown> }
 
 /** Ce que le faux serveur GitLab retient : l'état modifiable, les corps reçus et les réglages de scénario. */
 export type GitlabApiState = {
@@ -47,10 +47,15 @@ export type GitlabApiState = {
 const json = (route: Route, body: unknown, status: number = 200): Promise<void> =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
 
-const refuse = (route: Route, status: number, reason?: string): Promise<void> =>
+const refuse = (
+  route: Route,
+  status: number,
+  reason?: string,
+  extra: Record<string, unknown> = {},
+): Promise<void> =>
   json(
     route,
-    { statusCode: status, message: 'Refus', ...(reason === undefined ? {} : { reason }) },
+    { statusCode: status, message: 'Refus', ...(reason === undefined ? {} : { reason }), ...extra },
     status,
   )
 
@@ -173,7 +178,7 @@ export const installGitlabApi = async (
       }
       const failure = state.failures[shape]
       if (failure !== undefined) {
-        return refuse(route, failure.status, failure.reason)
+        return refuse(route, failure.status, failure.reason, failure.extra)
       }
       const id = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.exec(path)?.[1]
 
@@ -307,12 +312,36 @@ export const installGitlabApi = async (
           const project = String(body?.['project'])
           if (project === 'missing/project') return refuse(route, 409, 'gitlab_project_not_found')
           if (project === 'equipe/portail') return refuse(route, 409, 'gitlab_link_exists')
-          if (project === 'refused/hook') return refuse(route, 409, 'hook_refused')
+          if (body?.['webhook'] !== false) {
+            const origin = { origin: 'http://10.0.0.5:5180' }
+            if (project === 'refused/hook') return refuse(route, 409, 'hook_forbidden')
+            if (project === 'blocked/local') {
+              return refuse(route, 409, 'hook_url_rejected', { ...origin, cause: 'local_address' })
+            }
+            if (project === 'blocked/unresolved') {
+              return refuse(route, 409, 'hook_url_rejected', {
+                ...origin,
+                cause: 'unresolved_host',
+              })
+            }
+            if (project === 'blocked/invalid') {
+              return refuse(route, 409, 'hook_url_rejected', { ...origin, cause: 'invalid_url' })
+            }
+            if (project === 'blocked/other') {
+              return refuse(route, 409, 'hook_url_rejected', { ...origin, cause: 'other' })
+            }
+            if (project === 'local/origin') {
+              return refuse(route, 409, 'app_origin_unreachable', {
+                origin: 'http://localhost:5180',
+              })
+            }
+          }
           if (project === 'down/repo') return refuse(route, 502, 'gitlab_unreachable')
           const owner =
             state.connections.find((c) => c.id === body?.['connectionId']) ?? state.connections[0]!
           const created = link(next('d'), alpha, project, {
             connection: { id: owner.id, name: owner.name, baseUrl: owner.baseUrl },
+            webhook: body?.['webhook'] !== false,
             syncReleasesIn: body?.['syncReleasesIn'] === true,
             syncReleasesOut: body?.['syncReleasesOut'] === true,
           })
@@ -322,13 +351,26 @@ export const installGitlabApi = async (
         }
         if (target === undefined) return refuse(route, 404)
         if (action === 'health') {
-          return json(route, { state: state.health[target.id] ?? 'ok' })
+          return json(route, {
+            state: state.health[target.id] ?? (target.webhook ? 'ok' : 'no_webhook'),
+          })
         }
         if (action === 'reconcile') {
           if (state.reconcileLimited) return refuse(route, 429)
           target.reconciledAt = inDays(0)
 
-          return json(route, { mergeRequests: 3, tags: 1, since: inDays(-7) })
+          return json(route, {
+            mergeRequests: 3,
+            tags: 1,
+            ...(target.webhook ? {} : { branches: 2, commits: 4 }),
+            since: inDays(-7),
+          })
+        }
+        if (action === 'register-webhook') {
+          if (target.webhook) return refuse(route, 409, 'webhook_exists')
+          target.webhook = true
+
+          return json(route, target)
         }
         if (method === 'PATCH') {
           Object.assign(target, body)
@@ -356,6 +398,7 @@ export const installGitlabApi = async (
         id: l.id,
         repository: l.gitlabProject.path,
         enabled: l.enabled,
+        webhook: l.webhook,
       }))
       if (method === 'GET') {
         return json(route, { automations: state.automations, links })

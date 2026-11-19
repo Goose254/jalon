@@ -60,9 +60,11 @@ export class HookReceiverService {
 
   async receive(delivery: Delivery): Promise<void> {
     const link = LINK_ID.test(delivery.linkId) ? await this.links.find(delivery.linkId) : null
-    const expected = link === null ? 'x' : this.secrets.open(link.hookSecretSealed)
+    const sealed = link?.hookSecretSealed ?? null
+    const expected = sealed === null ? 'x' : this.secrets.open(sealed)
     const matches = safeEqual(delivery.secret ?? '', expected)
-    if (link === null || !link.enabled || !matches) {
+    // Un lien sans webhook n'a pas de secret : il ne reçoit rien, comme un lien inconnu.
+    if (link === null || sealed === null || !link.enabled || !matches) {
       if (
         !(await this.limits.allow(
           'gitlab-hook-refused',

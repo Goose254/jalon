@@ -1,10 +1,9 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { SecretBoxService } from '../../src/crypto/secret-box.service.js'
-import { startGitlabHarness } from '../support/gitlab.js'
+import { GITLAB_TEST_ORIGIN, startGitlabHarness } from '../support/gitlab.js'
 import type { GitlabHarness } from '../support/gitlab.js'
 import { send } from '../support/people.js'
-import { TEST_APP_ORIGIN } from '../support/test-env.js'
 
 describe('GitLab : liens de projet et webhook', () => {
   let h: GitlabHarness
@@ -40,7 +39,7 @@ describe('GitLab : liens de projet et webhook', () => {
       syncReleasesOut: false,
     })
     const [hook] = h.gitlabProject.hooks
-    expect(hook?.url).toBe(`${TEST_APP_ORIGIN}/hooks/gitlab/${created.body.id as string}`)
+    expect(hook?.url).toBe(`${GITLAB_TEST_ORIGIN}/hooks/gitlab/${created.body.id as string}`)
     const request = h.fake.requests.find(
       (seen) => seen.method === 'POST' && seen.path.endsWith('/hooks'),
     )
@@ -55,8 +54,8 @@ describe('GitLab : liens de projet et webhook', () => {
     const row = await h.context.prisma.gitlabLink.findUniqueOrThrow({
       where: { id: created.body.id as string },
     })
-    expect(row.hookSecretSealed).not.toContain(hook?.token ?? 'x')
-    expect(h.context.app.get(SecretBoxService).open(row.hookSecretSealed)).toBe(hook?.token)
+    expect(row.hookSecretSealed ?? '').not.toContain(hook?.token ?? 'x')
+    expect(h.context.app.get(SecretBoxService).open(row.hookSecretSealed ?? '')).toBe(hook?.token)
     expect(JSON.stringify(created.body)).not.toContain(hook?.token ?? 'x')
     expect(row.hookId).toBe(hook?.id)
   })
@@ -82,17 +81,6 @@ describe('GitLab : liens de projet et webhook', () => {
     expect((await asAdmin('post', links(), { connectionId: unknown, project: '7' })).status).toBe(
       404,
     )
-  })
-
-  it('ne crée pas le lien quand GitLab refuse le webhook, et dit pourquoi par un code', async () => {
-    connectionId = (await h.connect()).id
-    h.fake.failAlways.set('POST /api/v4/projects/7/hooks', 403)
-    const refused = await asAdmin('post', links(), { connectionId, project: 'group/app' })
-
-    expect(refused.body).toMatchObject({ statusCode: 409, reason: 'hook_refused' })
-    expect(
-      await h.context.prisma.gitlabLink.count({ where: { projectId: h.world.projectId } }),
-    ).toBe(0)
   })
 
   it('délie : retire le webhook de GitLab, le lien et son historique', async () => {

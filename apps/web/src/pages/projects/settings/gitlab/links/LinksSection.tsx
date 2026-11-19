@@ -16,6 +16,7 @@ import type { GitlabSectionProps } from '@/pages/projects/settings/gitlab/gitlab
 import { LinkDialog } from '@/pages/projects/settings/gitlab/links/LinkDialog'
 import { LinksTable } from '@/pages/projects/settings/gitlab/links/LinksTable'
 import { ReconcileNotice } from '@/pages/projects/settings/gitlab/links/ReconcileNotice'
+import { RegisterNotice } from '@/pages/projects/settings/gitlab/links/RegisterNotice'
 import { UnlinkDialog } from '@/pages/projects/settings/gitlab/links/UnlinkDialog'
 import type { ReconcileReport } from '@/pages/projects/settings/gitlab/links/links.types'
 import { useDialogTarget } from '@/pages/projects/settings/shared/useDialogTarget'
@@ -25,7 +26,7 @@ import type { GitlabLink, LinkChange, ReconcileResult } from '@/types/gitlab/git
 export const LinksSection = ({ project }: GitlabSectionProps): ReactElement => {
   const { t } = useTranslation('gitlab')
   const query = useLinksQuery(project.id)
-  const { update, reconcile } = useLinkMutations(project.id)
+  const { update, reconcile, register } = useLinkMutations(project.id)
   const adding = useDialogTarget<GitlabLink>()
   const removal = useDialogTarget<GitlabLink>()
   const [report, setReport] = useState<ReconcileReport | null>(null)
@@ -34,12 +35,24 @@ export const LinksSection = ({ project }: GitlabSectionProps): ReactElement => {
         ?.gitlabProject.path ?? '')
     : null
 
+  const registeringPath: string | null = register.isPending
+    ? (query.data?.find((link: GitlabLink): boolean => link.id === register.variables)
+        ?.gitlabProject.path ?? '')
+    : null
+
   const resync = (link: GitlabLink): void => {
     setReport(null)
+    register.reset()
     reconcile.mutate(link.id, {
       onSuccess: (result: ReconcileResult): void =>
         setReport({ repository: link.gitlabProject.path, result }),
     })
+  }
+
+  const activate = (link: GitlabLink): void => {
+    setReport(null)
+    reconcile.reset()
+    register.mutate(link.id)
   }
 
   const addButton: ReactElement = (
@@ -81,6 +94,8 @@ export const LinksSection = ({ project }: GitlabSectionProps): ReactElement => {
           update.mutate({ id: link.id, change })
         }
         onReconcile={resync}
+        onRegister={activate}
+        reconcilingId={reconcile.isPending ? (reconcile.variables ?? null) : null}
         onUnlink={(link: GitlabLink): void => removal.open(link)}
       />
     )
@@ -92,13 +107,22 @@ export const LinksSection = ({ project }: GitlabSectionProps): ReactElement => {
       description={t('links.description')}
       action={addButton}
     >
-      {(update.isError || reconcile.isError || report !== null || pendingRepository !== null) && (
+      {(update.isError ||
+        reconcile.isError ||
+        !register.isIdle ||
+        report !== null ||
+        pendingRepository !== null) && (
         <Box className={classes['padded']}>
           {update.isError && <GitlabError error={update.error} />}
           <ReconcileNotice
             report={report}
             pending={pendingRepository}
             error={reconcile.error}
+          />
+          <RegisterNotice
+            pending={registeringPath}
+            done={register.data?.gitlabProject.path ?? null}
+            error={register.error}
           />
         </Box>
       )}

@@ -27,12 +27,23 @@ export const ReconcileNotice = ({
     return null
   }
 
+  // Les branches et les commits ne sont relus que pour les liens où ils comptent : zéro ne dit rien d'utile.
+  const counts: string[] = [
+    t('links.reconcile.mergeRequests', { count: report.result.mergeRequests }),
+    t('links.reconcile.tags', { count: report.result.tags }),
+    ...(report.result.branches > 0
+      ? [t('links.reconcile.branches', { count: report.result.branches })]
+      : []),
+    ...(report.result.commits > 0
+      ? [t('links.reconcile.commits', { count: report.result.commits })]
+      : []),
+  ]
+
   return (
     <InlineAlert tone="ok">
       {t('links.reconcile.done', {
         repository: report.repository,
-        mergeRequests: t('links.reconcile.mergeRequests', { count: report.result.mergeRequests }),
-        tags: t('links.reconcile.tags', { count: report.result.tags }),
+        counts: new Intl.ListFormat('fr', { style: 'long', type: 'conjunction' }).format(counts),
       })}
     </InlineAlert>
   )

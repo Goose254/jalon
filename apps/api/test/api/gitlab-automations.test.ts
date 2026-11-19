@@ -91,7 +91,9 @@ describe('GitLab : règles d automatisation', () => {
     })
     const listed = await send(h.context, h.world.viewer, 'get', `${h.world.base}${rules}`)
     expect(listed.body.automations).toHaveLength(1)
-    expect(listed.body.links).toEqual([{ id: linkId, repository: 'group/app', enabled: true }])
+    expect(listed.body.links).toEqual([
+      { id: linkId, repository: 'group/app', enabled: true, webhook: true },
+    ])
     const path = `${h.world.base}${rules}/${created.body.id as string}`
     const changed = await send(h.context, h.world.admin, 'patch', path, {
       enabled: false,

@@ -13,8 +13,9 @@ export type LinkRecord = {
   name: string
   webUrl: string
   defaultBranch: string | null
+  /** Nuls tous les deux pour un lien sans webhook. */
   hookId: number | null
-  hookSecretSealed: string
+  hookSecretSealed: string | null
   enabled: boolean
   syncReleasesIn: boolean
   syncReleasesOut: boolean
@@ -31,8 +32,8 @@ export type NewLink = {
   name: string
   webUrl: string
   defaultBranch: string | null
-  hookId: number
-  hookSecretSealed: string
+  hookId: number | null
+  hookSecretSealed: string | null
   syncReleasesIn: boolean
   syncReleasesOut: boolean
 }
@@ -48,6 +49,8 @@ export type LinkPatch = Partial<
     | 'webUrl'
     | 'defaultBranch'
     | 'reconciledAt'
+    | 'hookId'
+    | 'hookSecretSealed'
   >
 >
 
@@ -59,6 +62,8 @@ export type LinkView = {
   gitlabProject: { id: number; path: string; name: string; webUrl: string | null }
   defaultBranch: string | null
   enabled: boolean
+  /** Faux pour un lien sans webhook : rien n'y est reçu, tout se relit par la resynchronisation. */
+  webhook: boolean
   syncReleasesIn: boolean
   syncReleasesOut: boolean
   reconciledAt: Date | null
@@ -70,6 +75,7 @@ export type LinkHealthState =
   | 'hook_missing'
   | 'hook_disabled'
   | 'hook_url_changed'
+  | 'no_webhook'
   | 'project_missing'
   | 'token_rejected'
   | 'unreachable'

@@ -19,6 +19,9 @@ import { purgeTickets, seedTicketWorld } from './tickets.js'
 import type { TicketWorld } from './tickets.js'
 import { AppModule } from '../../src/app.module.js'
 import { configureApp } from '../../src/app.setup.js'
+import { APP_CONFIG } from '../../src/config/config.module.js'
+import { parseEnv } from '../../src/config/env.js'
+import type { Env } from '../../src/config/env.js'
 import { PrismaService } from '../../src/database/prisma.service.js'
 import { GITLAB_REQUESTER_OPTIONS } from '../../src/gitlab/connections/gitlab-clients.service.js'
 import { EventWorker } from '../../src/gitlab/queue/event-worker.service.js'
@@ -28,6 +31,9 @@ import { ValkeyService } from '../../src/valkey/valkey.service.js'
 
 export const SUFFIX = '@gitlab.example.test'
 
+/** Origine publique de l'application dans ces tests : une adresse que GitLab peut joindre, pas la boucle locale des autres suites. */
+export const GITLAB_TEST_ORIGIN = 'https://jalon.example.com'
+
 export type GitlabHarness = {
   context: AccountsContext
   fake: FakeGitlab
@@ -35,11 +41,13 @@ export type GitlabHarness = {
   readonly world: TicketWorld
   readonly instanceAdmin: Person
   worker: EventWorker
+  /** Change l'origine de l'application (requêtes comprises) ; rend la fonction qui rétablit la précédente. */
+  useOrigin: (origin: string) => () => void
   /** Le projet GitLab de la fausse instance que les tests relient au projet de test. */
   readonly gitlabProject: FakeProject
   /** Crée la connexion (par l'API) et rend sa vue. */
   connect: () => Promise<{ id: string; bot: { id: number } }>
-  /** Relie le projet GitLab au projet de test (par l'API) ; rend l'identifiant du lien et le secret du webhook. */
+  /** Relie le projet GitLab au projet de test (par l'API) ; rend l'identifiant du lien et le secret du webhook (vide sans webhook). */
   link: (
     connectionId: string,
     body?: Record<string, unknown>,
@@ -63,6 +71,8 @@ export const startGitlabHarness = async (key: string): Promise<GitlabHarness> =>
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(MAIL_TRANSPORT)
     .useValue(mail)
+    .overrideProvider(APP_CONFIG)
+    .useValue({ ...parseEnv(process.env), APP_ORIGIN: GITLAB_TEST_ORIGIN } satisfies Env)
     .overrideProvider(GITLAB_REQUESTER_OPTIONS)
     .useValue({ requestsPerSecond: 1000, sleep: () => Promise.resolve() })
     .compile()
@@ -75,8 +85,10 @@ export const startGitlabHarness = async (key: string): Promise<GitlabHarness> =>
     valkey: app.get(ValkeyService),
     mail,
     invitations: app.get(InvitationService),
+    origin: GITLAB_TEST_ORIGIN,
     server: () => app.getHttpServer(),
   }
+  const appConfig = app.get<Env>(APP_CONFIG)
   await purgeTickets(context, SUFFIX, [key])
   await context.prisma.gitlabConnection.deleteMany({ where: { name: { startsWith: 'suite-' } } })
   const fake = await startFakeGitlab()
@@ -122,6 +134,9 @@ export const startGitlabHarness = async (key: string): Promise<GitlabHarness> =>
       throw new Error(`Lien de test refusé : ${created.status} ${JSON.stringify(created.body)}`)
     }
     const hook = gitlabProject().hooks.at(-1)
+    if (body['webhook'] === false) {
+      return { id: (created.body as { id: string }).id, secret: '' }
+    }
     if (hook === undefined) {
       throw new Error('Aucun webhook enregistré dans la fausse instance.')
     }
@@ -151,6 +166,16 @@ export const startGitlabHarness = async (key: string): Promise<GitlabHarness> =>
       return instanceAdmin
     },
     worker: app.get(EventWorker),
+    useOrigin: (origin: string) => {
+      const previous = appConfig.APP_ORIGIN
+      appConfig.APP_ORIGIN = origin
+      context.origin = origin
+
+      return () => {
+        appConfig.APP_ORIGIN = previous
+        context.origin = previous
+      }
+    },
     get gitlabProject() {
       return gitlabProject()
     },

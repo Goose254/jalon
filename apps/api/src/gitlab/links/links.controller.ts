@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common'
 
 // -- Imports internes --
 import { createLinkBody, updateLinkBody } from './link.schemas.js'
@@ -70,6 +70,18 @@ export class LinksController {
     @Param('linkId') linkId: string,
   ): Promise<{ hookRemoved: boolean }> {
     return this.links.remove(principal, projectId, resourceId(linkId))
+  }
+
+  /** Enregistre le webhook d'un lien qui n'en a pas encore. */
+  @RequirePermission('project.settings.manage', PROJECT)
+  @Post('links/:linkId/register-webhook')
+  @HttpCode(200)
+  registerWebhook(
+    @CurrentPrincipal() principal: Principal,
+    @Param('projectId') projectId: string,
+    @Param('linkId') linkId: string,
+  ): Promise<LinkView> {
+    return this.links.registerWebhook(principal, projectId, resourceId(linkId))
   }
 
   @RequirePermission('project.settings.manage', PROJECT)

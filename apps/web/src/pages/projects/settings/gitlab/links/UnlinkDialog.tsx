@@ -49,13 +49,19 @@ export const UnlinkDialog = ({
       <Box className={classes['form']}>
         {done === undefined ? (
           <>
-            <p className={classes['note']}>{t('links.unlink.text')}</p>
+            <p className={classes['note']}>
+              {link?.webhook === false ? t('links.unlink.textManual') : t('links.unlink.text')}
+            </p>
             <p className={classes['note']}>{t('links.unlink.history')}</p>
             {remove.isError && <GitlabError error={remove.error} />}
           </>
         ) : (
           <InlineAlert tone={done.hookRemoved ? 'ok' : 'warn'}>
-            {done.hookRemoved ? t('links.unlink.hookRemoved') : t('links.unlink.hookKept')}
+            {link?.webhook === false
+              ? t('links.unlink.hookNone')
+              : done.hookRemoved
+                ? t('links.unlink.hookRemoved')
+                : t('links.unlink.hookKept')}
           </InlineAlert>
         )}
       </Box>

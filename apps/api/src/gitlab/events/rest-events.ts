@@ -1,6 +1,6 @@
 // -- Imports internes --
-import type { MergeRequestEvent, TagEvent } from './event-types.js'
-import type { GitlabMergeRequest, GitlabTag } from '../client/gitlab-schemas.js'
+import type { MergeRequestEvent, PushEvent, TagEvent } from './event-types.js'
+import type { GitlabCommit, GitlabMergeRequest, GitlabTag } from '../client/gitlab-schemas.js'
 
 /**
  * Une demande de fusion lue par l'API devient l'événement normalisé que les gestionnaires attendent. Une demande fusionnée
@@ -35,4 +35,30 @@ export const tagEventOf = (tag: GitlabTag): TagEvent => ({
   deleted: false,
   actorId: null,
   releasedAt: tagDateOf(tag),
+})
+
+/**
+ * Des commits lus par l'API sur une branche, présentés comme l'envoi que GitLab aurait signalé. Le total n'est pas
+ * connu : l'affichage garde celui d'un envoi réel, s'il y en a eu.
+ */
+export const pushEventOf = (
+  branch: string,
+  commits: readonly GitlabCommit[],
+  projectWebUrl: string,
+  at: Date,
+): PushEvent => ({
+  kind: 'push',
+  branch,
+  deleted: false,
+  actorId: null,
+  projectWebUrl,
+  total: null,
+  commits: commits.map((commit) => ({
+    sha: commit.id,
+    title: commit.title ?? commit.message?.split('\n')[0] ?? '',
+    message: commit.message ?? commit.title ?? '',
+    authorName: commit.author_name ?? '',
+    committedAt: commit.committed_date ?? commit.created_at ?? at,
+    url: commit.web_url ?? null,
+  })),
 })

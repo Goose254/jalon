@@ -40,6 +40,17 @@ export const branchSchema = z.object({
   commit: z.object({ id: z.string() }).optional(),
 })
 
+/** Commit d'une demande de fusion ; la date de commit, à défaut celle de création. */
+export const commitSchema = z.object({
+  id: z.string(),
+  title: z.string().nullish(),
+  message: z.string().nullish(),
+  author_name: z.string().nullish(),
+  committed_date: gitlabTime.nullish(),
+  created_at: gitlabTime.nullish(),
+  web_url: z.string().optional(),
+})
+
 export const mergeRequestSchema = z.object({
   iid: id,
   title: z.string(),
@@ -74,6 +85,7 @@ export type GitlabTokenSelf = z.infer<typeof tokenSelfSchema>
 export type GitlabProject = z.infer<typeof projectSchema>
 export type GitlabHook = z.infer<typeof hookSchema>
 export type GitlabBranch = z.infer<typeof branchSchema>
+export type GitlabCommit = z.infer<typeof commitSchema>
 export type GitlabMergeRequest = z.infer<typeof mergeRequestSchema>
 export type GitlabTag = z.infer<typeof tagSchema>
 export type GitlabRelease = z.infer<typeof releaseSchema>

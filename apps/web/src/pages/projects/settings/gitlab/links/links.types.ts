@@ -9,6 +9,10 @@ export type LinksTableProps = {
   onToggle: (link: GitlabLink) => void
   /** Appelé pour relire les changements d'un lien sur GitLab */
   onReconcile: (link: GitlabLink) => void
+  /** Appelé pour enregistrer le webhook d'un lien qui n'en a pas */
+  onRegister: (link: GitlabLink) => void
+  /** Identifiant du lien en cours de resynchronisation, le cas échéant */
+  reconcilingId: string | null
   onUnlink: (link: GitlabLink) => void
   /** Détermine si une écriture sur les liens est en cours */
   busy: boolean
@@ -36,6 +40,31 @@ export type LinkDialogProps = {
   projectId: string
   opened: boolean
   onClose: () => void
+}
+
+/** Propriétés de l'état de l'enregistrement d'un webhook */
+export type RegisterNoticeProps = {
+  /** Dépôt dont le webhook est en cours d'enregistrement */
+  pending: string | null
+  /** Dépôt dont le webhook vient d'être enregistré */
+  done: string | null
+  error: Error | null
+}
+
+/** Propriétés du choix du mode de réception des événements */
+export type LinkModeChoiceProps = {
+  /** Vrai quand les événements arrivent par webhook */
+  webhook: boolean
+  onChange: (webhook: boolean) => void
+}
+
+/** Propriétés du message d'un refus de lien */
+export type LinkRefusalProps = {
+  error: Error
+  /** Vrai tant qu'un envoi est en cours */
+  busy: boolean
+  /** Appelé pour relier le dépôt sans webhook ; absent quand le lien l'est déjà */
+  onWithoutWebhook?: () => void
 }
 
 /** Propriétés de la boîte de retrait d'un lien */

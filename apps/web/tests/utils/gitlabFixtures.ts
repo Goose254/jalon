@@ -29,6 +29,7 @@ export const LINK: GitlabLink = {
   },
   defaultBranch: 'main',
   enabled: true,
+  webhook: true,
   syncReleasesIn: false,
   syncReleasesOut: true,
   reconciledAt: null,

@@ -37,6 +37,7 @@ describe('lecture des réponses GitLab', () => {
   it('lit les liens, leur santé et leur retrait', () => {
     expect(parseLinks({ links: [LINK] })[0]?.gitlabProject.path).toBe('equipe/portail')
     expect(parseHealth({ state: 'hook_missing' })).toBe('hook_missing')
+    expect(parseHealth({ state: 'no_webhook' })).toBe('no_webhook')
     expect(() => parseHealth({ state: 'inconnu' })).toThrow()
     expect(parseUnlink({ hookRemoved: false })).toEqual({ hookRemoved: false })
   })
@@ -47,9 +48,15 @@ describe('lecture des réponses GitLab', () => {
     ).toEqual({
       mergeRequests: 3,
       tags: 1,
+      branches: 0,
+      commits: 0,
       since: '2026-11-10T00:00:00.000Z',
     })
     expect(parseReconcile({ mergeRequests: 0, tags: 0 }).since).toBeNull()
+    expect(parseReconcile({ mergeRequests: 0, tags: 0, branches: 2, commits: 5 })).toMatchObject({
+      branches: 2,
+      commits: 5,
+    })
   })
 
   it('lit les événements abandonnés', () => {
@@ -73,7 +80,7 @@ describe('lecture des réponses GitLab', () => {
   it('lit les règles avec leurs dépôts, et refuse un déclencheur inconnu', () => {
     const list = parseAutomations({
       automations: [AUTOMATION],
-      links: [{ id: 'l1', repository: 'equipe/portail', enabled: true }],
+      links: [{ id: 'l1', repository: 'equipe/portail', enabled: true, webhook: true }],
     })
 
     expect(list.automations[0]?.targetStatus.category).toBe('done')

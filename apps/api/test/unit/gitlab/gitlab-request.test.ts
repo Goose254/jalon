@@ -1,3 +1,5 @@
+import type { LookupFunction } from 'node:net'
+
 import { describe, expect, it, vi } from 'vitest'
 
 import { GitlabRequestError } from '../../../src/gitlab/client/gitlab-errors.js'
@@ -138,5 +140,24 @@ describe('requêtes vers GitLab', () => {
     await expect(requester(huge as never).json('GET', '/x')).rejects.toBeInstanceOf(
       GitlabRequestError,
     )
+  })
+
+  it('refuse en production un nom qui se résout en adresse privée au moment de la connexion', async () => {
+    const lookup = ((_host, options, callback) => {
+      if ((options as { all?: boolean }).all === true) {
+        callback(null, [{ address: '::ffff:a00:1', family: 6 }])
+      } else {
+        callback(null, '::ffff:a00:1', 6)
+      }
+    }) as LookupFunction
+    const sub = new GitlabRequester({
+      baseUrl: 'https://gitlab.example.com',
+      token: TOKEN,
+      policy: { requireHttps: true, allowPrivateNetworks: false },
+      lookup,
+      sleep: () => Promise.resolve(),
+    })
+
+    await expect(sub.json('GET', '/user')).rejects.toMatchObject({ failure: 'unsafe' })
   })
 })

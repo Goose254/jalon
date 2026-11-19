@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
 import { ExternalLink } from '@/components/ui/atoms/links/ExternalLink'
 import { ActionMenu } from '@/components/ui/molecules/menus/ActionMenu'
@@ -16,12 +17,17 @@ import type { LinksTableProps } from '@/pages/projects/settings/gitlab/links/lin
 import type { GitlabLink } from '@/types/gitlab/gitlab.types'
 import { formatRelative } from '@/utils/date.utils'
 
-/** Dépôts liés : chemin et connexion, état et santé, réglages de release, et le menu des actions du lien. */
+/**
+ * Dépôts liés : chemin et connexion, état et santé, réglages de release, et le menu des actions du lien. Un dépôt lié
+ * sans webhook porte la pastille de synchronisation manuelle et une action Resynchroniser en évidence.
+ */
 export const LinksTable = ({
   projectId,
   links,
   onToggle,
   onReconcile,
+  onRegister,
+  reconcilingId,
   onUnlink,
   onSync,
   busy,
@@ -60,6 +66,11 @@ export const LinksTable = ({
               {link.enabled ? t('links.state.enabled') : t('links.state.disabled')}
             </StatusBadge>
           </Box>
+          {!link.webhook && (
+            <Box className={classes['stateRow']}>
+              <StatusBadge tone="neutral">{t('links.mode.manual')}</StatusBadge>
+            </Box>
+          )}
           <Box className={classes['stateRow']}>
             <LinkHealth
               projectId={projectId}
@@ -67,6 +78,18 @@ export const LinksTable = ({
               part="badge"
             />
           </Box>
+          {!link.webhook && (
+            <Box className={classes['stateRow']}>
+              <SecondaryButton
+                size="sm"
+                loading={reconcilingId === link.id}
+                disabled={!link.enabled}
+                onClick={(): void => onReconcile(link)}
+              >
+                {t('links.actions.reconcile')}
+              </SecondaryButton>
+            </Box>
+          )}
         </Box>
       ),
     },
@@ -100,6 +123,15 @@ export const LinksTable = ({
               label: t('links.actions.reconcile'),
               onSelect: (): void => onReconcile(link),
             },
+            ...(link.webhook
+              ? []
+              : [
+                  {
+                    key: 'register',
+                    label: t('links.actions.register'),
+                    onSelect: (): void => onRegister(link),
+                  },
+                ]),
             {
               key: 'unlink',
               label: t('links.actions.unlink'),

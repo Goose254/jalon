@@ -3,9 +3,12 @@ import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { conflict } from '../../authz/conflict.js'
+import { PAGE_SIZE } from '../client/gitlab-client.js'
+import type { GitlabMergeRequest } from '../client/gitlab-schemas.js'
 import { GitlabClients } from '../connections/gitlab-clients.service.js'
 import { EventDispatcher } from '../events/event-dispatcher.service.js'
-import { mergeRequestEventOf, tagDateOf, tagEventOf } from '../events/rest-events.js'
+import { issueNumbersIn } from '../events/issue-keys.js'
+import { mergeRequestEventOf, pushEventOf, tagDateOf, tagEventOf } from '../events/rest-events.js'
 import { rethrowGitlab } from '../gitlab-refusal.js'
 import { LinkRepo } from '../links/link.repo.js'
 import { LinkService } from '../links/link.service.js'
@@ -17,13 +20,25 @@ const FIRST_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 const OVERLAP_MS = 60 * 1000
 const MAX_MERGE_REQUEST_PAGES = 20
 const MAX_TAG_PAGES = 5
+const MAX_BRANCH_PAGES = 3
+/** Demandes de fusion ouvertes dont les commits sont relus : les plus récemment modifiées. */
+const MAX_COMMIT_REQUESTS = 20
 
-export type ReconcileResult = { mergeRequests: number; tags: number; since: Date }
+export type ReconcileResult = {
+  mergeRequests: number
+  tags: number
+  /** Branches dont le nom cite un ticket du projet. */
+  branches: number
+  /** Commits relus sur les demandes de fusion ouvertes. */
+  commits: number
+  since: Date
+}
 
 /**
  * Réconciliation d'un lien : relit dans GitLab les demandes de fusion modifiées et les étiquettes apparues depuis la
- * date du lien, et les fait passer par les mêmes gestionnaires que les événements d'un webhook. Elle rattrape ce qu'un
- * webhook perdu a laissé passer ; elle n'est pas planifiée.
+ * date du lien, les branches dont le nom cite un ticket et les commits des demandes de fusion ouvertes, et les fait
+ * passer par les mêmes gestionnaires que les événements d'un webhook. Elle rattrape ce qu'un webhook perdu a laissé
+ * passer, et nourrit seule un lien sans webhook ; elle n'est pas planifiée.
  */
 @Injectable()
 export class ReconcileService {
@@ -43,6 +58,9 @@ export class ReconcileService {
     let watermark = new Date(now.getTime() - OVERLAP_MS)
     let mergeRequests = 0
     let tags = 0
+    let branches = 0
+    let commits = 0
+    const open: GitlabMergeRequest[] = []
     try {
       await this.linkService.refreshDisplay(link, await client.project(link.gitlabProjectId))
       for (let page = 1; page <= MAX_MERGE_REQUEST_PAGES; page += 1) {
@@ -50,6 +68,9 @@ export class ReconcileService {
         for (const item of items) {
           await this.dispatcher.handle(link, mergeRequestEventOf(item), now)
           mergeRequests += 1
+          if (item.state === 'opened') {
+            open.push(item)
+          }
         }
         if (items.length === 0) {
           break
@@ -60,12 +81,56 @@ export class ReconcileService {
         }
       }
       tags = await this.recentTags(link, since, now)
+      branches = await this.ticketBranches(link, now)
+      commits = await this.openRequestCommits(link, open.slice(-MAX_COMMIT_REQUESTS), now)
     } catch (error) {
       return rethrowGitlab(error)
     }
     await this.links.update(link.id, { reconciledAt: watermark })
 
-    return { mergeRequests, tags, since }
+    return { mergeRequests, tags, branches, commits, since }
+  }
+
+  /** Les branches dont le nom cite un ticket du projet, liées à ce ticket ; rend leur nombre. */
+  private async ticketBranches(link: LinkRecord, now: Date): Promise<number> {
+    const client = this.clients.forConnection(link.connection)
+    const regex = `(?i).*${link.projectKey}-[0-9].*`
+    let count = 0
+    for (let page = 1; page <= MAX_BRANCH_PAGES; page += 1) {
+      const items = await client.branchesMatching(link.gitlabProjectId, regex, page)
+      for (const branch of items) {
+        if (issueNumbersIn([branch.name], link.projectKey).length > 0) {
+          await this.dispatcher.handle(link, pushEventOf(branch.name, [], link.webUrl, now), now)
+          count += 1
+        }
+      }
+      if (items.length < PAGE_SIZE) {
+        break
+      }
+    }
+
+    return count
+  }
+
+  /** Les commits récents des demandes de fusion ouvertes, liés aux tickets que leur message ou leur branche citent. */
+  private async openRequestCommits(
+    link: LinkRecord,
+    requests: readonly GitlabMergeRequest[],
+    now: Date,
+  ): Promise<number> {
+    const client = this.clients.forConnection(link.connection)
+    let count = 0
+    for (const request of requests) {
+      const items = await client.mergeRequestCommits(link.gitlabProjectId, request.iid)
+      await this.dispatcher.handle(
+        link,
+        pushEventOf(request.source_branch, items, link.webUrl, now),
+        now,
+      )
+      count += items.length
+    }
+
+    return count
   }
 
   /** Les étiquettes créées depuis `since`, de la plus récente à la plus ancienne ; rend leur nombre. */

@@ -14,6 +14,8 @@ import { useConnectionChoicesQuery, useLinkMutations } from '@/hooks/gitlab/useL
 import { usePermissions } from '@/hooks/usePermissions'
 import { GitlabError } from '@/pages/gitlab/shared/GitlabError'
 import classes from '@/pages/projects/settings/gitlab/Gitlab.module.css'
+import { LinkModeChoice } from '@/pages/projects/settings/gitlab/links/LinkModeChoice'
+import { LinkRefusal } from '@/pages/projects/settings/gitlab/links/LinkRefusal'
 import type { LinkDialogProps } from '@/pages/projects/settings/gitlab/links/links.types'
 import { ROUTES } from '@/router/constants'
 import { gitlabProjectSchema } from '@/schemas/gitlab/gitlab.schemas'
@@ -27,8 +29,9 @@ const PROJECT_REASONS: readonly GitlabErrorKey[] = [
 ]
 
 /**
- * Lien d'un dépôt : la connexion, le projet GitLab par son chemin ou son identifiant, et les deux réglages de
- * release. Sans connexion à choisir, la boîte dit à qui s'adresser.
+ * Lien d'un dépôt : la connexion, le projet GitLab par son chemin ou son identifiant, le mode de réception des
+ * événements (webhook ou synchronisation manuelle) et les deux réglages de release. Sans connexion à choisir, la
+ * boîte dit à qui s'adresser.
  */
 export const LinkDialog = ({ projectId, opened, onClose }: LinkDialogProps): ReactElement => {
   const { t } = useTranslation('gitlab')
@@ -37,6 +40,7 @@ export const LinkDialog = ({ projectId, opened, onClose }: LinkDialogProps): Rea
   const { create } = useLinkMutations(projectId)
   const [picked, setPicked] = useState<string>('')
   const [project, setProject] = useState<string>('')
+  const [webhook, setWebhook] = useState<boolean>(true)
   const [syncIn, setSyncIn] = useState<boolean>(false)
   const [syncOut, setSyncOut] = useState<boolean>(false)
   const [missing, setMissing] = useState<'connection' | 'project' | null>(null)
@@ -48,6 +52,7 @@ export const LinkDialog = ({ projectId, opened, onClose }: LinkDialogProps): Rea
   const close = (): void => {
     setPicked('')
     setProject('')
+    setWebhook(true)
     setSyncIn(false)
     setSyncOut(false)
     setMissing(null)
@@ -55,7 +60,7 @@ export const LinkDialog = ({ projectId, opened, onClose }: LinkDialogProps): Rea
     onClose()
   }
 
-  const submit = (): void => {
+  const submit = (withWebhook: boolean = webhook): void => {
     if (create.isPending) {
       return
     }
@@ -71,6 +76,7 @@ export const LinkDialog = ({ projectId, opened, onClose }: LinkDialogProps): Rea
       {
         connectionId,
         project: parsed.data,
+        webhook: withWebhook,
         syncReleasesIn: syncIn,
         syncReleasesOut: syncOut,
       },
@@ -96,7 +102,7 @@ export const LinkDialog = ({ projectId, opened, onClose }: LinkDialogProps): Rea
       hideConfirm={empty}
       cancelLabel={empty ? t('common.close') : undefined}
       loading={create.isPending}
-      onConfirm={submit}
+      onConfirm={(): void => submit()}
       onCancel={close}
     >
       {empty ? (
@@ -152,6 +158,10 @@ export const LinkDialog = ({ projectId, opened, onClose }: LinkDialogProps): Rea
               setProject(event.currentTarget.value)
             }
           />
+          <LinkModeChoice
+            webhook={webhook}
+            onChange={setWebhook}
+          />
           <SwitchField
             label={t('links.sync.in')}
             hint={t('links.dialog.syncIn')}
@@ -164,7 +174,20 @@ export const LinkDialog = ({ projectId, opened, onClose }: LinkDialogProps): Rea
             checked={syncOut}
             onChange={setSyncOut}
           />
-          {create.isError && !onProject && <GitlabError error={create.error} />}
+          {create.isError && !onProject && (
+            <LinkRefusal
+              error={create.error}
+              busy={create.isPending}
+              onWithoutWebhook={
+                webhook
+                  ? (): void => {
+                      setWebhook(false)
+                      submit(false)
+                    }
+                  : undefined
+              }
+            />
+          )}
         </form>
       )}
     </ConfirmDialog>

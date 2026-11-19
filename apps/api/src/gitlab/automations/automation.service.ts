@@ -33,7 +33,7 @@ export class AutomationService {
   /** Les règles du projet et les liens qu'une règle peut viser. */
   async list(projectId: string): Promise<{
     automations: AutomationView[]
-    links: { id: string; repository: string; enabled: boolean }[]
+    links: { id: string; repository: string; enabled: boolean; webhook: boolean }[]
   }> {
     const [automations, links] = await Promise.all([
       this.repo.list(projectId),
@@ -42,7 +42,12 @@ export class AutomationService {
 
     return {
       automations: automations.map(toView),
-      links: links.map((link) => ({ id: link.id, repository: link.path, enabled: link.enabled })),
+      links: links.map((link) => ({
+        id: link.id,
+        repository: link.path,
+        enabled: link.enabled,
+        webhook: link.hookSecretSealed !== null,
+      })),
     }
   }
 
