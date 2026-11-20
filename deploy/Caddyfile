@@ -19,6 +19,14 @@
 	encode zstd gzip
 	header -Server
 
+	# Browsers must keep using HTTPS once they have seen the site over it: sent when this proxy serves HTTPS itself or
+	# when the proxy in front says the request arrived over HTTPS. Browsers ignore the header over plain HTTP.
+	@https expression `{scheme} == "https" || {header.X-Forwarded-Proto} == "https"`
+	header @https {
+		# Replaces the one the API may send, so the header is never doubled.
+		>Strict-Transport-Security "max-age=31536000"
+	}
+
 	# Only /api, /hooks and /collab reach the API. /collab is the co-editing WebSocket: reverse_proxy passes the
 	# upgrade through. /healthz has no route to it: it falls through to the web server, which answers 404, and the
 	# API refuses it off the loopback interface anyway.
