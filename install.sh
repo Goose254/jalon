@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Jalon installer: installs the stack into one directory, generates every secret locally, starts it and prints the
-# first-administrator invitation link. Safe to re-run: an existing .env is never touched.
+# address of the first-run screen, where the instance is configured in the browser. Safe to re-run: an existing .env
+# is never touched.
 #
 #   ./install.sh                      pull and verify the release images, then install
 #   ./install.sh --from-source        build the images from this checkout, then install
@@ -34,7 +35,8 @@ Installs Jalon with Docker Compose into one directory.
 Options:
   --dir DIR             Installation directory (default /opt/jalon).
   --host NAME           Host name users will open (jalon.example.com, localhost or an IP address).
-  --admin-email EMAIL   Address of the first administrator.
+  --admin-email EMAIL   Unattended installs: create the first administrator's invitation here instead of the
+                        first-run screen, and print its link.
   --http-port PORT      Host port for HTTP (default 80).
   --https-port PORT     Host port for HTTPS (default 443).
   --bind ADDRESS        Address the ports are bound to (default 0.0.0.0).
@@ -44,7 +46,7 @@ Options:
   --project-name NAME   Docker Compose project name (default jalon).
   --from-source         Build the images from this checkout instead of pulling the verified release images.
   --version VERSION     Release to install (default: the latest release).
-  --yes                 Never ask: take every answer from the options. Needs --host and --admin-email.
+  --yes                 Never ask: take every answer from the options. Needs --host.
   -h, --help            Show this help.
 
 Three ways to serve the site, all from these options:
@@ -104,7 +106,7 @@ if [ "$ASSUME_YES" -eq 0 ]; then
   elif (: </dev/tty) 2>/dev/null; then
     PROMPT_FD="/dev/tty"
   else
-    die "No terminal to ask questions on. Pass --yes with --host and --admin-email to run without prompts."
+    die "No terminal to ask questions on. Pass --yes with --host to run without prompts."
   fi
 fi
 
@@ -221,8 +223,7 @@ if [ "$EXISTING" -eq 1 ]; then
 else
   ask HOST "Host name users will open (for example jalon.example.com, or localhost for a trial)"
   is_hostname "$HOST" || die "Invalid host name: $HOST"
-  ask ADMIN_EMAIL "Email address of the first administrator"
-  is_email "$ADMIN_EMAIL" || die "Invalid email address: $ADMIN_EMAIL"
+  [ -z "$ADMIN_EMAIL" ] || is_email "$ADMIN_EMAIL" || die "Invalid email address: $ADMIN_EMAIL"
   is_port "$HTTP_PORT" || die "Invalid HTTP port: $HTTP_PORT"
   is_port "$HTTPS_PORT" || die "Invalid HTTPS port: $HTTPS_PORT"
   [ "$HTTP_PORT" != "$HTTPS_PORT" ] || die "The HTTP and HTTPS ports must differ."
@@ -442,9 +443,10 @@ write_env() {
       ;;
   esac
 
-  local postgres_password app_key
+  local postgres_password app_key monitoring_token
   postgres_password="$(random_hex)"
   app_key="$(random_base64)"
+  monitoring_token="$(random_hex)"
 
   local tmp="$DIR/.env.new"
   (
@@ -466,15 +468,16 @@ write_env() {
         printf 'JALON_TRUSTED_PROXIES=%s\n' "$proxies"
       fi
       printf '\nPOSTGRES_PASSWORD=%s\n' "$postgres_password"
-      printf 'APP_ENCRYPTION_KEY=%s\n\n' "$app_key"
+      printf 'APP_ENCRYPTION_KEY=%s\n' "$app_key"
+      printf 'MONITORING_TOKEN=%s\n\n' "$monitoring_token"
       printf 'JALON_NODE_ENV=%s\n' "$node_env"
       printf 'APP_ORIGIN=%s\n' "$origin"
       printf 'SESSION_COOKIE_NAME=%s\n' "$cookie"
       printf 'PENDING_COOKIE_NAME=%s\n' "$pending"
       printf 'SESSION_COOKIE_SECURE=%s\n' "$secure"
       printf 'TRUSTED_PROXY_HOPS=%s\n\n' "$hops"
-      printf '# Optional settings (outgoing mail, GitLab sign-in): see env.example.\n'
-      printf 'MAIL_FROM="Jalon <jalon@%s>"\n' "$HOST"
+      printf '# Optional settings: outgoing mail and GitLab sign-in are set in the first-run screen or in the\n'
+      printf '# administration; set them here instead to lock them (see env.example).\n'
     } >"$tmp"
   )
   chmod 600 "$tmp"
@@ -505,13 +508,18 @@ compose run --rm migrate
 info "Starting Jalon..."
 compose up -d --wait
 
-# -- First administrator --
+# -- First run --
 
-# A re-run without --admin-email on an existing installation creates no invitation.
+# With --admin-email the first administrator is invited from the command line and the first-run screen stays closed (no
+# setup link is made). Without it, a one-time setup link opens the first-run screen; once the instance is set up
+# (also on a re-run of an installation that is) the CLI refuses and nothing is printed.
 INVITE_OUTPUT=""
+SETUP_LINK=""
 if [ -n "$ADMIN_EMAIL" ]; then
   is_email "$ADMIN_EMAIL" || die "Invalid email address: $ADMIN_EMAIL"
   INVITE_OUTPUT="$("$DIR/jalon" admin-invite "$ADMIN_EMAIL" 2>&1 || true)"
+else
+  SETUP_LINK="$("$DIR/jalon" setup-link 2>/dev/null | sed -n 's/^Lien : //p' | head -n 1 || true)"
 fi
 # The administration CLI prints the link on a line starting with "Lien : ".
 INVITE_LINK="$(printf '%s\n' "$INVITE_OUTPUT" | sed -n 's/^Lien : //p' | head -n 1)"
@@ -528,6 +536,8 @@ if [ -n "$INVITE_LINK" ]; then
 elif [ -n "$INVITE_OUTPUT" ]; then
   info "First administrator: no invitation was created."
   printf '%s\n' "$INVITE_OUTPUT" | sed 's/^/  /'
+elif [ -n "$SETUP_LINK" ]; then
+  info "First run, valid 24 hours (jalon setup-link prints a new one): $SETUP_LINK"
 fi
 info ""
 info "Where things are"
@@ -538,7 +548,8 @@ info "  Data            Docker volumes of project '$PROJECT'"
 info ""
 info "Manage it with $DIR/jalon"
 info "  start | stop | restart | status | logs [service]"
-info "  admin-invite <email> | admin-reset <email> | backup | restore <backup> | update | version"
+info "  admin-invite <email> | admin-reset <email> | setup-link | backup | restore <backup> | update | version"
+info "  doctor | monitoring-url | secrets-rotate | maintenance | import jira|confluence"
 if [ "$MODE" = "trial" ]; then
   info ""
   info "This is a plain-HTTP trial install: do not put real data in it."

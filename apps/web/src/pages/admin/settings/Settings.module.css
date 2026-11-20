@@ -1,0 +1,46 @@
+/* ==== Page des paramètres : des cartes empilées, chacune avec son formulaire ==== */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s5);
+  max-width: 46rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s5);
+  padding: var(--jl-card-pad);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 8rem;
+  gap: var(--jl-s4);
+}
+
+@media (width <= 30rem) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.value {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-small);
+  color: var(--jl-text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}

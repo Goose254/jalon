@@ -25,6 +25,8 @@ import { IdentityModule } from './identity/identity.module.js'
 import { IssuesModule } from './issues/issues.module.js'
 import { LinksModule } from './links/links.module.js'
 import { MailModule } from './mail/mail.module.js'
+import { MaintenanceModule } from './maintenance/maintenance.module.js'
+import { MonitoringModule } from './monitoring/monitoring.module.js'
 import { NotificationsModule } from './notifications/notifications.module.js'
 import { PageAttachmentsModule } from './page-attachments/page-attachments.module.js'
 import { PageCommentsModule } from './page-comments/page-comments.module.js'
@@ -39,9 +41,12 @@ import { ProjectsModule } from './projects/projects.module.js'
 import { RateLimitModule } from './rate-limit/rate-limit.module.js'
 import { ReferencesModule } from './references/references.module.js'
 import { SearchModule } from './search/search.module.js'
+import { SecretsModule } from './secrets/secrets.module.js'
 import { SecurityModule } from './security/security.module.js'
 import { ServiceAccountsModule } from './service-accounts/service-accounts.module.js'
 import { SessionModule } from './session/session.module.js'
+import { SettingsModule } from './settings/settings.module.js'
+import { SetupModule } from './setup/setup.module.js'
 import { SpacesModule } from './spaces/spaces.module.js'
 import { ValkeyModule } from './valkey/valkey.module.js'
 import { VersionsModule } from './versions/versions.module.js'
@@ -55,6 +60,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     DatabaseModule,
     ValkeyModule,
     CryptoModule,
+    SettingsModule,
     DomainEventsModule,
     SessionModule,
     PendingModule,
@@ -67,6 +73,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     SecurityModule,
     ServiceAccountsModule,
     HealthModule,
+    MonitoringModule,
     AuthModule,
     AccountModule,
     AdminModule,
@@ -97,6 +104,9 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     ApiV1Module,
     WebhooksModule,
     DirectoryModule,
+    SetupModule,
+    SecretsModule,
+    MaintenanceModule,
   ],
 })
 export class AppModule {}

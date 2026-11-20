@@ -105,6 +105,7 @@ restore_to_scratch() {
     # Nothing from the caller's environment may point the scratch project at the live one.
     unset COMPOSE_PROJECT_NAME COMPOSE_FILE COMPOSE_ENV_FILES COMPOSE_PROFILES
     DIR="$scratch"
+    # shellcheck disable=SC2034 # read by env_get and the other helpers of common.sh
     ENV_FILE="$scratch/.env"
     compose() { docker compose -p "$project" --project-directory "$scratch" -f "$scratch/compose.yaml" "$@"; }
     teardown() {

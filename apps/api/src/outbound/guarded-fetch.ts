@@ -36,7 +36,7 @@ const toResponse = (res: IncomingMessage): Response => {
 }
 
 /**
- * Un `fetch` restreint à ce que ces appels emploient : méthode, en-têtes, corps texte, signal d'annulation. Un refus de
+ * Un `fetch` restreint à ce que ces appels emploient : méthode, en-têtes, corps texte ou formulaire, signal d'annulation. Un refus de
  * la politique rejette avec un `AddressRefusal`.
  */
 export const guardedFetch =
@@ -70,5 +70,12 @@ export const guardedFetch =
       }
       req.on('error', reject)
       req.on('response', (res) => resolve(toResponse(res)))
-      req.end(typeof init?.body === 'string' ? init.body : undefined)
+      const body = init?.body
+      req.end(
+        typeof body === 'string'
+          ? body
+          : body instanceof URLSearchParams
+            ? body.toString()
+            : undefined,
+      )
     })

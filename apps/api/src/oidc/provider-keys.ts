@@ -45,7 +45,10 @@ export class ProviderKeys {
   private keys: Jwk[] = []
   private fetchedAt = 0
 
-  constructor(private readonly uri: URL) {}
+  constructor(
+    private readonly uri: URL,
+    private readonly fetcher: typeof fetch = fetch,
+  ) {}
 
   /** Vrai quand la signature du jeton compact est valide pour l'une des clés du fournisseur. */
   async verify(token: string): Promise<boolean> {
@@ -89,7 +92,7 @@ export class ProviderKeys {
   }
 
   private async refresh(now: number): Promise<void> {
-    const response = await fetch(this.uri, {
+    const response = await this.fetcher(this.uri, {
       redirect: 'manual',
       headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(OIDC_TIMEOUT_SECONDS * 1000),

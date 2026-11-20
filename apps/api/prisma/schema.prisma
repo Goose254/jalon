@@ -1511,3 +1511,35 @@ model PageRelation {
   @@index([issueId])
   @@map("page_relation")
 }
+
+/// Dernier passage de chaque tâche de maintenance planifiée : une ligne par tâche, créée au démarrage de l'API.
+model MaintenanceJobRun {
+  job            String    @id
+  /// Période voulue entre deux passages, en secondes ; `jalon doctor` s'en sert pour juger un retard.
+  everySeconds   Int       @map("every_seconds")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastStartedAt  DateTime? @map("last_started_at") @db.Timestamptz(3)
+  lastFinishedAt DateTime? @map("last_finished_at") @db.Timestamptz(3)
+  lastSuccessAt  DateTime? @map("last_success_at") @db.Timestamptz(3)
+  lastOk         Boolean?  @map("last_ok")
+  /// Code court de l'échec du dernier passage, jamais un message d'erreur.
+  lastCode       String?   @map("last_code")
+  /// Éléments traités au dernier passage réussi.
+  lastCount      Int       @default(0) @map("last_count")
+  failures       Int       @default(0)
+
+  @@map("maintenance_job_run")
+}
+
+/// Réglage de l'instance modifiable depuis l'interface : une valeur JSON, ou une valeur chiffrée (`sealed`) pour un secret.
+model InstanceSetting {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  key         String   @unique
+  value       Json?
+  sealed      String?
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  /// Compte qui a écrit la valeur ; sans lien, pour que le réglage survive à la suppression du compte.
+  updatedById String?  @map("updated_by_id") @db.Uuid
+
+  @@map("instance_setting")
+}

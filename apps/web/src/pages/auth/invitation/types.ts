@@ -67,6 +67,8 @@ export type RecoveryCodesStepProps = {
   codes: readonly string[]
   /** Appelé quand l'état d'activation a expiré */
   onExpired: () => void
+  /** Appelé quand le compte est activé, à la place de l'ouverture de l'accueil (l'installation poursuit sa route) */
+  onCompleted?: () => void
 }
 
 /** Titre et introduction d'un écran d'activation */

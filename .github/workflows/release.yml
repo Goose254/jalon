@@ -289,9 +289,9 @@ jobs:
           if-no-files-found: error
 
   # Installs the previous release the way a user would, updates it to the candidate, and checks health and data.
-  # The candidate is not published yet, so the update must be pointed at the bundle built above: that needs the
-  # option named in UPDATE_BUNDLE_OPTION. Until `jalon update` supports it, the job stays off: set the repository
-  # variable JALON_UPGRADE_JOB_ENABLED to true once it does.
+  # The candidate is not published yet, so the update is pointed at the bundle built above (UPDATE_BUNDLE_OPTION, the
+  # `jalon update --bundle` option). The job runs only when the repository variable JALON_UPGRADE_JOB_ENABLED is true:
+  # leave it unset for the first release, which has no previous one, and set it once a release exists.
   upgrade:
     name: Upgrade test
     needs: [check, images, bundle]

@@ -3,7 +3,7 @@
 #
 # Traefik must provide the external network traefik-public, an entry point named websecure and a certificate
 # resolver named letsencrypt. Variables read by this file: JALON_API_IMAGE, JALON_WEB_IMAGE, JALON_HOST,
-# POSTGRES_PASSWORD, APP_ENCRYPTION_KEY, SMTP_URL, MAIL_FROM, OIDC_*, JALON_ATTACHMENTS_PATH. The public origin, the
+# POSTGRES_PASSWORD, APP_ENCRYPTION_KEY, MONITORING_TOKEN, SMTP_URL, MAIL_FROM, OIDC_*, JALON_ATTACHMENTS_PATH. The public origin, the
 # cookie settings and the proxy hop count are fixed below for HTTPS behind exactly one proxy.
 #
 # Start with: docker compose -f compose.behind-proxy.yaml up -d --wait
@@ -67,8 +67,10 @@ services:
       SESSION_COOKIE_SECURE: 'true'
       PENDING_COOKIE_NAME: __Host-jalon_pending
       APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY is required}
+      APP_ENCRYPTION_KEY_PREVIOUS: ${APP_ENCRYPTION_KEY_PREVIOUS:-}
+      MONITORING_TOKEN: ${MONITORING_TOKEN:-}
       SMTP_URL: ${SMTP_URL:-}
-      MAIL_FROM: ${MAIL_FROM:-Jalon <jalon@${JALON_HOST}>}
+      MAIL_FROM: ${MAIL_FROM:-}
       # Traefik is the only proxy in front of the api.
       TRUSTED_PROXY_HOPS: '1'
       OIDC_ISSUER: ${OIDC_ISSUER:-}

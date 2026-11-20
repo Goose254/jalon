@@ -55,33 +55,19 @@ postgres_image() {
   compose config --images 2>/dev/null | grep -E '(^|/)postgres:' | head -n 1
 }
 
-# sealed_secrets_report: opens every stored sealed secret (second-factor secrets, webhook secrets, GitLab tokens and
-# link secrets) with the key the api of this stack runs with, and prints "<opened> <failed>". Nothing is printed of
-# the secrets themselves. Needs the database and the api running.
+# sealed_secrets_counts: asks the api to open every stored sealed secret (the places are the registry of the api, so a
+# new one is never forgotten here) and prints "<opened> <opened only with the previous key> <unreadable>". Nothing is
+# printed of the secrets themselves. Needs the api running.
+sealed_secrets_counts() {
+  compose exec -T api node dist/cli.js secrets:rotate --summary
+}
+
+# sealed_secrets_report: "<opened> <failed>", for the restore drill and for callers that ignore the previous key.
 sealed_secrets_report() {
-  compose exec -T postgres psql -U jalon -d jalon -At -F "$(printf '\t')" -c "
-    SELECT 'totp', secret_encrypted FROM totp_credential
-    UNION ALL SELECT 'webhook', secret_sealed FROM webhook
-    UNION ALL SELECT 'gitlab connection', token_sealed FROM gitlab_connection
-    UNION ALL SELECT 'gitlab link', hook_secret_sealed FROM gitlab_link WHERE hook_secret_sealed IS NOT NULL" \
-    | compose exec -T api node -e "
-      import('/app/dist/crypto/secret-box.js').then(async ({ open }) => {
-        const key = Buffer.from(process.env.APP_ENCRYPTION_KEY ?? '', 'base64')
-        let input = ''
-        for await (const chunk of process.stdin) input += chunk
-        let opened = 0
-        let failed = 0
-        for (const line of input.split('\\n')) {
-          if (line === '') continue
-          try {
-            open(line.slice(line.indexOf('\\t') + 1), key)
-            opened += 1
-          } catch {
-            failed += 1
-          }
-        }
-        console.log(opened + ' ' + failed)
-      })"
+  local counts opened unreadable
+  counts="$(sealed_secrets_counts)" || return 1
+  read -r opened _ unreadable <<<"$counts"
+  printf '%s %s\n' "$opened" "$unreadable"
 }
 
 # attachment_manifest_report [full]: checks every attachment row of the database against the files of the attachments

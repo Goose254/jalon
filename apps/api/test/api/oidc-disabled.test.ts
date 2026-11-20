@@ -19,7 +19,7 @@ describe('connexion par le fournisseur : non configurée', () => {
     const response = await request(context.server()).get('/api/auth/methods')
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ password: true, gitlab: false })
+    expect(response.body).toEqual({ password: true, gitlab: false, ssoLabel: 'GitLab' })
   })
 
   it('répond 404 au départ et au retour', async () => {

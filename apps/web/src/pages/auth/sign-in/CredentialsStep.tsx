@@ -12,6 +12,7 @@ import { PasswordField } from '@/components/ui/atoms/fields/PasswordField'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { AuthDivider } from '@/components/ui/molecules/auth/AuthDivider'
+import { useSsoLabel } from '@/pages/auth/hooks/useSsoLabel'
 import type { CredentialsStepProps } from '@/pages/auth/sign-in/types'
 import { pickFailureMessage } from '@/pages/auth/utils/failure.utils'
 import { focusElementById } from '@/pages/auth/utils/focus.utils'
@@ -28,6 +29,7 @@ export const CredentialsStep = ({
   onFactors,
 }: CredentialsStepProps): ReactElement => {
   const { t } = useTranslation('auth')
+  const ssoLabel: string = useSsoLabel()
   const emailId: string = useId()
   const passwordId: string = useId()
   const [email, setEmail] = useState<string>('')
@@ -78,7 +80,7 @@ export const CredentialsStep = ({
             leftSection={<Icon name="gitlab" />}
             onClick={(): void => startOidcSignIn()}
           >
-            {t('signIn.gitlab')}
+            {t('signIn.ssoButton', { label: ssoLabel })}
           </PrimaryButton>
           <AuthDivider>{t('signIn.divider')}</AuthDivider>
         </>

@@ -1,6 +1,6 @@
 # Installing Jalon
 
-Jalon runs as a Docker Compose stack: a reverse proxy (Caddy), the web application, the API, PostgreSQL and Valkey. The installer puts everything in one directory, generates every secret on your machine and prints the first administrator's invitation link.
+Jalon runs as a Docker Compose stack: a reverse proxy (Caddy), the web application, the API, PostgreSQL and Valkey. The installer puts everything in one directory, generates every secret on your machine and prints the address of the first-run screen, where you finish the setup in the browser.
 
 ## Requirements
 
@@ -19,41 +19,56 @@ cd jalon
 ./install.sh --from-source
 ```
 
-The installer asks for the host name (for example `jalon.example.com`) and the first administrator's address, then:
+The installer asks for the host name (for example `jalon.example.com`), then:
 
 1. checks Docker, the free ports and the disk space;
 2. builds the `jalon-api` and `jalon-web` images from the checkout (or, without `--from-source`, pulls them and verifies their signatures);
 3. writes `.env` with freshly generated secrets, readable by its owner only;
 4. applies the database migrations and starts the stack (the control script `jalon` and its `lib/` directory are installed beside `compose.yaml`);
-5. creates the first administrator's invitation and prints its link.
+5. creates a one-time setup link and prints it on a single line (`First run, valid 24 hours ...: https://jalon.example.com/installation#<token>`).
 
-Open the link, choose a password and set up a second factor. The invitation is valid for three days; `jalon admin-invite` creates another while no administrator exists yet.
+Open that address. The first-run screen checks the installation, then asks for the instance name and time zone, an optional mail server, and the first administrator, whose password and second factor are chosen in the same screens as an invitation. When it ends, you are signed in as that administrator and the screen is gone for good.
+
+### The first-run screen and its setup link
+
+- The address carries the setup secret after the `#`, so it never reaches the server or a proxy log. The page reads it, keeps it in the browser's session storage until the setup ends, and removes it from the address bar.
+- The secret is 256 random bits. Only its SHA-256 hash is stored (in the database); the plain value is printed once and rests nowhere on disk. It is valid 24 hours, is compared in constant time, and every first-run route is rate limited per address. A wrong, missing or expired secret gets the same `404` as an instance that is already set up.
+- `jalon setup-link` prints a fresh address and invalidates the previous one, while the instance is not set up. Run it when the link is lost or expired.
+- Until the setup ends, every other address of the application, `/connexion` included, shows a neutral page saying the instance is not configured yet. It has no link and no hint about how to reach the first-run screen.
+- The setup is over as soon as the first administrator is activated. It then never reopens, even if every administrator is deleted or deactivated later: a lost administrator access is recovered with `jalon admin-invite <email>` (see [`operations.md`](operations.md#recovering-access)).
+- Running from source without the installer (`pnpm dev`), the API prints the same address in its log once at start. In production the API never creates a setup secret by itself: with none, the first-run screen stays closed and the log tells you to run `jalon setup-link`.
+
+### Unattended installs: `--admin-email`
+
+With `--admin-email`, the installer creates the first administrator's invitation from the command line instead, prints its link, and makes no setup link: the first-run screen stays closed. Accepting that invitation (password, second factor) completes the setup. The invitation is valid for three days; `jalon admin-invite` creates another while no administrator exists yet. The instance name, time zone, mail and single sign-on are then set in **Administration > Paramètres de l'instance**.
 
 The default directory is `/opt/jalon`. The installer needs no special rights beyond those required to use Docker and to write to that directory. Running it again on the same directory repairs the installation: it keeps the existing `.env`, never regenerates a secret, applies pending migrations and starts the stack. It refuses when the checkout or the requested `--version` differs from the installed version, and points to `jalon update`, which is the only way to change version.
 
 ## Options
 
-| Option                 | Meaning                                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------------------------- |
-| `--dir DIR`            | Installation directory (default `/opt/jalon`)                                                  |
-| `--host NAME`          | Host name users open: a public name, `localhost` or an IP address                              |
-| `--admin-email EMAIL`  | Address of the first administrator                                                             |
-| `--http-port PORT`     | Host port for HTTP (default 80)                                                                |
-| `--https-port PORT`    | Host port for HTTPS (default 443)                                                              |
-| `--bind ADDRESS`       | Address the ports are bound to (default `0.0.0.0`; `127.0.0.1` keeps them local)               |
-| `--http`               | Plain HTTP for a host name (implied for `localhost` and IP addresses)                          |
-| `--behind-proxy`       | Another proxy terminates TLS in front of the stack                                             |
-| `--trusted-proxy CIDR` | With `--behind-proxy`: that proxy's address as the stack sees it (default `private_ranges`)    |
-| `--project-name NAME`  | Docker Compose project name (default `jalon`); it prefixes container and volume names          |
-| `--from-source`        | Build the images from the checkout instead of pulling verified release images                  |
-| `--version VERSION`    | Release to install (default: the latest)                                                       |
-| `--yes`                | Ask nothing; needs `--host` and `--admin-email`. Without a terminal and without it, it refuses |
+| Option                 | Meaning                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------- |
+| `--dir DIR`            | Installation directory (default `/opt/jalon`)                                                   |
+| `--host NAME`          | Host name users open: a public name, `localhost` or an IP address                               |
+| `--admin-email EMAIL`  | Unattended installs: invite the first administrator from the command line (no first-run screen) |
+| `--http-port PORT`     | Host port for HTTP (default 80)                                                                 |
+| `--https-port PORT`    | Host port for HTTPS (default 443)                                                               |
+| `--bind ADDRESS`       | Address the ports are bound to (default `0.0.0.0`; `127.0.0.1` keeps them local)                |
+| `--http`               | Plain HTTP for a host name (implied for `localhost` and IP addresses)                           |
+| `--behind-proxy`       | Another proxy terminates TLS in front of the stack                                              |
+| `--trusted-proxy CIDR` | With `--behind-proxy`: that proxy's address as the stack sees it (default `private_ranges`)     |
+| `--project-name NAME`  | Docker Compose project name (default `jalon`); it prefixes container and volume names           |
+| `--from-source`        | Build the images from the checkout instead of pulling verified release images                   |
+| `--version VERSION`    | Release to install (default: the latest)                                                        |
+| `--yes`                | Ask nothing; needs `--host`. Without a terminal and without it, it refuses                      |
 
 Non-interactive example:
 
 ```bash
-./install.sh --from-source --yes --host jalon.example.com --admin-email admin@example.com
+./install.sh --from-source --yes --host jalon.example.com
 ```
+
+The last line it prints is the first-run address. Add `--admin-email admin@example.com` to skip the first-run screen.
 
 ## Three ways to serve the site
 
@@ -87,22 +102,27 @@ It applies the migrations through the `migrate` service before the API starts, l
 
 The installer leaves a control script in the installation directory:
 
-| Command                                  | Effect                                                                                           |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `jalon start`                            | Applies pending migrations, then starts the stack                                                |
-| `jalon stop`                             | Stops it; data is kept                                                                           |
-| `jalon restart`                          | Stops, then starts                                                                               |
-| `jalon status`                           | Shows every service and its health                                                               |
-| `jalon logs [service]`                   | Follows the logs of all services or one (`proxy`, `web`, `api`, `postgres`, `valkey`)            |
-| `jalon admin-invite <email>`             | Creates the first administrator's invitation (refused once one exists)                           |
-| `jalon admin-reset <email>`              | Creates a password-reset invitation for an administrator                                         |
-| `jalon backup`                           | Writes `backups/<timestamp>/` with the database dump, the attachments, the version and checksums |
-| `jalon backup verify <directory>`        | Checks a backup is complete and readable, without touching the stack                             |
-| `jalon restore <directory>`              | Replaces the database and the attachments with a backup                                          |
-| `jalon restore <directory> --to-scratch` | Restore drill: loads the backup into a throwaway stack, checks it, removes it                    |
-| `jalon doctor`                           | Checks services, versions, migrations, secrets, backups, disk, mail, proxy and certificate       |
-| `jalon update [version]`                 | Updates to a signed release; `--from-source <checkout>` for a source installation                |
-| `jalon version`                          | Prints the installed version                                                                     |
+| Command                                    | Effect                                                                                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `jalon start`                              | Applies pending migrations, then starts the stack                                                      |
+| `jalon stop`                               | Stops it; data is kept                                                                                 |
+| `jalon restart`                            | Stops, then starts                                                                                     |
+| `jalon status`                             | Shows every service and its health                                                                     |
+| `jalon logs [service]`                     | Follows the logs of all services or one (`proxy`, `web`, `api`, `postgres`, `valkey`)                  |
+| `jalon setup-link`                         | Prints a fresh first-run address (the previous one stops working); refused once the instance is set up |
+| `jalon admin-invite <email>`               | Creates the first administrator's invitation (refused once one exists)                                 |
+| `jalon admin-reset <email>`                | Creates a password-reset invitation for an administrator                                               |
+| `jalon backup`                             | Writes `backups/<timestamp>/` with the database dump, the attachments, the version and checksums       |
+| `jalon backup verify <directory>`          | Checks a backup is complete and readable, without touching the stack                                   |
+| `jalon restore <directory>`                | Replaces the database and the attachments with a backup                                                |
+| `jalon restore <directory> --to-scratch`   | Restore drill: loads the backup into a throwaway stack, checks it, removes it                          |
+| `jalon doctor`                             | Checks services, versions, migrations, secrets, backups, disk, mail, proxy and certificate             |
+| `jalon update [version]`                   | Updates to a signed release; `--from-source <checkout>` for a source installation                      |
+| `jalon monitoring-url`                     | Prints the monitoring endpoint's address and a `curl` line that calls it                               |
+| `jalon secrets-rotate [--check]`           | Re-seals the stored secrets with the current `APP_ENCRYPTION_KEY` (see the key rotation guide)         |
+| `jalon maintenance [job]`                  | Runs the scheduled maintenance jobs now                                                                |
+| `jalon import jira\|confluence -- <flags>` | Runs an importer in the `api` container; the files you name are on this machine                        |
+| `jalon version`                            | Prints the installed version                                                                           |
 
 The control script is made of `jalon` and the files in `lib/` next to it; keep them together. Day-to-day running, monitoring and recovery are in [`operations.md`](operations.md).
 

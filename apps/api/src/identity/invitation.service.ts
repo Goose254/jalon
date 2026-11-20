@@ -22,6 +22,7 @@ import { generateToken, hashToken, isToken, safeEqual } from '../crypto/token.js
 import { MailService } from '../mail/mail.service.js'
 import { invitationMail, resetMail } from '../mail/mail.templates.js'
 import { SessionService } from '../session/session.service.js'
+import { SetupStateService } from '../settings/setup-state.service.js'
 
 const REFUSALS = {
   email_invalid: 'Adresse électronique invalide.',
@@ -57,6 +58,7 @@ export class InvitationService {
     private readonly sessions: SessionService,
     private readonly authz: AuthzService,
     private readonly policy: GrantPolicy,
+    private readonly setup: SetupStateService,
   ) {}
 
   /** Crée le compte invité (ou réutilise celui qui l'est déjà), envoie le courriel et renvoie le lien. */
@@ -81,7 +83,9 @@ export class InvitationService {
     }
 
     const link = `${this.config.APP_ORIGIN}/invitation/${token}`
-    const mailSent = await this.mail.send(invitationMail(email, link, expiresAt))
+    const mailSent = await this.mail.send(
+      invitationMail(email, link, expiresAt, await this.mail.context()),
+    )
     await this.audit.record({
       actorId: input.invitedById ?? null,
       action: 'invitation.create',
@@ -120,7 +124,9 @@ export class InvitationService {
     const revokedSessions = await this.sessions.destroyAll(created.userId)
 
     const link = `${this.config.APP_ORIGIN}/invitation/${token}`
-    const mailSent = await this.mail.send(resetMail(email, link, expiresAt))
+    const mailSent = await this.mail.send(
+      resetMail(email, link, expiresAt, await this.mail.context()),
+    )
     await this.audit.record({
       actorId: input.requestedById ?? null,
       action: 'invitation.reset_create',
@@ -216,6 +222,8 @@ export class InvitationService {
     now: Date = new Date(),
     identity?: LinkedIdentity,
   ): Promise<boolean> {
+    const firstAdministrator =
+      invitation.purpose === 'invite' && invitation.grantsAdmin && (await this.setup.isOpen())
     const accepted = await this.invitations.accept(
       invitation.id,
       invitation.userId,
@@ -226,6 +234,18 @@ export class InvitationService {
     )
     if (accepted && invitation.purpose === 'invite') {
       await this.authz.accountChanged(invitation.userId)
+      if (invitation.grantsAdmin) {
+        // L'activation d'un administrateur ferme l'installation, dans la transaction ; ici le processus l'apprend.
+        this.setup.noteClosed()
+        if (firstAdministrator) {
+          await this.audit.record({
+            actorId: invitation.userId,
+            action: 'setup.completed',
+            targetType: 'user',
+            targetId: invitation.userId,
+          })
+        }
+      }
     }
 
     return accepted

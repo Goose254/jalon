@@ -11,6 +11,9 @@ export const SECOND_FACTOR_ATTEMPTS = 5
 /** Routes d'invitation et d'enrôlement : requêtes par fenêtre et par adresse. */
 export const INVITATION_PER_ADDRESS = 20
 
+/** Routes de l'installation : requêtes par fenêtre et par adresse, jetons faux compris. */
+export const SETUP_PER_ADDRESS = 60
+
 /** Délai du verrou de compte : double à chaque échec, plafonné. */
 export const BACKOFF_BASE_MS = 2000
 export const BACKOFF_MAX_MS = 15 * 60 * 1000

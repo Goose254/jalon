@@ -5,7 +5,11 @@ import type {
 } from '@simplewebauthn/browser'
 
 // -- Imports internes --
-import { parseAuthMethods, parseLoginResponse } from '@/schemas/auth/login.schemas'
+import {
+  DEFAULT_SSO_LABEL,
+  parseAuthMethods,
+  parseLoginResponse,
+} from '@/schemas/auth/login.schemas'
 import { apiClient, ApiClientError } from '@/services/api/client'
 import { OWN_401 } from '@/services/auth/request.constants'
 import { promptAuthentication } from '@/services/auth/webauthn.service'
@@ -23,7 +27,7 @@ export const fetchAuthMethods = async (): Promise<AuthMethods> => {
     return parseAuthMethods(await apiClient.get<unknown>('/auth/methods', OWN_401))
   } catch (error: unknown) {
     if (error instanceof ApiClientError && error.status === 404) {
-      return { password: true, gitlab: false }
+      return { password: true, gitlab: false, ssoLabel: DEFAULT_SSO_LABEL }
     }
 
     throw error

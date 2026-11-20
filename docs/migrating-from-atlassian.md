@@ -83,7 +83,7 @@ Both are dry runs: they write the template and nothing in Jalon. Then:
 docker compose exec -T api sh -c 'cat > /tmp/mapping.json' < mapping.json
 ```
 
-`/tmp` in the container lives only while the container runs: after `jalon restart`, `jalon update` or a restore, send the file again. Do the same with a token file if you prefer `--token-file` to the environment variable.
+`/tmp` in the container lives only while the container runs: after `jalon restart`, `jalon update` or a restore, send the file again. `jalon import jira|confluence -- <flags>` does this for you (it streams `--mapping` in, brings `--mapping-template` back, hands `--token-file` to the importer through its environment and removes its temporary directory); see [`import-jira.md`](import-jira.md#usage).
 
 A map entry with an address that has no Jalon account stops the run before anything is written, so a dry run is the test of the file.
 
@@ -121,7 +121,7 @@ docker compose exec -T -e JIRA_API_TOKEN api node dist/cli.js import:confluence 
   --mapping /tmp/mapping.json --versions 0
 ```
 
-On a production stack add `--yes-production` to every importer run, dry runs included: the importers refuse to start when `NODE_ENV=production` without it. (The Jira guide words this as a flag for `--apply`; the code asks for it every time.)
+On a production stack add `--yes-production` to every importer run, dry runs included: the importers refuse to start when `NODE_ENV=production` without it.
 
 Read the reports. They contain counts, keys, status and field names and mapping states, never titles or content:
 

@@ -23,6 +23,8 @@ describe('connexion locale', () => {
 
   beforeAll(async () => {
     context = await createAccountsApp()
+    // Le premier essai compte les sessions de Valkey : les restes d'un autre fichier ne doivent pas y figurer.
+    await flushTestValkey(context.valkey.client)
   })
 
   afterAll(async () => {

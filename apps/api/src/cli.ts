@@ -9,8 +9,11 @@ import { CONFLUENCE_USAGE, parseConfluenceArgs } from './cli/import-confluence-a
 import { importConfluence } from './cli/import-confluence.js'
 import { IMPORT_USAGE, UsageError, parseImportArgs } from './cli/import-jira-args.js'
 import { importJira } from './cli/import-jira.js'
+import { MAINTENANCE_USAGE, maintenanceRun, parseMaintenanceArgs } from './cli/maintenance-run.js'
+import { ROTATE_USAGE, parseRotateArgs, secretsRotate } from './cli/secrets-rotate.js'
+import { setupLinkCommand } from './cli/setup-link.js'
 
-const USAGE = `Usage : cli admin:invite <courriel> | cli admin:reset <courriel>\n${IMPORT_USAGE}\n${CONFLUENCE_USAGE}`
+const USAGE = `Usage : cli admin:invite <courriel> | cli admin:reset <courriel> | cli setup:link\n${IMPORT_USAGE}\n${CONFLUENCE_USAGE}\n${ROTATE_USAGE}\n${MAINTENANCE_USAGE}`
 
 const print = (line: string): void => console.log(line)
 
@@ -50,6 +53,40 @@ const run = async (): Promise<number> => {
     const app = await NestFactory.createApplicationContext(CliModule, { logger: ['error', 'warn'] })
     try {
       return await importConfluence(app, invocation, print)
+    } finally {
+      await app.close()
+    }
+  }
+  if (command === 'secrets:rotate' || command === 'maintenance:run') {
+    const usage = command === 'secrets:rotate' ? ROTATE_USAGE : MAINTENANCE_USAGE
+    let invocation
+    try {
+      invocation = command === 'secrets:rotate' ? parseRotateArgs(args) : parseMaintenanceArgs(args)
+    } catch (error) {
+      if (error instanceof UsageError) {
+        console.error(`${error.message}\n${usage}`)
+
+        return 2
+      }
+      throw error
+    }
+    const app = await NestFactory.createApplicationContext(CliModule, { logger: ['error', 'warn'] })
+    try {
+      return 'check' in invocation
+        ? await secretsRotate(app, invocation, print)
+        : await maintenanceRun(app, invocation, print)
+    } finally {
+      await app.close()
+    }
+  }
+  if (command === 'setup:link') {
+    if (args.length > 0) {
+      console.error(USAGE)
+      return 2
+    }
+    const app = await NestFactory.createApplicationContext(CliModule, { logger: ['error', 'warn'] })
+    try {
+      return await setupLinkCommand(app, print)
     } finally {
       await app.close()
     }

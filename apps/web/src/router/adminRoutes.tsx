@@ -5,6 +5,7 @@ import { AdminGrantsPage } from '@/pages/admin/grants/AdminGrantsPage'
 import { AdminGroupsPage } from '@/pages/admin/groups/AdminGroupsPage'
 import { AdminProjectsPage } from '@/pages/admin/projects/AdminProjectsPage'
 import { AdminRolesPage } from '@/pages/admin/roles/AdminRolesPage'
+import { LazyAdminSettingsPage } from '@/pages/admin/settings/LazySettingsScreens'
 import { LazyAdminIntegrationsPage } from '@/pages/gitlab/LazyGitlabScreens'
 import {
   LazyAdminServiceAccountsPage,
@@ -54,5 +55,10 @@ export const ADMIN_ROUTES: readonly AdminRoute[] = [
     path: ROUTES.adminServiceAccount,
     permission: 'instance.service_accounts.manage',
     element: <LazyServiceAccountDetailPage />,
+  },
+  {
+    path: ROUTES.adminSettings,
+    permission: 'instance.settings.manage',
+    element: <LazyAdminSettingsPage />,
   },
 ]

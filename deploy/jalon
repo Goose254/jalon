@@ -30,6 +30,8 @@ ENV_FILE="$DIR/.env"
 . "$DIR/lib/drill.sh"
 # shellcheck source=lib/doctor.sh
 . "$DIR/lib/doctor.sh"
+# shellcheck source=lib/ops.sh
+. "$DIR/lib/ops.sh"
 # shellcheck source=lib/release.sh
 . "$DIR/lib/release.sh"
 # shellcheck source=lib/update.sh
@@ -47,7 +49,10 @@ Commands:
   doctor                 Check the installation: services, versions, migrations, secrets, backups, disk, mail,
                          proxy and certificate, Valkey. One line per check (OK, WARN, FAIL); exit 1 on a failure.
   logs [service]         Follow the logs (all services, or one: proxy, web, api, postgres, valkey).
-  admin-invite <email>   Create the invitation of the first administrator and print its link.
+  setup-link             Print a fresh address for the first-run screen (the previous one stops working); only
+                         while the instance is not set up yet.
+  admin-invite <email>   Create the invitation of the first administrator and print its link (an alternative to
+                         the first-run screen).
   admin-reset <email>    Create a password-reset invitation for an administrator and print its link.
   backup                 Write a database dump and the attachments into backups/<timestamp>/.
   backup verify <directory>
@@ -65,6 +70,13 @@ Commands:
                          The same for an installation made from source, building from the checkout.
   update --bundle <jalon-version.tar.gz>
                          The same for a release bundle already on disk (its .sigstore.json beside it).
+  monitoring-url         Print the address of the monitoring endpoint and a curl line that calls it.
+  secrets-rotate [--check]
+                         Re-seal every stored secret with the current APP_ENCRYPTION_KEY (see docs/operations.md).
+  maintenance [job]      Run the scheduled maintenance jobs now (all, or the one named).
+  import jira|confluence [--] <flags>
+                         Run an importer in the api container: --mapping, --mapping-template and --token-file name
+                         files on this machine; a dry run needs no --yes-production.
   version                Print the installed version.
 EOF
 }
@@ -91,10 +103,18 @@ case "$command" in
   status) compose ps --all ;;
   doctor) cmd_doctor "$@" ;;
   logs) compose logs --follow --tail 200 "$@" ;;
+  setup-link)
+    [ "$#" -eq 0 ] || die "Usage: jalon setup-link"
+    compose exec -T api node dist/cli.js setup:link
+    ;;
   admin-invite | admin-reset)
     [ "$#" -eq 1 ] || die "Usage: jalon $command <email>"
     compose exec -T api node dist/cli.js "admin:${command#admin-}" "$1"
     ;;
+  monitoring-url) cmd_monitoring_url "$@" ;;
+  secrets-rotate) cmd_secrets_rotate "$@" ;;
+  maintenance) cmd_maintenance "$@" ;;
+  import) cmd_import "$@" ;;
   backup) cmd_backup "$@" ;;
   restore) cmd_restore "$@" ;;
   update) cmd_update "$@" ;;

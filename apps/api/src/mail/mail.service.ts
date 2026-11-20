@@ -1,11 +1,12 @@
 // -- Imports bibliothèques --
+import type { MailTestResult } from '@jalon/shared'
 import { Inject, Injectable, Logger } from '@nestjs/common'
 
 // -- Imports internes --
+import { MailConfigService } from './mail-config.service.js'
+import { classifyMailFailure } from './mail-failure.js'
 import { MAIL_TRANSPORT } from './mail.types.js'
-import type { MailContent, MailTransport } from './mail.types.js'
-import { APP_CONFIG } from '../config/config.module.js'
-import type { Env } from '../config/env.js'
+import type { MailContent, MailContext, MailTransport } from './mail.types.js'
 
 /** Envoi de courriels : une panne ou une absence de configuration n'est jamais une erreur pour l'appelant. */
 @Injectable()
@@ -13,24 +14,38 @@ export class MailService {
   private readonly logger = new Logger(MailService.name)
 
   constructor(
-    @Inject(APP_CONFIG) private readonly config: Env,
-    @Inject(MAIL_TRANSPORT) private readonly transport: MailTransport | null,
+    private readonly config: MailConfigService,
+    @Inject(MAIL_TRANSPORT) private readonly transport: MailTransport,
   ) {}
 
   /** Vrai si le courriel a été remis au serveur SMTP ; faux sinon, sans lever d'erreur. */
   async send(content: MailContent): Promise<boolean> {
-    if (this.transport === null) {
-      this.logger.warn("SMTP_URL n'est pas renseignée : courriel non envoyé.")
-      return false
+    const result = await this.probe(content)
+    if (result === 'not_configured') {
+      this.logger.warn("Aucun serveur de courrier n'est réglé : courriel non envoyé.")
+    } else if (result !== 'delivered') {
+      this.logger.error(`Envoi du courriel impossible : ${result}`)
+    }
+
+    return result === 'delivered'
+  }
+
+  /** Envoie et rend la classe du résultat, sans le texte d'aucune erreur ni réponse de serveur. */
+  async probe(content: MailContent): Promise<MailTestResult> {
+    if (this.transport.configured !== undefined && !(await this.transport.configured())) {
+      return 'not_configured'
     }
     try {
-      await this.transport.send({ ...content, from: this.config.MAIL_FROM })
-      return true
+      await this.transport.send({ ...content, from: await this.config.sender() })
+
+      return 'delivered'
     } catch (error) {
-      this.logger.error(
-        `Envoi du courriel impossible : ${error instanceof Error ? error.message : 'erreur inattendue'}`,
-      )
-      return false
+      return (this.transport.classify ?? classifyMailFailure)(error)
     }
+  }
+
+  /** Nom de l'instance et format des dates que les courriels reprennent. */
+  context(): Promise<MailContext> {
+    return this.config.context()
   }
 }

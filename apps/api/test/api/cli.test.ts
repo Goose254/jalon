@@ -5,9 +5,11 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { adminInvite } from '../../src/cli/admin-invite.js'
 import { adminReset } from '../../src/cli/admin-reset.js'
 import { CliModule } from '../../src/cli/cli.module.js'
+import { setupLinkCommand } from '../../src/cli/setup-link.js'
 import { PrismaService } from '../../src/database/prisma.service.js'
 import { InvitationService } from '../../src/identity/invitation.service.js'
 import { MAIL_TRANSPORT } from '../../src/mail/mail.types.js'
+import { SetupTokenService } from '../../src/setup/setup-token.service.js'
 import { ValkeyService } from '../../src/valkey/valkey.service.js'
 import { FakeMailTransport, tokenOfLink } from '../support/accounts.js'
 import { clearInstanceAdmins, grantInstanceAdmin } from '../support/authz.js'
@@ -140,5 +142,85 @@ describe('commande admin:invite', () => {
       expect(results[1]!.lines.join('\n')).toMatch(/Seul un compte actif/)
       expect(await prisma.invitation.count({ where: { purpose: 'reset' } })).toBe(0)
     })
+  })
+})
+
+describe('commande setup:link', () => {
+  let moduleRef: TestingModule
+  let prisma: PrismaService
+
+  const run = async (): Promise<{ code: number; lines: string[] }> => {
+    const lines: string[] = []
+    const code = await setupLinkCommand(moduleRef, (line) => lines.push(line))
+
+    return { code, lines }
+  }
+
+  const resetSetup = async (): Promise<void> => {
+    await prisma.instanceSetting.deleteMany({ where: { key: { startsWith: 'setup.' } } })
+  }
+
+  beforeAll(async () => {
+    moduleRef = await Test.createTestingModule({ imports: [CliModule] }).compile()
+    await moduleRef.init()
+    prisma = moduleRef.get(PrismaService)
+  })
+
+  afterAll(async () => {
+    await resetSetup()
+    await moduleRef.close()
+  })
+
+  afterEach(async () => {
+    await resetSetup()
+    await flushTestValkey(moduleRef.get(ValkeyService).client)
+  })
+
+  it("affiche l'adresse complète avec le jeton dans le fragment, et n'en garde que l'empreinte", async () => {
+    await clearInstanceAdmins(prisma)
+    await resetSetup()
+
+    const { code, lines } = await run()
+
+    expect(code).toBe(0)
+    const link = lines.find((line) => line.startsWith('Lien : '))!.slice('Lien : '.length)
+    const url = new URL(link)
+    expect(url.origin).toBe('http://localhost:5180')
+    expect(url.pathname).toBe('/installation')
+    expect(url.hash).toMatch(/^#[A-Za-z0-9_-]{43}$/)
+    const stored = await prisma.instanceSetting.findUniqueOrThrow({ where: { key: 'setup.token' } })
+    expect(JSON.stringify(stored)).not.toContain(url.hash.slice(1))
+  })
+
+  it('un nouvel appel remplace le jeton précédent', async () => {
+    await clearInstanceAdmins(prisma)
+    await resetSetup()
+    const tokens = moduleRef.get(SetupTokenService)
+
+    const first = (await run()).lines.find((line) => line.startsWith('Lien : '))!.split('#')[1]!
+    const second = (await run()).lines.find((line) => line.startsWith('Lien : '))!.split('#')[1]!
+
+    expect(first).not.toBe(second)
+    expect(await tokens.verify(first)).toBe(false)
+    expect(await tokens.verify(second)).toBe(true)
+  })
+
+  it("refuse quand l'installation est finie", async () => {
+    await resetSetup()
+    await prisma.instanceSetting.create({
+      data: { key: 'setup.completedAt', value: new Date().toISOString() },
+    })
+    const fresh = await Test.createTestingModule({ imports: [CliModule] }).compile()
+    await fresh.init()
+    try {
+      const lines: string[] = []
+      const code = await setupLinkCommand(fresh, (line) => lines.push(line))
+
+      expect(code).toBe(1)
+      expect(lines.join('\n')).toContain('Refusé')
+      expect(await prisma.instanceSetting.count({ where: { key: 'setup.token' } })).toBe(0)
+    } finally {
+      await fresh.close()
+    }
   })
 })

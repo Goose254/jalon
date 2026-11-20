@@ -36,7 +36,7 @@ describe('connexion par le fournisseur : admission', () => {
       const response = await request(context.server()).get('/api/auth/methods')
 
       expect(response.status).toBe(200)
-      expect(response.body).toEqual({ password: true, gitlab: true })
+      expect(response.body).toEqual({ password: true, gitlab: true, ssoLabel: 'GitLab' })
     })
 
     it("redirige vers le fournisseur avec état, nonce et défi PKCE, et pose un cookie Lax d'usage unique", async () => {

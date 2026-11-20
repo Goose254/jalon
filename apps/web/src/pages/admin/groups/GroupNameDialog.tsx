@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { useState, type ChangeEvent, type KeyboardEvent, type ReactElement } from 'react'
+import { useState, type ChangeEvent, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
@@ -65,11 +65,6 @@ export const GroupNameDialog = ({ opened, group, onClose }: GroupNameDialogProps
         onChange={(event: ChangeEvent<HTMLInputElement>): void =>
           setName(event.currentTarget.value)
         }
-        onKeyDown={(event: KeyboardEvent<HTMLInputElement>): void => {
-          if (event.key === 'Enter') {
-            submit()
-          }
-        }}
       />
       {mutation.error && <AccessError error={mutation.error} />}
     </ConfirmDialog>

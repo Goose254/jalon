@@ -21,13 +21,21 @@ export const RecoveryCodesStep = ({
   factor,
   codes,
   onExpired,
+  onCompleted,
 }: RecoveryCodesStepProps): ReactElement => {
   const { t } = useTranslation('auth')
   const [saved, setSaved] = useState<boolean>(false)
   const completeSignIn: () => Promise<void> = useCompleteSignIn()
   const complete: UseMutationResult<unknown, Error, void> = useMutation<unknown, Error, void>({
     mutationFn: completeEnrollment,
-    onSuccess: (): void => void completeSignIn(),
+    onSuccess: (): void => {
+      if (onCompleted !== undefined) {
+        onCompleted()
+
+        return
+      }
+      void completeSignIn()
+    },
     onError: (error: Error): void => {
       if (classifyFailure(error) === 'unauthorized') {
         onExpired()

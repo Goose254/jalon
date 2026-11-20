@@ -60,7 +60,8 @@ export const loadTestEnv = (): Record<string, string> => {
     APP_ENCRYPTION_KEY: TEST_ENCRYPTION_KEY,
     // Vide : un SMTP_URL du .env ne doit jamais faire partir de courrier pendant les tests.
     SMTP_URL: '',
-    MAIL_FROM: 'Jalon <jalon@localhost>',
+    // Vide : l'expéditeur est un réglage de l'instance, que les tests peuvent écrire.
+    MAIL_FROM: '',
     TRUSTED_PROXY_HOPS: '0',
     // Les fichiers des tests vont dans un dossier temporaire, jamais dans le dossier de développement.
     ATTACHMENTS_PATH: TEST_ATTACHMENTS_PATH,

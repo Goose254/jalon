@@ -45,6 +45,7 @@ export const PERMISSIONS = {
   'instance.integrations.manage': ['instance'],
   'instance.service_accounts.manage': ['instance'],
   'instance.spaces.create': ['instance'],
+  'instance.settings.manage': ['instance'],
 } as const satisfies Record<string, readonly PermissionScope[]>
 
 export type PermissionKey = keyof typeof PERMISSIONS

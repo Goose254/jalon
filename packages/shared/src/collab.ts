@@ -31,6 +31,12 @@ export const COLLAB_STOP_CODES: readonly number[] = [
   COLLAB_CLOSE.tooLarge,
 ]
 
+/**
+ * Message sans état que le serveur diffuse aux connexions d'une page quand une version vient d'y être restaurée : les
+ * éditeurs ouverts vident leur historique d'annulation, qui mènerait dans le contenu d'avant.
+ */
+export const COLLAB_RESTORED_SIGNAL = 'page-restored'
+
 /** Réponse de la route qui délivre le billet de connexion : à présenter comme jeton du fournisseur, une seule fois. */
 export type CollabTicket = { ticket: string; readOnly: boolean }
 

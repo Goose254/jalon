@@ -24,25 +24,43 @@ pnpm --filter @jalon/api cli import:jira \
   --mapping ./mapping.json
 ```
 
-On the production stack the command runs in the `api` container, from the installation directory:
+On a production installation, run it through the control script, from any directory:
 
 ```bash
-docker compose exec -e JIRA_API_TOKEN api node dist/cli.js import:jira --site https://your-site.atlassian.net --email you@example.com
+/opt/jalon/jalon import jira -- --site https://your-site.atlassian.net --email you@example.com \
+  --mapping ./mapping.json --token-file ./jira-token
 ```
 
-Files named by `--mapping`, `--token-file` and `--mapping-template` are read and written inside the container: copy them there first (`docker compose cp`) and read the report back from the command output.
+`jalon import` runs the importer in the `api` container and takes the same options. It differs from running the importer by hand in three ways:
 
-| Option                    | Meaning                                                                                            |
-| ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `--site URL`              | The Jira Cloud site, for example `https://your-site.atlassian.net`. HTTPS is required.             |
-| `--email ADDRESS`         | The account the token belongs to.                                                                  |
-| `--token-file FILE`       | Read the token from this file instead of `JIRA_API_TOKEN`.                                         |
-| `--projects KEY,KEY`      | The Jira projects to read. Default: every project the account can see.                             |
-| `--mapping FILE`          | The people mapping file (see below).                                                               |
-| `--mapping-template FILE` | Write a mapping file that lists every Jira account seen, each set to `null`.                       |
-| `--rate N`                | Requests per second sent to Jira (default 5, at most 50).                                          |
-| `--apply`                 | Write to Jalon. Without it the command is a dry run.                                               |
-| `--yes-production`        | Allow `--apply` when `NODE_ENV=production`. The command refuses to write in production without it. |
+- `--mapping`, `--mapping-template` and `--token-file` name files **on the machine where you type the command**. The mapping file is streamed into a private directory of the container's `/tmp`; a mapping template is written there, then copied back to the path you gave. The directory is removed when the run ends, also after a failure.
+- The token is read from `--token-file` (or from `JIRA_API_TOKEN` in your shell) and handed to the importer through its environment. It is never written to a file in the container, never put on a command line and never printed.
+- A production `api` (`NODE_ENV=production`) refuses to start the importer without `--yes-production`, **dry runs included**. Without `--apply`, `jalon import` adds the flag for you; with `--apply` you must type it yourself.
+
+Doing it by hand is the same thing in more steps. The root file system of the `api` container is read-only, so `docker compose cp` into it fails (`container rootfs is marked read-only`); `/tmp` is writable, and a file is streamed into it:
+
+```bash
+cd /opt/jalon
+docker compose exec -T api sh -c 'cat > /tmp/mapping.json' < mapping.json
+read -rs JIRA_API_TOKEN; export JIRA_API_TOKEN
+docker compose exec -T -e JIRA_API_TOKEN api node dist/cli.js import:jira \
+  --site https://your-site.atlassian.net --email you@example.com --mapping /tmp/mapping.json --yes-production
+docker compose exec -T api rm -f /tmp/mapping.json
+```
+
+Do not put a token file in the container by hand: `/tmp` lives as long as the container, and nothing removes the file for you.
+
+| Option                    | Meaning                                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `--site URL`              | The Jira Cloud site, for example `https://your-site.atlassian.net`. HTTPS is required.                      |
+| `--email ADDRESS`         | The account the token belongs to.                                                                           |
+| `--token-file FILE`       | Read the token from this file instead of `JIRA_API_TOKEN`.                                                  |
+| `--projects KEY,KEY`      | The Jira projects to read. Default: every project the account can see.                                      |
+| `--mapping FILE`          | The people mapping file (see below).                                                                        |
+| `--mapping-template FILE` | Write a mapping file that lists every Jira account seen, each set to `null`.                                |
+| `--rate N`                | Requests per second sent to Jira (default 5, at most 50).                                                   |
+| `--apply`                 | Write to Jalon. Without it the command is a dry run.                                                        |
+| `--yes-production`        | Required when `NODE_ENV=production`, for every run, dry runs included. `jalon import` adds it to a dry run. |
 
 Exit codes: 0 when every project was read (and written with `--apply`), 1 when a project is blocked or failed or the run was refused, 2 for a usage error.
 
@@ -119,6 +137,8 @@ Descriptions and comments are converted node by node. Kept: paragraphs, headings
 ```bash
 pnpm --filter @jalon/api cli import:jira --site https://your-site.atlassian.net --email you@example.com --mapping ./mapping.json --apply
 ```
+
+On a production installation: `/opt/jalon/jalon import jira -- --site https://your-site.atlassian.net --email you@example.com --mapping ./mapping.json --token-file ./jira-token --apply --yes-production`.
 
 Each project is written in a single database transaction: a failure leaves no half-imported project, and the attachment files already stored for it are removed. The other projects of the run are not affected. The command prints progress as counts only.
 

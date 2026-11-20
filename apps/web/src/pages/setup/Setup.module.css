@@ -1,0 +1,120 @@
+/* ==== Diagnostics : une ligne par contrôle, l'état en pastille puis la phrase de ce qu'il faut faire ==== */
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s2);
+  padding: 0;
+  margin: 0 0 var(--jl-s5);
+  list-style: none;
+}
+
+.check {
+  display: grid;
+  grid-template-columns: 6.75rem 1fr;
+  gap: var(--jl-s2) var(--jl-s4);
+  align-items: start;
+  padding: var(--jl-s3) var(--jl-s4);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.checkLabel {
+  margin: 0;
+  font-size: var(--jl-fs-label);
+  font-weight: 600;
+  color: var(--jl-text);
+}
+
+.checkText {
+  grid-column: 2;
+  margin: 0;
+  font-size: var(--jl-fs-hint);
+  line-height: 1.45;
+  color: var(--jl-muted);
+}
+
+/* ==== Ligne d'actions d'une étape ==== */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 8rem;
+  gap: var(--jl-s4);
+}
+
+@media (width <= 30rem) {
+  .fieldRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==== Commande à lancer sur le serveur ==== */
+
+.command {
+  display: block;
+  padding: var(--jl-s3) var(--jl-s4);
+  margin: 0 0 var(--jl-s4);
+  overflow-x: auto;
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-label);
+  color: var(--jl-text);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+/* ==== Dernière page : des destinations ==== */
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s3);
+  padding: 0;
+  margin: 0 0 var(--jl-s5);
+  list-style: none;
+}
+
+.nextItem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3) var(--jl-s5);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--jl-s4);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.nextTitle {
+  margin: 0;
+  font-size: var(--jl-fs-label);
+  font-weight: 600;
+  color: var(--jl-text);
+}
+
+.nextText {
+  margin: var(--jl-s1) 0 0;
+  font-size: var(--jl-fs-hint);
+  color: var(--jl-muted);
+}
+
+.nextLink {
+  font-size: var(--jl-fs-label);
+  font-weight: 600;
+  color: var(--jl-link);
+  text-decoration: none;
+}
+
+.nextLink:hover,
+.nextLink:focus-visible {
+  text-decoration: underline;
+}

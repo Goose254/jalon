@@ -10,6 +10,7 @@ import {
   PASSWORD_PER_ADDRESS,
   RATE_WINDOW_MS,
   SECOND_FACTOR_ATTEMPTS,
+  SETUP_PER_ADDRESS,
 } from '../rate-limit/rate-limit.constants.js'
 import { RateLimitService, tooManyAttempts } from '../rate-limit/rate-limit.service.js'
 
@@ -36,6 +37,15 @@ export class AuthThrottleService {
         INVITATION_PER_ADDRESS,
         RATE_WINDOW_MS,
       ))
+    ) {
+      throw tooManyAttempts()
+    }
+  }
+
+  /** Routes de l'installation : requêtes par adresse, comptées avant la lecture du jeton. */
+  async setupRoute(ip: string | null): Promise<void> {
+    if (
+      !(await this.limits.allow('setup-ip', addressSubject(ip), SETUP_PER_ADDRESS, RATE_WINDOW_MS))
     ) {
       throw tooManyAttempts()
     }

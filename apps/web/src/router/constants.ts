@@ -1,5 +1,6 @@
 export const ROUTES = {
   signIn: '/connexion',
+  setup: '/installation',
   invitation: '/invitation/:token',
   home: '/',
   projects: '/projets',
@@ -30,6 +31,7 @@ export const ROUTES = {
   adminServiceAccount: '/administration/comptes-de-service/:accountId',
   adminSpaces: '/administration/espaces',
   adminPageOrphans: '/administration/pages-restreintes',
+  adminSettings: '/administration/parametres',
   spaces: '/espaces',
   space: '/espaces/:spaceKey',
   spacePage: '/espaces/:spaceKey/pages/:pageId',

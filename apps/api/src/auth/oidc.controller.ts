@@ -13,10 +13,13 @@ import { isToken } from '../crypto/token.js'
 import { OidcProviderService } from '../oidc/oidc-provider.service.js'
 import { clearPendingCookie, readPendingId, setPendingCookie } from '../pending/pending-cookie.js'
 import { Public } from '../security/route-markers.js'
+import { SettingsService } from '../settings/settings.service.js'
 
 export type AuthMethodsResponse = {
   password: true
   gitlab: boolean
+  /** Libellé du bouton de la connexion unique. */
+  ssoLabel: string
 }
 
 /** Chemins de l'application où le retour aboutit : fixes, jamais fournis par la requête. */
@@ -34,13 +37,18 @@ export class OidcController {
     private readonly provider: OidcProviderService,
     private readonly login: OidcLoginService,
     private readonly throttle: AuthThrottleService,
+    private readonly settings: SettingsService,
   ) {}
 
   /** Méthodes de connexion offertes, pour que la page de connexion sache quoi proposer. */
   @Public('EXP-05')
   @Get('methods')
-  methods(): AuthMethodsResponse {
-    return { password: true, gitlab: this.provider.enabled }
+  async methods(): Promise<AuthMethodsResponse> {
+    return {
+      password: true,
+      gitlab: await this.provider.isEnabled(),
+      ssoLabel: (await this.settings.value('oidc.buttonLabel')) ?? 'GitLab',
+    }
   }
 
   /** Départ : pose la transaction puis envoie le navigateur vers la page d'autorisation du fournisseur. */
@@ -51,7 +59,7 @@ export class OidcController {
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<void> {
-    this.requireEnabled()
+    await this.requireEnabled()
     const origin = originOf(request, this.config)
     await this.throttle.oidcRoute(origin.ip)
 
@@ -69,7 +77,7 @@ export class OidcController {
   @Public('EXP-05')
   @Get('oidc/callback')
   async callback(@Req() request: Request, @Res() response: Response): Promise<void> {
-    this.requireEnabled()
+    await this.requireEnabled()
     const origin = originOf(request, this.config)
     const transactionId = readPendingId(request, this.config)
     let outcome: OidcOutcome = 'refused'
@@ -90,8 +98,8 @@ export class OidcController {
     response.redirect(302, this.destination(outcome))
   }
 
-  private requireEnabled(): void {
-    if (!this.provider.enabled) {
+  private async requireEnabled(): Promise<void> {
+    if (!(await this.provider.isEnabled())) {
       throw new NotFoundException()
     }
   }

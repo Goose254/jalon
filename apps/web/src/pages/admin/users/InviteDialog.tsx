@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { useState, type ChangeEvent, type KeyboardEvent, type ReactElement } from 'react'
+import { useState, type ChangeEvent, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
@@ -85,11 +85,6 @@ export const InviteDialog = ({ opened, onClose }: InviteDialogProps): ReactEleme
         onChange={(event: ChangeEvent<HTMLInputElement>): void =>
           setEmail(event.currentTarget.value)
         }
-        onKeyDown={(event: KeyboardEvent<HTMLInputElement>): void => {
-          if (event.key === 'Enter') {
-            submit()
-          }
-        }}
       />
       {holdsEveryInstanceKey && (
         <CheckField

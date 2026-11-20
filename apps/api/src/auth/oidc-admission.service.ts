@@ -7,6 +7,7 @@ import { ExternalIdentityRepo } from '../identity/external-identity.repo.js'
 import { InvitationService } from '../identity/invitation.service.js'
 import type { OpenInvitation } from '../identity/invitation.types.js'
 import type { OidcFailureReason, OidcProfile } from '../oidc/oidc.types.js'
+import { SettingsService } from '../settings/settings.service.js'
 
 const PROVIDER = 'gitlab'
 
@@ -22,7 +23,8 @@ export type Admission =
  * Décide du sort d'une identité vérifiée du fournisseur. Seules trois voies ouvrent une session : une
  * identité déjà rattachée à un compte actif, ou une invitation en attente pour l'adresse confirmée. Une
  * adresse qui coïncide avec un compte local actif ne rattache rien : celui qui contrôle le compte du
- * fournisseur ne prend pas pour autant le compte local. Tout autre cas devient une demande d'accès.
+ * fournisseur ne prend pas pour autant le compte local. Tout autre cas devient une demande d'accès, sauf si
+ * l'instance a désactivé les demandes.
  */
 @Injectable()
 export class OidcAdmissionService {
@@ -30,6 +32,7 @@ export class OidcAdmissionService {
     private readonly identities: ExternalIdentityRepo,
     private readonly invitations: InvitationService,
     private readonly requests: AccessRequestService,
+    private readonly settings: SettingsService,
   ) {}
 
   async admit(profile: OidcProfile, invitationToken: string | null): Promise<Admission> {
@@ -55,6 +58,10 @@ export class OidcAdmissionService {
       return this.accept(waiting, 'invitation_email', profile)
     }
 
+    // Réglage de l'instance : sans demande d'accès, une identité inconnue est refusée.
+    if (!((await this.settings.value('oidc.accessRequests')) ?? true)) {
+      return { kind: 'refused', reason: 'account_not_admitted' }
+    }
     const recorded = await this.requests.record({
       provider: PROVIDER,
       subject: profile.subject,

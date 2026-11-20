@@ -5,8 +5,10 @@ export type SecondFactor = 'totp' | 'passkey' | 'recovery'
 export type AuthMethods = {
   /** Détermine si la connexion par mot de passe est offerte */
   password: boolean
-  /** Détermine si la connexion par GitLab est offerte */
+  /** Détermine si la connexion unique est offerte */
   gitlab: boolean
+  /** Libellé du fournisseur de la connexion unique, repris par le bouton */
+  ssoLabel: string
 }
 
 /** Identifiants saisis au premier pas de la connexion */

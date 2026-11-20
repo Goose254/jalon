@@ -2,6 +2,7 @@ import { connect } from 'node:net'
 
 import { describe, expect, it } from 'vitest'
 
+import type { MailConfigService } from '../../src/mail/mail-config.service.js'
 import { invitationMail } from '../../src/mail/mail.templates.js'
 import { SmtpTransport } from '../../src/mail/smtp-transport.js'
 
@@ -31,10 +32,14 @@ describe.skipIf(!mailpitUp)('envoi réel vers Mailpit', () => {
   it("remet le courriel d'invitation, lien compris, puis le supprime", async () => {
     const to = `mailpit-${Date.now()}@example.test`
     const link = `http://localhost:5180/invitation/${'a'.repeat(43)}`
-    const transport = new SmtpTransport(`smtp://127.0.0.1:${SMTP_PORT}`)
+    const config = {
+      route: () => Promise.resolve({ source: 'environment', url: `smtp://127.0.0.1:${SMTP_PORT}` }),
+    } as unknown as MailConfigService
+    const transport = new SmtpTransport(config, { requireHttps: false, allowPrivateNetworks: true })
+    const context = { instanceName: 'Jalon', formatDate: (date: Date) => date.toISOString() }
 
     await transport.send({
-      ...invitationMail(to, link, new Date(Date.now() + 3600_000)),
+      ...invitationMail(to, link, new Date(Date.now() + 3600_000), context),
       from: 'Jalon <jalon@localhost>',
     })
 

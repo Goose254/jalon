@@ -174,17 +174,27 @@ jobs:
         with:
           persist-credentials: false
       - name: ShellCheck
-        # install.sh, deploy/jalon and every shell script under deploy/, docker/ and bin/, found by their shebang.
+        # install.sh, deploy/jalon and every shell script under deploy/, docker/ and bin/ found by their shebang, plus the
+        # helpers of the control script (deploy/lib/*.sh), which have none. Warnings and errors fail the job; the style
+        # and info notes (such as "A && B || C") do not. -x follows the sourced helpers.
         run: |
-          files=()
+          files=(deploy/lib/*.sh)
           while IFS= read -r -d '' file; do
             if head -n 1 "$file" | grep -Eq '^#!.*(ba|da|z)?sh( |$)'; then
               files+=("$file")
             fi
           done < <(find install.sh deploy docker bin -type f -print0 | sort -z)
-          [ "${#files[@]}" -gt 0 ] || { echo 'No shell script found.'; exit 1; }
+          [ "${#files[@]}" -gt 1 ] || { echo 'No shell script found.'; exit 1; }
           printf 'Checking %s\n' "${files[@]}"
-          shellcheck "${files[@]}"
+          shellcheck -x --severity=warning "${files[@]}"
+      - name: Workflow files
+        # The official actionlint image, pinned by digest (it carries its own ShellCheck for the run: blocks).
+        run: docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 -color
+      - name: Actions pinned by commit
+        # Every third-party action is referenced by a full commit hash; local actions and reusable workflows start with ./.
+        run: |
+          unpinned="$(grep -rnE '^\s*(- )?uses:' .github | grep -vE 'uses: \./' | grep -vE 'uses: [^ @]+@[0-9a-f]{40}( |$)' || true)"
+          [ -z "$unpinned" ] || { printf 'Not pinned by commit:\n%s\n' "$unpinned"; exit 1; }
       - name: Compose files
         # Every variable a stack file requires gets a dummy value, so the check follows the files when they change.
         run: |
@@ -197,3 +207,72 @@ jobs:
           done
           echo 'docker compose config: compose.yaml (development)'
           docker compose config --quiet
+
+  # Both production images are built on every pull request, so a broken Dockerfile cannot reach a release. Nothing is
+  # pushed; the cache is shared with later runs.
+  images:
+    name: Production images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build jalon-api
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/api/Dockerfile
+          push: false
+          tags: jalon-api:ci
+          cache-from: type=gha,scope=jalon-api
+          cache-to: type=gha,scope=jalon-api,mode=max
+      - name: Build jalon-web
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/web/Dockerfile
+          push: false
+          tags: jalon-web:ci
+          cache-from: type=gha,scope=jalon-web
+          cache-to: type=gha,scope=jalon-web,mode=max
+
+  # The production stack, installed the way a user installs it from a checkout (the installer builds both images), then
+  # asked whether it is healthy: every service healthy, the site and the API through the proxy, the doctor, and the
+  # monitoring endpoint with the token the installer generated.
+  smoke:
+    name: Production stack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      INSTALL_DIR: /tmp/jalon-smoke
+      HTTP_PORT: '8090'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and start
+        # compose up --wait fails the step when a service does not become healthy.
+        run: |
+          bash install.sh --from-source --yes --host localhost --admin-email admin@example.com \
+            --dir "$INSTALL_DIR" --project-name jalon-smoke --http-port "$HTTP_PORT" --https-port 8091
+      - name: Check the stack
+        run: |
+          set -euo pipefail
+          base="http://localhost:$HTTP_PORT"
+          curl -fsS -o /dev/null "$base/"
+          curl -fsS "$base/api/auth/methods" | grep -q '"password":true'
+          "$INSTALL_DIR/jalon" doctor
+          token="$(sed -n 's/^MONITORING_TOKEN=//p' "$INSTALL_DIR/.env")"
+          [ -n "$token" ]
+          [ "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/monitoring/health")" = 401 ]
+          curl -fsS -H "Authorization: Bearer $token" "$base/api/monitoring/health" | tee /dev/stderr | grep -q '"database":"ok"'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose --project-directory "$INSTALL_DIR" -f "$INSTALL_DIR/compose.yaml" logs --tail 200
+      - name: Remove the stack
+        if: always()
+        run: |
+          [ ! -f "$INSTALL_DIR/compose.yaml" ] \
+            || docker compose --project-directory "$INSTALL_DIR" -f "$INSTALL_DIR/compose.yaml" down --volumes --remove-orphans

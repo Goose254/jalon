@@ -30,6 +30,10 @@ const envSchema = z
       .default('false')
       .transform((value) => value === 'true'),
     APP_ENCRYPTION_KEY: z.preprocess(emptyToUndefined, encryptionKeySchema.optional()),
+    // Ancienne clé, gardée le temps d'une rotation : les valeurs chiffrées avec elle restent lisibles.
+    APP_ENCRYPTION_KEY_PREVIOUS: z.preprocess(emptyToUndefined, encryptionKeySchema.optional()),
+    // Jeton porteur de la route de supervision ; absent, la route répond 404 à tout le monde.
+    MONITORING_TOKEN: z.preprocess(emptyToUndefined, z.string().min(32).max(200).optional()),
     SMTP_URL: z.preprocess(emptyToUndefined, z.url({ protocol: /^smtps?$/ }).optional()),
     MAIL_FROM: z.preprocess(
       emptyToUndefined,
@@ -129,6 +133,17 @@ const envSchema = z
         path: ['PENDING_COOKIE_NAME'],
         message: 'nom distinct requis',
       })
+    }
+    if (env.APP_ENCRYPTION_KEY_PREVIOUS !== undefined) {
+      if (env.APP_ENCRYPTION_KEY === undefined) {
+        context.addIssue({ code: 'custom', path: ['APP_ENCRYPTION_KEY'], message: 'clé requise' })
+      } else if (env.APP_ENCRYPTION_KEY_PREVIOUS === env.APP_ENCRYPTION_KEY) {
+        context.addIssue({
+          code: 'custom',
+          path: ['APP_ENCRYPTION_KEY_PREVIOUS'],
+          message: 'clé distincte requise',
+        })
+      }
     }
     const oidc = [env.OIDC_ISSUER, env.OIDC_CLIENT_ID, env.OIDC_CLIENT_SECRET]
     if (oidc.some((value) => value === undefined) && oidc.some((value) => value !== undefined)) {

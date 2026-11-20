@@ -94,21 +94,58 @@ doctor_migrations() {
 }
 
 doctor_secrets() {
-  local report opened failed
+  local report opened previous unreadable
   if [ "$DOCTOR_DB_UP" -eq 0 ] || [ "$DOCTOR_API_UP" -eq 0 ]; then
     check_warn "Secrets: not checked, the database or the api is not running."
     return
   fi
-  report="$(sealed_secrets_report 2>/dev/null)" || report=""
+  report="$(sealed_secrets_counts 2>/dev/null)" || report=""
   if [ -z "$report" ]; then
     check_warn "Secrets: the stored secrets could not be read. Run jalon logs api."
     return
   fi
-  read -r opened failed <<<"$report"
-  if [ "$failed" -gt 0 ]; then
-    check_fail "Secrets: APP_ENCRYPTION_KEY opens $opened stored secrets and fails on $failed. It is not the key they were sealed with: put the original key back in .env and run jalon restart."
+  read -r opened previous unreadable <<<"$report"
+  if [ "$unreadable" -gt 0 ]; then
+    check_fail "Secrets: the configured keys open $opened stored secrets and fail on $unreadable. They are not the keys those were sealed with: put the original key back in .env (APP_ENCRYPTION_KEY, or APP_ENCRYPTION_KEY_PREVIOUS during a rotation) and run jalon restart."
+  elif [ -n "$(env_get APP_ENCRYPTION_KEY_PREVIOUS)" ]; then
+    check_warn "Secrets: APP_ENCRYPTION_KEY_PREVIOUS is still set; $previous of $opened stored secrets open only with it. Run jalon secrets-rotate, then remove APP_ENCRYPTION_KEY_PREVIOUS from .env and run jalon restart."
+  elif [ "$previous" -gt 0 ]; then
+    check_warn "Secrets: $previous of $opened stored secrets open only with the previous key. Run jalon secrets-rotate."
   else
     check_ok "Secrets: APP_ENCRYPTION_KEY opens all $opened stored secrets."
+  fi
+}
+
+# Scheduled maintenance: a job that has not succeeded for three of its own periods is late.
+doctor_maintenance() {
+  local rows late
+  [ "$DOCTOR_DB_UP" -eq 1 ] || return 0
+  rows="$(compose exec -T postgres psql -U jalon -d jalon -At -c 'SELECT count(*) FROM maintenance_job_run' 2>/dev/null || true)"
+  if [ -z "$rows" ]; then
+    check_warn "Maintenance: the job table could not be read."
+    return
+  fi
+  if [ "$rows" -eq 0 ]; then
+    check_warn "Maintenance: no job is registered yet. The api registers them when it starts: run jalon logs api if it has been up for a while."
+    return
+  fi
+  late="$(compose exec -T postgres psql -U jalon -d jalon -At -F ' ' -c "
+    SELECT job || ' (' || CASE WHEN last_success_at IS NULL THEN 'never succeeded' ELSE 'last success ' || to_char(last_success_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI') || ' UTC' END || coalesce(', last error ' || last_code, '') || ')'
+    FROM maintenance_job_run
+    WHERE coalesce(last_success_at, created_at) < now() - 3 * every_seconds * interval '1 second'
+    ORDER BY job" 2>/dev/null || true)"
+  if [ -n "$late" ]; then
+    check_warn "Maintenance: late: $(printf '%s' "$late" | tr '\n' ';'). Run jalon maintenance, then jalon logs api."
+  else
+    check_ok "Maintenance: $rows scheduled jobs, none late."
+  fi
+}
+
+doctor_monitoring() {
+  if [ -z "$(env_get MONITORING_TOKEN)" ]; then
+    check_warn "Monitoring: MONITORING_TOKEN is empty, so no uptime checker can call GET /api/monitoring/health (it answers 404). See jalon monitoring-url."
+  else
+    check_ok "Monitoring: the endpoint is on (jalon monitoring-url prints its address)."
   fi
 }
 
@@ -148,7 +185,7 @@ doctor_mail() {
   if [ -n "$(env_get SMTP_URL)" ]; then
     check_ok "Mail: SMTP_URL is set. jalon admin-reset <address> reports whether the mail server accepted the message."
   else
-    check_warn "Mail: SMTP_URL is empty, so no mail is sent and invitation links are only shown to the person who creates them. Set SMTP_URL in .env and run jalon restart."
+    check_warn "Mail: SMTP_URL is empty. Unless a mail server is set in Administration > Paramètres de l'instance, no mail is sent and invitation links are only shown to the person who creates them."
   fi
 }
 
@@ -305,9 +342,11 @@ cmd_doctor() {
   doctor_health
   doctor_migrations
   doctor_secrets
+  doctor_maintenance
   doctor_attachments
   doctor_valkey
   doctor_mail
+  doctor_monitoring
   doctor_origin
   doctor_tls
   doctor_disk

@@ -13,6 +13,7 @@ import type {
 } from './invitation.types.js'
 import { AuthzRepo } from '../authz/authz.repo.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { SettingRepo } from '../settings/setting.repo.js'
 
 const SELECTION = {
   id: true,
@@ -50,6 +51,7 @@ export class InvitationRepo {
   constructor(
     private readonly prisma: PrismaService,
     private readonly authz: AuthzRepo,
+    private readonly settings: SettingRepo,
   ) {}
 
   /**
@@ -198,6 +200,10 @@ export class InvitationRepo {
         }
         if (purpose === 'invite' && grantsAdmin) {
           await this.authz.grantInstanceAdmin(tx, userId, null)
+          // Le premier administrateur actif ferme l'installation, dans le même bloc : un second perd.
+          if (!(await this.settings.claimSetupCompletion(tx, invitationId, now))) {
+            throw new AcceptanceAbortedError()
+          }
         }
         if (identity !== undefined) {
           await tx.externalIdentity.create({ data: { userId, ...identity } })

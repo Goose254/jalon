@@ -7,8 +7,9 @@ How a maintainer cuts a release, what the workflow does, how to check a publishe
 1. Pick the version `X.Y.Z` (plain semantic version, no suffix).
 2. Set `"version": "X.Y.Z"` in the five `package.json` files: the root, `apps/api`, `apps/web`, `packages/shared` and `packages/editor`.
 3. Check `deploy/min-upgrade-from`. It holds the oldest version that can update straight to this release. Raise it only when the new release cannot be reached from older ones (for example a migration that needs an intermediate version). It is copied into `release.json` as `minUpgradeFrom`.
-4. Run `make qa E2E=1` and commit the version bump on `master`.
-5. Tag that commit and push the tag:
+4. In `CHANGELOG.md`, rename the `Unreleased` section to `[X.Y.Z] - YYYY-MM-DD`, add a fresh empty `Unreleased` section above it, and fix the comparison links if you keep any.
+5. Run `make qa E2E=1`, commit the version bump and the changelog on `master`, push `master` and wait for its CI run to pass. The CI builds both production images and starts the production stack on every push, so a Dockerfile or stack failure shows here, before a tag exists.
+6. Tag that commit and push the tag:
 
    ```bash
    git tag vX.Y.Z
@@ -24,7 +25,7 @@ Never move or reuse a tag. A signature binds the image digests to the exact tag 
 `.github/workflows/release.yml` runs on every `v*` tag.
 
 1. **check**: the tag equals `v` plus the version of the five `package.json` files, `deploy/min-upgrade-from` exists, the commit is on `master`.
-2. **gates**: the whole of `ci.yml` (lint, unit, API, build, browser and script checks).
+2. **gates**: the whole of `ci.yml`: lint, unit, API, build, browser tests, the script checks (ShellCheck on `install.sh`, `deploy/jalon`, `deploy/lib/*.sh` and the other scripts; actionlint on the workflows; a check that every action is pinned by commit; `docker compose config` on the stack files), a build of both production images, and the production stack installed with `install.sh --from-source` and asked for its health, its proxy, its doctor and its monitoring endpoint.
 3. **images**: builds `jalon-api` and `jalon-web` for `linux/amd64` and `linux/arm64` and pushes them to `ghcr.io/goose254/` tagged with the version. No build cache is used.
 4. **sign**: signs each image digest with cosign (keyless, through the workflow identity), checks the signature, generates a software bill of materials (SPDX) per image, and attaches build provenance and the bill of materials to the image as attestations.
 5. **bundle**: writes `release.json` (version, `minUpgradeFrom`, date, the two image digests), builds `jalon-<version>.tar.gz` with `bin/release/build-bundle`, signs it and `install.sh` with `cosign sign-blob --bundle`, checks both signatures, and attests their provenance.
@@ -40,6 +41,30 @@ bin/release/build-bundle release.json out/
 ```
 
 It prints the archive path and its SHA-256. The same inputs give the same bytes.
+
+## How `install.sh` consumes a release
+
+The installer published with a release (`install.sh` and its `.sigstore.json`) does, without `--from-source`:
+
+1. reads the latest version from the redirect of `https://github.com/Goose254/jalon/releases/latest` (or takes `--version`);
+2. downloads `jalon-<version>.tar.gz` and its signature, and verifies it with `cosign verify-blob` against the identity `https://github.com/Goose254/jalon/.github/workflows/release.yml@refs/tags/v<version>` and the GitHub issuer. It stops before changing anything when cosign is missing or the signature does not verify;
+3. unpacks it, checks that `release.json` names the same version and two image references of the form `ghcr.io/goose254/jalon-api@sha256:<digest>` and `ghcr.io/goose254/jalon-web@sha256:<digest>`;
+4. runs `cosign verify` on each digest with the same identity, and only then `docker pull`s it;
+5. writes `.env` with the digests as `JALON_API_IMAGE` and `JALON_WEB_IMAGE`, installs the stack files and the `lib/` directory, applies the migrations and starts the stack.
+
+The names in the workflow (`IMAGE_API`, `IMAGE_WEB`, the signing identity) and the names in `install.sh` and `deploy/lib/release.sh` (`IMAGE_REGISTRY`, `RELEASE_IDENTITY`) must stay equal. They were compared when this was written.
+
+## Test the result before announcing
+
+A release cannot be dry-run with a suffixed tag (`v0.1.0-rc.1` is refused by the `check` job: a version is a plain `X.Y.Z`), so the first tag is the real one. Before you tell anybody, on a clean machine that has Docker and cosign and no checkout of the repository:
+
+1. Check the signatures by hand (the next section).
+2. Install the way a user does: download `install.sh` and its signature from the release, verify it with `cosign verify-blob`, then `bash install.sh --version X.Y.Z --host <a throwaway host name or localhost> --admin-email <you> --yes --dir <a throwaway directory> --project-name jalon-release-check --http-port 8480 --https-port 8443`.
+3. In that directory: `./jalon doctor` (no failure), `./jalon backup`, `./jalon backup verify <backup>`, `./jalon restore <backup> --to-scratch`, `./jalon monitoring-url` and the `curl` line it prints.
+4. Open the invitation link the installer printed and sign in.
+5. Remove it: `docker compose --project-directory <directory> -f <directory>/compose.yaml down --volumes`, then delete the directory.
+
+The update path (`jalon update`) cannot be tested with a single release. When the second release exists, set `JALON_UPGRADE_JOB_ENABLED` (below) so the workflow tests the update from the first.
 
 ## Check a published release by hand
 
@@ -84,7 +109,10 @@ gh attestation verify oci://ghcr.io/goose254/jalon-api@sha256:<digest> --repo Go
 ## First release only
 
 - The images are created private. After the first push, open each package (`jalon-api`, `jalon-web`) under the repository owner's packages, confirm it is linked to the repository, and set its visibility to public. Until then, installs cannot pull them.
-- The release workflow uses the repository variable `JALON_UPGRADE_JOB_ENABLED` (Settings, Secrets and variables, Actions, Variables). Leave it unset until `jalon update` can target a bundle that is not published yet; then set it to `true`.
+- The release workflow uses the repository variable `JALON_UPGRADE_JOB_ENABLED` (Settings, Secrets and variables, Actions, Variables). Leave it unset for the first release, which has no previous release to update from. Set it to `true` once a release exists: the job then installs the previous release, updates it to the candidate with `jalon update --bundle`, and checks health and data.
+- The `check` job refuses any repository other than `Goose254/jalon` and any tag that is not `v` plus a plain `X.Y.Z`. A fork that wants to release changes the repository name there, in `install.sh` and in `deploy/lib/release.sh`.
+- Attestations (`actions/attest-*`) need the repository to be public, or a plan that supports them for private repositories.
+- The signatures are made by the cosign that `sigstore/cosign-installer` installs in the workflow, and checked by the cosign of the person who installs. Keep both on the same major version: an older cosign may not read a signature made by a newer one.
 
 ## When the run fails halfway
 

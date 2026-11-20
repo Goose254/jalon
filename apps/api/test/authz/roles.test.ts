@@ -207,7 +207,7 @@ describe('évaluation des droits : rôles et clés exposées', () => {
         )
 
         expect(me.body.isInstanceAdmin).toBe(true)
-        expect(me.body.instancePermissions).toHaveLength(9)
+        expect(me.body.instancePermissions).toHaveLength(10)
         expect(creator.body).toMatchObject({
           isInstanceAdmin: false,
           instancePermissions: ['instance.projects.create'],
