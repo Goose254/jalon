@@ -11,6 +11,7 @@ const REASONS: readonly string[] = [
   'page_is_folder',
   'relation_exists',
   'page_restriction_lost',
+  'page_restriction_unreadable',
   'restriction_empty',
   'restriction_lockout',
   'attachment_in_use',

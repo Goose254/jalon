@@ -8,6 +8,7 @@ import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import classes from '@/pages/spaces/page/Page.module.css'
+import { RestoredNotice } from '@/pages/spaces/page/RestoredNotice'
 import type { PageBannersProps } from '@/pages/spaces/page/page.types'
 import { ROUTES } from '@/router/constants'
 
@@ -21,6 +22,7 @@ export const PageBanners = ({
   status,
   readOnly,
   downgraded,
+  restored,
   stop,
   onRetry,
   onRestore,
@@ -50,6 +52,7 @@ export const PageBanners = ({
       {page.contentFlagged && access.edit && (
         <InlineAlert tone="warn">{t('page.banner.flagged')}</InlineAlert>
       )}
+      {restored > 0 && <RestoredNotice key={restored} />}
       {!archived && downgraded && readOnly && stop === null && (
         <InlineAlert tone="info">{t('page.banner.downgraded')}</InlineAlert>
       )}

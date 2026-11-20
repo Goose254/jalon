@@ -1,25 +1,30 @@
 // -- Imports bibliothèques --
-import type { ReactElement } from 'react'
+import { useState, type ChangeEvent, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, type NavigateFunction } from 'react-router'
+import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
+import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import { PageIcon } from '@/components/ui/atoms/icons/PageIcon'
+import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
 import { useListingQuery } from '@/hooks/spaces/usePageQueries'
 import classes from '@/pages/spaces/page/Page.module.css'
+import { LISTING_ORDERS, orderOfValue } from '@/pages/spaces/page/listing.utils'
 import type { ListingTableProps } from '@/pages/spaces/page/page.types'
 import { SpaceFailure } from '@/pages/spaces/shared/SpaceFailure'
-import type { ListingItem } from '@/types/spaces/spaces.types'
+import type { ListingItem, ListingOrder } from '@/types/spaces/spaces.types'
 import { formatRelative } from '@/utils/date.utils'
 
 /** Contenu d'un dossier (ou de la racine d'un espace) en liste : icône et titre, genre, dernière modification et par qui. */
 export const ListingTable = ({ space, folderId, pagePath }: ListingTableProps): ReactElement => {
   const { t } = useTranslation('spaces')
   const navigate: NavigateFunction = useNavigate()
-  const listing = useListingQuery(space.id, folderId)
+  const [order, setOrder] = useState<ListingOrder>({ sort: 'manual', order: 'asc' })
+  const listing = useListingQuery(space.id, folderId, order)
 
   if (listing.isError) {
     return (
@@ -90,6 +95,19 @@ export const ListingTable = ({ space, folderId, pagePath }: ListingTableProps): 
 
   return (
     <>
+      <Box className={classes['listingSort']}>
+        <SelectField
+          label={t('folder.sort.label')}
+          value={`${order.sort}:${order.order}`}
+          options={LISTING_ORDERS.map((value: string): SelectOption => ({
+            value,
+            label: t(`folder.sort.${value.replace(':', '_')}` as 'folder.sort.label'),
+          }))}
+          onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
+            setOrder(orderOfValue(event.currentTarget.value))
+          }
+        />
+      </Box>
       <DataTable
         columns={columns}
         rows={listing.data.items}

@@ -18,7 +18,12 @@ import {
   fetchIssues,
   fetchTransitions,
 } from '@/services/issues/issues.service'
-import { fetchAttachments, fetchComments, fetchLinks } from '@/services/issues/related.service'
+import {
+  fetchAttachments,
+  fetchCitedPages,
+  fetchComments,
+  fetchLinks,
+} from '@/services/issues/related.service'
 import type {
   HistoryPage,
   Issue,
@@ -27,6 +32,7 @@ import type {
   Transition,
 } from '@/types/issues/issues.types'
 import type { Attachment, CommentPage, IssueLink } from '@/types/issues/related.types'
+import type { ReferenceItem } from '@/types/spaces/spaces.types'
 
 /** Liste des tickets d'un projet par pages à curseur ; la liste précédente reste affichée pendant qu'un filtre se recharge. */
 export const useIssuesQuery = (
@@ -150,4 +156,13 @@ export const useLinksQuery = (
   useQuery<IssueLink[], Error>({
     queryKey: ISSUE_KEYS.links(projectId, number),
     queryFn: (): Promise<IssueLink[]> => fetchLinks(projectId, number),
+  })
+
+export const useCitedPagesQuery = (
+  projectId: string,
+  number: number,
+): UseQueryResult<ReferenceItem[], Error> =>
+  useQuery<ReferenceItem[], Error>({
+    queryKey: ISSUE_KEYS.citedPages(projectId, number),
+    queryFn: (): Promise<ReferenceItem[]> => fetchCitedPages(projectId, number),
   })

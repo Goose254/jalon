@@ -64,6 +64,81 @@ test.describe('commentaires', () => {
     expect(body.content[0].content[1]).toEqual({ type: 'issueRef', attrs: { key: 'ALP-3' } })
   })
 
+  test('cite une page avec [[ et la rend en pastille résolue', async ({ page }) => {
+    const state = await installTicketScreens(page)
+    const PAGE_ID = '30000000-0000-4000-8000-000000000003'
+    const item = {
+      kind: 'page',
+      id: PAGE_ID,
+      title: "Guide d'accueil",
+      pageKind: 'page',
+      icon: null,
+      iconColor: null,
+      spaceId: '40000000-0000-4000-8000-000000000004',
+      spaceKey: 'DOC',
+    }
+    await page.route(
+      (url: URL) => url.pathname === '/api/search',
+      (route) =>
+        route.fulfill({
+          contentType: 'application/json',
+          body: JSON.stringify({ results: [{ ...item, titleMatches: [], excerpt: null }] }),
+        }),
+    )
+    await page.route(
+      (url: URL) => url.pathname === '/api/references/resolve',
+      (route) =>
+        route.fulfill({
+          contentType: 'application/json',
+          body: JSON.stringify({ resolved: [item] }),
+        }),
+    )
+    await page.goto(`${BASE}/2`)
+
+    await page.getByRole('textbox', { name: 'Ajouter un commentaire' }).click()
+    await page.keyboard.type('Lire [[Guide')
+    await expect(page.getByRole('option', { name: "Guide d'accueil" })).toBeVisible()
+    await page.keyboard.press('Enter')
+    await page.getByRole('button', { name: 'Commenter' }).click()
+
+    const link = page.getByRole('article').getByRole('link', { name: "Guide d'accueil" })
+    await expect(link).toHaveAttribute('href', `/espaces/DOC/pages/${PAGE_ID}`)
+    const body = (state.sent[`POST ${API}/2/comments`]!.at(-1) as any).body
+    expect(body.content[0].content[1]).toEqual({ type: 'pageRef', attrs: { pageId: PAGE_ID } })
+  })
+
+  test("montre la pastille neutre d'une page que la personne ne lit pas", async ({ page }) => {
+    const PAGE_ID = '30000000-0000-4000-8000-000000000009'
+    await installTicketScreens(page, undefined, {
+      comments: {
+        2: [
+          {
+            id: '50000000-0000-4000-8000-000000000001',
+            author: PEOPLE.sam,
+            body: {
+              type: 'doc',
+              content: [
+                { type: 'paragraph', content: [{ type: 'pageRef', attrs: { pageId: PAGE_ID } }] },
+              ],
+            },
+            createdAt: '2026-01-01T10:00:00.000Z',
+            editedAt: null,
+          },
+        ],
+      },
+    })
+    await page.route(
+      (url: URL) => url.pathname === '/api/references/resolve',
+      (route) =>
+        route.fulfill({ contentType: 'application/json', body: JSON.stringify({ resolved: [] }) }),
+    )
+    await page.goto(`${BASE}/2`)
+
+    const chip = page.getByRole('article').getByText('Page inaccessible')
+    await expect(chip).toBeVisible()
+    await expect(chip).not.toHaveAttribute('href')
+  })
+
   test('met en forme et ne produit que des nœuds que le serveur accepte', async ({ page }) => {
     const state = await installTicketScreens(page)
     await page.goto(`${BASE}/2`)

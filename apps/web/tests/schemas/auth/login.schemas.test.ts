@@ -35,16 +35,30 @@ describe('parseAuthMethods', () => {
     expect(parseAuthMethods({ password: true, gitlab: true })).toEqual({
       password: true,
       gitlab: true,
+      ssoLabel: 'GitLab',
     })
     expect(parseAuthMethods({ password: true, gitlab: false })).toEqual({
       password: true,
       gitlab: false,
+      ssoLabel: 'GitLab',
+    })
+  })
+
+  it('reprend le libellé du fournisseur donné par le serveur', () => {
+    expect(parseAuthMethods({ password: true, gitlab: true, ssoLabel: 'Notre GitLab' })).toEqual({
+      password: true,
+      gitlab: true,
+      ssoLabel: 'Notre GitLab',
     })
   })
 
   it('ne propose que le mot de passe devant un corps inattendu', () => {
-    expect(parseAuthMethods(null)).toEqual({ password: true, gitlab: false })
-    expect(parseAuthMethods({ gitlab: 'oui' })).toEqual({ password: true, gitlab: false })
+    expect(parseAuthMethods(null)).toEqual({ password: true, gitlab: false, ssoLabel: 'GitLab' })
+    expect(parseAuthMethods({ gitlab: 'oui' })).toEqual({
+      password: true,
+      gitlab: false,
+      ssoLabel: 'GitLab',
+    })
   })
 })
 

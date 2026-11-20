@@ -25,7 +25,7 @@ export const BoardToolbar = ({ state, types, people, epics }: BoardToolbarProps)
   const { t } = useTranslation('planning')
   const { filters, set } = state
   const [text, setText] = useDebouncedText(filters.q ?? '', (q: string): void => set('q', q))
-  const [label, setLabel] = useDebouncedText(filters.label ?? '', (value: string): void =>
+  const [label, setLabel] = useDebouncedText(state.labelText, (value: string): void =>
     set('label', value),
   )
 
@@ -84,6 +84,8 @@ export const BoardToolbar = ({ state, types, people, epics }: BoardToolbarProps)
         />
         <TextField
           label={t('board.filters.labelField')}
+          placeholder={t('board.filters.labelPlaceholder')}
+          description={t('board.filters.labelHint')}
           value={label}
           onChange={(event: ChangeEvent<HTMLInputElement>): void =>
             setLabel(event.currentTarget.value)

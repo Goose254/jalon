@@ -90,4 +90,23 @@ describe('IconPicker', () => {
 
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   })
+
+  it('garde le focus dans la fenêtre ouverte et le rend au bouton à la fermeture', async () => {
+    renderWithProviders(
+      <>
+        <Harness onChange={vi.fn()} />
+        <textarea aria-label="Éditeur" />
+      </>,
+    )
+    await open()
+    const search = screen.getByRole('textbox', { name: 'Chercher une icône' })
+    expect(search).toHaveFocus()
+
+    // Un élément extérieur qui prend le focus (l'éditeur) le rend aussitôt au champ de recherche.
+    screen.getByRole('textbox', { name: 'Éditeur' }).focus()
+    expect(search).toHaveFocus()
+
+    await userEvent.keyboard('{Escape}')
+    expect(screen.getByRole('button', { name: "Changer l'icône" })).toHaveFocus()
+  })
 })

@@ -35,6 +35,17 @@ export const mockSessionFetch = (
 
       return new Response(null, { status: 204 })
     }
+    if (url === '/api/instance') {
+      return new Response(
+        JSON.stringify({
+          configured: true,
+          name: 'Jalon',
+          timezone: 'Europe/Paris',
+          dateFormat: 'long',
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      )
+    }
     if (url === '/api/auth/me') {
       return current
         ? new Response(JSON.stringify(current), {

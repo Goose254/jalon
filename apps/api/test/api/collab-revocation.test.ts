@@ -164,6 +164,27 @@ describe('co-édition : révocation en cours de session', () => {
     await send(world.context, world.owner, 'post', `/api/spaces/${world.spaceId}/restore`, {})
   })
 
+  it('convertir la page en dossier ferme les connexions de toutes les sessions en 4403', async () => {
+    const page = await world.newPage('Conversion')
+    const first = await world.connect(world.owner, { pageId: page })
+    const second = await world.connect(world.editor, { pageId: page })
+
+    const converted = await closedWithin(first, () =>
+      send(world.context, world.owner, 'patch', `/api/pages/${page}`, { kind: 'folder' }),
+    )
+    await until(() => second.closed !== null, BOUND_MS)
+
+    expect([converted.code, converted.reason]).toEqual([COLLAB_CLOSE.forbidden, 'folder'])
+    expect(second.closed?.code).toBe(COLLAB_CLOSE.forbidden)
+    const ticket = await send(
+      world.context,
+      world.editor,
+      'post',
+      `/api/pages/${page}/collab-ticket`,
+    )
+    expect(ticket.status).toBe(409)
+  })
+
   it("une connexion révoquée en plein envoi n'applique plus aucune mise à jour", async () => {
     const page = await world.newPage('Inondation')
     const attacker = await world.member('attacker', 'space-member')

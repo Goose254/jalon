@@ -88,6 +88,8 @@ describe('évaluation des droits : espaces et pages cachés', () => {
       ['put', `/api/pages/${pageId}/content`, { content: { type: 'doc', content: [] } }],
       ['post', `/api/pages/${pageId}/collab-ticket`, {}],
       ['post', `/api/pages/${pageId}/move`, { parentId: null }],
+      ['post', `/api/pages/${pageId}/duplicate`, {}],
+      ['get', `/api/pages/${pageId}/listing?sort=title&order=desc`],
       ['post', `/api/pages/${pageId}/archive`, {}],
       ['post', `/api/pages/${pageId}/restore`, {}],
       ['get', `/api/pages/${pageId}/restrictions`],
@@ -460,6 +462,30 @@ describe('évaluation des droits : espaces et pages cachés', () => {
       expect(out.status).toBe(200)
       expect((await get(viewer, `/api/pages/${p2}`)).status).toBe(200)
       expect((await get(memberB, `/api/pages/${p2}`)).status).toBe(404)
+    })
+  })
+
+  describe('un déplacement vers un autre espace ne révèle rien', () => {
+    it('un espace de destination caché et une page cachée répondent le même 404 que des identifiants inconnus', async () => {
+      const { p1 } = await tree()
+      await restrict(context, owner, p1, 'view', [user(owner)])
+      const p3 = await newPage(context, spaceId, 'P3 de passage', null, owner)
+
+      const toHiddenSpace = await send(context, memberB, 'post', `/api/pages/${p3}/move`, {
+        parentId: null,
+        spaceId: UNKNOWN,
+      })
+      const hiddenPage = await send(context, memberB, 'post', `/api/pages/${p1}/move`, {
+        parentId: null,
+        spaceId: UNKNOWN,
+      })
+      const unknownPage = await send(context, memberB, 'post', `/api/pages/${UNKNOWN}/move`, {
+        parentId: null,
+        spaceId: UNKNOWN,
+      })
+
+      expect([toHiddenSpace.status, hiddenPage.status, unknownPage.status]).toEqual([404, 404, 404])
+      expect(hiddenPage.body).toEqual(unknownPage.body)
     })
   })
 

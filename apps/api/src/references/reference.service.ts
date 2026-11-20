@@ -49,6 +49,25 @@ export class ReferenceService {
     )
   }
 
+  /** Les pages lisibles que le ticket cite, dans sa description ou ses commentaires. */
+  async pagesCitedBy(
+    caller: AuthzCaller,
+    projectId: string,
+    number: number,
+  ): Promise<ReferenceItem[]> {
+    const issue = await this.issues.findByNumber(projectId, number)
+    if (issue === null) {
+      throw new NotFoundException()
+    }
+
+    return this.repo.linkedPages(
+      'source',
+      { kind: 'issue', id: issue.id },
+      await this.authz.readableSpaceScope(caller),
+      caller.userId,
+    )
+  }
+
   /** Titre et adresse des pages et des tickets lisibles parmi ces identifiants et clés ; rien pour les autres. */
   async resolve(
     caller: AuthzCaller,

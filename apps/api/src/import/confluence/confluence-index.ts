@@ -14,7 +14,8 @@ export class PageIndex {
   private readonly known = new Set<string>()
 
   add(plan: SpacePlan): void {
-    for (const page of plan.pages) {
+    // Un lien de page ne vise jamais un dossier.
+    for (const page of plan.pages.filter((entry) => entry.kind === 'page')) {
       this.known.add(page.id)
       this.byTitle.set(`${plan.space.key}\u0000${page.title}`, page.id)
       if (page.jalonId !== null) {

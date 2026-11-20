@@ -21,6 +21,8 @@ export type DropPosition = 'before' | 'inside' | 'after'
 export type TreeDragState = {
   activeId: string | null
   overId: string | null
+  /** Ligne survolée où le dépôt est refusé (la page elle-même ou l'une de ses descendantes) */
+  refusedId: string | null
   position: DropPosition
 }
 
@@ -99,6 +101,10 @@ export type NewPageDialogProps = {
 
 /** Propriétés de la boîte de déplacement d'une page */
 export type MovePageDialogProps = {
+  /** Espace de la page déplacée */
+  space: SpaceView
+  /** Détermine si la page peut quitter son espace : la personne peut la supprimer dans le sien */
+  canChangeSpace: boolean
   page: PageNode | null
   data: TreeData
   onClose: () => void

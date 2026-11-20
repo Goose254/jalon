@@ -11,7 +11,7 @@ import { z } from 'zod'
 // -- Imports internes --
 import { LINK_REL, LINK_TARGET, MARKS_MAX } from './limits.js'
 import { isSafeHref } from './link.js'
-import { pageBlockSchemas, pageInlineSchemas } from './page-schema.js'
+import { pageBlockSchemas } from './page-schema.js'
 import type { PageDocument } from './page-types.js'
 import type { Document, Mark } from './types.js'
 
@@ -57,6 +57,10 @@ const inlineMembers: Member[] = [
     type: z.literal('issueRef'),
     attrs: z.strictObject({ key: z.string().refine((key) => parseIssueKey(key) !== null) }),
   }),
+  z.strictObject({
+    type: z.literal('pageRef'),
+    attrs: z.strictObject({ pageId: z.uuid() }),
+  }),
 ]
 
 const codeBlock = z.strictObject({
@@ -76,14 +80,11 @@ const codeBlock = z.strictObject({
 const horizontalRule = z.strictObject({ type: z.literal('horizontalRule') })
 
 /**
- * Structure complète d'un document. Avec `page`, les nœuds propres aux pages s'ajoutent aux blocs et aux nœuds en
- * ligne ; sans, la structure est celle d'un ticket et refuse ces nœuds.
+ * Structure complète d'un document. Avec `page`, les blocs propres aux pages (tableaux, images, encadrés)
+ * s'ajoutent ; sans, la structure est celle d'un ticket et refuse ces blocs.
  */
 const createStructure = (page: boolean): z.ZodType<unknown> => {
-  const inline = z.discriminatedUnion(
-    'type',
-    (page ? [...inlineMembers, ...pageInlineSchemas()] : inlineMembers) as Members,
-  )
+  const inline = z.discriminatedUnion('type', inlineMembers as Members)
   const paragraph = z.strictObject({
     type: z.literal('paragraph'),
     content: z.array(inline).optional(),
@@ -147,5 +148,5 @@ const createStructure = (page: boolean): z.ZodType<unknown> => {
 /** Structure d'un document de ticket : les types, les attributs et les contenus admis, sans les bornes de taille. */
 export const documentStructure = createStructure(false) as unknown as z.ZodType<Document>
 
-/** Structure d'un document de page : celle d'un ticket, plus tableaux, images, encadrés et références de page. */
+/** Structure d'un document de page : celle d'un ticket, plus tableaux, images et encadrés. */
 export const pageDocumentStructure = createStructure(true) as unknown as z.ZodType<PageDocument>

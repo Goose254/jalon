@@ -107,3 +107,6 @@ export type PageRestrictions = {
   view: { own: RestrictionPrincipal[] | null; inheritedFrom: { id: string; title: string }[] }
   edit: { own: RestrictionPrincipal[] | null; inheritedFrom: { id: string; title: string }[] }
 }
+
+/** L'ordre demandé pour la liste d'un dossier. */
+export type ListingOrder = { sort: 'manual' | 'title' | 'updated'; direction: 'asc' | 'desc' }

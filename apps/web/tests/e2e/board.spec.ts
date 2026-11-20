@@ -188,6 +188,24 @@ test.describe('tableau', () => {
     await expect(cards(page)).toHaveCount(1)
   })
 
+  test('filtre sur plusieurs étiquettes : le ticket doit toutes les porter', async ({ page }) => {
+    await installBoardScreens(page)
+    await page.goto(BOARD)
+
+    await page.getByLabel('Étiquettes', { exact: true }).fill('ux')
+    await expect(page).toHaveURL(/label=ux/)
+    await expect(cards(page)).toHaveCount(2)
+
+    await page.getByLabel('Étiquettes', { exact: true }).fill('ux, urgent')
+    await expect(page).toHaveURL(/label=ux%2C\+urgent/)
+    await expect(cards(page)).toHaveCount(1)
+    await expect(page.getByText('Maquette du portail')).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByLabel('Étiquettes', { exact: true })).toHaveValue('ux, urgent')
+    await expect(cards(page)).toHaveCount(1)
+  })
+
   test('regroupe les cartes en lignes repliables, par epic puis par responsable', async ({
     page,
   }) => {

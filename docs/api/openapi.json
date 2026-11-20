@@ -1069,7 +1069,7 @@
         "operationId": "movePage",
         "tags": ["Pages"],
         "summary": "Move a page",
-        "description": "Under another parent (`null` for the root) and/or among its new siblings.",
+        "description": "Under another parent (`null` for the root) and/or among its new siblings, in the same space or, with `spaceId`, in another one.",
         "x-required-permission": "page.edit",
         "parameters": [
           {
@@ -1100,6 +1100,11 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "spaceId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "before": {
                     "type": "string",

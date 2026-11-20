@@ -12,6 +12,7 @@ import { ListingTable } from '@/pages/spaces/page/ListingTable'
 import classes from '@/pages/spaces/page/Page.module.css'
 import { PageActions } from '@/pages/spaces/page/PageActions'
 import { PageSlimBar } from '@/pages/spaces/page/PageSlimBar'
+import { openNewPage } from '@/pages/spaces/page/newPage.utils'
 import type { FolderViewProps } from '@/pages/spaces/page/page.types'
 import { accessOfPage } from '@/pages/spaces/page/pageAccess.utils'
 import { RelationsSection } from '@/pages/spaces/page/relations/RelationsSection'
@@ -99,7 +100,7 @@ export const FolderView = ({ space, page, pagePath, rootPath }: FolderViewProps)
         parent={self}
         opened={creating !== null}
         onClose={(): void => setCreating(null)}
-        onCreated={(id: string): void => void navigate(pagePath(id))}
+        onCreated={(id: string): void => openNewPage(navigate, pagePath(id))}
       />
     </Box>
   )

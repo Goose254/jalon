@@ -60,7 +60,7 @@ The installer asks for the host name and the first administrator's address, gene
 
 The full guide, including how to run behind a reverse proxy you already have and how to enable GitLab sign-in, is in [`docs/install.md`](docs/install.md). Every setting is described in [`docs/configuration.md`](docs/configuration.md).
 
-Running an instance (backups and how to verify them, restore, updates, monitoring, growth, recovering access) is covered in [`docs/operations.md`](docs/operations.md). Leaving Jira Cloud and Confluence Cloud is a step-by-step plan in [`docs/migrating-from-atlassian.md`](docs/migrating-from-atlassian.md).
+Before opening an instance to its users, go through the [production checklist](docs/production-checklist.md). Running an instance (backups and how to verify them, restore, updates, monitoring, growth, recovering access) is covered in [`docs/operations.md`](docs/operations.md). Leaving Jira Cloud and Confluence Cloud is a step-by-step plan in [`docs/migrating-from-atlassian.md`](docs/migrating-from-atlassian.md).
 
 ## Development
 

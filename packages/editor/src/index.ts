@@ -13,7 +13,7 @@ export {
   referencedPageIds,
   toPlainText,
 } from './extract.js'
-export { withoutImages } from './images.js'
+export { withImageIds, withoutImages } from './images.js'
 export { toMarkdown } from './markdown.js'
 export type { MarkdownOptions } from './markdown.js'
 export { emptyDocument, isEmptyDocument } from './blank.js'

@@ -82,7 +82,8 @@ const update = {
 const move = {
   id: 'movePage',
   summary: 'Move a page',
-  description: 'Under another parent (`null` for the root) and/or among its new siblings.',
+  description:
+    'Under another parent (`null` for the root) and/or among its new siblings, in the same space or, with `spaceId`, in another one.',
   tag: TAG,
   body: movePageBody,
   response: pageSchema,
@@ -202,6 +203,7 @@ export class V1PagesController {
     return toPage(
       await this.moves.move(principal, pageId, {
         parentId: input.parentId,
+        ...(input.spaceId === undefined ? {} : { spaceId: input.spaceId }),
         placement: placementOfBody(input),
         releaseInherited: input.releaseInherited ?? false,
       }),

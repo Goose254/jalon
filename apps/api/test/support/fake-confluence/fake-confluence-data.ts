@@ -24,6 +24,20 @@ export type FakePage = {
   earlier: Record<number, { body: string; authorId: string; createdAt: string }>
 }
 
+/** Un dossier de l'arbre : l'API v2 ne les liste pas, on les lit un par un par leur identifiant. */
+export type FakeFolder = {
+  id: string
+  spaceId: string
+  title: string
+  parentId: string | null
+  parentType: 'page' | 'folder'
+  position: number | null
+  authorId: string
+  createdAt: string
+  /** Les comptes listés quand le dossier est restreint. */
+  restriction: { users: string[]; groups: string[] } | null
+}
+
 export type FakeAttachment = {
   id: string
   pageId: string
@@ -39,6 +53,7 @@ export type FakeSpace = { id: string; key: string; name: string; type: string; s
 export type FakeSite = {
   spaces: FakeSpace[]
   pages: FakePage[]
+  folders: FakeFolder[]
   attachments: FakeAttachment[]
   files: Record<string, Buffer>
   users: Record<string, { displayName: string }>
@@ -64,6 +79,26 @@ export const PNG = Buffer.concat([
   Buffer.from('fake-pixels'),
 ])
 
+export const folder = (
+  id: string,
+  spaceId: string,
+  title: string,
+  parentId: string | null,
+  position: number | null,
+  extra: Partial<FakeFolder> = {},
+): FakeFolder => ({
+  id,
+  spaceId,
+  title,
+  parentId,
+  parentType: 'page',
+  position,
+  authorId: ALICE,
+  createdAt: '2024-01-05T07:00:00.000Z',
+  restriction: null,
+  ...extra,
+})
+
 const SPACES: FakeSpace[] = [
   { id: '1001', key: 'DOCS', name: 'Espace inventé A', type: 'global', status: 'current' },
   { id: '1002', key: 'ORCH', name: 'Espace inventé B', type: 'knowledge_base', status: 'current' },
@@ -79,7 +114,7 @@ const SPACES: FakeSpace[] = [
   { id: '1006', key: 'SKIP', name: 'Espace inventé E', type: 'global', status: 'current' },
 ]
 
-const page = (
+export const page = (
   id: string,
   spaceId: string,
   title: string,
@@ -127,6 +162,7 @@ const guideBody = (origin: string): string =>
 /** Le site inventé ; `origin` sert aux adresses internes des corps de pages. */
 export const buildSite = (origin: string): FakeSite => ({
   spaces: SPACES.map((space) => ({ ...space })),
+  folders: [],
   pages: [
     page(
       '10',

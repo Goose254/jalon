@@ -1,0 +1,306 @@
+{
+  "lock": {
+    "badge": "Défini par la configuration du serveur",
+    "hint": "Cette valeur vient d'une variable d'environnement : elle ne se change pas ici."
+  },
+  "mailTest": {
+    "delivered": "Le message a été remis au serveur de courrier. Vérifiez la boîte de réception de {{to}}.",
+    "not_configured": "Aucun serveur de courrier n'est réglé. Enregistrez d'abord le serveur.",
+    "address_refused": "Ce serveur est refusé : il est sur un réseau interne que cette instance n'autorise pas. Un administrateur du serveur peut l'autoriser (OUTBOUND_ALLOW_PRIVATE_NETWORKS).",
+    "unreachable": "Le serveur de courrier est injoignable. Vérifiez l'hôte, le port et le pare-feu.",
+    "timeout": "Le serveur de courrier n'a pas répondu à temps. Vérifiez l'hôte et le port.",
+    "tls_failed": "La connexion chiffrée a échoué. Vérifiez le mode de chiffrement et le certificat du serveur.",
+    "auth_failed": "Le serveur a refusé l'identifiant ou le mot de passe.",
+    "rejected": "Le serveur a refusé le message. Vérifiez l'adresse de l'expéditeur.",
+    "failed": "L'envoi a échoué pour une raison que le serveur ne précise pas."
+  },
+  "ssoTest": {
+    "ok": "Le fournisseur répond et son document de découverte est conforme.",
+    "not_configured": "Aucun émetteur n'est réglé.",
+    "address_refused": "Cette adresse est refusée : elle est sur un réseau interne que cette instance n'autorise pas.",
+    "unreachable": "Le fournisseur est injoignable. Vérifiez l'adresse de l'émetteur.",
+    "timeout": "Le fournisseur n'a pas répondu à temps.",
+    "invalid_document": "Le fournisseur a répondu, mais pas par un document de découverte OpenID Connect conforme à cet émetteur.",
+    "origin_mismatch": "Le document de découverte renvoie vers une autre origine que l'émetteur : Jalon le refuse.",
+    "https_required": "Cette instance exige une adresse en https."
+  },
+  "errors": {
+    "locked": "Un réglage est imposé par la configuration du serveur : rechargez la page.",
+    "encryption_key_missing": "La clé de chiffrement du serveur est absente : un secret ne peut pas être enregistré.",
+    "secret_required": "Saisissez le secret du client.",
+    "address_taken": "Un compte existe déjà pour cette adresse.",
+    "invalid": "Une valeur est invalide. Corrigez les champs puis réessayez.",
+    "generic": "L'enregistrement a échoué. Réessayez."
+  },
+  "fields": {
+    "dateFormat": {
+      "long": "Long",
+      "medium": "Moyen",
+      "short": "Court"
+    },
+    "security": {
+      "none": "Aucun chiffrement",
+      "starttls": "STARTTLS (port 587)",
+      "tls": "TLS direct (port 465)",
+      "automatic": "Automatique"
+    }
+  },
+  "setup": {
+    "side": {
+      "headline": "Votre instance, prête en quelques minutes."
+    },
+    "steps": {
+      "welcome": {
+        "title": "Bienvenue",
+        "description": "Vérifications"
+      },
+      "instance": {
+        "title": "Instance",
+        "description": "Nom et heure"
+      },
+      "mail": {
+        "title": "Courriel",
+        "description": "Facultatif"
+      },
+      "administrator": {
+        "title": "Administrateur",
+        "description": "Le premier compte"
+      },
+      "security": {
+        "title": "Sécurité du compte",
+        "description": "Mot de passe et second facteur"
+      },
+      "done": {
+        "title": "Terminé",
+        "description": "Et ensuite ?"
+      }
+    },
+    "missing": {
+      "title": "Lien d'installation requis",
+      "lead": "Cette page ne s'ouvre qu'avec le lien d'installation, qui ne se trouve que sur le serveur.",
+      "command": "Sur le serveur, lancez la commande suivante puis ouvrez l'adresse qu'elle affiche :"
+    },
+    "invalid": {
+      "title": "Lien d'installation invalide ou expiré",
+      "lead": "Ce lien n'est plus valable. Il vit 24 heures et un nouveau lien remplace l'ancien.",
+      "command": "Sur le serveur, lancez la commande suivante puis ouvrez la nouvelle adresse :"
+    },
+    "failed": "Le serveur ne répond pas. Réessayez dans un instant.",
+    "retry": "Réessayer",
+    "back": "Retour",
+    "welcome": {
+      "title": "Bienvenue",
+      "lead": "Quelques vérifications avant de commencer. Rien n'est enregistré tant que vous n'avez rien validé.",
+      "checking": "Vérification en cours",
+      "recheck": "Revérifier",
+      "next": "Commencer",
+      "blocked": "Corrigez les points en échec, puis revérifiez.",
+      "status": {
+        "ok": "Réussi",
+        "warning": "Avertissement",
+        "failure": "Échec"
+      },
+      "checks": {
+        "origin": {
+          "label": "Adresse du site",
+          "ok": "L'adresse du navigateur correspond à celle du serveur.",
+          "warning": "L'adresse du navigateur diffère de celle du serveur.",
+          "failure": "Le navigateur est sur {{browser}} mais le serveur attend {{configured}} : les cookies et les liens ne fonctionneront pas. Corrigez APP_ORIGIN, redémarrez, puis rouvrez le lien d'installation."
+        },
+        "https": {
+          "label": "HTTPS",
+          "ok": "Le site est servi en HTTPS.",
+          "warning": "Le site n'est pas servi en HTTPS : acceptable pour un essai, jamais en production.",
+          "failure": "HTTPS est obligatoire en production : servez le site en HTTPS (voir jalon doctor) avant de continuer."
+        },
+        "encryptionKey": {
+          "label": "Clé de chiffrement",
+          "ok": "La clé de chiffrement est définie.",
+          "warning": "La clé de chiffrement manque ou est une clé d'exemple : générez-en une avec « openssl rand -base64 32 » (APP_ENCRYPTION_KEY).",
+          "failure": "La clé de chiffrement manque ou est une clé d'exemple publiée : générez-en une avec « openssl rand -base64 32 » (APP_ENCRYPTION_KEY) et redémarrez."
+        },
+        "mail": {
+          "label": "Courrier",
+          "ok": "Le courrier est configuré.",
+          "warning": "Le courrier n'est pas configuré : l'étape Courriel peut le faire, ou vous pouvez la passer.",
+          "failure": "Le courrier est en erreur."
+        },
+        "migrations": {
+          "label": "Base de données",
+          "ok": "Les migrations sont à jour.",
+          "warning": "Les migrations ne sont pas à jour.",
+          "failure": "La base n'est pas à jour : lancez « jalon start », qui applique les migrations, puis revérifiez."
+        },
+        "attachments": {
+          "label": "Pièces jointes",
+          "ok": "Le dossier des pièces jointes est inscriptible.",
+          "warning": "Le dossier des pièces jointes est à vérifier.",
+          "failure": "Le dossier des pièces jointes n'est pas inscriptible : vérifiez ses droits (ATTACHMENTS_PATH)."
+        },
+        "clock": {
+          "label": "Heure du serveur",
+          "ok": "L'heure du serveur et celle du navigateur concordent.",
+          "warning": "L'heure du serveur diffère de {{minutes}} minutes de celle du navigateur. Les codes d'authentification en dépendent : réglez l'horloge du serveur (NTP).",
+          "failure": "L'heure du serveur est incohérente."
+        }
+      }
+    },
+    "instance": {
+      "title": "Votre instance",
+      "lead": "Le nom s'affiche dans le titre des pages, l'écran de connexion et les courriels. Vous pourrez tout changer ensuite dans les paramètres.",
+      "name": "Nom de l'instance",
+      "timezone": "Fuseau horaire",
+      "timezoneHint": "Pour les dates des courriels et l'affichage par défaut.",
+      "dateFormat": "Format des dates",
+      "submit": "Enregistrer et continuer",
+      "nameRequired": "Saisissez un nom."
+    },
+    "mail": {
+      "title": "Courrier sortant",
+      "lead": "Jalon envoie des invitations et des notifications par courriel. Cette étape est facultative : sans courrier, les liens d'invitation s'affichent seulement à l'administrateur qui les crée.",
+      "fromEnvironment": "Le courrier est réglé par la configuration du serveur : rien à saisir ici.",
+      "host": "Serveur",
+      "port": "Port",
+      "security": "Chiffrement",
+      "user": "Identifiant",
+      "userHint": "Laissez vide si le serveur n'en demande pas.",
+      "password": "Mot de passe",
+      "passwordSet": "Un mot de passe est enregistré ; laissez vide pour le garder.",
+      "fromName": "Nom de l'expéditeur",
+      "fromNameHint": "Vide : le nom de l'instance.",
+      "fromAddress": "Adresse de l'expéditeur",
+      "save": "Enregistrer le serveur",
+      "saved": "Le serveur de courrier est enregistré.",
+      "testTitle": "Essai",
+      "testTo": "Envoyer le message d'essai à",
+      "testSend": "Envoyer un message d'essai",
+      "next": "Continuer",
+      "skip": "Passer cette étape",
+      "required": "Renseignez le serveur et l'adresse de l'expéditeur."
+    },
+    "administrator": {
+      "title": "Premier administrateur",
+      "lead": "Ce compte administre l'instance. Vous choisirez ensuite son mot de passe et son second facteur.",
+      "email": "Adresse e-mail",
+      "displayName": "Nom affiché",
+      "submit": "Créer le compte",
+      "required": "Renseignez l'adresse et le nom."
+    },
+    "done": {
+      "title": "Votre instance est prête",
+      "lead": "Vous êtes connecté en tant qu'administrateur. Voici par où continuer.",
+      "inviteTitle": "Inviter des personnes",
+      "inviteText": "Créez les comptes de votre équipe.",
+      "projectTitle": "Créer un projet",
+      "projectText": "Ouvrez un premier projet et ses tickets.",
+      "ssoTitle": "Connexion unique",
+      "ssoText": "Reliez un fournisseur OpenID Connect dans les paramètres.",
+      "gitlabTitle": "GitLab",
+      "gitlabText": "Connectez vos dépôts et vos webhooks.",
+      "backupsTitle": "Sauvegardes",
+      "backupsText": "Sur le serveur, « jalon backup » sauvegarde la base et les pièces jointes. Planifiez-le.",
+      "open": "Ouvrir"
+    }
+  },
+  "page": {
+    "title": "Paramètres de l'instance",
+    "subtitle": "Ce qui se règle ici prend effet aussitôt, sans redémarrage. Une valeur imposée par la configuration du serveur se lit mais ne se change pas.",
+    "loadFailed": "Les paramètres n'ont pas pu être chargés.",
+    "retry": "Réessayer",
+    "saved": "Enregistré.",
+    "save": "Enregistrer",
+    "general": {
+      "title": "Général",
+      "description": "Nom, fuseau horaire et format de date de l'interface et des courriels.",
+      "name": "Nom de l'instance",
+      "timezone": "Fuseau horaire",
+      "dateFormat": "Format des dates"
+    },
+    "mail": {
+      "title": "Courriel",
+      "description": "Le serveur par lequel Jalon envoie invitations et notifications.",
+      "status": {
+        "configured": "Configuré",
+        "none": "Non configuré"
+      },
+      "host": "Serveur",
+      "port": "Port",
+      "security": "Chiffrement",
+      "user": "Identifiant",
+      "userHint": "Laissez vide si le serveur n'en demande pas.",
+      "password": "Mot de passe",
+      "passwordSetAt": "Enregistré le {{date}}. Laissez vide pour le garder, ou saisissez-en un nouveau.",
+      "passwordNone": "Aucun mot de passe enregistré.",
+      "passwordEnvironment": "Défini par la configuration du serveur.",
+      "clearPassword": "Effacer le mot de passe",
+      "fromName": "Nom de l'expéditeur",
+      "fromNameHint": "Vide : le nom de l'instance.",
+      "fromAddress": "Adresse de l'expéditeur",
+      "test": "Envoyer un message d'essai",
+      "testHint": "Le message est envoyé à votre adresse, avec le dernier enregistrement.",
+      "clear": "Supprimer la configuration",
+      "required": "Renseignez le serveur et l'adresse de l'expéditeur.",
+      "testDelivered": "Le message a été remis au serveur de courrier. Vérifiez votre boîte de réception."
+    },
+    "sso": {
+      "title": "Connexion unique",
+      "description": "Un fournisseur OpenID Connect (GitLab par exemple) pour se connecter sans mot de passe Jalon. Le fournisseur impose son propre second facteur.",
+      "status": {
+        "configured": "Configurée",
+        "none": "Non configurée"
+      },
+      "callback": "Adresse de retour à déclarer chez le fournisseur",
+      "issuer": "Adresse de l'émetteur",
+      "issuerHint": "Par exemple https://gitlab.example.com. Jalon lit son document de découverte, sur cette origine seulement.",
+      "clientId": "Identifiant du client",
+      "clientSecret": "Secret du client",
+      "secretSetAt": "Enregistré le {{date}}. Laissez vide pour le garder.",
+      "secretNone": "Aucun secret enregistré.",
+      "secretEnvironment": "Défini par la configuration du serveur.",
+      "buttonLabel": "Libellé du bouton",
+      "buttonLabelHint": "Affiché sur l'écran de connexion : « Continuer avec ... ».",
+      "accessRequests": "Une première connexion inconnue crée une demande d'accès",
+      "accessRequestsHint": "Sinon, une personne qui n'a pas été invitée est refusée.",
+      "test": "Tester la configuration",
+      "testHint": "Lit le document de découverte de l'adresse saisie, sans enregistrer.",
+      "clear": "Supprimer la connexion unique",
+      "required": "Renseignez l'adresse, l'identifiant et le secret du client."
+    },
+    "environment": {
+      "title": "Environnement",
+      "description": "Réglé par la configuration du serveur, en lecture seule. Pour le changer, modifiez le fichier .env puis redémarrez.",
+      "appOrigin": "Adresse publique de l'instance",
+      "originOk": "L'adresse de ce navigateur correspond.",
+      "originDifferent": "Ce navigateur est sur {{browser}} : l'adresse publique ne correspond pas.",
+      "nodeEnv": "Mode",
+      "name": "Réglage",
+      "value": "Valeur",
+      "durations": {
+        "ms": "{{value}} ms"
+      },
+      "labels": {
+        "SESSION_IDLE": "Inactivité avant l'expiration d'une session",
+        "SESSION_ABSOLUTE": "Durée maximale d'une session",
+        "RATE_WINDOW": "Fenêtre des limites de tentatives",
+        "PASSWORD_PER_ADDRESS": "Essais de mot de passe par adresse",
+        "PASSWORD_PER_ACCOUNT": "Essais de mot de passe par compte",
+        "SECOND_FACTOR_ATTEMPTS": "Essais de second facteur par connexion",
+        "INVITATION_PER_ADDRESS": "Requêtes d'invitation par adresse",
+        "OIDC_PER_ADDRESS": "Requêtes de connexion unique par adresse",
+        "ATTACHMENT_MAX_BYTES": "Taille maximale d'une pièce jointe",
+        "COLLAB_MAX_UPDATE_BYTES": "Taille maximale d'une mise à jour d'édition",
+        "COLLAB_MAX_DOCUMENT_BYTES": "Taille maximale d'une page en édition",
+        "COLLAB_MAX_OPEN_DOCUMENTS": "Pages ouvertes en édition en même temps",
+        "COLLAB_MAX_DOCUMENTS_PER_USER": "Pages ouvertes par compte",
+        "COLLAB_STORE_DELAY_MS": "Délai d'enregistrement d'une page",
+        "COLLAB_UPGRADES_PER_USER": "Connexions d'édition par minute et par compte",
+        "COLLAB_UPGRADES_PER_ADDRESS": "Connexions d'édition par minute et par adresse",
+        "PAGE_VERSION_MAX": "Versions gardées par page",
+        "PAGE_VERSION_IDLE_MS": "Délai avant l'enregistrement d'une version de page",
+        "WEBHOOK_DISABLE_AFTER": "Échecs avant la désactivation d'un webhook",
+        "TRUSTED_PROXY_HOPS": "Relais de confiance devant l'API",
+        "OUTBOUND_ALLOW_PRIVATE_NETWORKS": "Appels sortants vers les réseaux privés"
+      }
+    }
+  }
+}

@@ -66,6 +66,24 @@ test.describe('feuille de route', () => {
     await expect(region(page).getByText("Aujourd'hui", { exact: true })).toBeAttached()
   })
 
+  test("l'étiquette d'aujourd'hui ne recouvre aucune année de l'en-tête, même près d'un début d'année", async ({
+    page,
+  }) => {
+    // Début d'année : la ligne d'aujourd'hui tombe sous l'étiquette de l'année.
+    await page.clock.install({ time: new Date('2027-01-04T10:00:00') })
+    await open(page, () => [epic(60, '2026-11-02', '2027-02-26')])
+
+    const tag = await region(page).getByText("Aujourd'hui", { exact: true }).boundingBox()
+    const years = region(page).locator('[class*="year"]')
+    expect(tag).not.toBeNull()
+    for (const year of await years.all()) {
+      const box = await year.boundingBox()
+      const apart =
+        box === null || tag === null || tag.y >= box.y + box.height || tag.y + tag.height <= box.y
+      expect(apart).toBe(true)
+    }
+  })
+
   test('met les epics sans date dans « À planifier », à côté de la ligne de temps', async ({
     page,
   }) => {

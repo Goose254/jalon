@@ -6,32 +6,70 @@ const DAY_MS: number = 24 * HOUR_MS
 /** Au-delà de ce nombre de jours, une date relative cède la place à la date courte. */
 const RELATIVE_DAYS_MAX: number = 7
 
-const dateTimeFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
+/** Fuseau par défaut de l'instance ; absent, celui du navigateur. */
+let defaultTimeZone: string | undefined
+
+/** Formateurs construits pour le fuseau par défaut courant. */
+type DateFormats = {
+  dateTime: Intl.DateTimeFormat
+  short: Intl.DateTimeFormat
+  medium: Intl.DateTimeFormat
+  long: Intl.DateTimeFormat
+  time: Intl.DateTimeFormat
+}
+
+let cached: { timeZone: string | undefined; formats: DateFormats } | null = null
+
+const buildFormats = (timeZone: string | undefined): DateFormats => ({
+  dateTime: new Intl.DateTimeFormat(LOCALE, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone,
+  }),
+  short: new Intl.DateTimeFormat(LOCALE, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone,
+  }),
+  medium: new Intl.DateTimeFormat(LOCALE, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone,
+  }),
+  long: new Intl.DateTimeFormat(LOCALE, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone,
+  }),
+  time: new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone }),
 })
-const shortDateFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-})
-const mediumDateFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-})
-const longDateFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-})
-const timeFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
-  hour: '2-digit',
-  minute: '2-digit',
-})
+
+const formats = (): DateFormats => {
+  if (cached === null || cached.timeZone !== defaultTimeZone) {
+    cached = { timeZone: defaultTimeZone, formats: buildFormats(defaultTimeZone) }
+  }
+
+  return cached.formats
+}
+
+/** Fixe le fuseau par défaut de l'instance ; un fuseau que le navigateur ne connaît pas est ignoré. */
+export const setDefaultTimeZone = (timeZone: string | undefined): void => {
+  try {
+    if (timeZone !== undefined) {
+      new Intl.DateTimeFormat(LOCALE, { timeZone })
+    }
+    defaultTimeZone = timeZone
+  } catch {
+    defaultTimeZone = undefined
+  }
+}
+
 const shortRelative: Intl.RelativeTimeFormat = new Intl.RelativeTimeFormat(LOCALE, {
   numeric: 'auto',
   style: 'short',
@@ -42,13 +80,13 @@ const longRelative: Intl.RelativeTimeFormat = new Intl.RelativeTimeFormat(LOCALE
 })
 
 /** Date et heure complètes, par exemple « 16/11/2026 09:12 ». */
-export const formatDateTime = (iso: string): string => dateTimeFormat.format(new Date(iso))
+export const formatDateTime = (iso: string): string => formats().dateTime.format(new Date(iso))
 
 /** Date courte, par exemple « 16/11/2026 ». */
-export const formatShortDate = (iso: string): string => shortDateFormat.format(new Date(iso))
+export const formatShortDate = (iso: string): string => formats().short.format(new Date(iso))
 
 /** Date en toutes lettres, par exemple « 3 mars 2026 ». */
-export const formatLongDate = (iso: string): string => longDateFormat.format(new Date(iso))
+export const formatLongDate = (iso: string): string => formats().long.format(new Date(iso))
 
 /** Nombre de jours calendaires entre deux instants, selon le fuseau local. */
 const calendarDaysBetween = (from: Date, to: Date): number => {
@@ -74,13 +112,13 @@ const relativeText = (iso: string, now: Date): string => {
 
   const days: number = calendarDaysBetween(date, now)
   if (days <= 1) {
-    return `${longRelative.format(-days, 'day')}, ${timeFormat.format(date)}`
+    return `${longRelative.format(-days, 'day')}, ${formats().time.format(date)}`
   }
   if (days < RELATIVE_DAYS_MAX) {
     return longRelative.format(-days, 'day')
   }
 
-  return mediumDateFormat.format(date)
+  return formats().medium.format(date)
 }
 
 /**

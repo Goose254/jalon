@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { useState, type ChangeEvent, type KeyboardEvent, type ReactElement } from 'react'
+import { useState, type ChangeEvent, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
@@ -85,11 +85,6 @@ export const NewPageDialog = ({
           onChange={(event: ChangeEvent<HTMLInputElement>): void => {
             setTitle(event.currentTarget.value)
             setInvalid(false)
-          }}
-          onKeyDown={(event: KeyboardEvent<HTMLInputElement>): void => {
-            if (event.key === 'Enter') {
-              submit()
-            }
           }}
         />
         {create.isError && <SpaceError error={create.error} />}

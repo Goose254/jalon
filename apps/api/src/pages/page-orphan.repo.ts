@@ -40,10 +40,13 @@ export class PageOrphanRepo {
     }))
   }
 
-  /** Pour chaque page, les comptes de sa liste de lecture, groupes développés ; les comptes inactifs y figurent encore. */
-  async viewLists(pageIds: readonly string[]): Promise<Map<string, Set<string>>> {
+  /** Pour chaque page, les comptes de sa liste du genre donné (lecture par défaut), groupes développés ; les comptes inactifs y figurent encore. */
+  async viewLists(
+    pageIds: readonly string[],
+    kind: 'view' | 'edit' = 'view',
+  ): Promise<Map<string, Set<string>>> {
     const rows = await this.prisma.pageRestriction.findMany({
-      where: { kind: 'view', pageId: { in: [...pageIds] } },
+      where: { kind, pageId: { in: [...pageIds] } },
       select: { pageId: true, principalType: true, principalId: true },
     })
     const groupIds = rows

@@ -37,6 +37,8 @@ export type PlannedAttachment = {
 
 export type PlannedPage = {
   id: string
+  /** Un dossier n'a ni corps, ni pièces jointes, ni versions, ni étiquettes : seul son nom et sa place comptent. */
+  kind: 'page' | 'folder'
   title: string
   parentId: string | null
   depth: number
@@ -63,8 +65,8 @@ export type SpacePlan = {
   blockers: string[]
   /** Pages à importer, parents avant enfants, sœurs dans l'ordre de Confluence. */
   pages: PlannedPage[]
-  /** Identifiants Confluence des pages restreintes (importées ou non). */
-  restricted: { id: string; imported: boolean; mapped: boolean }[]
+  /** Identifiants Confluence des pages et dossiers restreints (importés ou non). */
+  restricted: { id: string; kind: 'page' | 'folder'; imported: boolean; mapped: boolean }[]
   /** Identifiants Confluence des pages modifiées dans Jalon depuis l'import. */
   edited: string[]
   maxDepth: number
@@ -73,6 +75,8 @@ export type SpacePlan = {
   findings: Findings
   counts: {
     pagesRead: number
+    /** Dossiers trouvés : par le parent des pages, puis par les enfants directs des dossiers déjà trouvés. */
+    foldersRead: number
     attachmentBytes: number
   }
 }

@@ -13,8 +13,8 @@ import type {
 import { monthCells, yearSpans } from '@/pages/projects/roadmap/roadmap.utils'
 import { formatMonthShort } from '@/utils/calendarDate.utils'
 
-/** En-tête de la ligne de temps : les années, puis les mois sur toute la période. */
-export const TimelineHeader = ({ range }: TimelineHeaderProps): ReactElement => {
+/** En-tête de la ligne de temps : l'étiquette d'aujourd'hui sur sa propre bande, puis les années et les mois. */
+export const TimelineHeader = ({ range, todayX }: TimelineHeaderProps): ReactElement => {
   const { t } = useTranslation('releases')
 
   return (
@@ -24,6 +24,16 @@ export const TimelineHeader = ({ range }: TimelineHeaderProps): ReactElement => 
         className={classes['head']}
         aria-hidden="true"
       >
+        {todayX !== null && (
+          <Box className={classes['todayHead']}>
+            <span
+              className={classes['todayTag']}
+              style={{ '--jl-x': todayX } as CSSProperties}
+            >
+              {t('roadmap.today')}
+            </span>
+          </Box>
+        )}
         <Box className={classes['years']}>
           {yearSpans(range).map((span: YearSpan): ReactElement => (
             <span

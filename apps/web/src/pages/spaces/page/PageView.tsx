@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import { useEffect, type ReactElement } from 'react'
+import { Navigate } from 'react-router'
 
 // -- Imports internes --
 import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
@@ -11,6 +12,7 @@ import { PageGone } from '@/pages/spaces/page/PageGone'
 import { PagePanel } from '@/pages/spaces/page/PagePanel'
 import type { PageViewProps } from '@/pages/spaces/page/page.types'
 import { SpaceFailure } from '@/pages/spaces/shared/SpaceFailure'
+import { spacePagePath } from '@/router/constants'
 import { statusOf } from '@/services/api/error.utils'
 
 /** Statuts qui valent « page introuvable » : une page illisible est servie comme une page inconnue. */
@@ -30,10 +32,11 @@ export const PageView = ({ space, pageId, pagePath, rootPath }: PageViewProps): 
   }, [loaded, userId])
 
   if (query.isError && HIDDEN_STATUSES.includes(statusOf(query.error) ?? 0)) {
+    // Une page lue qui répond maintenant « introuvable » a été archivée ou cachée pendant qu'elle était ouverte.
     return (
       <PageGone
         rootPath={rootPath}
-        lost={false}
+        lost={query.data !== undefined}
       />
     )
   }
@@ -48,12 +51,12 @@ export const PageView = ({ space, pageId, pagePath, rootPath }: PageViewProps): 
   if (query.data === undefined) {
     return <PageLoader />
   }
-  // Une page qui n'appartient pas à l'espace de l'adresse est une page inconnue pour cet espace.
+  // Une page lue qui n'appartient plus à l'espace de l'adresse (déplacée vers un autre) s'ouvre dans son espace.
   if (query.data.spaceId !== space.id) {
     return (
-      <PageGone
-        rootPath={rootPath}
-        lost={false}
+      <Navigate
+        replace
+        to={spacePagePath(query.data.spaceKey, query.data.id)}
       />
     )
   }

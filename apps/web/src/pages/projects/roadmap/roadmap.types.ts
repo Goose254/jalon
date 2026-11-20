@@ -91,6 +91,8 @@ export type TimelineProps = {
 /** Propriétés de l'en-tête de la ligne de temps */
 export type TimelineHeaderProps = {
   range: RoadmapRange
+  /** Position d'aujourd'hui en mois depuis le début de la période ; nulle quand elle est hors période */
+  todayX: number | null
 }
 
 /** Propriétés d'une rangée de la ligne de temps */

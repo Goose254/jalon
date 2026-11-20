@@ -38,6 +38,7 @@ export const Timeline = ({
 }: TimelineProps): ReactElement => {
   const { t } = useTranslation('releases')
   const todayX: number = xOf(today, range)
+  const todayVisible: boolean = todayX >= 0 && todayX < range.months
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const area: HTMLDivElement = event.currentTarget
@@ -85,17 +86,18 @@ export const Timeline = ({
               style={{ '--jl-x': flag.x } as CSSProperties}
             />
           ))}
-          {todayX >= 0 && todayX < range.months && (
+          {todayVisible && (
             <span
               className={classes['todayLine']}
               style={{ '--jl-x': todayX } as CSSProperties}
               title={t('roadmap.todayLine', { date: formatCalendarDate(today) })}
-            >
-              <span className={classes['todayTag']}>{t('roadmap.today')}</span>
-            </span>
+            />
           )}
         </Box>
-        <TimelineHeader range={range} />
+        <TimelineHeader
+          range={range}
+          todayX={todayVisible ? todayX : null}
+        />
         <VersionFlags
           projectId={projectId}
           flags={flags}

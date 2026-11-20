@@ -22,7 +22,10 @@ export type MentionNode = { type: 'mention'; attrs: { userId: string; label: str
 /** Référence à un ticket par sa clé (`PROJ-123`). */
 export type IssueRefNode = { type: 'issueRef'; attrs: { key: string } }
 
-export type InlineNode = TextNode | HardBreakNode | MentionNode | IssueRefNode
+/** Référence à une page par son identifiant ; le titre est lu à l'affichage. */
+export type PageRefNode = { type: 'pageRef'; attrs: { pageId: string } }
+
+export type InlineNode = TextNode | HardBreakNode | MentionNode | IssueRefNode | PageRefNode
 
 export type ParagraphNode = { type: 'paragraph'; content?: InlineNode[] }
 

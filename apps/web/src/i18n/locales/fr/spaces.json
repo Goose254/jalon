@@ -8,7 +8,8 @@
     "key_taken": "Cette clé est déjà utilisée par un projet ou un espace.",
     "space_archived": "Cet espace est archivé : il est en lecture seule.",
     "page_has_children": "Cette page a des sous-pages. Archivez-les avec elle ou déplacez-les d'abord.",
-    "page_subtree_protected": "Des pages situées en dessous sont protégées : vous ne pouvez pas archiver cet ensemble. Demandez à une personne qui y a accès, ou déplacez d'abord ces pages.",
+    "page_subtree_protected": "Des pages situées en dessous sont protégées : cet ensemble ne peut être ni archivé ni changé d'espace. Demandez à une personne qui y a accès, ou déplacez d'abord ces pages.",
+    "page_restriction_unreadable": "Des restrictions de ces pages ne listent personne qui lise l'espace de destination.",
     "page_restriction_lost": "Ce déplacement lèverait des restrictions héritées de la page.",
     "restriction_empty": "Une restriction doit désigner au moins une personne ou un groupe. Pour la retirer, levez-la.",
     "restriction_lockout": "Cette liste vous exclurait vous-même : vous ne pourriez plus accéder à la page.",
@@ -135,6 +136,7 @@
     },
     "move": {
       "title": "Déplacer {{title}}",
+      "space": "Espace de destination",
       "parent": "Nouveau parent",
       "root": "Racine de l'espace",
       "place": "Place parmi ses sœurs",
@@ -161,6 +163,7 @@
     "dnd": {
       "start": "{{title}} est saisie. Déposez-la sur une autre page.",
       "over": "{{title}} est au-dessus de {{target}}.",
+      "refused": "{{title}} ne peut pas être déposée sur {{target}} : une page ne va pas sous elle-même.",
       "moved": "{{title}} a été déposée sur {{target}}.",
       "dropped": "{{title}} a été déposée hors de l'arbre.",
       "cancel": "Déplacement de {{title}} annulé."
@@ -207,12 +210,14 @@
       "label": "Actions sur la page",
       "restrictions": "Restrictions",
       "move": "Déplacer",
+      "duplicate": "Dupliquer",
       "export": "Exporter en Markdown",
       "print": "Imprimer",
       "archive": "Archiver",
       "toFolder": "Convertir en dossier",
       "toPage": "Convertir en page",
       "convertRefused": "Conversion impossible",
+      "duplicateRefused": "Copie impossible",
       "convertClose": "Compris"
     },
     "archive": {
@@ -226,6 +231,7 @@
       "archived": "Cette page est archivée : elle est en lecture seule.",
       "restore": "Restaurer la page",
       "flagged": "Le dernier état de la page ne forme pas un document valide : le contenu affiché est le dernier valide. Corrigez la page ou restaurez une version.",
+      "restored": "Cette page a été restaurée à une version antérieure",
       "downgraded": "Votre droit de modifier cette page a été retiré : elle est maintenant en lecture seule.",
       "offline": "Vous êtes hors ligne : la saisie est suspendue jusqu'au retour de la connexion.",
       "reconnecting": "Connexion perdue : reconnexion en cours. La saisie reprend dès qu'elle est rétablie."
@@ -252,8 +258,6 @@
   },
   "editor": {
     "placeholder": "Écrivez ici. Tapez @ pour mentionner, # pour un ticket, [[ pour une page.",
-    "pageRefLoading": "Page",
-    "pageRefInaccessible": "Page inaccessible",
     "table": {
       "menu": "Tableau",
       "insert": "Insérer un tableau",
@@ -565,6 +569,14 @@
     "truncated": "La liste est tronquée : les premiers éléments seulement sont affichés.",
     "newPage": "Nouvelle page",
     "newFolder": "Nouveau dossier",
+    "sort": {
+      "label": "Trier par",
+      "manual_asc": "Ordre de l'arbre",
+      "title_asc": "Titre (A à Z)",
+      "title_desc": "Titre (Z à A)",
+      "updated_desc": "Modification la plus récente",
+      "updated_asc": "Modification la plus ancienne"
+    },
     "table": {
       "caption": "Contenu du dossier",
       "title": "Titre",

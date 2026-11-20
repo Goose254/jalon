@@ -22,13 +22,21 @@ describe('fetchAuthMethods', () => {
   it('lit les méthodes offertes', async () => {
     mockAuthApi({ 'GET /api/auth/methods': { body: { password: true, gitlab: true } } })
 
-    await expect(fetchAuthMethods()).resolves.toEqual({ password: true, gitlab: true })
+    await expect(fetchAuthMethods()).resolves.toEqual({
+      password: true,
+      gitlab: true,
+      ssoLabel: 'GitLab',
+    })
   })
 
   it('traite un 404 comme « mot de passe seulement »', async () => {
     mockAuthApi({})
 
-    await expect(fetchAuthMethods()).resolves.toEqual({ password: true, gitlab: false })
+    await expect(fetchAuthMethods()).resolves.toEqual({
+      password: true,
+      gitlab: false,
+      ssoLabel: 'GitLab',
+    })
   })
 
   it('laisse remonter les autres échecs', async () => {

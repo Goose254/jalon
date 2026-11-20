@@ -75,58 +75,6 @@
   border-radius: var(--jl-radius);
 }
 
-.page a[data-type='pageRef'] {
-  padding: 0 var(--jl-s1);
-  font-weight: 600;
-  color: var(--jl-link);
-  text-decoration: none;
-  background: var(--jl-info-bg);
-  border-radius: var(--jl-s1);
-}
-
-.page a[data-type='pageRef'] svg {
-  width: 0.9em;
-  height: 0.9em;
-  margin-right: 0.25em;
-  vertical-align: -0.1em;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.page a[data-type='pageRef'][data-icon-color='accent'] svg {
-  color: var(--jl-accent-text);
-}
-
-.page a[data-type='pageRef'][data-icon-color='info'] svg {
-  color: var(--jl-info-text);
-}
-
-.page a[data-type='pageRef'][data-icon-color='ok'] svg {
-  color: var(--jl-ok-text);
-}
-
-.page a[data-type='pageRef'][data-icon-color='warn'] svg {
-  color: var(--jl-warn-text);
-}
-
-.page a[data-type='pageRef'][data-icon-color='danger'] svg {
-  color: var(--jl-danger-text);
-}
-
-.page a[data-type='pageRef'][data-icon-color='neutral'] svg {
-  color: var(--jl-neutral-text);
-}
-
-.page a[data-type='pageRef'][data-state='inaccessible'] {
-  font-weight: 400;
-  color: var(--jl-muted);
-  background: var(--jl-surface);
-  border: 1px dashed var(--jl-border-strong);
-}
-
 @media print {
   .page table {
     break-inside: avoid;

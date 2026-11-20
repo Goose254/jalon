@@ -12,6 +12,7 @@ type Controls = {
   authenticate: (readOnly: boolean) => void
   giveUp: () => void
   users: (users: { userId: string; name: string; color: string }[]) => void
+  restored: () => void
   connections: number
 }
 
@@ -199,6 +200,37 @@ test.describe('codes de fermeture de la co-édition', () => {
     await expect(editor(page)).toHaveCount(0)
     await page.getByRole('button', { name: "Retour à l'espace" }).click()
     await expect(page).toHaveURL(/\/espaces\/WIKI$/)
+  })
+
+  test("4403 après la conversion de la page en dossier : l'écran passe à la liste du dossier, sans erreur", async ({
+    page,
+  }) => {
+    const state = await installSpacesApi(page)
+    await page.goto(OPEN)
+    await expect(badge(page)).toHaveAttribute('data-collab-status', 'connected')
+
+    state.pages.find((candidate) => candidate.id === PAGE_IDS.home)!.kind = 'folder'
+    await controls(page, (api) => api.close(4403))
+
+    await expect(page.getByRole('button', { name: 'Nouvelle page' })).toBeVisible()
+    await expect(editor(page)).toHaveCount(0)
+    await expect(page.getByText("Cette page n'est plus accessible")).toHaveCount(0)
+    await expect(page).toHaveURL(new RegExp(`${PAGE_IDS.home}$`))
+  })
+
+  test("le signal de reprise d'une version affiche un avis bref et garde l'éditeur utilisable", async ({
+    page,
+  }) => {
+    await installSpacesApi(page)
+    await page.goto(OPEN)
+    await expect(badge(page)).toHaveAttribute('data-collab-status', 'connected')
+
+    await controls(page, (api) => api.restored())
+
+    await expect(
+      page.getByText('Cette page a été restaurée à une version antérieure'),
+    ).toBeVisible()
+    await expect(editor(page)).toHaveAttribute('contenteditable', 'true')
   })
 
   test('4409 : le droit de modifier est perdu, la reconnexion se fait en lecture seule et le dit', async ({

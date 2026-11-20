@@ -286,7 +286,7 @@
     "none": "Aucun commentaire pour l'instant.",
     "loadMore": "Charger plus de commentaires",
     "add": "Ajouter un commentaire",
-    "placeholder": "Écrivez un commentaire. @ pour mentionner, # pour référencer un ticket.",
+    "placeholder": "Écrivez un commentaire. @ pour mentionner, # pour référencer un ticket, [[ pour citer une page.",
     "submit": "Commenter",
     "edit": "Modifier",
     "edited": "modifié",
@@ -442,6 +442,9 @@
     "filteredTitle": "Aucun résultat",
     "filteredText": "Aucun ticket ne correspond à ces filtres.",
     "loadFailed": "Impossible de charger vos tickets"
+  },
+  "citedPages": {
+    "title": "Pages citées"
   },
   "epicChildren": {
     "title": "Tickets de l'epic",

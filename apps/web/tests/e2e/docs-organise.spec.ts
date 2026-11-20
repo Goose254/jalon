@@ -52,6 +52,9 @@ test.describe('documents : dossiers', () => {
     await dialog.getByRole('button', { name: 'Créer le dossier' }).click()
 
     await expect(page).toHaveURL(/\/espaces\/WIKI\/pages\//)
+    // La page créée s'ouvre sur son titre, le focus dedans ; Échap le referme.
+    await expect(page.getByLabel('Titre de la page')).toBeFocused()
+    await page.keyboard.press('Escape')
     await expect(page.getByRole('heading', { level: 1, name: 'Archives 2026' })).toBeVisible()
     await expect(page.getByText('Ce dossier est vide.')).toBeVisible()
     expect(state.sent[`POST /spaces/${SPACE_IDS.wiki}/pages`]?.[0]).toMatchObject({
@@ -71,6 +74,9 @@ test.describe('documents : dossiers', () => {
     const dialog = page.getByRole('dialog', { name: /Nouvelle sous-page de Ressources/ })
     await dialog.getByLabel('Titre de la page').fill('Charte graphique')
     await dialog.getByRole('button', { name: 'Créer la page' }).click()
+    // La page créée s'ouvre sur son titre, le focus dedans ; Échap le referme.
+    await expect(page.getByLabel('Titre de la page')).toBeFocused()
+    await page.keyboard.press('Escape')
     await expect(page.getByRole('heading', { level: 1, name: 'Charte graphique' })).toBeVisible()
     expect(state.sent[`POST /spaces/${SPACE_IDS.wiki}/pages`]?.[0]).toMatchObject({
       parentId: FOLDER,

@@ -26,6 +26,7 @@ export const useBoardFilters = (): BoardFiltersState => {
 
   return {
     filters,
+    labelText: search.get('label') ?? '',
     lanes: laneModeFromSearch(search),
     active: Object.keys(filters).length > 0,
     set: (name: keyof BoardFilters, value: string): void =>

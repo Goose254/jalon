@@ -94,6 +94,8 @@ export class CollabClient {
   closed: Closed | null = null
   /** Acquittements de mises à jour : vrai quand le serveur a appliqué, faux quand il a refusé. */
   readonly statuses: boolean[] = []
+  /** Messages sans état reçus du serveur, dans l'ordre. */
+  readonly stateless: string[] = []
   private synced = false
   readonly closedPromise: Promise<Closed>
   private resolveClosed: (value: Closed) => void = () => undefined
@@ -202,6 +204,8 @@ export class CollabClient {
         decoding.readVarUint8Array(decoder),
         'server',
       )
+    } else if (type === MESSAGE.stateless) {
+      this.stateless.push(decoding.readVarString(decoder))
     } else if (type === MESSAGE.syncStatus) {
       this.statuses.push(decoding.readVarInt(decoder) === 1)
     }

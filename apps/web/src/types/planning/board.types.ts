@@ -31,7 +31,8 @@ export type BoardFilters = {
   /** Identifiant d'epic ou `none` */
   epic?: string
   type?: string
-  label?: string
+  /** Étiquettes que le ticket doit toutes porter */
+  label?: string[]
   q?: string
 }
 

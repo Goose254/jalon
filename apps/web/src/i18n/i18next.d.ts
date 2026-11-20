@@ -8,6 +8,7 @@ import type planning from '@/i18n/locales/fr/planning.json'
 import type projectSettings from '@/i18n/locales/fr/projectSettings.json'
 import type projects from '@/i18n/locales/fr/projects.json'
 import type releases from '@/i18n/locales/fr/releases.json'
+import type settings from '@/i18n/locales/fr/settings.json'
 import type spaces from '@/i18n/locales/fr/spaces.json'
 import type tickets from '@/i18n/locales/fr/tickets.json'
 
@@ -30,6 +31,7 @@ declare module 'i18next' {
       gitlab: typeof gitlab
       spaces: typeof spaces
       integrations: typeof integrations
+      settings: typeof settings
     }
   }
 }

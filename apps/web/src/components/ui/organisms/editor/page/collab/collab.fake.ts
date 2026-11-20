@@ -25,6 +25,7 @@ type FakeControls = {
   authenticate: (readOnly: boolean) => void
   giveUp: () => void
   users: (users: CollabUser[]) => void
+  restored: () => void
   readonly connections: number
 }
 
@@ -47,6 +48,7 @@ export const openFakeCollab = (handlers: CollabHandlers): CollabConnection => {
     authenticate: handlers.onAuthenticated,
     giveUp: handlers.onGiveUp,
     users: handlers.onUsers,
+    restored: handlers.onRestored,
     get connections(): number {
       return opened
     },

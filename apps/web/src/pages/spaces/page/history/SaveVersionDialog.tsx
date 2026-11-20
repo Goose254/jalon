@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { useState, type ChangeEvent, type KeyboardEvent, type ReactElement } from 'react'
+import { useState, type ChangeEvent, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
@@ -57,11 +57,6 @@ export const SaveVersionDialog = ({
           onChange={(event: ChangeEvent<HTMLInputElement>): void =>
             setLabel(event.currentTarget.value)
           }
-          onKeyDown={(event: KeyboardEvent<HTMLInputElement>): void => {
-            if (event.key === 'Enter') {
-              submit()
-            }
-          }}
         />
         {create.isError && <SpaceError error={create.error} />}
         {create.isSuccess && !create.data.created && (

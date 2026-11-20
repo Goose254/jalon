@@ -8,12 +8,13 @@ import type { ActionMenuItem } from '@/components/ui/molecules/types/menu.types'
 import type { PageActionsMenuProps } from '@/pages/spaces/page/page.types'
 import { pageExportUrl } from '@/services/spaces/pages.service'
 
-/** Menu d'actions de la page : restrictions, déplacement, export Markdown, impression et archivage, chacun selon les droits. */
+/** Menu d'actions de la page : restrictions, déplacement, copie, export Markdown, impression et archivage, chacun selon les droits. */
 export const PageActionsMenu = ({
   page,
   access,
   onRestrictions,
   onMove,
+  onDuplicate,
   onArchive,
   onConvert,
 }: PageActionsMenuProps): ReactElement => {
@@ -24,6 +25,9 @@ export const PageActionsMenu = ({
       ? [{ key: 'restrictions', label: t('page.actions.restrictions'), onSelect: onRestrictions }]
       : []),
     ...(access.edit ? [{ key: 'move', label: t('page.actions.move'), onSelect: onMove }] : []),
+    ...(access.create && page.kind === 'page'
+      ? [{ key: 'duplicate', label: t('page.actions.duplicate'), onSelect: onDuplicate }]
+      : []),
     ...(access.edit
       ? [
           {

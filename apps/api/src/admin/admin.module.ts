@@ -9,6 +9,7 @@ import { AdminGroupsController } from './admin-groups.controller.js'
 import { AdminInvitationsController } from './admin-invitations.controller.js'
 import { AdminProjectsController } from './admin-projects.controller.js'
 import { AdminRolesController } from './admin-roles.controller.js'
+import { AdminSettingsController } from './admin-settings.controller.js'
 import { AdminSpacesController } from './admin-spaces.controller.js'
 import { AdminUsersController } from './admin-users.controller.js'
 import { AuditReadService } from './audit-read.service.js'
@@ -42,6 +43,7 @@ import { SpacesModule } from '../spaces/spaces.module.js'
     AdminRolesController,
     AdminGroupsController,
     AdminGrantsController,
+    AdminSettingsController,
   ],
 })
 export class AdminModule {}

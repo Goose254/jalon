@@ -27,7 +27,7 @@ import type {
 import { isInside, moveOfDrop, positionOf } from '@/pages/spaces/tree/tree.utils'
 import type { PageNode } from '@/types/spaces/spaces.types'
 
-const IDLE: TreeDragState = { activeId: null, overId: null, position: 'inside' }
+const IDLE: TreeDragState = { activeId: null, overId: null, refusedId: null, position: 'inside' }
 
 /** Ordonnée du pointeur au moment du glisser : celle du geste de départ, décalée du déplacement. */
 const pointerY = (event: DragMoveEvent | DragEndEvent): number | null => {
@@ -82,11 +82,16 @@ export const useTreeDnd = ({ canMove, data, onMove }: UseTreeDndOptions): UseTre
   const onDragMove = (event: DragMoveEvent): void => {
     const activeId: string = String(event.active.id)
     const overId: string | null = allowed(activeId, event.over) ? String(event.over?.id) : null
+    // Survoler une ligne où le dépôt est refusé se voit : la page n'entre pas sous elle-même.
+    const refusedId: string | null =
+      overId === null && event.over !== null && String(event.over.id) !== activeId
+        ? String(event.over.id)
+        : null
     const position: DropPosition = positionAt(event)
     setDrag((state: TreeDragState): TreeDragState =>
-      state.overId === overId && state.position === position
+      state.overId === overId && state.refusedId === refusedId && state.position === position
         ? state
-        : { activeId, overId, position },
+        : { activeId, overId, refusedId, position },
     )
   }
 
@@ -115,7 +120,9 @@ export const useTreeDnd = ({ canMove, data, onMove }: UseTreeDndOptions): UseTre
     onDragOver: ({ active, over }: DragOverEvent): string | undefined =>
       over === null
         ? undefined
-        : t('tree.dnd.over', { title: title(active.id), target: title(over.id) }),
+        : allowed(String(active.id), over)
+          ? t('tree.dnd.over', { title: title(active.id), target: title(over.id) })
+          : t('tree.dnd.refused', { title: title(active.id), target: title(over.id) }),
     onDragEnd: ({ active, over }: DragEndEvent): string =>
       over === null
         ? t('tree.dnd.dropped', { title: title(active.id) })

@@ -4,6 +4,8 @@ import { Module } from '@nestjs/common'
 // -- Imports internes --
 import { PageArchiveService } from './page-archive.service.js'
 import { PageContentService } from './page-content.service.js'
+import { PageDuplicateRepo } from './page-duplicate.repo.js'
+import { PageDuplicateService } from './page-duplicate.service.js'
 import { PageMoveRepo } from './page-move.repo.js'
 import { PageMoveService } from './page-move.service.js'
 import { PageOrphanRepo } from './page-orphan.repo.js'
@@ -25,11 +27,13 @@ import { CollabModule } from '../collab/collab.module.js'
     PageReadRepo,
     PageWriteRepo,
     PageMoveRepo,
+    PageDuplicateRepo,
     PageRestrictionRepo,
     PageOrphanRepo,
     PageService,
     PageContentService,
     PageMoveService,
+    PageDuplicateService,
     PageArchiveService,
     PageRestrictionService,
     PageOrphanService,

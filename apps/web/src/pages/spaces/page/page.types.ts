@@ -90,6 +90,8 @@ export type PageActionsMenuProps = {
   access: PageAccess
   onRestrictions: () => void
   onMove: () => void
+  /** Copie la page à côté de l'original */
+  onDuplicate: () => void
   onArchive: () => void
   /** Change le genre de la page : page vide vers dossier, dossier vers page */
   onConvert: () => void
@@ -102,6 +104,8 @@ export type PageBannersProps = {
   status: CollabStatus
   readOnly: boolean
   downgraded: boolean
+  /** Nombre de reprises de version signalées par le serveur ; un avis bref s'affiche à chacune */
+  restored: number
   stop: CollabStopReason | null
   onRetry: () => void
   onRestore: () => void

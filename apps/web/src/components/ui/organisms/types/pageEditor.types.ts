@@ -43,6 +43,8 @@ export type CollabHandlers = {
   onGiveUp: () => void
   /** Les participants connectés ont changé */
   onUsers: (users: CollabUser[]) => void
+  /** Le serveur signale qu'une version vient d'être restaurée sur la page */
+  onRestored: () => void
 }
 
 /** Connexion ouverte : sa session et de quoi la piloter */
@@ -79,17 +81,25 @@ export type ResolvedPageRef = {
   iconColor?: PageIconColor | null
 }
 
+/** Ce dont le nœud de page citée a besoin : les propositions de `[[`, la résolution et l'ouverture d'une pastille */
+export type PageRefOptions = {
+  /** Pages proposées depuis une liste locale, filtrée par la saisie */
+  getPages?: () => readonly PageRefOption[]
+  /** Pages proposées par une recherche ; prend le pas sur `getPages` */
+  searchPages?: (query: string) => Promise<PageRefOption[]>
+  /** Résout une page citée ; nul quand elle est illisible ou inconnue */
+  resolvePage: (pageId: string) => Promise<ResolvedPageRef | null>
+  /** Ouvre une page citée */
+  openPage: (page: ResolvedPageRef) => void
+}
+
 /** Ce que les extensions de page reçoivent de leur composant */
-export type PageExtensionOptions = {
+export type PageExtensionOptions = PageRefOptions & {
   /** Page dont les images sont servies */
   pageId: string
   getMembers: () => readonly EditorMember[]
   searchIssues: (query: string) => Promise<IssueSuggestion[]>
   getPages: () => readonly PageRefOption[]
-  /** Résout une page citée ; nul quand elle est illisible ou inconnue */
-  resolvePage: (pageId: string) => Promise<ResolvedPageRef | null>
-  /** Ouvre une page citée */
-  openPage: (page: ResolvedPageRef) => void
   placeholder: string
 }
 

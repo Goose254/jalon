@@ -17,8 +17,15 @@ describe('boardFiltersFromSearch', () => {
       assignee: 'me',
       epic: 'none',
       type: 't1',
-      label: 'ui',
+      label: ['ui'],
     })
+  })
+
+  it('lit plusieurs étiquettes séparées par des virgules, sans blancs ni doublon', () => {
+    expect(
+      boardFiltersFromSearch(new URLSearchParams('label=front%2C%20api%2C%2Cfront%2C')),
+    ).toEqual({ label: ['front', 'api'] })
+    expect(boardFiltersFromSearch(new URLSearchParams('label=%2C%20'))).toEqual({})
   })
 })
 

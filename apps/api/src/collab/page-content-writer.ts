@@ -1,8 +1,16 @@
 // -- Imports bibliothèques --
 import type { PageDocument } from '@jalon/editor'
 
-/** Variantes d'une écriture : `silent` ne la compte pas comme une modification à versionner ; `sanitize` retire les images dont la pièce jointe n'est plus celle de la page. */
-export type ApplyContentOptions = { silent?: boolean; sanitize?: boolean }
+/**
+ * Variantes d'une écriture : `silent` ne la compte pas comme une modification à versionner ; `sanitize` retire les
+ * images dont la pièce jointe n'est plus celle de la page ; `announceRestore` signale aux éditeurs ouverts que le
+ * contenu est celui d'une version restaurée.
+ */
+export type ApplyContentOptions = {
+  silent?: boolean
+  sanitize?: boolean
+  announceRestore?: boolean
+}
 
 /**
  * Le seul accès des autres modules à la co-édition : écrire le contenu d'une page. Le module des pages ne dépend que

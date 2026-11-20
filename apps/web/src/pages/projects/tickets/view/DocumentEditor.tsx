@@ -12,6 +12,7 @@ import { RichTextEditor } from '@/components/ui/organisms/editor/RichTextEditor'
 import { snapshotOf } from '@/components/ui/organisms/editor/editor.utils'
 import type { EditorSnapshot } from '@/components/ui/organisms/types/editor.types'
 import { useIssueSearch } from '@/hooks/issues/useIssueSearch'
+import { usePageRefOptions } from '@/hooks/spaces/usePageRefOptions'
 import { TicketError } from '@/pages/projects/tickets/shared/TicketError'
 import classes from '@/pages/projects/tickets/view/View.module.css'
 import type { DocumentEditorProps } from '@/pages/projects/tickets/view/view.types'
@@ -36,6 +37,7 @@ export const DocumentEditor = ({
 }: DocumentEditorProps): ReactElement => {
   const { t } = useTranslation('tickets')
   const searchIssues = useIssueSearch(projectId)
+  const pageRef = usePageRefOptions()
   const [snapshot, setSnapshot] = useState<EditorSnapshot>((): EditorSnapshot =>
     snapshotOf(initial ?? emptyDocument()),
   )
@@ -57,6 +59,7 @@ export const DocumentEditor = ({
         placeholder={placeholder}
         members={members}
         searchIssues={searchIssues}
+        pageRef={pageRef}
         autoFocus={autoFocus}
         invalid={refused}
         onChange={setSnapshot}

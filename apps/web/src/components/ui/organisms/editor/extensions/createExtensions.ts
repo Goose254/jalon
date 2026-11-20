@@ -18,12 +18,14 @@ import StarterKit from '@tiptap/starter-kit'
 // -- Imports internes --
 import { memberName, normalizeSearch } from '@/components/ui/organisms/editor/editor.utils'
 import { createReferenceNode } from '@/components/ui/organisms/editor/extensions/referenceNode'
+import { createPageRefNode } from '@/components/ui/organisms/editor/page/pageRefNode'
 import type {
   EditorExtensionOptions,
   EditorMember,
   IssueSuggestion,
   SuggestionItem,
 } from '@/components/ui/organisms/types/editor.types'
+import type { PageRefOptions } from '@/components/ui/organisms/types/pageEditor.types'
 import i18n from '@/i18n'
 
 /** Nombre de propositions affichées. */
@@ -91,6 +93,13 @@ const issueItems = async (
   return items
 }
 
+/** Sans réglage de l'appelant, `[[` ne propose rien et toute pastille reste neutre : le nœud est là pour que le schéma le garde. */
+const NO_PAGE_REF: PageRefOptions = {
+  searchPages: (): Promise<[]> => Promise.resolve([]),
+  resolvePage: (): Promise<null> => Promise.resolve(null),
+  openPage: (): void => undefined,
+}
+
 /** Ctrl+Entrée envoie le contenu : commentaire ou description. */
 const submitShortcut = (onSubmit: () => void): AnyExtension =>
   Extension.create({
@@ -146,5 +155,6 @@ export const createExtensions = (options: EditorExtensionOptions): AnyExtension[
   Placeholder.configure({ placeholder: options.placeholder }),
   createMentionNode(options),
   createIssueRefNode(options),
+  createPageRefNode(options.pageRef ?? NO_PAGE_REF, options.bridge),
   submitShortcut(options.onSubmit),
 ]

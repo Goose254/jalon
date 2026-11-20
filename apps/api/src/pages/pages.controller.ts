@@ -1,20 +1,29 @@
 // -- Imports bibliothèques --
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Put, Query } from '@nestjs/common'
 
 // -- Imports internes --
 import { PageArchiveService } from './page-archive.service.js'
 import { PageContentService } from './page-content.service.js'
+import { PageDuplicateService } from './page-duplicate.service.js'
 import { PageMoveService } from './page-move.service.js'
 import {
   archivePageBody,
   createPageBody,
+  listingQuery,
   movePageBody,
   placementOfBody,
   updatePageBody,
   writeContentBody,
 } from './page.schemas.js'
 import { PageService } from './page.service.js'
-import type { ArchivedPage, ListingItem, PageChild, PageTree, PageView } from './page.types.js'
+import type {
+  ArchivedPage,
+  ListingItem,
+  ListingOrder,
+  PageChild,
+  PageTree,
+  PageView,
+} from './page.types.js'
 import { parseBody } from '../auth/request-context.js'
 import { CurrentPrincipal } from '../security/principal.js'
 import type { Principal } from '../security/principal.js'
@@ -28,6 +37,13 @@ const LISTING_LIMIT = 200
 
 type ListingPage = { items: ListingItem[]; truncated: boolean }
 
+/** L'ordre demandé dans l'adresse d'une liste ; la place choisie à la main, en ordre croissant, par défaut. */
+const orderOf = (query: unknown): ListingOrder => {
+  const { sort = 'manual', order = 'asc' } = parseBody(listingQuery, query)
+
+  return { sort, direction: order }
+}
+
 /** Pages d'un espace : arbre, lecture, création, titre, contenu, déplacement, archivage. */
 @Controller()
 export class PagesController {
@@ -36,6 +52,7 @@ export class PagesController {
     private readonly moves: PageMoveService,
     private readonly archives: PageArchiveService,
     private readonly contents: PageContentService,
+    private readonly duplicates: PageDuplicateService,
   ) {}
 
   @RequirePermission('page.read', SPACE)
@@ -61,8 +78,9 @@ export class PagesController {
   spaceListing(
     @CurrentPrincipal() principal: Principal,
     @Param('spaceId') spaceId: string,
+    @Query() query: unknown,
   ): Promise<ListingPage> {
-    return this.pages.listing(principal, spaceId, null, LISTING_LIMIT)
+    return this.pages.listing(principal, spaceId, null, LISTING_LIMIT, orderOf(query))
   }
 
   @RequirePermission('page.delete', SPACE)
@@ -122,10 +140,11 @@ export class PagesController {
   async listing(
     @CurrentPrincipal() principal: Principal,
     @Param('pageId') pageId: string,
+    @Query() query: unknown,
   ): Promise<ListingPage> {
     const page = await this.pages.requireLive(pageId)
 
-    return this.pages.listing(principal, page.spaceId, pageId, LISTING_LIMIT)
+    return this.pages.listing(principal, page.spaceId, pageId, LISTING_LIMIT, orderOf(query))
   }
 
   @RequirePermission('page.edit', PAGE)
@@ -170,9 +189,20 @@ export class PagesController {
 
     return this.moves.move(principal, pageId, {
       parentId: input.parentId,
+      ...(input.spaceId === undefined ? {} : { spaceId: input.spaceId }),
       placement: placementOfBody(input),
       releaseInherited: input.releaseInherited ?? false,
     })
+  }
+
+  /** Copie la page à côté de l'original ; l'appelant lit la source (la garde) et doit pouvoir créer à sa place. */
+  @RequirePermission('page.read', PAGE)
+  @Post('pages/:pageId/duplicate')
+  duplicate(
+    @CurrentPrincipal() principal: Principal,
+    @Param('pageId') pageId: string,
+  ): Promise<PageView> {
+    return this.duplicates.duplicate(principal, pageId)
   }
 
   @RequirePermission('page.delete', PAGE)

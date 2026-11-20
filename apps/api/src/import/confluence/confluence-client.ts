@@ -11,7 +11,9 @@ import type { ZodType } from 'zod'
 // -- Imports internes --
 import {
   attachmentSchema,
+  childSchema,
   cursorPage,
+  folderSchema,
   labelSchema,
   pageSchema,
   pageSummarySchema,
@@ -23,10 +25,12 @@ import {
 } from './confluence-schemas.js'
 import type {
   ConfluenceAttachment,
+  ConfluenceFolder,
   ConfluencePage,
   ConfluenceSpace,
   ConfluenceUser,
   ConfluenceVersion,
+  FolderChild,
   PageSummary,
 } from './confluence-schemas.js'
 import { JiraRequestError, JiraShapeError } from '../jira/jira-errors.js'
@@ -45,8 +49,16 @@ export const ENDPOINTS = {
   restrictionState: (id: string): string =>
     `${V2}/pages/${encodeURIComponent(id)}/restriction-state`,
   permissions: (id: string): string => `${V2}/pages/${encodeURIComponent(id)}/permissions`,
+  folder: (id: string): string => `${V2}/folders/${encodeURIComponent(id)}`,
+  folderChildren: (id: string): string => `${V2}/folders/${encodeURIComponent(id)}/direct-children`,
+  folderRestrictionState: (id: string): string =>
+    `${V2}/folders/${encodeURIComponent(id)}/restriction-state`,
+  folderPermissions: (id: string): string => `${V2}/folders/${encodeURIComponent(id)}/permissions`,
   user: '/wiki/rest/api/user',
 } as const
+
+/** Ce qui porte des restrictions dans l'arbre : une page ou un dossier, chacun avec ses points d'accès. */
+export type ContentKind = 'page' | 'folder'
 
 const PAGE = 100
 const VERSION_PAGE = 25
@@ -173,13 +185,37 @@ export class ConfluenceClient {
   }
 
   /**
-   * Les restrictions d'une page. Un état que le site refuse de donner (403, 404) est `unknown` : l'import le traite
-   * comme une restriction, par défaut fermé.
+   * Un dossier ; `null` quand le site ne le rend pas (403, 404) : il n'est alors pas lu, et les pages qu'il porte
+   * passent à la racine. L'API v2 ne liste pas les dossiers d'un espace : on les trouve par le parent des pages.
    */
-  async restrictions(pageId: string): Promise<PageRestrictions> {
+  async folder(id: string): Promise<ConfluenceFolder | null> {
+    try {
+      return await this.read(ENDPOINTS.folder(id), folderSchema)
+    } catch (error) {
+      if (error instanceof JiraRequestError && [403, 404].includes(error.status)) {
+        return null
+      }
+      throw error
+    }
+  }
+
+  /** Les enfants directs d'un dossier : pages, dossiers et autres contenus, sans détail. */
+  folderChildren(id: string): Promise<FolderChild[]> {
+    return this.all(ENDPOINTS.folderChildren(id), childSchema, { limit: PAGE })
+  }
+
+  /**
+   * Les restrictions d'une page ou d'un dossier. Un état que le site refuse de donner (403, 404) est `unknown` :
+   * l'import le traite comme une restriction, par défaut fermé.
+   */
+  async restrictions(id: string, kind: ContentKind = 'page'): Promise<PageRestrictions> {
+    const stateEndpoint =
+      kind === 'folder' ? ENDPOINTS.folderRestrictionState : ENDPOINTS.restrictionState
+    const permissionsEndpoint =
+      kind === 'folder' ? ENDPOINTS.folderPermissions : ENDPOINTS.permissions
     let state: string
     try {
-      state = (await this.read(ENDPOINTS.restrictionState(pageId), restrictionStateSchema)).state
+      state = (await this.read(stateEndpoint(id), restrictionStateSchema)).state
     } catch (error) {
       if (error instanceof JiraRequestError && [403, 404].includes(error.status)) {
         return { state: 'unknown', accountIds: [], groups: 0 }
@@ -190,7 +226,7 @@ export class ConfluenceClient {
       return { state: 'open', accountIds: [], groups: 0 }
     }
     const principals = (
-      await this.all(ENDPOINTS.permissions(pageId), permissionSchema, { limit: PAGE }).catch(
+      await this.all(permissionsEndpoint(id), permissionSchema, { limit: PAGE }).catch(
         (error: unknown) => {
           if (error instanceof JiraRequestError && [403, 404].includes(error.status)) {
             return []

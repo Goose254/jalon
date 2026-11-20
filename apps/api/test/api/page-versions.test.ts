@@ -1,3 +1,4 @@
+import { COLLAB_RESTORED_SIGNAL } from '@jalon/shared'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { until } from '../support/collab-client.js'
@@ -231,6 +232,10 @@ describe('historique des pages : versions, nom, reprise', () => {
         editor.paragraphs().join() === 'premier état',
     )
     expect(editor.paragraphs()).toEqual(['premier état'])
+    // Chaque éditeur ouvert reçoit le signal de reprise, une fois, après le contenu.
+    await until(() => owner.stateless.length > 0 && editor.stateless.length > 0)
+    expect(owner.stateless).toEqual([COLLAB_RESTORED_SIGNAL])
+    expect(editor.stateless).toEqual([COLLAB_RESTORED_SIGNAL])
     const versions = await list(page)
     expect(versions.map((version) => version.origin)).toEqual(['restore', 'manual'])
     const before = await send(
@@ -250,6 +255,20 @@ describe('historique des pages : versions, nom, reprise', () => {
     expect(await count(page)).toBe(2)
     const stored = await world.context.prisma.page.findUniqueOrThrow({ where: { id: page } })
     expect(stored.contentJson).toEqual(doc('premier état'))
+  })
+
+  it("une écriture ordinaire du contenu n'envoie pas le signal de reprise", async () => {
+    const page = await world.newPage('Sans signal')
+    const watcher = await world.connect(world.editor, { pageId: page })
+
+    const put = await send(world.context, world.owner, 'put', `/api/pages/${page}/content`, {
+      content: doc('écrit par la route'),
+    })
+
+    expect(put.status).toBe(200)
+    await until(() => watcher.paragraphs().join() === 'écrit par la route')
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    expect(watcher.stateless).toEqual([])
   })
 
   it("la reprise d'une version inconnue, d'une autre page ou sans droit d'écriture est refusée", async () => {

@@ -226,6 +226,7 @@ export class ConfluenceImporter {
         spaceId: '',
         spaceCreated: false,
         pagesCreated: 0,
+        foldersCreated: 0,
         pagesUpdated: 0,
         attachments: 0,
         versions: 0,
@@ -250,7 +251,7 @@ export class ConfluenceImporter {
       outcome.status = own.failures > 0 ? 'failed' : 'imported'
       outcome.failure =
         own.failures > 0 ? `${own.failures} pages failed, first: ${own.firstFailure}` : null
-      outcome.written = `${own.spaceCreated ? 'space created, ' : ''}${own.pagesCreated} pages created, ${own.pagesUpdated} updated, ${own.attachments} attachments, ${own.versions} versions`
+      outcome.written = `${own.spaceCreated ? 'space created, ' : ''}${own.pagesCreated} pages created, ${own.pagesUpdated} updated, ${own.attachments} attachments, ${own.versions} versions, ${own.foldersCreated} folders created`
     }
   }
 

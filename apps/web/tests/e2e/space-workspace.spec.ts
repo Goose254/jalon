@@ -61,6 +61,9 @@ test.describe("l'espace : l'arbre et la page", () => {
     await dialog.getByLabel('Titre de la page').fill('Charte')
     await dialog.getByRole('button', { name: 'Créer la page' }).click()
     await expect(page).toHaveURL(/\/espaces\/WIKI\/pages\//)
+    // La page créée s'ouvre sur son titre, le focus dedans ; Échap le referme.
+    await expect(page.getByLabel('Titre de la page')).toBeFocused()
+    await page.keyboard.press('Escape')
     await expect(page.getByRole('heading', { level: 1, name: 'Charte' })).toBeVisible()
     expect(state.sent['POST /spaces/' + SPACE_IDS.wiki + '/pages']?.[0]).toMatchObject({
       title: 'Charte',

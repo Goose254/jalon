@@ -2,7 +2,15 @@
 import type { Prisma } from '../../database/generated/client.js'
 
 export type RefKind =
-  'project' | 'issue' | 'comment' | 'attachment' | 'link' | 'space' | 'page' | 'page-attachment'
+  | 'project'
+  | 'issue'
+  | 'comment'
+  | 'attachment'
+  | 'link'
+  | 'space'
+  | 'page'
+  | 'folder'
+  | 'page-attachment'
 
 /**
  * Inscrit ce que l'import vient de créer. Une ligne restée d'une entité supprimée depuis porte la même identité

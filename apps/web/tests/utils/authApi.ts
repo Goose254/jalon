@@ -9,6 +9,11 @@ export type FakeRoute = FakeReply | (() => FakeReply)
 /** Corps de la dernière requête reçue par une route, décodé. */
 export type SentBodies = Record<string, unknown[]>
 
+/** État de l'instance de tous les essais, sauf un essai qui le simule autrement : installée. */
+const INSTANCE_ROUTE: FakeRoute = {
+  body: { configured: true, name: 'Jalon', timezone: 'Europe/Paris', dateFormat: 'long' },
+}
+
 /**
  * Remplace fetch par une table de routes `MÉTHODE /api/chemin`. Une route absente répond 404. Renvoie le
  * mock et, par route, les corps JSON reçus, pour vérifier ce que l'interface envoie.
@@ -22,7 +27,8 @@ export const mockAuthApi = (
     if (typeof init?.body === 'string') {
       ;(sent[key] ??= []).push(JSON.parse(init.body))
     }
-    const route: FakeRoute | undefined = routes[key]
+    const route: FakeRoute | undefined =
+      routes[key] ?? (key === 'GET /api/instance' ? INSTANCE_ROUTE : undefined)
     const reply: FakeReply = typeof route === 'function' ? route() : (route ?? { status: 404 })
     const status: number = reply.status ?? 200
     if (status === 204 || reply.body === undefined) {

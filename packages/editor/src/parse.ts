@@ -167,7 +167,7 @@ const createParser =
 /**
  * Valide un document de ticket. Un type de nœud ou de marque inconnu, un attribut inconnu, un lien hors `http:`,
  * `https:` et `mailto:`, une imbrication de plus de 12 niveaux, plus de 5 000 nœuds ou plus de 60 000 caractères
- * sérialisés sont refusés avec leur motif, comme tout nœud propre aux pages. Le document rendu est une copie : rien
+ * sérialisés sont refusés avec leur motif, comme les tableaux, les images et les encadrés. Le document rendu est une copie : rien
  * de l'entrée n'y survit hors schéma.
  */
 export const parseDocument: (input: unknown) => ParseResult = createParser({
@@ -178,7 +178,7 @@ export const parseDocument: (input: unknown) => ParseResult = createParser({
   structure: documentStructure,
 })
 
-/** Valide un document de page : mêmes règles, avec les tableaux, les images, les encadrés et les références de page, et des bornes plus larges. */
+/** Valide un document de page : mêmes règles, avec les tableaux, les images et les encadrés, et des bornes plus larges. */
 export const parsePageDocument: (input: unknown) => PageParseResult = createParser({
   nodeTypes: PAGE_NODE_TYPES,
   maxDepth: PAGE_DOCUMENT_MAX_DEPTH,

@@ -13,6 +13,7 @@ import { PageReadRepo } from './page-read.repo.js'
 import { PageWriteRepo } from './page-write.repo.js'
 import type {
   ListingItem,
+  ListingOrder,
   PageChild,
   PagePatch,
   PagePlacement,
@@ -130,6 +131,8 @@ export class PageService {
       if (outcome === 'not_found') {
         throw new NotFoundException()
       }
+      // Un dossier n'a pas de contenu à co-éditer : les connexions ouvertes sur la page sont réévaluées et fermées.
+      await this.authz.bumpVersion()
     }
     const changes: PagePatch = kind === 'page' ? { ...fields, kind } : fields
     if (
@@ -155,8 +158,9 @@ export class PageService {
     spaceId: string,
     parentId: string | null,
     limit: number,
+    order?: ListingOrder,
   ): Promise<{ items: ListingItem[]; truncated: boolean }> {
-    return this.reads.listing(spaceId, parentId, caller.userId, limit)
+    return this.reads.listing(spaceId, parentId, caller.userId, limit, order)
   }
 
   /** La page vivante qui a un contenu : un dossier répond 409 `page_is_folder`. */
@@ -214,6 +218,31 @@ export class PageService {
     pageId: string,
   ): Promise<void> {
     switch (await this.authz.checkPage(caller, key, { pageId })) {
+      case 'allow':
+        return
+      case 'hidden':
+        throw new NotFoundException()
+      default:
+        throw new ForbiddenException()
+    }
+  }
+
+  /**
+   * Vérifie que l'appelant peut créer à cet endroit : sous un parent (lisible, vivant, avec le droit de créer), ou à la
+   * racine de l'espace. Un espace ou un parent cachés répondent 404, un espace lu sans le droit de créer 403.
+   */
+  async assertCanCreateIn(
+    caller: AuthzCaller,
+    spaceId: string,
+    parentId: string | null,
+  ): Promise<void> {
+    if (parentId !== null) {
+      await this.assertOn(caller, 'page.create', parentId)
+      await this.requireLive(parentId)
+
+      return
+    }
+    switch (await this.authz.checkSpace(caller, 'page.create', { spaceId })) {
       case 'allow':
         return
       case 'hidden':

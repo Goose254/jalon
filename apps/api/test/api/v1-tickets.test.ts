@@ -144,6 +144,29 @@ describe('API publique : projets, tickets, planification et recherche', () => {
     expect((await v1(context, 'get', '/tickets/pas-une-cle', token)).status).toBe(404)
   })
 
+  it('accepte une référence de page dans la description et dans un commentaire, et refuse un tableau', async () => {
+    const pageRef = (pageId: string): object => ({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'pageRef', attrs: { pageId } }] }],
+    })
+    const PAGE_ID = '00000000-0000-7000-8000-0000000000aa'
+
+    const created = await post('/projects/SAV1T/tickets', {
+      typeId: world.types['Tâche'],
+      title: 'Cite une page',
+      description: pageRef(PAGE_ID),
+    })
+    const comment = await post(`/tickets/${created.body.key}/comments`, { body: pageRef(PAGE_ID) })
+    const table = await post('/projects/SAV1T/tickets', {
+      typeId: world.types['Tâche'],
+      title: 'Avec un tableau',
+      description: { type: 'doc', content: [{ type: 'table', content: [] }] },
+    })
+
+    expect([created.status, comment.status, table.status]).toEqual([201, 201, 400])
+    expect(created.body.description).toEqual(pageRef(PAGE_ID))
+  })
+
   it("refuse une création invalide ou hors du schéma, avec le corps d'erreur uniforme", async () => {
     const empty = await post('/projects/SAV1T/tickets', {})
     expect(empty.status).toBe(400)

@@ -34,3 +34,29 @@ export const withoutImages = (document: PageDocument, keep: ReadonlySet<string>)
   type: 'doc',
   content: strip(document.content as Loose[], keep) as unknown as PageDocument['content'],
 })
+
+/** Les nœuds dont les images désignent la pièce jointe que `ids` associe à l'ancienne. */
+const rewrite = (nodes: Loose[], ids: ReadonlyMap<string, string>): Loose[] =>
+  nodes.map((node) => {
+    if (node.type === 'image' && node.attrs?.attachmentId !== undefined) {
+      return { ...node, attrs: { ...node.attrs, attachmentId: ids.get(node.attrs.attachmentId) } }
+    }
+
+    return node.content === undefined ? node : { ...node, content: rewrite(node.content, ids) }
+  })
+
+/**
+ * Le document dont chaque image désigne la pièce jointe associée par `ids` ; une image absente de `ids` est retirée.
+ * Sert à copier une page : ses images suivent les copies de ses pièces jointes.
+ */
+export const withImageIds = (
+  document: PageDocument,
+  ids: ReadonlyMap<string, string>,
+): PageDocument =>
+  withoutImages(
+    {
+      type: 'doc',
+      content: rewrite(document.content as Loose[], ids) as unknown as PageDocument['content'],
+    },
+    new Set(ids.values()),
+  )

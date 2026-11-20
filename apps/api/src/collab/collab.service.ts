@@ -1,6 +1,7 @@
 // -- Imports bibliothèques --
 import { parsePageDocument, referencedAttachmentIds, withoutImages } from '@jalon/editor'
 import type { PageDocument } from '@jalon/editor'
+import { COLLAB_RESTORED_SIGNAL } from '@jalon/shared'
 import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common'
 import * as Y from 'yjs'
 
@@ -51,6 +52,11 @@ export class CollabService extends PageContentWriter implements PageVersionWrite
     const direct = await this.server.hocuspocus.openDirectConnection(pageId, context)
     try {
       await direct.transact((live) => writeDocument(live, document))
+      if (options.announceRestore === true) {
+        // La mise à jour part avant le signal : les éditeurs reçoivent le contenu, puis vident leur historique.
+        direct.document?.flush()
+        direct.document?.broadcastStateless(COLLAB_RESTORED_SIGNAL)
+      }
     } finally {
       await direct.disconnect()
     }

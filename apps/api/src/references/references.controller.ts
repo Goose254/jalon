@@ -62,6 +62,19 @@ export class ReferencesController {
     }
   }
 
+  /** Les pages que le ticket cite. */
+  @RequirePermission('project.read', PROJECT)
+  @Get('projects/:projectId/issues/:number/references')
+  async issueReferences(
+    @CurrentPrincipal() principal: Principal,
+    @Param('projectId') projectId: string,
+    @Param('number') number: string,
+  ): Promise<{ items: ReferenceItem[] }> {
+    return {
+      items: await this.references.pagesCitedBy(principal, projectId, issueNumber(number)),
+    }
+  }
+
   /** Titre et adresse des cibles que l'appelant lit ; rien pour les autres, qui ne se distinguent pas d'une cible inconnue. */
   @Authenticated()
   @Post('references/resolve')

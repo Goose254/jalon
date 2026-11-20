@@ -31,15 +31,19 @@ export class ConfluenceStateRepo {
     return this.prisma.space.findUnique({ where: { key }, select: { id: true, projectId: true } })
   }
 
-  /** Les pages déjà importées parmi ces identifiants Confluence : leur page de Jalon et ce que l'import y a écrit. */
+  /**
+   * Les pages (ou les dossiers) déjà importés parmi ces identifiants Confluence : leur page de Jalon et, pour une
+   * page, ce que l'import y a écrit. Un dossier n'a pas de version importée.
+   */
   async pageStates(
     source: string,
     confluenceIds: readonly string[],
+    kind: 'page' | 'folder' = 'page',
   ): Promise<Map<string, ImportedPageState>> {
     const states = new Map<string, ImportedPageState>()
     for (const batch of chunks(confluenceIds, BATCH)) {
       const refs = await this.prisma.externalRef.findMany({
-        where: { source, kind: 'page', externalId: { in: batch } },
+        where: { source, kind, externalId: { in: batch } },
         select: { externalId: true, entityId: true },
       })
       const pages = await this.prisma.page.findMany({

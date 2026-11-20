@@ -65,20 +65,21 @@ describe('parsePageDocument : documents valides', () => {
   })
 })
 
-describe('parseDocument : un ticket refuse les nœuds de page, comme avant', () => {
+describe('parseDocument : un ticket refuse les tableaux, les images et les encadrés', () => {
   it.each([
     ['table', table(1, 1)],
     ['image', withBlock(image({ attachmentId: ATTACHMENT_ID }))],
     ['callout', withBlock({ type: 'callout', content: [{ type: 'paragraph' }] })],
-    [
-      'pageRef',
-      withBlock({
-        type: 'paragraph',
-        content: [{ type: 'pageRef', attrs: { pageId: PAGE_ID } }],
-      }),
-    ],
   ])('refuse %s', (_name, input) => {
     expect(reasonOf(parseDocument, input)).toBe('unknown_node')
+  })
+
+  it('accepte une référence de page, et refuse un identifiant invalide', () => {
+    const ref = (pageId: string): unknown =>
+      withBlock({ type: 'paragraph', content: [{ type: 'pageRef', attrs: { pageId } }] })
+
+    expect(reasonOf(parseDocument, ref(PAGE_ID))).toBe(null)
+    expect(reasonOf(parseDocument, ref('x'))).toBe('invalid')
   })
 })
 

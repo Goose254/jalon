@@ -93,7 +93,9 @@ describe('import Confluence : écriture', () => {
     expect(roots.map((page) => page.title)).toEqual(['Accueil', 'Modifiée à la main', 'Orpheline'])
     expect(orphan.parentId).toBeNull()
     expect(manual.title).toBe('Modifiée à la main')
-    expect(output).toContain('pages whose parent is not a page that is read, placed at the root: 1')
+    expect(output).toContain(
+      'pages and folders whose parent is not a page or folder that is read, placed at the root: 1',
+    )
   })
 
   it('n importe ni la page restreinte, ni son sous-arbre, ni ne crée de restriction', async () => {

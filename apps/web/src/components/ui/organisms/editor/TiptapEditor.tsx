@@ -18,6 +18,10 @@ import type {
   IssueSuggestion,
   RichTextEditorProps,
 } from '@/components/ui/organisms/types/editor.types'
+import type {
+  PageRefOption,
+  ResolvedPageRef,
+} from '@/components/ui/organisms/types/pageEditor.types'
 
 /**
  * Éditeur Tiptap réglé sur le schéma partagé. Le contenu de départ est lu une fois ; chaque modification
@@ -28,6 +32,7 @@ const TiptapEditor = ({
   onChange,
   members,
   searchIssues,
+  pageRef,
   label,
   placeholder = '',
   autoFocus = false,
@@ -36,9 +41,9 @@ const TiptapEditor = ({
 }: RichTextEditorProps): ReactElement | null => {
   const menu = useSuggestionMenu()
   // Les extensions ne se recréent pas : elles lisent les valeurs courantes par ces références.
-  const latest = useRef({ members, searchIssues, onSubmit, onChange })
+  const latest = useRef({ members, searchIssues, pageRef, onSubmit, onChange })
   useEffect((): void => {
-    latest.current = { members, searchIssues, onSubmit, onChange }
+    latest.current = { members, searchIssues, pageRef, onSubmit, onChange }
   })
 
   const extensions: AnyExtension[] = useMemo(
@@ -50,6 +55,13 @@ const TiptapEditor = ({
         getMembers: (): readonly EditorMember[] => latest.current.members,
         searchIssues: async (query: string): Promise<IssueSuggestion[]> =>
           (await latest.current.searchIssues?.(query)) ?? [],
+        pageRef: {
+          searchPages: async (query: string): Promise<PageRefOption[]> =>
+            (await latest.current.pageRef?.searchPages?.(query)) ?? [],
+          resolvePage: (id: string): Promise<ResolvedPageRef | null> =>
+            latest.current.pageRef?.resolvePage(id) ?? Promise.resolve(null),
+          openPage: (page: ResolvedPageRef): void => latest.current.pageRef?.openPage(page),
+        },
         bridge: menu.bridge,
         onSubmit: (): void => latest.current.onSubmit?.(),
       }),

@@ -1,5 +1,5 @@
 import { MantineProvider } from '@mantine/core'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ConnectionBadge } from '@/pages/spaces/page/ConnectionBadge'
@@ -36,6 +36,7 @@ const banners = (over: Partial<PageBannersProps>): void => {
         status="connected"
         readOnly={false}
         downgraded={false}
+        restored={0}
         stop={null}
         onRetry={vi.fn()}
         onRestore={vi.fn()}
@@ -47,6 +48,20 @@ const banners = (over: Partial<PageBannersProps>): void => {
 }
 
 describe('bandeaux de la page', () => {
+  it("annonce une reprise de version signalée par le serveur, puis l'efface seul", () => {
+    vi.useFakeTimers()
+    banners({ restored: 1 })
+
+    expect(screen.getByText('Cette page a été restaurée à une version antérieure')).toBeVisible()
+    act(() => {
+      vi.advanceTimersByTime(9_000)
+    })
+    expect(
+      screen.queryByText('Cette page a été restaurée à une version antérieure'),
+    ).not.toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
   it("ne dit rien d'une page en bon état", () => {
     banners({})
 

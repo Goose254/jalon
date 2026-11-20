@@ -37,7 +37,9 @@
       "noEpic": "Sans epic",
       "type": "Type",
       "anyType": "Tous les types",
-      "labelField": "Étiquette",
+      "labelField": "Étiquettes",
+      "labelPlaceholder": "front, api",
+      "labelHint": "Séparées par des virgules : le ticket les porte toutes.",
       "search": "Titre",
       "searchPlaceholder": "Rechercher",
       "clear": "Effacer les filtres"

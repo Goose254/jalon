@@ -23,7 +23,7 @@ export const analyseSpace = async (
 ): Promise<void> => {
   let done = 0
   for (const page of plan.pages) {
-    if (page.action !== 'create' && page.action !== 'update') {
+    if (page.kind === 'folder' || (page.action !== 'create' && page.action !== 'update')) {
       continue
     }
     const images = new Set(

@@ -14,6 +14,7 @@ import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { useFavouritesQuery } from '@/hooks/spaces/usePageQueries'
 import { useRecentPages } from '@/hooks/spaces/useRecentPages'
 import { dropCollision } from '@/pages/projects/planning/dropCollision'
+import { openNewPage } from '@/pages/spaces/page/newPage.utils'
 import { SpaceError } from '@/pages/spaces/shared/SpaceError'
 import { SpaceFailure } from '@/pages/spaces/shared/SpaceFailure'
 import { accessOfSpace } from '@/pages/spaces/shared/spaceAccess.utils'
@@ -283,9 +284,11 @@ export const PageTreePane = ({
         parent={creating?.parent ?? null}
         opened={creating !== null}
         onClose={(): void => setCreating(null)}
-        onCreated={(pageId: string): void => void navigate(pagePath(pageId))}
+        onCreated={(pageId: string): void => openNewPage(navigate, pagePath(pageId))}
       />
       <MovePageDialog
+        space={space}
+        canChangeSpace={canArchive}
         page={flow.lost === null ? moving : null}
         data={data}
         pending={flow.pending}

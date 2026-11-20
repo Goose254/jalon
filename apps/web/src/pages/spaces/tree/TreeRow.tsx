@@ -34,6 +34,7 @@ export const TreeRow = ({ page, depth, siblings }: TreeRowProps): ReactElement =
   } = useDraggable({ id: page.id, disabled: !canEdit })
   const { setNodeRef: setDropRef } = useDroppable({ id: page.id, data: { type: 'row' } })
   const over: boolean = drag.overId === page.id
+  const refused: boolean = drag.refusedId === page.id
 
   const actions: ActionMenuItem[] = [
     ...(access.create
@@ -92,7 +93,7 @@ export const TreeRow = ({ page, depth, siblings }: TreeRowProps): ReactElement =
         {...(canEdit ? listeners : {})}
         data-current={currentId === page.id ? '' : undefined}
         data-dragging={isDragging ? '' : undefined}
-        data-drop={over ? drag.position : undefined}
+        data-drop={over ? drag.position : refused ? 'refused' : undefined}
         style={{ paddingLeft: `calc(var(--jl-s2) + ${depth} * var(--jl-s4))` }}
       >
         {page.hasChildren ? (

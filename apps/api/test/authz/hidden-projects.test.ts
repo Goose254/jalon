@@ -79,6 +79,8 @@ describe('évaluation des droits : existence des projets', () => {
         ['get', '/issues/1/links'],
         ['post', '/issues/1/links'],
         ['delete', `/issues/1/links/${UNKNOWN}`],
+        ['get', '/issues/1/mentioned-in'],
+        ['get', '/issues/1/references'],
         ['get', '/issues/1/watchers'],
         ['post', '/issues/1/watchers'],
         ['delete', `/issues/1/watchers/${UNKNOWN}`],

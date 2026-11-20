@@ -85,6 +85,8 @@ export type SprintMutations = {
 /** Filtres du tableau et regroupement en lignes, portés par l'adresse */
 export type BoardFiltersState = {
   filters: BoardFilters
+  /** Texte des étiquettes tel que l'adresse le porte, séparées par des virgules : ce que le champ affiche */
+  labelText: string
   lanes: BoardLaneMode
   /** Vrai quand l'adresse porte au moins un filtre */
   active: boolean

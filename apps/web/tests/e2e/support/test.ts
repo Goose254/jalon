@@ -24,6 +24,19 @@ export const test = base.extend({
         })
       },
     )
+    // L'état de l'instance précède tout écran : par défaut elle est installée ; un test qui veut le contraire le simule.
+    await context.route('**/api/instance', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          configured: true,
+          name: 'Jalon',
+          timezone: 'Europe/Paris',
+          dateFormat: 'long',
+        }),
+      }),
+    )
     await context.routeWebSocket(
       (url: URL): boolean => BACKEND_PATH.test(url.pathname),
       async (socket) => {

@@ -1,18 +1,21 @@
 // -- Imports bibliothèques --
-import { useMemo, useState, type ReactElement } from 'react'
+import { useEffect, useMemo, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { Box } from '@mantine/core'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 
 // -- Imports internes --
 import { IconButton } from '@/components/ui/atoms/buttons/IconButton'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
+import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
 import { LazyPageContentView } from '@/components/ui/organisms/editor/page/LazyPageContentView'
 import { LazyPageEditor } from '@/components/ui/organisms/editor/page/LazyPageEditor'
 import type { PageRefOption } from '@/components/ui/organisms/types/pageEditor.types'
 import { useIssueSearch } from '@/hooks/issues/useIssueSearch'
 import { usePageCollab } from '@/hooks/spaces/usePageCollab'
 import { useRestorePage } from '@/hooks/spaces/usePageMutations'
+import { usePageQuery } from '@/hooks/spaces/usePageQueries'
 import { useSession } from '@/hooks/useSession'
 import classes from '@/pages/spaces/page/Page.module.css'
 import { PageActions } from '@/pages/spaces/page/PageActions'
@@ -24,6 +27,7 @@ import type { PagePanelProps } from '@/pages/spaces/page/page.types'
 import { accessOfPage } from '@/pages/spaces/page/pageAccess.utils'
 import { usePagePeople } from '@/pages/spaces/page/usePagePeople'
 import { usePageTreeData } from '@/pages/spaces/tree/usePageTreeData'
+import { PAGE_KEYS } from '@/services/spaces/spaceKeys'
 import { useDocsLayoutStore } from '@/store/useDocsLayoutStore'
 import type { DocsLayoutState } from '@/types/shell/docsLayout.types'
 import type { PageNode } from '@/types/spaces/spaces.types'
@@ -39,6 +43,8 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
   const access = accessOfPage(space, page)
   const live: boolean = page.archivedAt === null
   const collab = usePageCollab(page.id, live)
+  const client: QueryClient = useQueryClient()
+  const detail = usePageQuery(page.id)
   const people = usePagePeople(space)
   const searchIssues = useIssueSearch(space.projectId ?? '')
   const tree = usePageTreeData(space.id)
@@ -74,7 +80,19 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
     [tree.byId],
   )
 
-  if (collab.stop === 'forbidden') {
+  // Le serveur ferme la connexion d'une page devenue dossier ou archivée : la page se relit, pour que l'écran suive
+  // (un dossier s'ouvre en liste) avant de dire qu'elle n'est plus accessible.
+  const lost: boolean = collab.stop === 'forbidden'
+  useEffect((): void => {
+    if (lost) {
+      void client.invalidateQueries({ queryKey: PAGE_KEYS.all })
+    }
+  }, [lost, client])
+
+  if (lost && detail.isFetching) {
+    return <PageLoader />
+  }
+  if (lost) {
     return (
       <PageGone
         rootPath={rootPath}
@@ -124,6 +142,7 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
         status={collab.status}
         readOnly={collab.readOnly}
         downgraded={collab.downgraded}
+        restored={collab.restored}
         stop={collab.stop}
         onRetry={collab.retry}
         onRestore={(): void => restore.mutate(page.id)}
@@ -158,7 +177,7 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
                 members={people}
                 searchIssues={space.projectId === null ? undefined : searchIssues}
                 pages={pages}
-                restoreCount={restoreCount}
+                restoreCount={restoreCount + collab.restored}
                 label={t('page.editorLabel')}
               />
             )}

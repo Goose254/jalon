@@ -15,6 +15,8 @@ import { recordRefs } from '../jira/jira-ref.repo.js'
 
 export type NewImportedPage = {
   confluenceId: string
+  /** `folder` crée un dossier ; une page par défaut. */
+  kind?: 'page' | 'folder'
   title: string
   parentId: string | null
   authorId: string | null
@@ -71,7 +73,7 @@ export class ConfluenceWriteRepo {
     })
   }
 
-  /** Crée la ligne de la page, vide, à sa place parmi ses sœurs, avec ses dates ; renvoie son identifiant. */
+  /** Crée la ligne de la page ou du dossier, vide, à sa place parmi ses sœurs, avec ses dates ; renvoie son identifiant. */
   createPage(source: string, spaceId: string, input: NewImportedPage): Promise<string> {
     return this.prisma.$transaction(async (tx) => {
       await lockSpaceTree(tx, spaceId)
@@ -89,6 +91,7 @@ export class ConfluenceWriteRepo {
           parentId: input.parentId,
           rank: rank ?? '',
           title: input.title,
+          kind: input.kind ?? 'page',
           contentJson: emptyDocument() as unknown as Prisma.InputJsonValue,
           authorId: input.authorId,
           lastEditorId: input.authorId,
@@ -99,7 +102,9 @@ export class ConfluenceWriteRepo {
         select: { id: true },
       })
       await indexPageTitle(tx, page.id, input.title)
-      await recordRefs(tx, source, 'page', [{ externalId: input.confluenceId, entityId: page.id }])
+      await recordRefs(tx, source, input.kind ?? 'page', [
+        { externalId: input.confluenceId, entityId: page.id },
+      ])
 
       return page.id
     })

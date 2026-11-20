@@ -29,6 +29,7 @@ import type { Attachment } from '@/types/issues/related.types'
 import type {
   ArchivedPage,
   PageCommentPage,
+  ListingOrder,
   PageListing,
   PageRelation,
   PageRestrictions,
@@ -168,10 +169,11 @@ export const useResolvedPageQuery = (pageId: string): UseQueryResult<ReferenceIt
 export const useListingQuery = (
   spaceId: string,
   pageId: string | null,
+  order: ListingOrder = { sort: 'manual', order: 'asc' },
 ): UseQueryResult<PageListing, Error> =>
   useQuery<PageListing, Error>({
-    queryKey: PAGE_KEYS.listing(spaceId, pageId),
-    queryFn: (): Promise<PageListing> => fetchListing(spaceId, pageId),
+    queryKey: PAGE_KEYS.listing(spaceId, pageId, `${order.sort}:${order.order}`),
+    queryFn: (): Promise<PageListing> => fetchListing(spaceId, pageId, order),
     retry: false,
   })
 

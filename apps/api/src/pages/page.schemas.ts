@@ -49,10 +49,14 @@ export const updatePageBody = z
   .strict()
   .refine((body) => Object.keys(body).length > 0)
 
-/** Déplacer une page : son nouveau parent (`null` pour la racine), sa place, et l'accord de lever les restrictions héritées. */
+/**
+ * Déplacer une page : son nouveau parent (`null` pour la racine), sa place, l'accord de lever les restrictions héritées
+ * et, pour la faire changer d'espace, l'espace de destination (le parent en fait partie).
+ */
 export const movePageBody = z
   .object({
     parentId: z.uuid().nullable(),
+    spaceId: z.uuid().optional(),
     ...placementFields,
     releaseInherited: z.boolean().optional(),
   })
@@ -75,3 +79,11 @@ export const restrictionKind = z.enum(['view', 'edit'])
 /** La place demandée parmi les sœurs, en dernier quand le corps n'en donne aucune. */
 export const placementOfBody = (body: Parameters<typeof placementOf>[0]): PagePlacement =>
   placementOf(body, { at: 'bottom' })
+
+/** L'ordre d'une liste de dossier : la place choisie à la main (par défaut), le titre ou la dernière modification. */
+export const LISTING_SORTS = ['manual', 'title', 'updated'] as const
+
+export const listingQuery = z
+  .object({ sort: z.enum(LISTING_SORTS), order: z.enum(['asc', 'desc']) })
+  .partial()
+  .strict()

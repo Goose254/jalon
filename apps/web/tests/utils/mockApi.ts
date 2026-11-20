@@ -21,6 +21,11 @@ const json = (reply: MockReply): Response =>
         headers: { 'content-type': 'application/json' },
       })
 
+/** État de l'instance de tous les essais, sauf un essai qui le simule autrement : installée. */
+const INSTANCE_ROUTE: MockHandler = () => ({
+  body: { configured: true, name: 'Jalon', timezone: 'Europe/Paris', dateFormat: 'long' },
+})
+
 /**
  * Remplace fetch : chaque clé « MÉTHODE /chemin » (sans la requête) renvoie la réponse de son gestionnaire ;
  * un chemin inconnu répond 404. Renvoie le mock pour inspecter les appels.
@@ -29,7 +34,8 @@ export const mockApi = (routes: Record<string, MockHandler>): ReturnType<typeof 
   const fetchMock = vi.fn(async (input: string, init?: RequestInit): Promise<Response> => {
     const url: URL = new URL(input, 'http://localhost')
     const key: string = `${init?.method ?? 'GET'} ${url.pathname}`
-    const handler: MockHandler | undefined = routes[key]
+    const handler: MockHandler | undefined =
+      routes[key] ?? (key === 'GET /api/instance' ? INSTANCE_ROUTE : undefined)
     const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
 
     return handler ? json(handler(url, body)) : json({ status: 404 })

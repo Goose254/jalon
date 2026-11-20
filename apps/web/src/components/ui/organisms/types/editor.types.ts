@@ -3,6 +3,9 @@ import type { ReactNode } from 'react'
 import type { Document } from '@jalon/editor'
 import type { Editor } from '@tiptap/core'
 
+// -- Imports internes --
+import type { PageRefOptions } from '@/components/ui/organisms/types/pageEditor.types'
+
 /** Personne que l'on peut mentionner */
 export type EditorMember = {
   /** Identifiant du compte */
@@ -36,6 +39,8 @@ export type RichTextEditorProps = {
   members: readonly EditorMember[]
   /** Cherche des tickets pour la saisie de `#` ; absent, seule la clé saisie est proposée */
   searchIssues?: (query: string) => Promise<IssueSuggestion[]>
+  /** Pages proposées à la saisie de `[[` ; absent, la saisie ne cite pas de page */
+  pageRef?: PageRefOptions
   /** Nom du champ pour les lecteurs d'écran */
   label: string
   /** Texte affiché dans l'éditeur vide */
@@ -102,6 +107,8 @@ export type EditorExtensionOptions = {
   placeholder: string
   getMembers: () => readonly EditorMember[]
   searchIssues: (query: string) => Promise<IssueSuggestion[]>
+  /** Citation de pages ; absent, le nœud `pageRef` n'est pas saisissable */
+  pageRef?: PageRefOptions
   bridge: SuggestionBridge
   onSubmit: () => void
 }
@@ -145,4 +152,10 @@ export type SuggestionListProps = {
 export type MentionChipProps = {
   /** Compte mentionné */
   userId: string
+}
+
+/** Propriétés d'une référence de page affichée */
+export type PageRefChipProps = {
+  /** Page citée */
+  pageId: string
 }

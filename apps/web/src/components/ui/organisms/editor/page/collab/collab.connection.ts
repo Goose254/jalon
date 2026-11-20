@@ -6,7 +6,7 @@
 
 // -- Imports bibliothèques --
 import { HocuspocusProvider, HocuspocusProviderWebsocket } from '@hocuspocus/provider'
-import { COLLAB_PATH } from '@jalon/shared'
+import { COLLAB_PATH, COLLAB_RESTORED_SIGNAL } from '@jalon/shared'
 import { Doc } from 'yjs'
 
 // -- Imports internes --
@@ -94,6 +94,11 @@ export const openCollab = async (
     onAuthenticationFailed: (): void => handlers.onClose(codeOfTicketStatus(ticketStatus)),
     onStatus: ({ status }: { status: string }): void => handlers.onLink(status === 'connected'),
     onClose: ({ event }: { event: { code: number } }): void => handlers.onClose(event.code),
+    onStateless: ({ payload }: { payload: string }): void => {
+      if (payload === COLLAB_RESTORED_SIGNAL) {
+        handlers.onRestored()
+      }
+    },
   })
   // Sans cet appel un fournisseur qui partage un socket n'envoie rien et ne dit rien.
   provider.attach()

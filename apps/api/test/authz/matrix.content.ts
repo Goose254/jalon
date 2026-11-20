@@ -67,6 +67,7 @@ export const CONTENT_MATRIX: Record<string, Row> = {
   [`DELETE ${LINKS}/:linkId`]: reading(404),
 
   [`GET ${ISSUE}/mentioned-in`]: reading(200),
+  [`GET ${ISSUE}/references`]: reading(200),
 
   [`GET ${WATCHERS}`]: reading(200),
   // Sans compte dans le corps, l'appelant s'ajoute lui-même.

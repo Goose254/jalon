@@ -85,8 +85,18 @@ export const seedPlanningIssues = (): MockIssue[] => {
     issue(PROJECT_IDS.alpha, `ALP-${number}`, number, title, over)
 
   return [
-    make(1, 'Maquette du portail', { points: 3, assignee: PEOPLE.ada, parent: EPIC }),
-    make(2, 'Page de connexion', { points: 5, assignee: PEOPLE.sam, parent: EPIC }),
+    make(1, 'Maquette du portail', {
+      points: 3,
+      assignee: PEOPLE.ada,
+      parent: EPIC,
+      labels: ['ux', 'urgent'],
+    }),
+    make(2, 'Page de connexion', {
+      points: 5,
+      assignee: PEOPLE.sam,
+      parent: EPIC,
+      labels: ['ux'],
+    }),
     make(3, 'Documentation', { points: 2, assignee: PEOPLE.ada }),
     make(4, "Erreur à l'export", {
       type: typeRef(TYPE_IDS.bug),
@@ -261,8 +271,9 @@ export const installPlanningApi = async (
         else if (epic !== null) list = list.filter((entry) => entry.parent?.id === epic)
         if (params.get('type') !== null)
           list = list.filter((entry) => entry.type.id === params.get('type'))
-        if (params.get('label') !== null)
-          list = list.filter((entry) => entry.labels.includes(params.get('label')!))
+        for (const name of params.getAll('label')) {
+          list = list.filter((entry) => entry.labels.includes(name))
+        }
         const text = (params.get('q') ?? '').toLowerCase()
         if (text !== '') list = list.filter((entry) => entry.title.toLowerCase().includes(text))
 

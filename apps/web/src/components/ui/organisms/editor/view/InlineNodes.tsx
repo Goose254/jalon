@@ -6,6 +6,7 @@ import { isSafeHref, LINK_REL, LINK_TARGET, type InlineNode, type Mark } from '@
 // -- Imports internes --
 import classes from '@/components/ui/organisms/editor/Prose.module.css'
 import { MentionChip } from '@/components/ui/organisms/editor/view/MentionChip'
+import { PageRefChip } from '@/components/ui/organisms/editor/view/PageRefChip'
 
 /** Chemin du lien court d'un ticket. */
 const issuePath = (key: string): string => `/t/${encodeURIComponent(key)}`
@@ -37,7 +38,7 @@ const wrap = (content: ReactNode, mark: Mark, key: string): ReactNode => {
   }
 }
 
-/** Rend un nœud en ligne : texte et marques, saut de ligne, mention (nom) et référence de ticket (lien). */
+/** Rend un nœud en ligne : texte et marques, saut de ligne, mention (nom) et référence de ticket (lien) et référence de page (pastille). */
 export const renderInline = (node: InlineNode, key: string): ReactNode => {
   switch (node.type) {
     case 'text': {
@@ -59,6 +60,13 @@ export const renderInline = (node: InlineNode, key: string): ReactNode => {
         <MentionChip
           key={key}
           userId={node.attrs.userId}
+        />
+      )
+    case 'pageRef':
+      return (
+        <PageRefChip
+          key={key}
+          pageId={node.attrs.pageId}
         />
       )
     case 'issueRef':

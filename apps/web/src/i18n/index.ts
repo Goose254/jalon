@@ -78,3 +78,12 @@ export const loadIntegrationsNamespace = async (): Promise<void> => {
     i18n.addResourceBundle(DEFAULT_LANGUAGE, 'integrations', bundle.default, true, true)
   }
 }
+
+/** Charge les textes de l'installation et des paramètres de l'instance ; sans effet s'ils le sont déjà. À attendre avant d'afficher leurs écrans. */
+export const loadSettingsNamespace = async (): Promise<void> => {
+  if (!i18n.hasResourceBundle(DEFAULT_LANGUAGE, 'settings')) {
+    const bundle: { default: Record<string, unknown> } =
+      await import('@/i18n/locales/fr/settings.json')
+    i18n.addResourceBundle(DEFAULT_LANGUAGE, 'settings', bundle.default, true, true)
+  }
+}

@@ -47,7 +47,9 @@
       "issueList": "Tickets à référencer",
       "noResult": "Aucun résultat",
       "invalidContent": "Ce contenu ne peut pas être enregistré tel quel.",
-      "pageList": "Pages à citer"
+      "pageList": "Pages à citer",
+      "pageRefLoading": "Page",
+      "pageRefInaccessible": "Page inaccessible"
     },
     "tabsMore": "Plus",
     "application": "Application",
@@ -140,6 +142,7 @@
       "allSpaces": "Espaces de l'instance",
       "pageOrphans": "Pages restreintes sans lecteur",
       "serviceAccounts": "Comptes de service",
+      "settings": "Paramètres de l'instance",
       "open": "Ouvrir la navigation",
       "collapse": "Replier la navigation",
       "expand": "Déplier la navigation",

@@ -7,6 +7,7 @@ import { GITLAB_ROWS } from './matrix.gitlab.js'
 import { PLANNING_ROWS } from './matrix.planning.js'
 import { SEARCH_ROWS } from './matrix.search.js'
 import { SERVICE_ACCOUNT_ROWS } from './matrix.service-accounts.js'
+import { SETTINGS_ROWS } from './matrix.settings.js'
 import { WEBHOOK_ROWS } from './matrix.webhooks.js'
 import { PERSONAS } from './world.js'
 import type { Persona } from './world.js'
@@ -49,6 +50,7 @@ const INSTANCE_HOLDERS: Record<InstanceKey, readonly Persona[]> = {
   'instance.integrations.manage': ['instanceAdmin'],
   'instance.service_accounts.manage': ['instanceAdmin'],
   'instance.spaces.create': ['instanceAdmin', 'spaceCreator'],
+  'instance.settings.manage': ['instanceAdmin'],
 }
 
 /** Profils qui lisent le projet A : les autres ne savent pas qu'il existe. */
@@ -167,6 +169,8 @@ export const MATRIX: Record<string, Row> = {
   'POST /api/auth/login/passkey/options': open(401),
   'POST /api/auth/login/passkey/verify': open(400),
   'GET /api/auth/methods': open(200),
+  // Sans MONITORING_TOKEN, ce que les tests n'ont pas, la route de supervision répond 404 à tout le monde.
+  'GET /api/monitoring/health': open(404),
   'GET /api/auth/oidc/start': open(404),
   'GET /api/auth/oidc/callback': open(404),
 
@@ -260,6 +264,9 @@ export const MATRIX: Record<string, Row> = {
 
   // Comptes de service et jetons d'API : lignes dans matrix.service-accounts.ts.
   ...SERVICE_ACCOUNT_ROWS,
+
+  // Réglages de l'instance, installation et informations publiques : lignes dans matrix.settings.ts.
+  ...SETTINGS_ROWS,
 
   'GET /api/admin/projects': instanceKey(ADMINISTER, 200),
   'POST /api/admin/projects/:projectId/self-grant': instanceKey(ADMINISTER, 400),

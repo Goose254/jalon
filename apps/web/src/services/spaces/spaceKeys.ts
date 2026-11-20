@@ -34,11 +34,10 @@ export const PAGE_KEYS = {
   mentionedIn: (pageId: string): readonly unknown[] => ['pages', 'mentioned-in', pageId],
   resolved: (id: string): readonly unknown[] => ['pages', 'resolved', id],
   relations: (pageId: string): readonly unknown[] => ['pages', 'relations', pageId],
-  listing: (spaceId: string, pageId: string | null): readonly unknown[] => [
-    'pages',
-    'listing',
-    spaceId,
-    pageId ?? 'root',
-  ],
+  listing: (
+    spaceId: string,
+    pageId: string | null,
+    sort: string = 'manual:asc',
+  ): readonly unknown[] => ['pages', 'listing', spaceId, pageId ?? 'root', sort],
   favourites: ['pages', 'favourites'] as const,
 }

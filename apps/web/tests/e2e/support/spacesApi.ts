@@ -107,10 +107,22 @@ const view = (state: SpacesApiState, current: MockPage): object => {
 const isEmpty = (p: MockPage): boolean => !JSON.stringify(p.content).includes('"text"')
 
 /** Le contenu d'un dossier (ou la racine de l'espace) en liste, comme la route du même nom. */
-const listing = (state: SpacesApiState, spaceId: string, parentId: string | null): object => ({
+const listing = (
+  state: SpacesApiState,
+  spaceId: string,
+  parentId: string | null,
+  query: URLSearchParams = new URLSearchParams(),
+): object => ({
   items: state.pages
     .filter((p) => p.spaceId === spaceId && p.parentId === parentId && p.archivedAt === null)
     .filter((p) => !state.hidden.includes(p.id))
+    .sort((a, b) => {
+      const way = query.get('order') === 'desc' ? -1 : 1
+
+      return query.get('sort') === 'title'
+        ? way * a.title.localeCompare(b.title, 'fr')
+        : way * a.rank.localeCompare(b.rank)
+    })
     .map((p) => ({
       ...node(p),
       hasChildren: state.pages.some((c) => c.parentId === p.id),
@@ -512,7 +524,10 @@ export const installSpacesApi = async (
           })
         }
         if (section === 'listing') {
-          return json(route, listing(state, current.id, null))
+          return json(
+            route,
+            listing(state, current.id, null, new URL(route.request().url()).searchParams),
+          )
         }
         if (section === 'pages/archived') {
           return json(route, {
@@ -583,7 +598,10 @@ export const installSpacesApi = async (
           return json(route, view(state, current))
         }
         if (section === 'listing') {
-          return json(route, listing(state, space.id, current.id))
+          return json(
+            route,
+            listing(state, space.id, current.id, new URL(route.request().url()).searchParams),
+          )
         }
         if (section === 'favourite') {
           state.favourites = state.favourites.filter((id) => id !== current.id)
@@ -645,8 +663,31 @@ export const installSpacesApi = async (
               })),
           })
         }
+        if (section === 'duplicate') {
+          counter += 1
+          const copy: MockPage = {
+            ...current,
+            id: `60000000-0000-4000-8000-${String(counter).padStart(12, '0')}`,
+            title: `Copie de ${current.title}`,
+            rank: `${current.rank}m`,
+          }
+          state.pages.push(copy)
+
+          return json(route, view(state, copy), 201)
+        }
         if (section === 'move') {
-          const input = body as { parentId: string | null; releaseInherited?: boolean }
+          const input = body as {
+            parentId: string | null
+            spaceId?: string
+            releaseInherited?: boolean
+          }
+          if (input.spaceId !== undefined) {
+            const below = (id: string): MockPage[] =>
+              state.pages.filter((p) => p.parentId === id).flatMap((p) => [p, ...below(p.id)])
+            for (const moved of [current, ...below(current.id)]) {
+              moved.spaceId = input.spaceId
+            }
+          }
           if (
             current.parentId === PAGE_IDS.home &&
             input.parentId === null &&

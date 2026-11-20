@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PAGE_ICON_COLORS, PAGE_ICONS } from '@jalon/shared'
 import type { PageIcon as PageIconName, PageIconColor } from '@jalon/shared'
@@ -31,11 +31,35 @@ export const IconPicker = ({
   const [opened, setOpened] = useState<boolean>(false)
   const [query, setQuery] = useState<string>('')
   const grid = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const dropdown = useRef<HTMLDivElement>(null)
   const needle: string = query.trim().toLocaleLowerCase('fr')
   const shown: readonly PageIconName[] = PAGE_ICONS.filter(
     (name: PageIconName): boolean =>
       needle === '' || t(`ui.pageIcons.${name}`).toLocaleLowerCase('fr').includes(needle),
   )
+
+  // Tant que le sélecteur est ouvert, le focus reste dans sa fenêtre : si un autre élément le prend (l'éditeur qui se
+  // monte sous la fenêtre), il revient au champ de recherche.
+  useEffect((): (() => void) | undefined => {
+    if (!opened) {
+      return undefined
+    }
+    const keepFocus = (event: FocusEvent): void => {
+      const target: EventTarget | null = event.target
+      if (
+        target instanceof Node &&
+        dropdown.current !== null &&
+        !dropdown.current.contains(target) &&
+        trigger.current?.contains(target) !== true
+      ) {
+        dropdown.current.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+      }
+    }
+    document.addEventListener('focusin', keepFocus)
+
+    return (): void => document.removeEventListener('focusin', keepFocus)
+  }, [opened])
 
   const focusCell = (index: number): void => {
     const cells: NodeListOf<HTMLElement> | undefined =
@@ -80,6 +104,7 @@ export const IconPicker = ({
     >
       <Popover.Target>
         <button
+          ref={trigger}
           type="button"
           className={classes['trigger']}
           aria-label={label}
@@ -98,7 +123,10 @@ export const IconPicker = ({
           />
         </button>
       </Popover.Target>
-      <Popover.Dropdown aria-label={label}>
+      <Popover.Dropdown
+        ref={dropdown}
+        aria-label={label}
+      >
         <TextField
           size="sm"
           data-autofocus

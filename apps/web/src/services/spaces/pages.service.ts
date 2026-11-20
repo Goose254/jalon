@@ -11,6 +11,7 @@ import { apiClient } from '@/services/api/client'
 import type {
   ArchivedPage,
   CreatePageInput,
+  ListingOrder,
   MovePageInput,
   PageChild,
   PageListing,
@@ -55,20 +56,30 @@ export const updatePage = async (pageId: string, input: UpdatePageInput): Promis
   parsePage(await apiClient.patch<unknown>(pagePath(pageId), input))
 
 /** Contenu d'un dossier, en liste ; la racine de l'espace quand `pageId` est nul. */
-export const fetchListing = async (spaceId: string, pageId: string | null): Promise<PageListing> =>
+export const fetchListing = async (
+  spaceId: string,
+  pageId: string | null,
+  order: ListingOrder = { sort: 'manual', order: 'asc' },
+): Promise<PageListing> =>
   parsePageListing(
     await apiClient.get<unknown>(
       pageId === null ? `${spacePath(spaceId)}/listing` : `${pagePath(pageId)}/listing`,
+      { params: { sort: order.sort, order: order.order } },
     ),
   )
 
 export const movePage = async (input: MovePageInput): Promise<void> => {
   await apiClient.post<unknown>(`${pagePath(input.pageId)}/move`, {
     parentId: input.parentId,
+    ...(input.spaceId === undefined ? {} : { spaceId: input.spaceId }),
     ...input.placement,
     ...(input.releaseInherited === true ? { releaseInherited: true } : {}),
   })
 }
+
+/** Copie la page à côté de l'original ; renvoie la copie. */
+export const duplicatePage = async (pageId: string): Promise<PageView> =>
+  parsePage(await apiClient.post<unknown>(`${pagePath(pageId)}/duplicate`))
 
 export const archivePage = async (pageId: string, withChildren: boolean): Promise<number> => {
   const answer: { archivedCount?: number } = await apiClient.post<{ archivedCount?: number }>(

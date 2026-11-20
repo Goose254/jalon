@@ -52,6 +52,13 @@ export const ISSUE_KEYS = {
     number,
     'links',
   ],
+  citedPages: (projectId: string, number: number): readonly unknown[] => [
+    'issues',
+    projectId,
+    'detail',
+    number,
+    'cited-pages',
+  ],
   cross: ['issues', 'cross'] as const,
   crossList: (filters: IssueFilters): readonly unknown[] => ['issues', 'cross', 'list', filters],
   byKey: (key: string): readonly unknown[] => ['issues', 'key', key],

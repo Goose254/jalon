@@ -15,6 +15,7 @@ import { addRelation, removeRelation, setFavourite } from '@/services/spaces/pag
 import {
   archivePage,
   createPage,
+  duplicatePage,
   liftRestriction,
   movePage,
   restorePage,
@@ -46,6 +47,10 @@ export const useCreatePage = (
 /** Déplacement d'une page. */
 export const useMovePage = (): UseMutationResult<void, Error, MovePageInput> =>
   useSpaceMutation((input: MovePageInput): Promise<void> => movePage(input))
+
+/** Copie d'une page à côté de l'original ; renvoie la copie. */
+export const useDuplicatePage = (): UseMutationResult<PageView, Error, string> =>
+  useSpaceMutation((pageId: string): Promise<PageView> => duplicatePage(pageId))
 
 /** Archivage d'une page, avec ou sans ses descendantes ; renvoie le nombre de pages archivées. */
 export const useArchivePage = (): UseMutationResult<number, Error, ArchivePageInput> =>

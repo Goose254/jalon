@@ -66,6 +66,8 @@ const CONFLICTS = {
   page_cycle: 'Une page ne se déplace ni sous elle-même ni sous un de ses descendants.',
   page_restriction_lost:
     'Ce déplacement retire des restrictions héritées : confirmer pour les lever.',
+  page_restriction_unreadable:
+    "Des restrictions de ces pages ne listent personne qui lise l'espace de destination.",
   page_not_archived: "Cette page n'est pas archivée.",
   page_parent_archived: "Le parent de cette page est archivé : le restaurer d'abord.",
   page_is_folder: "Un dossier n'a pas de contenu : cette action concerne une page.",

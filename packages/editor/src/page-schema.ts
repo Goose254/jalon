@@ -1,5 +1,5 @@
 /*
- * Les nœuds qu'une page ajoute à ceux d'un ticket. Les attributs reprennent ceux que produit l'éditeur (les
+ * Les blocs qu'une page ajoute à ceux d'un ticket. Les attributs reprennent ceux que produit l'éditeur (les
  * valeurs par défaut de Tiptap comprises) ; une image ne porte jamais d'adresse, seulement l'identifiant d'une
  * pièce jointe.
  */
@@ -19,14 +19,6 @@ import {
 import { CALLOUT_KINDS } from './names.js'
 
 type Member = z.ZodObject
-
-/** Nœuds en ligne propres aux pages. */
-export const pageInlineSchemas = (): Member[] => [
-  z.strictObject({
-    type: z.literal('pageRef'),
-    attrs: z.strictObject({ pageId: z.uuid() }),
-  }),
-]
 
 const cellAttrs = z
   .strictObject({

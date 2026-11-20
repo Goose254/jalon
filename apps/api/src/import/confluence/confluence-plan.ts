@@ -6,6 +6,8 @@
 
 // -- Imports internes --
 import type { ConfluenceClient } from './confluence-client.js'
+import { readFolders } from './confluence-folders.js'
+import type { TreeNode } from './confluence-folders.js'
 import type { PeopleDirectory } from './confluence-people.js'
 import type { ConfluenceAttachment, ConfluenceSpace, PageSummary } from './confluence-schemas.js'
 import type { ConfluenceStateRepo } from './confluence-state.repo.js'
@@ -40,24 +42,26 @@ const byOrder = (a: PageSummary, b: PageSummary): number =>
   (date(a.createdAt)?.getTime() ?? 0) - (date(b.createdAt)?.getTime() ?? 0) ||
   a.id.localeCompare(b.id)
 
-/** Les pages dans l'ordre de l'arbre, avec leur profondeur ; une page dont le parent n'est pas une page lue passe à la racine. */
+/** Les pages et les dossiers dans l'ordre de l'arbre, avec leur profondeur ; un parent qui n'est pas lu envoie à la racine. */
 const treeOrder = (
-  pages: readonly PageSummary[],
+  pages: readonly TreeNode[],
   findings: Findings,
-): { page: PageSummary; depth: number; parentId: string | null }[] => {
+): { page: TreeNode; depth: number; parentId: string | null }[] => {
   const ids = new Set(pages.map((page) => page.id))
-  const children = new Map<string | null, PageSummary[]>()
+  const children = new Map<string | null, TreeNode[]>()
   for (const page of pages) {
     const parent =
       page.parentId !== null && page.parentId !== undefined && ids.has(page.parentId)
         ? page.parentId
         : null
     if (parent === null && page.parentId !== null && page.parentId !== undefined) {
-      findings.add('pages whose parent is not a page that is read, placed at the root')
+      findings.add(
+        'pages and folders whose parent is not a page or folder that is read, placed at the root',
+      )
     }
     children.set(parent, [...(children.get(parent) ?? []), page])
   }
-  const ordered: { page: PageSummary; depth: number; parentId: string | null }[] = []
+  const ordered: { page: TreeNode; depth: number; parentId: string | null }[] = []
   const stack = [...(children.get(null) ?? [])]
     .sort(byOrder)
     .reverse()
@@ -69,7 +73,7 @@ const treeOrder = (
   }
   if (ordered.length < pages.length) {
     findings.add(
-      'pages not reachable from the top of the tree, skipped',
+      'pages and folders not reachable from the top of the tree, skipped',
       pages.length - ordered.length,
     )
   }
@@ -147,7 +151,7 @@ export const planSpace = async (
     maxDepth: 0,
     unsupported: {},
     findings,
-    counts: { pagesRead: 0, attachmentBytes: 0 },
+    counts: { pagesRead: 0, foldersRead: 0, attachmentBytes: 0 },
   }
   if (blockers.length > 0) {
     return plan
@@ -158,14 +162,21 @@ export const planSpace = async (
     print(`${space.key}: ${summaries.length} pages read`)
   }
   plan.counts.pagesRead = summaries.length
+  const folders = await readFolders(run.client, space, summaries, findings)
+  plan.counts.foldersRead = folders.length
+  const nodes: TreeNode[] = [
+    ...summaries.map((summary): TreeNode => ({ ...summary, kind: 'page' })),
+    ...folders,
+  ]
   const excluded = new Set<string>()
-  for (const entry of treeOrder(summaries, findings)) {
+  for (const entry of treeOrder(nodes, findings)) {
+    const kind = entry.page.kind
     if (entry.parentId !== null && excluded.has(entry.parentId)) {
       excluded.add(entry.page.id)
-      findings.add('pages skipped with a restricted page above them')
+      findings.add('pages and folders skipped with a restricted page or folder above them')
       continue
     }
-    const restriction = await run.client.restrictions(entry.page.id)
+    const restriction = await run.client.restrictions(entry.page.id, kind)
     await run.directory.learn(restriction.accountIds)
     if (restriction.state !== 'open') {
       const mapped =
@@ -174,15 +185,20 @@ export const planSpace = async (
         restriction.accountIds.length > 0 &&
         restriction.accountIds.every((id) => run.directory.userOf(id) !== null)
       const imported = run.includeRestricted
-      plan.restricted.push({ id: entry.page.id, imported, mapped })
+      plan.restricted.push({ id: entry.page.id, kind, imported, mapped })
       if (!imported) {
         excluded.add(entry.page.id)
-        findings.add('pages skipped, restricted in Confluence')
+        findings.add(
+          kind === 'folder'
+            ? 'folders skipped, restricted in Confluence'
+            : 'pages skipped, restricted in Confluence',
+        )
         continue
       }
     }
     plan.pages.push({
       id: entry.page.id,
+      kind,
       title: entry.page.title,
       parentId: entry.parentId,
       depth: entry.depth,
@@ -205,19 +221,33 @@ export const planSpace = async (
   return plan
 }
 
-/** Complète les pages retenues : état déjà importé, étiquettes, pièces jointes, personnes. */
+/** Complète les pages retenues : état déjà importé, étiquettes, pièces jointes, personnes ; pour un dossier, s'il existe déjà. */
 const enrich = async (run: PlanRun, plan: SpacePlan): Promise<void> => {
-  const ids = plan.pages.map((page) => page.id)
-  const states = await run.state.pageStates(run.source, ids)
+  const kept = plan.pages.filter((page) => page.kind === 'page')
+  const states = await run.state.pageStates(
+    run.source,
+    kept.map((page) => page.id),
+  )
+  const folderStates = await run.state.pageStates(
+    run.source,
+    plan.pages.filter((page) => page.kind === 'folder').map((page) => page.id),
+    'folder',
+  )
+  // Un dossier se crée une fois : un passage suivant ne le renomme pas, ne le déplace pas, ne le recrée pas.
+  for (const folder of plan.pages.filter((page) => page.kind === 'folder')) {
+    const known = folderStates.get(folder.id)
+    folder.action = known === undefined ? 'create' : 'unchanged'
+    folder.jalonId = known?.pageId ?? null
+  }
   const listed = new Map<string, ConfluenceAttachment[]>()
-  for (const page of plan.pages) {
+  for (const page of kept) {
     listed.set(page.id, await run.client.attachments(page.id))
   }
   const imported = await run.state.importedAttachments(
     run.source,
     [...listed.values()].flat().map((file) => file.id),
   )
-  for (const page of plan.pages) {
+  for (const page of kept) {
     const state = states.get(page.id)
     page.action = action(page.versionNumber, state, run.overwriteEdited)
     page.jalonId = state?.pageId ?? null

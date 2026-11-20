@@ -5,6 +5,7 @@ import {
   parsePageDocument,
   referencedAttachmentIds,
   referencedPageIds,
+  withImageIds,
   withoutImages,
 } from '../src/index.js'
 import type { PageDocument } from '../src/index.js'
@@ -71,5 +72,18 @@ describe('withoutImages', () => {
 
     expect(parsePageDocument(stripped).ok).toBe(true)
     expect(referencedAttachmentIds(stripped)).toEqual([])
+  })
+})
+
+describe('withImageIds', () => {
+  const COPY_ID = '40000000-0000-4000-8000-0000000000c9'
+
+  it("renvoie les images vers les pièces jointes copiées et retire celles qui n'ont pas de copie", () => {
+    const moved = withImageIds(page(), new Map([[ATTACHMENT_ID, COPY_ID]]))
+    const dropped = withImageIds(page(), new Map())
+
+    expect(referencedAttachmentIds(moved)).toEqual([COPY_ID])
+    expect(referencedAttachmentIds(dropped)).toEqual([])
+    expect(parsePageDocument(moved).ok).toBe(true)
   })
 })

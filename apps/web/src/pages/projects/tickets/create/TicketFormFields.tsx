@@ -10,6 +10,7 @@ import { TextField } from '@/components/ui/atoms/fields/TextField'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import { RichTextEditor } from '@/components/ui/organisms/editor/RichTextEditor'
 import type { EditorSnapshot } from '@/components/ui/organisms/types/editor.types'
+import { usePageRefOptions } from '@/hooks/spaces/usePageRefOptions'
 import classes from '@/pages/projects/tickets/create/Create.module.css'
 import { PlanningFormFields } from '@/pages/projects/tickets/create/PlanningFormFields'
 import type { TicketFormFieldsProps } from '@/pages/projects/tickets/create/create.types'
@@ -34,6 +35,7 @@ export const TicketFormFields = ({
   onSubmit,
 }: TicketFormFieldsProps): ReactElement => {
   const { t } = useTranslation('tickets')
+  const pageRef = usePageRefOptions()
   const type: IssueType | undefined = workflow.types.find(
     (candidate: IssueType): boolean => candidate.id === form.typeId,
   )
@@ -99,6 +101,7 @@ export const TicketFormFields = ({
           placeholder={t('description.placeholder')}
           members={people}
           searchIssues={searchIssues}
+          pageRef={pageRef}
           invalid={errors['description'] !== undefined}
           onChange={(snapshot: EditorSnapshot): void => onChange({ description: snapshot })}
           onSubmit={onSubmit}

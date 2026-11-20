@@ -167,6 +167,59 @@ describe('références entre pages et tickets', () => {
     expect(ids(asSpaceViewer)).not.toContain(secret)
   })
 
+  it('un ticket cite une page dans sa description ou un commentaire ; la citation se lit dans les deux sens et respecte la visibilité', async () => {
+    const open = await newPage(context, kb, 'Page citée', null, world.member)
+    const secret = await newPage(context, kb, 'Page citée cachée', null, world.member)
+    const created = await createIssue(context, world, world.member, {
+      title: 'Cite des pages',
+      description: doc(paragraph(text('voir '), pageRef(open))),
+    })
+    expect(created.status).toBe(201)
+    const number = created.body.number as number
+    const posted = await send(
+      context,
+      world.member,
+      'post',
+      `${world.base}/issues/${number}/comments`,
+      {
+        body: doc(paragraph(pageRef(secret))),
+      },
+    )
+    expect(posted.status).toBe(201)
+
+    const mine = await items(world.member, `${world.base}/issues/${number}/references`)
+    expect(ids(mine)).toEqual([open, secret].sort())
+    expect(ids(await items(world.viewer, `/api/pages/${open}/mentioned-in`))).toContain(
+      created.body.id,
+    )
+
+    await restrict(context, world.admin, secret, 'view', [user(world.member), user(world.admin)])
+    expect(ids(await items(world.viewer, `${world.base}/issues/${number}/references`))).toEqual([
+      open,
+    ])
+    expect(ids(await items(world.member, `${world.base}/issues/${number}/references`))).toContain(
+      secret,
+    )
+    expect(
+      (await send(context, world.viewer, 'get', `/api/pages/${secret}/mentioned-in`)).status,
+    ).toBe(404)
+  })
+
+  it('refuse une description de ticket qui porte une table, mais accepte une référence de page', async () => {
+    const target = await newPage(context, kb, 'Cible acceptée', null, world.member)
+    const withTable = await createIssue(context, world, world.member, {
+      title: 'Avec tableau',
+      description: doc({ type: 'table', content: [] }),
+    })
+    const withRef = await createIssue(context, world, world.member, {
+      title: 'Avec référence',
+      description: doc(paragraph(pageRef(target))),
+    })
+
+    expect(withTable.status).toBe(400)
+    expect(withRef.status).toBe(201)
+  })
+
   describe('POST /api/references/resolve', () => {
     const resolve = (who: Person, body: object) =>
       send(context, who, 'post', '/api/references/resolve', body)

@@ -1,23 +1,13 @@
 /*
- * Forme d'un document de page : celle d'un ticket, avec en plus les tableaux, les images, les encadrés et les
- * références de page. Un document de ticket est aussi un document de page, pas l'inverse.
+ * Forme d'un document de page : celle d'un ticket, avec en plus les tableaux, les images et les encadrés.
+ * Un document de ticket est aussi un document de page, pas l'inverse.
  */
 
 // -- Imports internes --
 import type { CALLOUT_KINDS } from './names.js'
-import type {
-  CodeBlockNode,
-  HardBreakNode,
-  HorizontalRuleNode,
-  IssueRefNode,
-  MentionNode,
-  TextNode,
-} from './types.js'
+import type { CodeBlockNode, HorizontalRuleNode, InlineNode } from './types.js'
 
-/** Référence à une page par son identifiant ; le titre est lu à l'affichage. */
-export type PageRefNode = { type: 'pageRef'; attrs: { pageId: string } }
-
-export type PageInlineNode = TextNode | HardBreakNode | MentionNode | IssueRefNode | PageRefNode
+export type PageInlineNode = InlineNode
 
 export type PageParagraphNode = { type: 'paragraph'; content?: PageInlineNode[] }
 

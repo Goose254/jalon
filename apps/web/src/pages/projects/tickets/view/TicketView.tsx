@@ -12,6 +12,7 @@ import { useProjectPeople } from '@/hooks/issues/useProjectPeople'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
 import { TicketError } from '@/pages/projects/tickets/shared/TicketError'
 import { issueAccess } from '@/pages/projects/tickets/shared/access.utils'
+import { CitedPagesSection } from '@/pages/projects/tickets/view/CitedPagesSection'
 import { DescriptionSection } from '@/pages/projects/tickets/view/DescriptionSection'
 import { EpicChildrenSection } from '@/pages/projects/tickets/view/EpicChildrenSection'
 import { StaleBanner } from '@/pages/projects/tickets/view/StaleBanner'
@@ -83,6 +84,7 @@ export const TicketView = ({ project, issue }: TicketViewProps): ReactElement =>
       <Box className={classes['layout']}>
         <Box className={classes['main']}>
           <DescriptionSection context={context} />
+          <CitedPagesSection context={context} />
           {issue.type.isEpic && <EpicChildrenSection context={context} />}
           <TicketTabs context={context} />
         </Box>

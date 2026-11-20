@@ -11,7 +11,7 @@ import type { AddressInfo } from 'node:net'
 
 // -- Imports internes --
 import { buildSite } from './fake-confluence-data.js'
-import type { FakePage, FakeSite } from './fake-confluence-data.js'
+import type { FakeFolder, FakePage, FakeSite } from './fake-confluence-data.js'
 
 export const FAKE_EMAIL = 'importer@example.com'
 export const FAKE_TOKEN = 'fake-token-value-0002'
@@ -62,6 +62,20 @@ const summary = (page: FakePage): object => ({
     authorId: page.versionAuthorId,
     createdAt: page.versionCreatedAt,
   },
+})
+
+const folderBody = (folder: FakeFolder): object => ({
+  id: folder.id,
+  type: 'folder',
+  status: 'current',
+  title: folder.title,
+  spaceId: folder.spaceId,
+  parentId: folder.parentId,
+  parentType: folder.parentId === null ? null : folder.parentType,
+  position: folder.position,
+  authorId: folder.authorId,
+  createdAt: folder.createdAt,
+  version: { number: 1, authorId: folder.authorId, createdAt: folder.createdAt },
 })
 
 export const startFakeConfluence = async (
@@ -173,6 +187,82 @@ export const startFakeConfluence = async (
                   .sort((a, b) => b.number - a.number),
               ]
         cursorPage(all, url, response)
+      },
+    ],
+    [
+      /^\/wiki\/api\/v2\/folders\/(\d+)$/,
+      (url, response) => {
+        const found = site.folders.find((entry) => entry.id === url.pathname.split('/')[5])
+        if (found === undefined) {
+          response.writeHead(404)
+          response.end()
+
+          return
+        }
+        json(response, folderBody(found))
+      },
+    ],
+    [
+      /^\/wiki\/api\/v2\/folders\/(\d+)\/direct-children$/,
+      (url, response) => {
+        const parent = url.pathname.split('/')[5]
+        cursorPage(
+          [
+            ...site.pages
+              .filter((entry) => entry.parentId === parent && entry.parentType === 'folder')
+              .map((entry) => ({
+                id: entry.id,
+                type: 'page',
+                status: 'current',
+                title: entry.title,
+                childPosition: entry.position,
+              })),
+            ...site.folders
+              .filter((entry) => entry.parentId === parent && entry.parentType === 'folder')
+              .map((entry) => ({
+                id: entry.id,
+                type: 'folder',
+                status: 'current',
+                title: entry.title,
+                childPosition: entry.position,
+              })),
+          ],
+          url,
+          response,
+        )
+      },
+    ],
+    [
+      /^\/wiki\/api\/v2\/folders\/(\d+)\/restriction-state$/,
+      (url, response) =>
+        json(response, {
+          state:
+            site.folders.find((entry) => entry.id === url.pathname.split('/')[5])?.restriction ==
+            null
+              ? 'OPEN'
+              : 'VIEW_RESTRICTED',
+        }),
+    ],
+    [
+      /^\/wiki\/api\/v2\/folders\/(\d+)\/permissions$/,
+      (url, response) => {
+        const restriction = site.folders.find(
+          (entry) => entry.id === url.pathname.split('/')[5],
+        )?.restriction
+        cursorPage(
+          [
+            ...(restriction?.users ?? []).map((principalId) => ({
+              operation: 'read',
+              principal: { principalType: 'user', principalId },
+            })),
+            ...(restriction?.groups ?? []).map((principalId) => ({
+              operation: 'read',
+              principal: { principalType: 'group', principalId },
+            })),
+          ],
+          url,
+          response,
+        )
       },
     ],
     [

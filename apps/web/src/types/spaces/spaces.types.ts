@@ -140,6 +140,12 @@ export type ListingItem = PageChild & {
   lastEditor: PersonRef | null
 }
 
+/** Critère de tri de la liste d'un dossier : la place choisie à la main, le titre ou la dernière modification */
+export type ListingSort = 'manual' | 'title' | 'updated'
+
+/** Ordre demandé pour la liste d'un dossier */
+export type ListingOrder = { sort: ListingSort; order: 'asc' | 'desc' }
+
 /** Contenu d'un dossier ou racine d'un espace, en liste bornée */
 export type PageListing = {
   items: ListingItem[]
@@ -150,6 +156,8 @@ export type PageListing = {
 export type MovePageInput = {
   pageId: string
   parentId: string | null
+  /** Espace de destination ; absent pour un déplacement dans l'espace de la page */
+  spaceId?: string
   placement: PagePlacement
   releaseInherited?: boolean
 }

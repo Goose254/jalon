@@ -79,6 +79,8 @@ export const DOCUMENT_ROWS: Record<string, Row> = {
   'PUT /api/pages/:pageId/content': onSpace('page.edit', WRITERS, 400),
   'POST /api/pages/:pageId/collab-ticket': onSpace('page.read', READERS_OF_S, 200),
   'POST /api/pages/:pageId/move': onSpace('page.edit', WRITERS, 400),
+  // Marqueur de lecture ; le service réserve la copie à qui peut créer à la place de la page.
+  'POST /api/pages/:pageId/duplicate': onSpace('page.read', WRITERS, 201),
   'POST /api/pages/:pageId/archive': onSpace('page.delete', MANAGERS, 200),
   'POST /api/pages/:pageId/restore': onSpace('page.delete', MANAGERS, 200),
   'GET /api/pages/:pageId/restrictions': onSpace('page.read', READERS_OF_S, 200),

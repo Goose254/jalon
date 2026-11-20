@@ -116,4 +116,77 @@ describe('ConfirmDialog', () => {
     expect(screen.queryByRole('button', { name: 'Annuler' })).not.toBeInTheDocument()
     expect(onCancel).not.toHaveBeenCalled()
   })
+
+  describe('Entrée dans un champ', () => {
+    const open = (over: { confirmDisabled?: boolean; loading?: boolean } = {}) => {
+      const onConfirm = vi.fn()
+      renderWithProviders(
+        <ConfirmDialog
+          opened
+          title="Titre"
+          confirmLabel="Valider"
+          onConfirm={onConfirm}
+          onCancel={vi.fn()}
+          {...over}
+        >
+          <input aria-label="Nom" />
+          <input
+            type="checkbox"
+            aria-label="Case"
+          />
+          <textarea aria-label="Texte long" />
+          <form>
+            <input aria-label="Dans un formulaire" />
+          </form>
+          <div
+            role="dialog"
+            aria-label="Sélecteur ouvert"
+          >
+            <input aria-label="Recherche du sélecteur" />
+          </div>
+          <input
+            role="combobox"
+            aria-label="Liste"
+            aria-expanded="true"
+            aria-controls="liste-ouverte"
+          />
+        </ConfirmDialog>,
+      )
+
+      return onConfirm
+    }
+
+    it('confirme depuis un champ à une ligne', async () => {
+      const onConfirm = open()
+
+      await userEvent.type(screen.getByLabelText('Nom'), 'abc{Enter}')
+
+      expect(onConfirm).toHaveBeenCalledTimes(1)
+    })
+
+    it.each(['Texte long', 'Dans un formulaire', 'Recherche du sélecteur', 'Liste', 'Case'])(
+      'ne confirme pas depuis « %s »',
+      async (name) => {
+        const onConfirm = open()
+
+        await userEvent.type(screen.getByLabelText(name), '{Enter}')
+
+        expect(onConfirm).not.toHaveBeenCalled()
+      },
+    )
+
+    it('ne confirme pas quand la confirmation est inactive ou en cours', async () => {
+      const disabled = open({ confirmDisabled: true })
+      await userEvent.type(screen.getByLabelText('Nom'), '{Enter}')
+      expect(disabled).not.toHaveBeenCalled()
+    })
+
+    it('ne confirme pas avec Maj+Entrée', async () => {
+      const onConfirm = open()
+
+      await userEvent.type(screen.getByLabelText('Nom'), '{Shift>}{Enter}{/Shift}')
+
+      expect(onConfirm).not.toHaveBeenCalled()
+    })
+  })
 })

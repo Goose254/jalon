@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { ListingTable } from '@/pages/spaces/page/ListingTable'
 import classes from '@/pages/spaces/page/Page.module.css'
 import { PageView } from '@/pages/spaces/page/PageView'
+import { openNewPage } from '@/pages/spaces/page/newPage.utils'
 import type { SpaceWorkspaceProps } from '@/pages/spaces/page/page.types'
 import { accessOfSpace } from '@/pages/spaces/shared/spaceAccess.utils'
 import { NewPageDialog } from '@/pages/spaces/tree/NewPageDialog'
@@ -94,7 +95,7 @@ export const SpaceWorkspace = ({
         parent={null}
         opened={creating !== null}
         onClose={(): void => setCreating(null)}
-        onCreated={(id: string): void => void navigate(pagePath(id))}
+        onCreated={(id: string): void => openNewPage(navigate, pagePath(id))}
       />
     </Box>
   )

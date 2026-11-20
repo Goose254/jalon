@@ -32,6 +32,7 @@ export const usePageCollab = (pageId: string, enabled: boolean = true): PageColl
   const [downgraded, setDowngraded] = useState<boolean>(false)
   const [stop, setStop] = useState<CollabStopReason | null>(null)
   const [users, setUsers] = useState<CollabUser[]>([])
+  const [restored, setRestored] = useState<number>(0)
   const [attempt, setAttempt] = useState<number>(0)
   const connection = useRef<CollabConnection | null>(null)
 
@@ -103,6 +104,7 @@ export const usePageCollab = (pageId: string, enabled: boolean = true): PageColl
           halt('unavailable')
         }
       },
+      onRestored: (): void => setRestored((count: number): number => count + 1),
       onUsers: (next: CollabUser[]): void =>
         setUsers((current: CollabUser[]): CollabUser[] =>
           JSON.stringify(current) === JSON.stringify(next) ? current : next,
@@ -167,5 +169,5 @@ export const usePageCollab = (pageId: string, enabled: boolean = true): PageColl
     setAttempt((current: number): number => current + 1)
   }, [])
 
-  return { session, status, readOnly, downgraded, stop, users, retry }
+  return { session, status, readOnly, downgraded, stop, users, restored, retry }
 }

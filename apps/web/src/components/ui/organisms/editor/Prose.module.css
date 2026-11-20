@@ -146,3 +146,55 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.prose [data-type='pageRef'] {
+  padding: 0 var(--jl-s1);
+  font-weight: 600;
+  color: var(--jl-link);
+  text-decoration: none;
+  background: var(--jl-info-bg);
+  border-radius: var(--jl-s1);
+}
+
+.prose [data-type='pageRef'] svg {
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.25em;
+  vertical-align: -0.1em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.prose [data-type='pageRef'][data-icon-color='accent'] svg {
+  color: var(--jl-accent-text);
+}
+
+.prose [data-type='pageRef'][data-icon-color='info'] svg {
+  color: var(--jl-info-text);
+}
+
+.prose [data-type='pageRef'][data-icon-color='ok'] svg {
+  color: var(--jl-ok-text);
+}
+
+.prose [data-type='pageRef'][data-icon-color='warn'] svg {
+  color: var(--jl-warn-text);
+}
+
+.prose [data-type='pageRef'][data-icon-color='danger'] svg {
+  color: var(--jl-danger-text);
+}
+
+.prose [data-type='pageRef'][data-icon-color='neutral'] svg {
+  color: var(--jl-neutral-text);
+}
+
+.prose [data-type='pageRef'][data-state='inaccessible'] {
+  font-weight: 400;
+  color: var(--jl-muted);
+  background: var(--jl-surface);
+  border: 1px dashed var(--jl-border-strong);
+}

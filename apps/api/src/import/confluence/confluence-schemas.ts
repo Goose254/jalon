@@ -48,6 +48,26 @@ export const pageSchema = pageSummarySchema.extend({
   body: z.object({ storage: z.object({ value: z.string() }).nullish() }).nullish(),
 })
 
+/** Un dossier lu seul : de quoi le placer dans l'arbre, sans le corps (un dossier n'en a pas). */
+export const folderSchema = z.object({
+  id,
+  title: z.string(),
+  status: optionalString,
+  spaceId: optionalString,
+  parentId: optionalString,
+  parentType: optionalString,
+  position: z.number().nullish(),
+  authorId: optionalString,
+  createdAt: optionalString,
+})
+
+/** Un enfant direct d'un dossier : de quoi repérer ses sous-dossiers, vides compris. */
+export const childSchema = z.object({
+  id,
+  type: z.string(),
+  status: optionalString,
+})
+
 export const attachmentSchema = z.object({
   id,
   title: z.string(),
@@ -88,6 +108,8 @@ export const userSchema = z.object({
 export type ConfluenceSpace = z.infer<typeof spaceSchema>
 export type PageSummary = z.infer<typeof pageSummarySchema>
 export type ConfluencePage = z.infer<typeof pageSchema>
+export type ConfluenceFolder = z.infer<typeof folderSchema>
+export type FolderChild = z.infer<typeof childSchema>
 export type ConfluenceAttachment = z.infer<typeof attachmentSchema>
 export type ConfluenceVersion = z.infer<typeof pageVersionSchema>
 export type ConfluenceUser = z.infer<typeof userSchema>

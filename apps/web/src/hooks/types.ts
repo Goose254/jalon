@@ -61,6 +61,8 @@ export type PageCollab = {
   stop: CollabStopReason | null
   /** Autres participants connectés */
   users: CollabUser[]
+  /** Nombre de reprises de version que le serveur a signalées depuis l'ouverture de la page */
+  restored: number
   /** Reprend la connexion après un arrêt */
   retry: () => void
 }

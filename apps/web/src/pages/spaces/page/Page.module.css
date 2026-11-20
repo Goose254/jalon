@@ -599,3 +599,7 @@
     color: inherit;
   }
 }
+
+.listingSort {
+  max-width: 18rem;
+}

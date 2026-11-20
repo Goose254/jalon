@@ -14,6 +14,7 @@ export const NODE_TYPES: ReadonlySet<string> = new Set([
   'hardBreak',
   'mention',
   'issueRef',
+  'pageRef',
 ])
 
 /** Types de nœuds propres aux pages : un ticket les refuse. */
@@ -24,7 +25,6 @@ export const PAGE_ONLY_NODE_TYPES: readonly string[] = [
   'tableCell',
   'image',
   'callout',
-  'pageRef',
 ]
 
 /** Types de nœuds admis sous la racine d'une page. */

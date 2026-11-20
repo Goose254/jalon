@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { ChangeEvent, KeyboardEvent, ReactElement } from 'react'
+import type { ChangeEvent, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, type NavigateFunction } from 'react-router'
 import { Box } from '@mantine/core'
@@ -37,12 +37,6 @@ export const CreateProjectDialog = ({
     onClose()
   }
 
-  const submitOnEnter = (event: KeyboardEvent<HTMLInputElement>): void => {
-    if (event.key === 'Enter') {
-      form.submit()
-    }
-  }
-
   return (
     <ConfirmDialog
       opened={opened}
@@ -64,7 +58,6 @@ export const CreateProjectDialog = ({
           onChange={(event: ChangeEvent<HTMLInputElement>): void =>
             form.setName(event.currentTarget.value)
           }
-          onKeyDown={submitOnEnter}
         />
         <TextField
           label={t('create.key')}
@@ -77,7 +70,6 @@ export const CreateProjectDialog = ({
           onChange={(event: ChangeEvent<HTMLInputElement>): void =>
             form.setKey(event.currentTarget.value)
           }
-          onKeyDown={submitOnEnter}
         />
         <TextField
           label={t('create.category')}
@@ -88,7 +80,6 @@ export const CreateProjectDialog = ({
           onChange={(event: ChangeEvent<HTMLInputElement>): void =>
             form.setCategory(event.currentTarget.value)
           }
-          onKeyDown={submitOnEnter}
         />
         <TextAreaField
           label={t('create.description')}

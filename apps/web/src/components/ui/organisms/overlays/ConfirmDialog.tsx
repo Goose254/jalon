@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { useCallback, type ReactElement } from 'react'
+import { useCallback, type KeyboardEvent, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box, Modal } from '@mantine/core'
 
@@ -8,11 +8,13 @@ import { DangerButton } from '@/components/ui/atoms/buttons/DangerButton'
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import classes from '@/components/ui/organisms/overlays/Overlays.module.css'
+import { isConfirmingEnter } from '@/components/ui/organisms/overlays/dialogKeys'
 import type { ConfirmDialogProps } from '@/components/ui/organisms/types/overlay.types'
 
 /**
- * Boîte de dialogue de confirmation : focus piégé, Échap et clic sur le fond annulent.
- * Le ton `danger` la déclare comme alertdialog et place le focus sur Annuler.
+ * Boîte de dialogue de confirmation : focus piégé, Échap et clic sur le fond annulent. Entrée dans un champ à une
+ * ligne confirme quand la confirmation est possible (pas en cours, pas inactive) ; jamais dans un champ multiligne ni
+ * dans un sélecteur ouvert. Le ton `danger` la déclare comme alertdialog et place le focus sur Annuler.
  */
 export const ConfirmDialog = ({
   opened,
@@ -42,6 +44,13 @@ export const ConfirmDialog = ({
     [isDanger],
   )
 
+  const confirmOnEnter = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (!hideConfirm && !loading && !confirmDisabled && isConfirmingEnter(event)) {
+      event.preventDefault()
+      onConfirm()
+    }
+  }
+
   return (
     <Modal.Root
       opened={opened}
@@ -63,7 +72,7 @@ export const ConfirmDialog = ({
         <Modal.Header>
           <Modal.Title>{title}</Modal.Title>
         </Modal.Header>
-        <Modal.Body>{children}</Modal.Body>
+        <Modal.Body onKeyDown={confirmOnEnter}>{children}</Modal.Body>
         <Box className={classes['dialogFooter']}>
           {dismissible && (
             <DefaultButton

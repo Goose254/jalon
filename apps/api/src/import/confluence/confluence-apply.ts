@@ -41,6 +41,7 @@ export type WriteStats = {
   spaceId: string
   spaceCreated: boolean
   pagesCreated: number
+  foldersCreated: number
   pagesUpdated: number
   attachments: number
   versions: number
@@ -74,14 +75,19 @@ export const writeStructure = async (
     if (jalonId === null) {
       jalonId = await run.write.createPage(run.source, space.id, {
         confluenceId: page.id,
+        kind: page.kind,
         title: page.title,
         parentId: page.parentId === null ? null : (jalonOf.get(page.parentId) ?? null),
         authorId: page.authorId === null ? null : run.directory.userOf(page.authorId),
         createdAt: page.createdAt,
         after: lastChild.get(page.parentId) ?? null,
       })
-      stats.pagesCreated += 1
-    } else if (page.action === 'update') {
+      if (page.kind === 'folder') {
+        stats.foldersCreated += 1
+      } else {
+        stats.pagesCreated += 1
+      }
+    } else if (page.kind === 'page' && page.action === 'update') {
       await run.write.rename(jalonId, page.title)
     }
     page.jalonId = jalonId
@@ -89,7 +95,7 @@ export const writeStructure = async (
     lastChild.set(page.parentId, jalonId)
     run.convert.index.setJalon(page.id, jalonId)
   }
-  for (const page of plan.pages) {
+  for (const page of plan.pages.filter((entry) => entry.kind === 'page')) {
     if (page.action !== 'edited') {
       await writeAttachments(run, plan, page, stats)
     }
@@ -277,7 +283,7 @@ export const writeBodies = async (
   stats: WriteStats,
 ): Promise<void> => {
   for (const page of plan.pages) {
-    if (page.action === 'unchanged' || page.action === 'edited') {
+    if (page.kind === 'folder' || page.action === 'unchanged' || page.action === 'edited') {
       continue
     }
     try {

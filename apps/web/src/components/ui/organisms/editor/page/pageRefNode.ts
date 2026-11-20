@@ -9,17 +9,13 @@ import type { Node } from '@tiptap/core'
 import type { Node as ProseNode } from '@tiptap/pm/model'
 
 // -- Imports internes --
-import {
-  DEFAULT_FOLDER_PATH,
-  DEFAULT_PAGE_PATH,
-  PAGE_ICON_PATHS,
-} from '@/components/ui/atoms/constants/pageIcon.constants'
 import { normalizeSearch } from '@/components/ui/organisms/editor/editor.utils'
 import { createReferenceNode } from '@/components/ui/organisms/editor/extensions/referenceNode'
+import { pageRefIconPath } from '@/components/ui/organisms/editor/page/pageRefIcon'
 import type { SuggestionBridge, SuggestionItem } from '@/components/ui/organisms/types/editor.types'
 import type {
-  PageExtensionOptions,
   PageRefOption,
+  PageRefOptions,
   ResolvedPageRef,
 } from '@/components/ui/organisms/types/pageEditor.types'
 import i18n from '@/i18n'
@@ -35,14 +31,26 @@ type PageRefNodeView = {
 /** Nombre de pages proposées après `[[`. */
 const PAGE_SUGGESTIONS_MAX: number = 8
 
-const pageItems = (options: PageExtensionOptions, query: string): SuggestionItem[] => {
+const toItem = (page: PageRefOption): SuggestionItem => ({ id: page.id, primary: page.title })
+
+/** Pages proposées : la recherche du serveur quand l'éditeur n'a pas de liste locale, sinon un filtre de la liste. */
+const pageItems = (
+  options: PageRefOptions,
+  query: string,
+): SuggestionItem[] | Promise<SuggestionItem[]> => {
+  if (options.searchPages !== undefined) {
+    return options
+      .searchPages(query)
+      .then((pages: PageRefOption[]): SuggestionItem[] =>
+        pages.slice(0, PAGE_SUGGESTIONS_MAX).map(toItem),
+      )
+  }
   const needle: string = normalizeSearch(query)
 
-  return options
-    .getPages()
+  return (options.getPages?.() ?? [])
     .filter((page: PageRefOption): boolean => normalizeSearch(page.title).includes(needle))
     .slice(0, PAGE_SUGGESTIONS_MAX)
-    .map((page: PageRefOption): SuggestionItem => ({ id: page.id, primary: page.title }))
+    .map(toItem)
 }
 
 /** Petite icône de la page citée : celle choisie, ou celle par défaut du genre. */
@@ -52,14 +60,7 @@ const iconOf = (page: ResolvedPageRef): SVGSVGElement => {
   svg.setAttribute('viewBox', '0 0 24 24')
   svg.setAttribute('aria-hidden', 'true')
   svg.setAttribute('focusable', 'false')
-  path.setAttribute(
-    'd',
-    page.icon !== null && page.icon !== undefined
-      ? PAGE_ICON_PATHS[page.icon]
-      : page.pageKind === 'folder'
-        ? DEFAULT_FOLDER_PATH
-        : DEFAULT_PAGE_PATH,
-  )
+  path.setAttribute('d', pageRefIconPath(page))
   svg.appendChild(path)
 
   return svg
@@ -67,7 +68,7 @@ const iconOf = (page: ResolvedPageRef): SVGSVGElement => {
 
 /** Pastille dessinée à la main : elle attend la résolution du titre, puis le montre ou se déclare inaccessible. */
 const pageRefView =
-  (options: PageExtensionOptions): ((props: { node: ProseNode }) => PageRefNodeView) =>
+  (options: PageRefOptions): ((props: { node: ProseNode }) => PageRefNodeView) =>
   ({ node }: { node: ProseNode }): PageRefNodeView => {
     const pageId: string = String(node.attrs['pageId'] ?? '')
     const dom: HTMLAnchorElement = document.createElement('a')
@@ -76,7 +77,7 @@ const pageRefView =
     dom.setAttribute('data-type', 'pageRef')
     dom.setAttribute('data-page-id', pageId)
     dom.contentEditable = 'false'
-    dom.textContent = i18n.t('spaces:editor.pageRefLoading')
+    dom.textContent = i18n.t('ui.editor.pageRefLoading')
     void options.resolvePage(pageId).then((page: ResolvedPageRef | null): void => {
       if (!alive) {
         return
@@ -84,7 +85,7 @@ const pageRefView =
       resolved = page
       if (page === null) {
         dom.setAttribute('data-state', 'inaccessible')
-        dom.textContent = i18n.t('spaces:editor.pageRefInaccessible')
+        dom.textContent = i18n.t('ui.editor.pageRefInaccessible')
       } else {
         dom.removeAttribute('data-state')
         dom.replaceChildren(iconOf(page), document.createTextNode(page.title))
@@ -110,14 +111,15 @@ const pageRefView =
   }
 
 /** Nœud `pageRef` : saisie par `[[`, rendu par la pastille résolue. */
-export const createPageRefNode = (options: PageExtensionOptions, bridge: SuggestionBridge): Node =>
+export const createPageRefNode = (options: PageRefOptions, bridge: SuggestionBridge): Node =>
   createReferenceNode({
     name: 'pageRef',
     char: '[[',
     allowSpaces: true,
     attrs: { pageId: 'data-page-id' },
-    display: (): string => i18n.t('spaces:editor.pageRefInaccessible'),
-    items: (query: string): SuggestionItem[] => pageItems(options, query),
+    display: (): string => i18n.t('ui.editor.pageRefInaccessible'),
+    items: (query: string): SuggestionItem[] | Promise<SuggestionItem[]> =>
+      pageItems(options, query),
     attrsOf: (item: SuggestionItem): Record<string, string> => ({ pageId: item.id }),
     bridge,
   }).extend({

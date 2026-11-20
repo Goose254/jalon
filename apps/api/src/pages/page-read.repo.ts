@@ -8,6 +8,7 @@ import { visibleTo } from './page-sql.repo.js'
 import type {
   ArchivedPage,
   ListingItem,
+  ListingOrder,
   PageAncestor,
   PageChild,
   PageNode,
@@ -84,6 +85,19 @@ const toNode = ({
   editRestricted,
 })
 
+/** La clause de tri d'une liste de dossier : colonnes choisies dans une liste fermée, l'identifiant départage. */
+const listingOrderBy = ({ sort, direction }: ListingOrder): Prisma.Sql => {
+  const way = Prisma.raw(direction === 'desc' ? 'DESC' : 'ASC')
+  switch (sort) {
+    case 'title':
+      return Prisma.sql`lower(c."title") ${way}, c."title" ${way}, c."id"`
+    case 'updated':
+      return Prisma.sql`c."updated_at" ${way}, c."id"`
+    default:
+      return Prisma.sql`c."rank" ${way}, c."id"`
+  }
+}
+
 /** Lectures de l'arbre des pages ; chaque liste applique elle-même la condition de lecture de l'appelant. */
 @Injectable()
 export class PageReadRepo {
@@ -115,6 +129,16 @@ export class PageReadRepo {
     })
 
     return space === null || space.archivedAt !== null
+  }
+
+  /** Le projet dont l'espace est la base de connaissances ; nul pour un espace autonome. */
+  async projectIdOf(spaceId: string): Promise<string | null> {
+    const space = await this.prisma.space.findUnique({
+      where: { id: spaceId },
+      select: { projectId: true },
+    })
+
+    return space?.projectId ?? null
   }
 
   /** La clé de l'espace. */
@@ -209,6 +233,7 @@ export class PageReadRepo {
     parentId: string | null,
     userId: string,
     limit: number,
+    order: ListingOrder = { sort: 'manual', direction: 'asc' },
   ): Promise<{ items: ListingItem[]; truncated: boolean }> {
     const parent =
       parentId === null
@@ -232,7 +257,7 @@ export class PageReadRepo {
         u."id" AS "editorId", u."display_name" AS "editorName", u."kind" AS "editorKind"
       FROM "page" c LEFT JOIN "user" u ON u."id" = c."last_editor_id"
       WHERE c."space_id" = ${spaceId}::uuid AND ${parent} AND c."archived_at" IS NULL AND ${visibleTo('c', userId)}
-      ORDER BY c."rank", c."id" LIMIT ${limit + 1}`
+      ORDER BY ${listingOrderBy(order)} LIMIT ${limit + 1}`
 
     return {
       items: rows.slice(0, limit).map((row) => ({

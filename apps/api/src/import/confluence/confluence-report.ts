@@ -49,11 +49,14 @@ const spaceLines = (outcome: SpaceOutcome, options: ReportOptions): string[] => 
   if (plan.blockers.length > 0) {
     return lines
   }
-  const by = (action: string): number => plan.pages.filter((page) => page.action === action).length
-  const files = plan.pages.flatMap((page) => page.attachments)
+  const pages = plan.pages.filter((page) => page.kind === 'page')
+  const folders = plan.pages.filter((page) => page.kind === 'folder')
+  const by = (action: string): number => pages.filter((page) => page.action === action).length
+  const files = pages.flatMap((page) => page.attachments)
   lines.push(
-    `Pages: ${plan.counts.pagesRead} read, ${plan.pages.length} kept, depth ${plan.maxDepth + 1}`,
+    `Pages: ${plan.counts.pagesRead} read, ${pages.length} kept, depth ${plan.maxDepth + 1}`,
     `Pages to create: ${by('create')}, to update: ${by('update')}, unchanged: ${by('unchanged')}`,
+    `Folders: ${plan.counts.foldersRead} read, ${folders.length} kept, to create: ${folders.filter((folder) => folder.action === 'create').length}, unchanged: ${folders.filter((folder) => folder.action === 'unchanged').length}`,
     `Attachments: ${files.filter((file) => !file.imported).length} to import (${size(plan.counts.attachmentBytes)}), ${files.filter((file) => file.imported).length} already imported`,
   )
   if (plan.edited.length > 0) {
@@ -66,18 +69,23 @@ const spaceLines = (outcome: SpaceOutcome, options: ReportOptions): string[] => 
       ),
     )
   }
-  const restricted = plan.restricted
-  if (restricted.length > 0) {
-    const mapped = restricted.filter((entry) => entry.mapped).length
-    lines.push(
-      `Restricted pages: ${restricted.length} (${mapped} with every restricted person mapped, ${restricted.length - mapped} not), ${options.includeRestricted ? 'imported, restrictions NOT applied' : 'not imported'}`,
-    )
-    if (options.includeRestricted) {
+  for (const [kind, noun] of [
+    ['page', 'pages'],
+    ['folder', 'folders'],
+  ] as const) {
+    const restricted = plan.restricted.filter((entry) => entry.kind === kind)
+    if (restricted.length > 0) {
+      const mapped = restricted.filter((entry) => entry.mapped).length
       lines.push(
-        ...section('Restricted pages imported (Confluence ids)', [
-          restricted.map((entry) => entry.id).join(', '),
-        ]),
+        `Restricted ${noun}: ${restricted.length} (${mapped} with every restricted person mapped, ${restricted.length - mapped} not), ${options.includeRestricted ? 'imported, restrictions NOT applied' : 'not imported'}`,
       )
+      if (options.includeRestricted) {
+        lines.push(
+          ...section(`Restricted ${noun} imported (Confluence ids)`, [
+            restricted.map((entry) => entry.id).join(', '),
+          ]),
+        )
+      }
     }
   }
   lines.push(

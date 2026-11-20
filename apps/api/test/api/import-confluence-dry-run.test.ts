@@ -84,7 +84,9 @@ describe('import Confluence : rapport à blanc', () => {
       'Restricted pages: 2 (1 with every restricted person mapped, 1 not), not imported',
     )
     expect(output).toContain('pages skipped, restricted in Confluence: 2')
-    expect(output).toContain('pages skipped with a restricted page above them: 1')
+    expect(output).toContain(
+      'pages and folders skipped with a restricted page or folder above them: 1',
+    )
     expect(output).not.toContain('Secret')
     expect(output).not.toContain('Réservée')
   })

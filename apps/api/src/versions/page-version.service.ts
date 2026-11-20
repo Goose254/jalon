@@ -98,6 +98,7 @@ export class PageVersionService {
     await this.writer.applyContent(pageId, caller, parsed.document, {
       silent: true,
       sanitize: true,
+      announceRestore: true,
     })
     await this.audit.record({
       actorId: caller.userId,

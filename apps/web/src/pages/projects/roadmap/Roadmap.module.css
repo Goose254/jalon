@@ -331,10 +331,16 @@
   border-left: 2px solid var(--jl-accent);
 }
 
+.todayHead {
+  position: relative;
+  z-index: 3;
+  height: 1.125rem;
+}
+
 .todayTag {
   position: absolute;
   top: 0;
-  left: 0;
+  left: calc(var(--jl-x) * var(--jl-month-w) + 2px);
   padding: 0 var(--jl-s2);
   font-size: var(--jl-fs-tag);
   font-weight: 700;

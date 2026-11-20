@@ -8,6 +8,7 @@ import {
   parseLink,
   parseLinks,
 } from '@/schemas/issues/related.schemas'
+import { parseReferences } from '@/schemas/spaces/spaces.schemas'
 import { apiClient } from '@/services/api/client'
 import type {
   Attachment,
@@ -16,6 +17,7 @@ import type {
   CreateLinkInput,
   IssueLink,
 } from '@/types/issues/related.types'
+import type { ReferenceItem } from '@/types/spaces/spaces.types'
 
 const base = (projectId: string, number: number): string =>
   `/projects/${encodeURIComponent(projectId)}/issues/${number}`
@@ -113,3 +115,10 @@ export const unwatchIssue = async (
 ): Promise<void> => {
   await apiClient.delete<void>(`${base(projectId, number)}/watchers/${encodeURIComponent(userId)}`)
 }
+
+/** Pages lisibles que le ticket cite dans sa description ou ses commentaires. */
+export const fetchCitedPages = async (
+  projectId: string,
+  number: number,
+): Promise<ReferenceItem[]> =>
+  parseReferences(await apiClient.get<unknown>(`${base(projectId, number)}/references`), 'items')
