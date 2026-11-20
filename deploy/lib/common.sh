@@ -10,7 +10,13 @@ die() {
   exit 1
 }
 
-compose() { docker compose --project-directory "$DIR" -f "$DIR/compose.yaml" "$@"; }
+# compose.local.yaml, when present next to compose.yaml, is merged on top of it: the place for what belongs to one
+# site only (an external proxy network, labels, resource limits). Updates never touch that file.
+compose() {
+  local files=(-f "$DIR/compose.yaml")
+  [ ! -f "$DIR/compose.local.yaml" ] || files+=(-f "$DIR/compose.local.yaml")
+  docker compose --project-directory "$DIR" "${files[@]}" "$@"
+}
 
 # env_get KEY: value of KEY in .env, without surrounding quotes.
 env_get() {

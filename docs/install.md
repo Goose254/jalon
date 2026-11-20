@@ -86,9 +86,31 @@ With a custom HTTP/HTTPS port, the address you type in the browser must carry it
 
 ## Behind a reverse proxy you already run
 
-Either of these keeps the stack's own services unchanged.
+Any of these keeps the stack's own services unchanged.
 
 **Keep the bundled proxy on plain HTTP.** Install with `--behind-proxy --host jalon.example.com --http-port 8080 --bind 127.0.0.1`, and point your proxy at `http://127.0.0.1:8080`. Your proxy must terminate TLS for the host name and pass the original `Host` header and `X-Forwarded-For`. Use `--trusted-proxy` when your proxy does not come from a private address as seen by the stack.
+
+**Keep the bundled proxy and attach it to a proxy that runs in Docker.** This keeps the `jalon` control script (backup, restore, update, doctor) fully usable. Install with `--behind-proxy --host jalon.example.com --http-port 8080 --bind 127.0.0.1`, then put what belongs to your site in a file named `compose.local.yaml` next to `compose.yaml`. When that file exists, the control script and the installer merge it on top of `compose.yaml` for every command, and updates never touch it. Example for a Traefik that watches Docker labels on an external network named `proxy`:
+
+```yaml
+services:
+  proxy:
+    networks:
+      - proxy
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: proxy
+      traefik.http.routers.jalon.rule: Host(`jalon.example.com`)
+      traefik.http.routers.jalon.entrypoints: websecure
+      traefik.http.routers.jalon.tls.certresolver: letsencrypt
+      traefik.http.services.jalon.loadbalancer.server.port: '80'
+
+networks:
+  proxy:
+    external: true
+```
+
+Run `./jalon restart` after creating or changing the file. Traefik forwards WebSocket upgrades (needed by `/collab`) without extra settings. Set `--trusted-proxy` to the subnet of that network when it is not a private range. Keep a copy of `compose.local.yaml` with your backups: `jalon backup` does not include it.
 
 **Use Traefik directly.** `deploy/compose.behind-proxy.yaml` is the same stack without the bundled proxy: no published port, Traefik labels for the host `JALON_HOST` on the `websecure` entry point with a `letsencrypt` resolver, and the external network `traefik-public`. Copy it with `.env` (see `deploy/env.example`) and run:
 
