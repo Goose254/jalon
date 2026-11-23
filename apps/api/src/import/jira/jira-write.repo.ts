@@ -10,6 +10,7 @@ import type { ProjectPlan } from './jira-types.js'
 import { ensureWorkflow } from './jira-workflow.repo.js'
 import type { WriteContext } from './jira-write-context.js'
 import { PrismaService } from '../../database/prisma.service.js'
+import { createKnowledgeBase } from '../../spaces/knowledge-base.repo.js'
 import { lockProject } from '../../workflow/project-counter.repo.js'
 import { seedProjectWorkflow } from '../../workflow/workflow-seed.repo.js'
 
@@ -56,6 +57,21 @@ export class JiraWriteRepo {
           ).id
         if (created) {
           await seedProjectWorkflow(tx, project)
+        }
+        // Un projet importé reçoit sa base de connaissances comme un projet créé à la main ; celui qui a été importé
+        // sans elle la reçoit au passage suivant.
+        const space = await tx.space.findUnique({
+          where: { projectId: project },
+          select: { id: true },
+        })
+        if (space === null) {
+          await createKnowledgeBase(
+            tx,
+            await tx.project.findUniqueOrThrow({
+              where: { id: project },
+              select: { id: true, key: true, name: true, archivedAt: true },
+            }),
+          )
         }
         await lockProject(tx, project)
         const workflow = await ensureWorkflow(tx, project, plan)

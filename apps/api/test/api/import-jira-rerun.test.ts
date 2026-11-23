@@ -56,6 +56,26 @@ describe('import Jira : relance, blocages et échec', () => {
     expect(await h.prisma.project.count({ where: { key: { in: ['ORC', 'BEE'] } } })).toBe(2)
   })
 
+  it('une relance donne sa base de connaissances à un projet importé sans elle, une seule fois', async () => {
+    await h.run({ apply: true }, STANDARD_MAPPING)
+    await h.prisma.space.deleteMany({ where: { project: { key: { in: ['ORC', 'BEE'] } } } })
+
+    const second = await h.run({ apply: true }, STANDARD_MAPPING)
+    const third = await h.run({ apply: true }, STANDARD_MAPPING)
+
+    expect(second.code).toBe(0)
+    expect(third.code).toBe(0)
+    expect(
+      (
+        await h.prisma.space.findMany({
+          where: { project: { key: { in: ['ORC', 'BEE'] } } },
+          select: { key: true },
+          orderBy: { key: 'asc' },
+        })
+      ).map((space) => space.key),
+    ).toEqual(['BEE', 'ORC'])
+  })
+
   it('importe seulement ce qui est nouveau : un ticket, un commentaire, et recompte le compteur', async () => {
     await h.run({ apply: true }, STANDARD_MAPPING)
     const before = await totals()

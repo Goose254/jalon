@@ -72,6 +72,17 @@ describe('import Jira : écriture et règles de correspondance', () => {
     })
   })
 
+  it('donne à chaque projet importé sa base de connaissances, à sa clé', async () => {
+    const spaces = await h.prisma.space.findMany({
+      where: { project: { key: { in: ['ORC', 'BEE'] } } },
+      select: { key: true, name: true },
+      orderBy: { key: 'asc' },
+    })
+
+    expect(spaces.map((space) => space.key)).toEqual(['BEE', 'ORC'])
+    expect(spaces.find((space) => space.key === 'ORC')?.name).toBe('Orchard')
+  })
+
   it('garde les dates, les auteurs et les observateurs de Jira', async () => {
     const epic = await issue(1)
     const task = await issue(2)
