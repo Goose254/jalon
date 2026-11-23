@@ -9,6 +9,21 @@ import { z } from 'zod'
 const id = z.string().min(1)
 const optionalString = z.string().nullish()
 
+/**
+ * Un instant tel que Confluence le rend : un texte ISO sur la plupart des routes, un nombre de millisecondes sur
+ * d'autres (les dossiers). Les deux se lisent ; le nombre est ramené au texte ISO.
+ */
+const optionalInstant = z
+  .union([z.string(), z.number()])
+  .nullish()
+  .transform((value) =>
+    typeof value === 'number'
+      ? Number.isFinite(value)
+        ? new Date(value).toISOString()
+        : null
+      : value,
+  )
+
 /** Un résultat paginé par curseur : la page de résultats et l'adresse relative de la suivante. */
 export const cursorPage = <T extends z.ZodType>(item: T) =>
   z.object({
@@ -18,7 +33,7 @@ export const cursorPage = <T extends z.ZodType>(item: T) =>
 
 export const versionSchema = z.object({
   number: z.number().int().min(1),
-  createdAt: optionalString,
+  createdAt: optionalInstant,
   authorId: optionalString,
 })
 
@@ -39,7 +54,7 @@ export const pageSummarySchema = z.object({
   parentType: optionalString,
   position: z.number().nullish(),
   authorId: optionalString,
-  createdAt: optionalString,
+  createdAt: optionalInstant,
   version: versionSchema.nullish(),
 })
 
@@ -58,7 +73,7 @@ export const folderSchema = z.object({
   parentType: optionalString,
   position: z.number().nullish(),
   authorId: optionalString,
-  createdAt: optionalString,
+  createdAt: optionalInstant,
 })
 
 /** Un enfant direct d'un dossier : de quoi repérer ses sous-dossiers, vides compris. */
@@ -74,7 +89,7 @@ export const attachmentSchema = z.object({
   mediaType: optionalString,
   fileSize: z.number().nullish(),
   downloadLink: optionalString,
-  createdAt: optionalString,
+  createdAt: optionalInstant,
   version: versionSchema.nullish(),
 })
 

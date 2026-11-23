@@ -74,7 +74,8 @@ const folderBody = (folder: FakeFolder): object => ({
   parentType: folder.parentId === null ? null : folder.parentType,
   position: folder.position,
   authorId: folder.authorId,
-  createdAt: folder.createdAt,
+  // Le vrai service rend la date de création d'un dossier en millisecondes, pas en texte.
+  createdAt: Date.parse(folder.createdAt),
   version: { number: 1, authorId: folder.authorId, createdAt: folder.createdAt },
 })
 
