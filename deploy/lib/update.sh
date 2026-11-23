@@ -38,7 +38,7 @@ prune_update_backups() {
     done
 }
 
-# build_images VERSION CHECKOUT: builds both images from a checkout.
+# build_images TAG CHECKOUT: builds both images from a checkout, tagged jalon-api:TAG and jalon-web:TAG.
 build_images() {
   local name
   for name in api web; do
@@ -120,7 +120,7 @@ apply_hop() {
 
   # Step 3: new images, before anything running is touched.
   if [ -n "$checkout" ]; then
-    build_images "$target" "$checkout"
+    build_images "${api_image#jalon-api:}" "$checkout"
   else
     pull_verified_image "$api_image" "$target"
     pull_verified_image "$web_image" "$target"
@@ -182,7 +182,7 @@ apply_hop() {
 }
 
 cmd_update() {
-  local checkout="" version="" bundle="" installed kind min hop arg path_text bundle_version_found
+  local checkout="" version="" bundle="" installed kind min hop arg path_text bundle_version_found build_tag
   while [ "$#" -gt 0 ]; do
     arg="$1"
     case "$arg" in
@@ -244,7 +244,8 @@ cmd_update() {
   fi
 
   # Step 1: refuse a downgrade, stop when there is nothing to do.
-  if [ "$version" = "$installed" ]; then
+  # A checkout of the same version is still an update: the code may have changed without a version bump.
+  if [ "$version" = "$installed" ] && [ -z "$checkout" ]; then
     info "Already running $installed."
     return 0
   fi
@@ -256,7 +257,13 @@ cmd_update() {
     if version_lt "$installed" "$min"; then
       die "Version $version can only be installed from $min or later, and $installed is installed. Update through an intermediate release first."
     fi
-    apply_hop "$version" "$checkout/deploy" "jalon-api:$version" "jalon-web:$version" "$checkout"
+    # Images of a same-version rebuild get their own tag, so the running ones stay available for the rollback.
+    build_tag="$version"
+    if [ "$version" = "$installed" ]; then
+      build_tag="$version-$(date -u +%Y%m%dT%H%M%SZ)"
+      info "Version $version is already installed: rebuilding it from the checkout as $build_tag."
+    fi
+    apply_hop "$version" "$checkout/deploy" "jalon-api:$build_tag" "jalon-web:$build_tag" "$checkout"
     return 0
   fi
 

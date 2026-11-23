@@ -172,7 +172,7 @@ On success the new version is recorded in `.env`, and only the five most recent 
 
 `--bundle` updates a release installation from a bundle you already have. Its `jalon-<version>.tar.gz.sigstore.json` must sit beside it, and the bundle is verified with `cosign` exactly like a downloaded one (the expected identity comes from the version in its `release.json`); the images are still pulled by digest and verified. A version given with it must match the bundle's.
 
-`--from-source` is the only unsigned path and works only for an installation that was itself made from source (`JALON_INSTALL_KIND=source` in `.env`); a release installation cannot use it, and a source installation cannot take a release.
+A checkout of the version already installed is rebuilt and switched to like any update (backup, migrations, health check, rollback on failure): its images are tagged with the version and the build time, and earlier ones stay on the machine until you remove them with `docker image rm`. `--from-source` is the only unsigned path and works only for an installation that was itself made from source (`JALON_INSTALL_KIND=source` in `.env`); a release installation cannot use it, and a source installation cannot take a release.
 
 The API checks its database before it starts listening: it refuses to start, with a log line naming the migrations in question, when the database holds a migration its image does not know, or lacks one its image carries. Migrations are applied only by the `migrate` step of install, start and update.
 
