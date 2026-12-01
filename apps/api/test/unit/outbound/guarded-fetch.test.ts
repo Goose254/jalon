@@ -55,6 +55,19 @@ describe('transport gardé des appels sortants', () => {
     expect(await response.json()).toEqual({ body: '{"a":1}', token: 'secret' })
   })
 
+  it('envoie les en-têtes donnés en objet Headers et un corps de formulaire', async () => {
+    const response = await guardedFetch(OPEN)(new URL(`${base}/x`), {
+      method: 'POST',
+      headers: new Headers({
+        'PRIVATE-TOKEN': 'secret-2',
+        'Content-Type': 'application/x-www-form-urlencoded',
+      }),
+      body: new URLSearchParams({ a: '1', b: 'deux mots' }),
+    })
+
+    expect(await response.json()).toEqual({ body: 'a=1&b=deux+mots', token: 'secret-2' })
+  })
+
   it('rend une réponse sans corps pour un 204', async () => {
     const response = await guardedFetch(OPEN)(new URL(`${base}/empty`))
 

@@ -57,7 +57,9 @@ export const guardedFetch =
       const send = url.protocol === 'https:' ? httpsRequest : httpRequest
       const req = send(url, {
         method: init?.method ?? 'GET',
-        headers: init?.headers as Record<string, string> | undefined,
+        // Les en-têtes arrivent en objet simple ou en `Headers` selon l'appelant : Node n'envoie rien d'un `Headers`
+        // passé tel quel, donc on les ramène toujours à un objet simple.
+        headers: Object.fromEntries(new Headers(init?.headers ?? undefined)),
         agent: false,
         lookup: guardedLookup(policy, lookup),
       })
