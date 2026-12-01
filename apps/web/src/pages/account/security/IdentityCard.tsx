@@ -70,7 +70,7 @@ export const IdentityCard = (): ReactElement | null => {
           label={linked === null ? t('identity.rowOff', { label }) : `@${linked.username}`}
           sublabel={
             linked === null
-              ? t('identity.rowOffHint')
+              ? t('identity.rowOffHint', { label })
               : t('identity.since', { date: formatLongDate(linked.linkedAt) })
           }
           action={

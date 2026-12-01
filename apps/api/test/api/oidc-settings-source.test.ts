@@ -67,18 +67,41 @@ describe("connexion par un fournisseur réglé dans les réglages de l'instance"
     expect(journey.session).not.toBeNull()
     const exchange = context.provider.tokenRequests.at(-1)!
     expect(context.provider.tokenRequests).toHaveLength(before + 1)
-    const [id, secret] = Buffer.from(
-      String(exchange.authorization).replace(/^Basic /, ''),
-      'base64',
-    )
-      .toString('utf8')
-      .split(':')
-    expect([id, secret].map((part) => decodeURIComponent(part ?? ''))).toEqual([
+    // Le secret part dans le corps : ce fournisseur, comme GitLab, compare l'en-tête Basic sans le décoder.
+    expect(exchange.authorization).toBeUndefined()
+    expect([exchange.form.get('client_id'), exchange.form.get('client_secret')]).toEqual([
       FAKE_CLIENT_ID,
       FAKE_CLIENT_SECRET,
     ])
     expect(exchange.contentType).toMatch(/^application\/x-www-form-urlencoded/)
     expect(exchange.form.get('grant_type')).toBe('authorization_code')
+  })
+
+  it("un fournisseur qui n'annonce que l'en-tête Basic le reçoit, encodé selon la norme", async () => {
+    context.provider.basicOnly = true
+    try {
+      // La découverte est gardée par réglage : un passage par un autre secret la fait relire avec ce fournisseur.
+      await configure('un-secret-de-passage')
+      await signInWithProvider(context, { identity: oidcIdentity('8002', 'basic@example.test') })
+      await configure(FAKE_CLIENT_SECRET)
+      const known = await context.prisma.user.create({
+        data: { email: 'basic@example.test', displayName: 'Basic', status: 'active' },
+      })
+      await context.prisma.externalIdentity.create({
+        data: { userId: known.id, provider: 'gitlab', subject: '8002', username: 'basic' },
+      })
+
+      const journey = await signInWithProvider(context, {
+        identity: oidcIdentity('8002', 'basic@example.test'),
+      })
+
+      expect(journey.session).not.toBeNull()
+      const exchange = context.provider.tokenRequests.at(-1)!
+      expect(exchange.authorization).toMatch(/^Basic /)
+      expect(exchange.form.has('client_secret')).toBe(false)
+    } finally {
+      context.provider.basicOnly = false
+    }
   })
 
   it("un secret refusé par le fournisseur laisse son code d'erreur OAuth dans l'audit, sans texte libre ni secret", async () => {

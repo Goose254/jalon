@@ -55,6 +55,8 @@ const readBody = async (request: IncomingMessage): Promise<URLSearchParams> => {
  */
 export class FakeOidcProvider {
   fault: Fault | null = null
+  /** Vrai pour jouer un fournisseur qui n'accepte que l'en-tête Basic, décodé comme la norme le demande. */
+  basicOnly = false
   identity: FakeIdentity = {
     sub: '1001',
     email: 'personne@example.test',
@@ -167,7 +169,9 @@ export class FakeOidcProvider {
             response_types_supported: ['code'],
             subject_types_supported: ['public'],
             id_token_signing_alg_values_supported: ['RS256'],
-            token_endpoint_auth_methods_supported: ['client_secret_basic'],
+            token_endpoint_auth_methods_supported: this.basicOnly
+              ? ['client_secret_basic']
+              : ['client_secret_basic', 'client_secret_post'],
             code_challenge_methods_supported: ['S256'],
             scopes_supported: ['openid', 'profile', 'email'],
           })
@@ -191,17 +195,22 @@ export class FakeOidcProvider {
       contentType: request.headers['content-type'],
       form,
     })
-    // Un vrai fournisseur refuse un client qui ne s'authentifie pas (client_secret_basic), avant de regarder le code.
+    // Un vrai fournisseur refuse un client qui ne s'authentifie pas, avant de regarder le code. Le secret arrive dans
+    // le corps (client_secret_post) ou dans l'en-tête Basic. Comme GitLab, ce fournisseur compare l'en-tête Basic sans
+    // le décoder : un secret à tiret encodé selon la norme n'y passe pas. `basicOnly` joue un fournisseur conforme, qui
+    // n'accepte que l'en-tête et le décode.
     const authorization = request.headers.authorization ?? ''
-    const [id, secret] = Buffer.from(authorization.replace(/^Basic /, ''), 'base64')
+    const basic = Buffer.from(authorization.replace(/^Basic /, ''), 'base64')
       .toString('utf8')
       .split(':')
-      .map((part) => decodeURIComponent(part))
-    if (
-      !authorization.startsWith('Basic ') ||
-      id !== FAKE_CLIENT_ID ||
-      secret !== FAKE_CLIENT_SECRET
-    ) {
+      .map((part) => (this.basicOnly ? decodeURIComponent(part) : part))
+    const [id, secret] =
+      !this.basicOnly && form.has('client_secret')
+        ? [form.get('client_id'), form.get('client_secret')]
+        : authorization.startsWith('Basic ')
+          ? basic
+          : []
+    if (id !== FAKE_CLIENT_ID || secret !== FAKE_CLIENT_SECRET) {
       return json(401, {
         error: 'invalid_client',
         error_description: 'Client authentication failed',

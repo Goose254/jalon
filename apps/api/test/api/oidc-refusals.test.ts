@@ -2,6 +2,7 @@ import request from 'supertest'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { cookiePair } from '../support/accounts.js'
+import { FAKE_CLIENT_SECRET } from '../support/fake-oidc-provider.js'
 import type { Fault } from '../support/fake-oidc-provider.js'
 import {
   cleanOidcData,
@@ -196,7 +197,7 @@ describe('connexion par le fournisseur : refus', () => {
     await signInWithProvider(context)
 
     const exchange = context.provider.tokenRequests.at(-1)!
-    expect(exchange.authorization).toMatch(/^Basic /)
+    expect(exchange.form.get('client_secret')).toBe(FAKE_CLIENT_SECRET)
     expect(exchange.form.get('code_verifier')).toMatch(/^[A-Za-z0-9_-]{43}$/)
     expect(exchange.form.get('grant_type')).toBe('authorization_code')
     expect(exchange.form.has('state')).toBe(false)

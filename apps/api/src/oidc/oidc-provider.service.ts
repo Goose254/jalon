@@ -4,13 +4,14 @@ import { Inject, Injectable } from '@nestjs/common'
 import * as client from 'openid-client'
 
 // -- Imports internes --
+import { OidcExchangeError, TIMEOUT_NAMES, oauthCodeOf, reasonOf } from './oidc-errors.js'
 import {
   OIDC_CALLBACK_PATH,
   OIDC_METADATA_MS,
   OIDC_SCOPE,
   OIDC_TIMEOUT_SECONDS,
 } from './oidc.constants.js'
-import type { AuthorizationParams, OidcFailureReason, OidcProfile } from './oidc.types.js'
+import type { AuthorizationParams, OidcProfile } from './oidc.types.js'
 import { ProviderKeys } from './provider-keys.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
@@ -29,44 +30,6 @@ export type OidcSettings = {
   clientSecret: string
   source: 'environment' | 'database'
 }
-
-/** Échec de l'échange avec le fournisseur ; le motif et le code d'erreur OAuth ne servent qu'au journal d'audit. */
-export class OidcExchangeError extends Error {
-  constructor(
-    readonly reason: OidcFailureReason,
-    readonly providerError?: string,
-  ) {
-    super(reason)
-    this.name = 'OidcExchangeError'
-  }
-}
-
-/** Vocabulaire des codes d'erreur OAuth (`invalid_client`, `invalid_grant`...) : minuscules et soulignés, jamais le texte libre. */
-const OAUTH_ERROR_CODE = /^[a-z][a-z_]{0,39}$/
-
-/** Le code d'erreur OAuth annoncé par le fournisseur, seulement s'il a la forme d'un code. */
-const oauthCodeOf = (error: unknown): string | undefined => {
-  if (error instanceof OidcExchangeError) {
-    return error.providerError
-  }
-  if (
-    error instanceof client.ResponseBodyError ||
-    error instanceof client.AuthorizationResponseError
-  ) {
-    return OAUTH_ERROR_CODE.test(error.error) ? error.error : undefined
-  }
-
-  return undefined
-}
-
-const PROTOCOL_ERROR_CODES = new Set([
-  'OAUTH_RESPONSE_IS_NOT_JSON',
-  'OAUTH_RESPONSE_IS_NOT_CONFORM',
-  'OAUTH_PARSE_ERROR',
-  'OAUTH_INVALID_RESPONSE',
-])
-
-const TIMEOUT_NAMES = new Set(['AbortError', 'TimeoutError'])
 
 /** Plafond de lecture du document de découverte. */
 const DISCOVERY_MAX_BYTES = 64 * 1024
@@ -115,32 +78,6 @@ const discoveryVerdict = (body: unknown, issuer: URL): OidcTestResult => {
   }
 
   return urls.every((url) => url.origin === issuer.origin) ? 'ok' : 'origin_mismatch'
-}
-
-const reasonOf = (error: unknown): OidcFailureReason => {
-  if (error instanceof client.AuthorizationResponseError) {
-    return 'provider_error'
-  }
-  if (
-    error instanceof client.ResponseBodyError ||
-    error instanceof client.WWWAuthenticateChallengeError
-  ) {
-    return 'token_error'
-  }
-  if (error instanceof client.ClientError) {
-    return error.code !== undefined && PROTOCOL_ERROR_CODES.has(error.code)
-      ? 'token_error'
-      : 'id_token_invalid'
-  }
-  // Une panne réseau ou un dépassement de délai : le fournisseur n'a pas répondu.
-  if (error instanceof OidcExchangeError) {
-    return error.reason
-  }
-  if (error instanceof TypeError || (error instanceof Error && TIMEOUT_NAMES.has(error.name))) {
-    return 'provider_unavailable'
-  }
-
-  return 'id_token_invalid'
 }
 
 /** Nom d'utilisateur et nom affiché tronqués : ils finissent dans une ligne de la file des demandes. */
@@ -327,11 +264,14 @@ export class OidcProviderService {
       if (guarded !== undefined) {
         checkAddress(settings.issuer, outboundPolicyOf(this.env))
       }
-      const config = await client.discovery(
+      // Le secret part dans le corps de la demande : dans l'en-tête Basic, la bibliothèque l'encode en formulaire comme
+      // le veut la norme, et des fournisseurs (GitLab) le comparent sans le décoder, donc refusent un secret qui
+      // contient un tiret. Seul un fournisseur qui n'annonce que l'en-tête Basic le reçoit ainsi.
+      const discoveredConfig = await client.discovery(
         new URL(settings.issuer),
         settings.clientId,
         undefined,
-        client.ClientSecretBasic(settings.clientSecret),
+        client.ClientSecretPost(settings.clientSecret),
         {
           timeout: OIDC_TIMEOUT_SECONDS,
           ...(guarded === undefined ? {} : { [client.customFetch]: guarded }),
@@ -340,6 +280,26 @@ export class OidcProviderService {
           execute: NODE_ENV === 'production' ? [] : [client.allowInsecureRequests],
         },
       )
+      const methods = discoveredConfig.serverMetadata().token_endpoint_auth_methods_supported
+      const basicOnly =
+        Array.isArray(methods) &&
+        methods.includes('client_secret_basic') &&
+        !methods.includes('client_secret_post')
+      const config = basicOnly
+        ? new client.Configuration(
+            discoveredConfig.serverMetadata(),
+            settings.clientId,
+            undefined,
+            client.ClientSecretBasic(settings.clientSecret),
+          )
+        : discoveredConfig
+      if (basicOnly) {
+        config.timeout = OIDC_TIMEOUT_SECONDS
+        if (NODE_ENV !== 'production') {
+          // eslint-disable-next-line @typescript-eslint/no-deprecated -- voulu hors production, comme à la découverte
+          client.allowInsecureRequests(config)
+        }
+      }
       const { token_endpoint: token, jwks_uri: jwks } = config.serverMetadata()
       if (guarded !== undefined) {
         config[client.customFetch] = guarded
@@ -359,3 +319,5 @@ export class OidcProviderService {
     }
   }
 }
+
+export { OidcExchangeError } from './oidc-errors.js'

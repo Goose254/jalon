@@ -54,6 +54,13 @@ describe('connexion par le fournisseur, carte du compte', () => {
     renderWithProviders(<AccountSecurityPage />)
 
     expect(await screen.findByText('Connexion par Notre GitLab')).toBeInTheDocument()
+    expect(
+      await screen.findByText(
+        'Votre mot de passe est redemandé, puis Notre GitLab confirme votre identité.',
+      ),
+    ).toBeInTheDocument()
+    // Aucun texte de la page ne garde un paramètre de traduction non rempli.
+    expect(document.body.textContent).not.toContain('{{')
     await userEvent.click(await screen.findByRole('button', { name: 'Associer mon compte' }))
     const dialog = await screen.findByRole('dialog', { name: 'Associer mon compte à Notre GitLab' })
     await userEvent.type(within(dialog).getByLabelText('Mot de passe actuel'), PASSWORD)
