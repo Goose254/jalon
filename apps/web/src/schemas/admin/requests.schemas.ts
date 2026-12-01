@@ -14,6 +14,15 @@ const accessRequestSchema = z.object({
   createdAt: z.string(),
   decidedAt: z.string().nullable(),
   decidedBy: z.object({ id: z.string(), displayName: z.string() }).nullable(),
+  existingAccount: z
+    .object({
+      id: z.string(),
+      displayName: z.string(),
+      status: z.enum(['invited', 'active', 'deactivated']),
+      linkable: z.boolean(),
+    })
+    .nullable()
+    .default(null),
 })
 
 const accessRequestsSchema = z.object({ requests: z.array(accessRequestSchema) })

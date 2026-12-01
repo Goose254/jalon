@@ -6,6 +6,10 @@ export type AccountApiOptions = {
   signInMethod?: 'local' | 'gitlab'
   /** Statut de DELETE /account/passkeys/:id : 204 par défaut */
   removePasskeyStatus?: number
+  /** Connexion unique offerte : absente par défaut ; `linked` ou `unlinked` selon l'état du compte */
+  sso?: 'unlinked' | 'linked'
+  /** Statut de DELETE /account/identity : 204 par défaut */
+  removeIdentityStatus?: number
 }
 
 /** Ce que l'API simulée a reçu et l'état qu'elle tient. */
@@ -20,6 +24,8 @@ export type AccountApi = {
   preferences: { emailOnAssignment: boolean; emailOnMention: boolean }
   /** Le prochain PATCH des préférences est refusé (500) */
   failPreferenceNext: boolean
+  /** Le compte est associé au fournisseur de connexion unique */
+  identityLinked: boolean
 }
 
 const ME = {
@@ -67,6 +73,9 @@ const PASSKEYS = {
   k2: { name: 'Clé de sécurité', createdAt: '2026-05-12T09:00:00.000Z', lastUsedAt: null },
 }
 
+/** Page où le fournisseur simulé renvoie après l'association. */
+const PAGE_RETURN: string = '/compte/securite?sso=lie'
+
 const json = (route: Route, status: number, body: unknown = {}): Promise<void> =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
 
@@ -81,6 +90,7 @@ export const mockAccountApi = async (
     passkeys: ['k1', 'k2'],
     preferences: { emailOnAssignment: true, emailOnMention: true },
     failPreferenceNext: false,
+    identityLinked: options.sso === 'linked',
   }
   const method = options.signInMethod ?? 'local'
 
@@ -106,6 +116,34 @@ export const mockAccountApi = async (
           passkeyCount: state.passkeys.length,
           recoveryCodesLeft: method === 'local' ? 7 : 0,
         })
+      }
+      if (key === 'GET /auth/methods') {
+        return json(route, 200, {
+          password: true,
+          gitlab: options.sso !== undefined,
+          ssoLabel: 'Notre GitLab',
+        })
+      }
+      if (key === 'GET /account/identity') {
+        return json(route, 200, {
+          linked: state.identityLinked
+            ? { provider: 'gitlab', username: 'camille', linkedAt: '2026-11-20T09:00:00.000Z' }
+            : null,
+        })
+      }
+      if (key === 'POST /account/identity/link') {
+        // Le fournisseur est simulé : il renvoie aussitôt vers la page du compte, compte associé.
+        state.identityLinked = true
+
+        return json(route, 200, { url: `${new URL(request.url()).origin}${PAGE_RETURN}` })
+      }
+      if (key === 'DELETE /account/identity') {
+        const status: number = options.removeIdentityStatus ?? 204
+        if (status === 204) {
+          state.identityLinked = false
+        }
+
+        return route.fulfill({ status })
       }
       if (key === 'GET /account/notifications') {
         return json(route, 200, state.preferences)

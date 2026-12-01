@@ -3,9 +3,11 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 
 // -- Imports internes --
 import { ACCOUNT_KEYS } from '@/services/account/accountKeys'
+import { fetchIdentity } from '@/services/account/identity.service'
 import { fetchPasskeys } from '@/services/account/passkeys.service'
 import { fetchSecuritySummary } from '@/services/account/security.service'
 import { fetchSessions } from '@/services/account/sessions.service'
+import type { LinkedIdentity } from '@/types/account/identity.types'
 import type { AccountPasskey } from '@/types/account/passkeys.types'
 import type { SecuritySummary } from '@/types/account/security.types'
 import type { AccountSession } from '@/types/account/sessions.types'
@@ -30,4 +32,12 @@ export const useSessionsQuery = (): UseQueryResult<AccountSession[], Error> =>
   useQuery<AccountSession[], Error>({
     queryKey: ACCOUNT_KEYS.sessions,
     queryFn: fetchSessions,
+  })
+
+/** Identité du fournisseur de connexion unique rattachée au compte, ou null ; sans connexion unique, aucune requête. */
+export const useIdentityQuery = (enabled: boolean): UseQueryResult<LinkedIdentity | null, Error> =>
+  useQuery<LinkedIdentity | null, Error>({
+    queryKey: ACCOUNT_KEYS.identity,
+    queryFn: fetchIdentity,
+    enabled,
   })

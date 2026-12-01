@@ -5,6 +5,7 @@ import { PATH_METADATA, METHOD_METADATA } from '@nestjs/common/constants.js'
 import { ApplicationConfig, DiscoveryService, MetadataScanner } from '@nestjs/core'
 
 // -- Imports internes --
+import { isMcpClass, isMcpPath } from './mcp-route.js'
 import { isRouteMarker, readRawMarkers } from './route-markers.js'
 import type { RouteMarker } from './route-markers.js'
 import { isV1Class, isV1Path } from './v1-route.js'
@@ -18,6 +19,8 @@ export type RouteManifestEntry = {
   markerCount: number
   /** Vrai pour une route de l'API publique (contrôleur marqué `V1Controller`). */
   v1: boolean
+  /** Vrai pour la route du serveur MCP (contrôleur marqué `McpController`). */
+  mcp: boolean
   /** Raison d'une anomalie propre à l'API publique : le chemin et la marque divergent, ou la route est ouverte. */
   v1Fault?: string
 }
@@ -34,6 +37,18 @@ const asList = (value: unknown): string[] => {
   }
 
   return typeof value === 'string' ? [value] : ['']
+}
+
+/** La route MCP et la marque `McpController` vont ensemble, et la route exige un jeton comme l'API publique. */
+const mcpFault = (path: string, mcp: boolean, marker: RouteMarker | null): string | undefined => {
+  if (isMcpPath(path) !== mcp) {
+    return 'le chemin /api/mcp et la marque McpController doivent aller ensemble'
+  }
+  if (mcp && marker !== null && marker.kind !== 'permission' && marker.kind !== 'authenticated') {
+    return 'la route MCP exige un jeton'
+  }
+
+  return undefined
 }
 
 /**
@@ -112,10 +127,11 @@ export class RouteAuditService implements OnModuleInit {
         const [only] = raw
         const marker = raw.length === 1 && isRouteMarker(only) ? only : null
         const v1 = isV1Class(wrapper.metatype as object)
+        const mcp = isMcpClass(wrapper.metatype as object)
         for (const controllerPath of controllerPaths) {
           for (const handlerPath of asList(Reflect.getMetadata(PATH_METADATA, handler))) {
             const path = this.withPrefix(joinPath(controllerPath, handlerPath), requestMethod)
-            const fault = v1Fault(path, v1, marker)
+            const fault = v1Fault(path, v1, marker) ?? mcpFault(path, mcp, marker)
             entries.push({
               method: RequestMethod[requestMethod] ?? String(requestMethod),
               path,
@@ -123,6 +139,7 @@ export class RouteAuditService implements OnModuleInit {
               marker,
               markerCount: raw.length,
               v1,
+              mcp,
               ...(fault === undefined ? {} : { v1Fault: fault }),
             })
           }

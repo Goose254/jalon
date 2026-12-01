@@ -4,6 +4,7 @@ import type { CanActivate, ExecutionContext } from '@nestjs/common'
 import type { Request, Response } from 'express'
 
 // -- Imports internes --
+import { isMcpRoute } from './mcp-route.js'
 import type { PrincipalRequest } from './principal.js'
 import { resolveMarker } from './route-markers.js'
 import { isV1Route } from './v1-route.js'
@@ -19,8 +20,8 @@ import { SessionService } from '../session/session.service.js'
  * `@Public` et `@Internal`. Cookie absent ou mal formé, session inconnue ou expirée, compte absent ou
  * non actif, panne de Valkey ou de la base : le résultat est toujours un 401, jamais un passage.
  * Une session acceptée voit son échéance d'inactivité repoussée et le principal est posé sur la requête. Une route
- * de l'API publique n'accepte que le jeton de l'en-tête `Authorization` : le cookie n'y authentifie jamais, et le
- * jeton n'authentifie nulle part ailleurs.
+ * de l'API publique et la route du serveur MCP n'acceptent que le jeton de l'en-tête `Authorization` : le cookie n'y
+ * authentifie jamais, et le jeton n'authentifie nulle part ailleurs.
  */
 @Injectable()
 export class SessionGuard implements CanActivate {
@@ -39,7 +40,7 @@ export class SessionGuard implements CanActivate {
         throw new UnauthorizedException()
       }
       const http = context.switchToHttp()
-      if (isV1Route(context)) {
+      if (isV1Route(context) || isMcpRoute(context)) {
         await this.tokens.authenticate(http.getRequest<Request>(), http.getResponse<Response>())
 
         return true

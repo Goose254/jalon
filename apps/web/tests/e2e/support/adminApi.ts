@@ -67,6 +67,8 @@ export type AdminApiState = {
   conflictOnDeactivate: boolean
   mailSent: boolean
   pendingRequest: boolean
+  /** La demande en attente porte l'adresse d'un compte existant (Sam Durand) quand vrai */
+  requestMatchesAccount: boolean
 }
 
 const json = (route: Route, body: unknown, status: number = 200): Promise<void> =>
@@ -130,6 +132,7 @@ export const installAdminApi = async (
     conflictOnDeactivate: false,
     mailSent: true,
     pendingRequest: true,
+    requestMatchesAccount: false,
     ...over,
   }
 
@@ -245,6 +248,9 @@ export const installAdminApi = async (
                     createdAt: minutesAgo(30),
                     decidedAt: null,
                     decidedBy: null,
+                    existingAccount: state.requestMatchesAccount
+                      ? { id: IDS.sam, displayName: 'Sam Durand', status: 'active', linkable: true }
+                      : null,
                   },
                 ]
               : [

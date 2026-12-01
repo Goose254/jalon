@@ -30,6 +30,6 @@ import { WorkflowService } from './workflow.service.js'
     WorkflowStatusesController,
     WorkflowTransitionsController,
   ],
-  exports: [IssueTypeRepo, IssueStatusRepo, TransitionRepo],
+  exports: [IssueTypeRepo, IssueStatusRepo, TransitionRepo, WorkflowService],
 })
 export class WorkflowModule {}

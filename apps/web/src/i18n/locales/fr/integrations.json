@@ -233,7 +233,15 @@
     "base": "Adresse de l'API de cette instance",
     "placeholder": "VOTRE_JETON",
     "example": "Exemple d'appel avec un jeton",
-    "openapi": "La description OpenAPI de l'API est servie, avec un jeton, à l'adresse {{path}}."
+    "openapi": "La description OpenAPI de l'API est servie, avec un jeton, à l'adresse {{path}}.",
+    "mcp": {
+      "title": "Connecter un assistant (MCP)",
+      "description": "Un assistant ou un agent compatible MCP lit et écrit les tickets et les pages avec les droits de ce jeton, rien de plus. Le jeton se présente dans l'en-tête Authorization, comme pour l'API.",
+      "address": "Adresse du serveur MCP de cette instance",
+      "command": "Commande pour Claude Code",
+      "config": "Configuration JSON pour les clients qui lisent un fichier mcpServers",
+      "docs": "Les autres clients et les consignes de sécurité sont décrits dans docs/mcp.md du dépôt."
+    }
   },
   "destinations": {
     "title": "Destinations des webhooks",

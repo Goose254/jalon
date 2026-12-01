@@ -9,6 +9,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./from-markdown": {
+      "types": "./dist/from-markdown.d.ts",
+      "default": "./dist/from-markdown.js"
+    },
     "./extensions": {
       "types": "./dist/extensions/index.d.ts",
       "default": "./dist/extensions/index.js"
@@ -28,6 +32,7 @@
     "@tiptap/extension-task-list": "3.34.0",
     "@tiptap/pm": "3.34.0",
     "@tiptap/starter-kit": "3.34.0",
+    "marked": "18.2.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

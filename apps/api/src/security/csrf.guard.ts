@@ -1,9 +1,17 @@
 // -- Imports bibliothèques --
-import { ForbiddenException, HttpException, Inject, Injectable, Logger } from '@nestjs/common'
+import {
+  ForbiddenException,
+  HttpException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common'
 import type { CanActivate, ExecutionContext } from '@nestjs/common'
 import type { Request } from 'express'
 
 // -- Imports internes --
+import { isMcpRoute } from './mcp-route.js'
 import { resolveMarker } from './route-markers.js'
 import { isV1Route } from './v1-route.js'
 import { APP_CONFIG } from '../config/config.module.js'
@@ -18,8 +26,10 @@ const HOOK_PREFIX = '/hooks/'
  * Garde global placé avant tous les autres, routes publiques comprises : une requête qui modifie
  * l'état porte l'en-tête `X-Jalon-CSRF: 1` et une `Origin` égale à l'origine du site. Une origine
  * absente est refusée. Tout état inattendu refuse. Deux exceptions, les plus étroites possible : une route `@Public` sous
- * `/hooks/`, que des serveurs appellent sans en-tête ni origine du site, et une route de l'API publique, où aucun
- * cookie n'est jamais accepté (seul un jeton en en-tête authentifie, un navigateur ne peut pas en joindre un tout seul).
+ * `/hooks/`, que des serveurs appellent sans en-tête ni origine du site, et une route de l'API publique ou du serveur
+ * MCP, où aucun cookie n'est jamais accepté (seul un jeton en en-tête authentifie, un navigateur ne peut pas en joindre
+ * un tout seul). Le serveur MCP répond d'abord 404 à tout le monde quand il est désactivé, puis refuse (403) une
+ * requête dont l'`Origin` est présente et n'est pas celle du site : un client sans navigateur n'en envoie pas.
  */
 @Injectable()
 export class CsrfGuard implements CanActivate {
@@ -33,6 +43,9 @@ export class CsrfGuard implements CanActivate {
         throw new ForbiddenException()
       }
       const request = context.switchToHttp().getRequest<Request>()
+      if (isMcpRoute(context)) {
+        return this.checkMcp(context, request)
+      }
       if (SAFE_METHODS.includes(request.method.toUpperCase())) {
         return true
       }
@@ -63,5 +76,21 @@ export class CsrfGuard implements CanActivate {
     }
 
     throw new ForbiddenException()
+  }
+
+  /** La route MCP : désactivée, 404 ; une origine étrangère, 403 ; sinon aucun en-tête CSRF, aucun cookie n'y vaut. */
+  private checkMcp(context: ExecutionContext, request: Request): boolean {
+    if (!this.config.MCP_ENABLED) {
+      throw new NotFoundException()
+    }
+    const origin = request.headers.origin
+    if (origin !== undefined && origin !== this.config.APP_ORIGIN) {
+      throw new ForbiddenException()
+    }
+    if (resolveMarker(context.getHandler())?.kind !== 'authenticated') {
+      throw new ForbiddenException()
+    }
+
+    return true
   }
 }

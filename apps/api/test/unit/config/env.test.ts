@@ -38,7 +38,15 @@ describe('parseEnv', () => {
       PAGE_VERSION_MAX: 100,
       PAGE_VERSION_IDLE_MS: 600_000,
       WEBHOOK_DISABLE_AFTER: 20,
+      MCP_ENABLED: true,
     })
+  })
+
+  it('lit MCP_ENABLED : actif par défaut ou vide, désactivé par false, et refuse une autre valeur', () => {
+    expect(parseEnv({ ...valid, MCP_ENABLED: '' }).MCP_ENABLED).toBe(true)
+    expect(parseEnv({ ...valid, MCP_ENABLED: 'true' }).MCP_ENABLED).toBe(true)
+    expect(parseEnv({ ...valid, MCP_ENABLED: 'false' }).MCP_ENABLED).toBe(false)
+    expect(() => parseEnv({ ...valid, MCP_ENABLED: 'non' })).toThrow(/MCP_ENABLED/)
   })
 
   it('lit les plafonds de co-édition, une valeur vide valant la valeur par défaut, et refuse une valeur hors bornes', () => {

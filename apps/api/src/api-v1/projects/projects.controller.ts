@@ -14,7 +14,7 @@ import { paginateList, pagingShape } from '../core/pagination.js'
 
 const TAG = 'Projects'
 
-const listQuery = z
+export const listProjectsQuery = z
   .object({
     archived: z
       .enum(['true', 'false', 'all'])
@@ -29,7 +29,7 @@ const list = {
   summary: 'List projects',
   description: 'Projects the token can read, by key.',
   tag: TAG,
-  query: listQuery,
+  query: listProjectsQuery,
   response: projectPageSchema,
   errors: [400],
 } as const
@@ -56,7 +56,7 @@ export class V1ProjectsController {
   @Get()
   async list(
     @CurrentPrincipal() principal: Principal,
-    @V1Query() query: z.infer<typeof listQuery>,
+    @V1Query() query: z.infer<typeof listProjectsQuery>,
   ): Promise<{ items: ReturnType<typeof toProject>[]; nextCursor: string | null }> {
     const archived = query.archived === 'all' ? undefined : query.archived === 'true'
     const page = paginateList(

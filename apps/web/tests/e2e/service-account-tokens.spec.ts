@@ -222,9 +222,11 @@ test.describe("jetons d'un compte de service", () => {
     await expect(
       help.getByRole('textbox', { name: "Adresse de l'API de cette instance" }),
     ).toHaveValue(`${new URL(page.url()).origin}/api/v1`)
-    await expect(help.locator('pre')).toContainText('Authorization: Bearer VOTRE_JETON')
-    await expect(help.locator('pre')).toContainText('/api/v1/projects')
+    // Le bloc porte deux exemples : l'appel de l'API puis le branchement d'un assistant.
+    await expect(help.locator('pre').first()).toContainText('Authorization: Bearer VOTRE_JETON')
+    await expect(help.locator('pre').first()).toContainText('/api/v1/projects')
     await expect(help.getByText('/api/v1/openapi.json')).toBeVisible()
+    await expect(help.locator('pre').nth(1)).toContainText('/api/mcp')
   })
 })
 

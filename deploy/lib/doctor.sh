@@ -149,6 +149,14 @@ doctor_monitoring() {
   fi
 }
 
+doctor_mcp() {
+  if [ "$(env_get MCP_ENABLED)" = "false" ]; then
+    check_ok "MCP server: off (MCP_ENABLED=false), /api/mcp answers 404 to everybody."
+  else
+    check_ok "MCP server: on at /api/mcp, for service account tokens (MCP_ENABLED=false turns it off)."
+  fi
+}
+
 doctor_attachments() {
   local report rows missing differing
   [ "$DOCTOR_DB_UP" -eq 1 ] || return 0
@@ -347,6 +355,7 @@ cmd_doctor() {
   doctor_valkey
   doctor_mail
   doctor_monitoring
+  doctor_mcp
   doctor_origin
   doctor_tls
   doctor_disk

@@ -24,6 +24,7 @@ Jalon is at an early stage. The foundations are built and tested; the project fe
 | Documents with real-time co-editing                                                                            | Planned |
 | Two-way GitLab integration ([guide](docs/gitlab.md)): branches, merge requests, pipelines, releases           | API built, screens to come |
 | Public API ([guide](docs/api.md)): tokens for service accounts, tickets and pages, OpenAPI description | API built, screens to come |
+| MCP server ([guide](docs/mcp.md)): AI assistants and agents read and write tickets and pages with a service account token | Working |
 | Outgoing webhooks ([guide](docs/webhooks.md)): signed, retried, per project, to allowlisted hosts | API built, screens to come |
 | Import from Jira Cloud ([guide](docs/import-jira.md)) and Confluence ([guide](docs/import-confluence.md)) | Working |
 

@@ -19,7 +19,6 @@ import { IssueUpdateService } from '../../issues/issue-update.service.js'
 import { updateIssueBody, transitionBody } from '../../issues/issue.schemas.js'
 import type { UpdateIssueBody } from '../../issues/issue.schemas.js'
 import { IssueService } from '../../issues/issue.service.js'
-import { ProjectRepo } from '../../projects/project.repo.js'
 import { CurrentPrincipal } from '../../security/principal.js'
 import type { Principal } from '../../security/principal.js'
 import { Authenticated, RequirePermission } from '../../security/route-markers.js'
@@ -88,7 +87,6 @@ export class TicketsController {
     private readonly issues: IssueService,
     private readonly updates: IssueUpdateService,
     private readonly moves: IssueTransitionService,
-    private readonly projects: ProjectRepo,
     private readonly values: CustomValuesService,
   ) {}
 
@@ -99,7 +97,7 @@ export class TicketsController {
     @CurrentPrincipal() principal: Principal,
     @V1Query() query: TicketListQuery,
   ): Promise<{ items: TicketDto[]; nextCursor: string | null }> {
-    const projectIds = await this.projectIds(query.project)
+    const projectIds = await this.access.projectIds(query.project)
     if (projectIds?.length === 0) {
       return { items: [], nextCursor: null }
     }
@@ -162,23 +160,5 @@ export class TicketsController {
     const { projectId, number } = await this.access.ticket(principal, key, 'issue.transition')
 
     return toTicket(await this.moves.perform(principal, projectId, number, body))
-  }
-
-  /** Identifiants des projets que `project` désigne (identifiants ou clés) ; une clé inconnue est ignorée. */
-  private async projectIds(refs: string | string[] | undefined): Promise<string[] | undefined> {
-    if (refs === undefined) {
-      return undefined
-    }
-    const ids: string[] = []
-    for (const ref of Array.isArray(refs) ? refs : [refs]) {
-      const id = /^[0-9a-f-]{36}$/i.test(ref)
-        ? ref
-        : await this.projects.findIdByKey(ref.toUpperCase())
-      if (id !== null) {
-        ids.push(id)
-      }
-    }
-
-    return ids
   }
 }

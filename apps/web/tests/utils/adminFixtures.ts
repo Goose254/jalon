@@ -108,6 +108,36 @@ export const PENDING_REQUEST: AccessRequest = {
   createdAt: minutesAgo(30),
   decidedAt: null,
   decidedBy: null,
+  existingAccount: null,
+}
+
+/** Demande dont l'adresse a déjà un compte actif : l'approbation lui associe l'identité. */
+export const LINKABLE_REQUEST: AccessRequest = {
+  ...PENDING_REQUEST,
+  id: '00000000-0000-4000-8000-0000000000b3',
+  email: 'sam.durand@example.com',
+  name: 'Sam D.',
+  username: 'samd',
+  existingAccount: {
+    id: '00000000-0000-4000-8000-0000000000c1',
+    displayName: 'Sam Durand',
+    status: 'active',
+    linkable: true,
+  },
+}
+
+/** Demande dont l'adresse a un compte qui ne peut pas recevoir l'association. */
+export const BLOCKED_REQUEST: AccessRequest = {
+  ...LINKABLE_REQUEST,
+  id: '00000000-0000-4000-8000-0000000000b4',
+  email: 'noa.ferme@example.com',
+  name: 'Noa F.',
+  existingAccount: {
+    id: '00000000-0000-4000-8000-0000000000c2',
+    displayName: 'Noa Ferme',
+    status: 'deactivated',
+    linkable: false,
+  },
 }
 
 export const DECIDED_REQUEST: AccessRequest = {
@@ -120,6 +150,7 @@ export const DECIDED_REQUEST: AccessRequest = {
   createdAt: '2026-11-01T09:00:00.000Z',
   decidedAt: '2026-11-02T09:00:00.000Z',
   decidedBy: { id: SELF_ID, displayName: 'Ada Admin' },
+  existingAccount: null,
 }
 
 export const auditEvent = (index: number, overrides: Partial<AuditEvent> = {}): AuditEvent => ({

@@ -60,4 +60,20 @@ export class V1Access {
 
     return { projectId: await this.project(caller, parsed.projectKey, key), number: parsed.number }
   }
+
+  /** Identifiants des projets que `refs` désigne (identifiants ou clés) ; une clé inconnue est ignorée. */
+  async projectIds(refs: string | string[] | undefined): Promise<string[] | undefined> {
+    if (refs === undefined) {
+      return undefined
+    }
+    const ids: string[] = []
+    for (const ref of Array.isArray(refs) ? refs : [refs]) {
+      const id = UUID.test(ref) ? ref : await this.projects.findIdByKey(ref.toUpperCase())
+      if (id !== null) {
+        ids.push(id)
+      }
+    }
+
+    return ids
+  }
 }

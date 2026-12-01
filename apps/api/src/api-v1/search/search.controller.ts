@@ -11,7 +11,7 @@ import type { Principal } from '../../security/principal.js'
 import { Authenticated } from '../../security/route-markers.js'
 import { ApiV1, Operation, V1Query } from '../core/operation.js'
 
-const query = searchQuery.extend({
+export const v1SearchQuery = searchQuery.extend({
   kind: z
     .enum(['issue', 'page', 'all'])
     .default('all')
@@ -24,7 +24,7 @@ const search = {
   description:
     'Full-text search over what the token can read. At most 50 results, best first; there is no next page.',
   tag: 'Search',
-  query,
+  query: v1SearchQuery,
   response: searchPageSchema,
   errors: [400],
 } as const
@@ -39,7 +39,7 @@ export class V1SearchController {
   @Get()
   async find(
     @CurrentPrincipal() principal: Principal,
-    @V1Query() parsed: z.infer<typeof query>,
+    @V1Query() parsed: z.infer<typeof v1SearchQuery>,
   ): Promise<{ items: ReturnType<typeof toSearchHit>[]; nextCursor: null }> {
     const hits = await this.search.search(principal, parsed.q, parsed.project, parsed.kind)
 

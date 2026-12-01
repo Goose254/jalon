@@ -40,5 +40,7 @@ import { SpacesModule } from '../spaces/spaces.module.js'
   ],
   providers: [V1Access, IdempotencyRepo, IdempotencyService, V1ResponseInterceptor],
   controllers: V1_CONTROLLERS,
+  // Le serveur MCP réutilise la résolution des références et les clés d'idempotence de l'API publique.
+  exports: [V1Access, IdempotencyService],
 })
 export class ApiV1Module {}

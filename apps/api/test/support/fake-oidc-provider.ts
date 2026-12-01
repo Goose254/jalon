@@ -62,7 +62,11 @@ export class FakeOidcProvider {
     preferred_username: 'personne',
   }
   /** Requêtes reçues sur le point de terminaison des jetons, pour les contrôles. */
-  readonly tokenRequests: { authorization: string | undefined; form: URLSearchParams }[] = []
+  readonly tokenRequests: {
+    authorization: string | undefined
+    contentType: string | undefined
+    form: URLSearchParams
+  }[] = []
 
   private readonly signingKey: KeyObject
   private readonly publicJwk: object
@@ -182,27 +186,36 @@ export class FakeOidcProvider {
     json: (status: number, body: unknown) => void,
   ): Promise<void> {
     const form = await readBody(request)
-    this.tokenRequests.push({ authorization: request.headers.authorization, form })
-    const [id, secret] = Buffer.from(
-      (request.headers.authorization ?? '').replace(/^Basic /, ''),
-      'base64',
-    )
+    this.tokenRequests.push({
+      authorization: request.headers.authorization,
+      contentType: request.headers['content-type'],
+      form,
+    })
+    // Un vrai fournisseur refuse un client qui ne s'authentifie pas (client_secret_basic), avant de regarder le code.
+    const authorization = request.headers.authorization ?? ''
+    const [id, secret] = Buffer.from(authorization.replace(/^Basic /, ''), 'base64')
       .toString('utf8')
       .split(':')
       .map((part) => decodeURIComponent(part))
+    if (
+      !authorization.startsWith('Basic ') ||
+      id !== FAKE_CLIENT_ID ||
+      secret !== FAKE_CLIENT_SECRET
+    ) {
+      return json(401, {
+        error: 'invalid_client',
+        error_description: 'Client authentication failed',
+      })
+    }
+    if (!(request.headers['content-type'] ?? '').startsWith('application/x-www-form-urlencoded')) {
+      return json(400, { error: 'invalid_request' })
+    }
     const issued = this.codes.get(form.get('code') ?? '')
     const verifier = form.get('code_verifier') ?? ''
     const pkceOk =
       issued !== undefined &&
       createHash('sha256').update(verifier).digest('base64url') === issued.challenge
-    if (
-      this.fault === 'token_endpoint_error' ||
-      id !== FAKE_CLIENT_ID ||
-      secret !== FAKE_CLIENT_SECRET ||
-      issued === undefined ||
-      issued.used ||
-      !pkceOk
-    ) {
+    if (this.fault === 'token_endpoint_error' || issued === undefined || issued.used || !pkceOk) {
       return json(400, { error: 'invalid_grant' })
     }
     issued.used = true

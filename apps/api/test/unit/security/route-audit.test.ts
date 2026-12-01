@@ -4,6 +4,8 @@ import { RouteAuditService } from '../../../src/security/route-audit.service.js'
 import {
   DoublyMarkedFixtureController,
   MarkedFixtureController,
+  McpOpenFixtureController,
+  McpPathWithoutMarkFixtureController,
   UnknownMarkerFixtureController,
   UnmarkedFixtureController,
   V1FixtureController,
@@ -52,6 +54,16 @@ describe('audit des routes au démarrage', () => {
       "ouverte dans l'API publique",
       V1OpenFixtureController,
       'GET /api/v1/open (V1OpenFixtureController.open)',
+    ],
+    [
+      'sur /api/mcp sans la marque du serveur MCP',
+      McpPathWithoutMarkFixtureController,
+      'POST /api/mcp (McpPathWithoutMarkFixtureController.leak)',
+    ],
+    [
+      'ouverte sur le serveur MCP',
+      McpOpenFixtureController,
+      'POST /api/mcp (McpOpenFixtureController.open)',
     ],
     [
       'avec un marqueur inconnu',

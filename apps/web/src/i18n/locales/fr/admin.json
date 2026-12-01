@@ -170,7 +170,16 @@
     "emptyTitle": "Aucune demande en attente",
     "emptyText": "Les personnes qui se connectent avec GitLab sans invitation apparaîtront ici.",
     "decideFailed": "La décision n'a pas pu être enregistrée. Veuillez réessayer.",
-    "conflict": "Cette demande a déjà été traitée. La liste est actualisée."
+    "conflict": "Cette demande n'a pas pu être approuvée : elle a déjà été traitée, ou le compte ne peut pas recevoir l'association. La liste est actualisée.",
+    "forbidden": "Associer un compte administrateur de l'instance exige de détenir toutes les clés d'instance.",
+    "existing": "Cette adresse correspond au compte de {{name}}",
+    "existingBlocked": "Ce compte ne peut pas recevoir l'association : il est désactivé ou déjà associé.",
+    "linkDialog": {
+      "title": "Associer {{label}} à un compte existant ?",
+      "lead": "Cette personne pourra se connecter à ce compte avec {{label}}.",
+      "detail": "Le compte de {{name}} ({{email}}) recevra l'identité {{username}} de {{label}}. Aucun nouveau compte n'est créé.",
+      "confirm": "Approuver et associer"
+    }
   },
   "audit": {
     "title": "Journal d'audit",
@@ -245,6 +254,8 @@
       "account_passkey_added": "Clé d'accès ajoutée",
       "account_passkey_removed": "Clé d'accès retirée",
       "account_passkey_failure": "Échec d'ajout de clé d'accès",
+      "account_identity_linked": "Compte associé à la connexion unique",
+      "account_identity_unlinked": "Compte dissocié de la connexion unique",
       "account_session_revoked": "Session révoquée par son titulaire",
       "account_sessions_revoked_others": "Autres sessions révoquées",
       "enrollment_totp_confirmed": "Application d'authentification confirmée",

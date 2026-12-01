@@ -49,6 +49,37 @@
       "common": "Ce mot de passe est trop courant. Choisissez-en un autre."
     }
   },
+  "identity": {
+    "title": "Connexion par {{label}}",
+    "description": "Associez votre compte {{label}} pour vous connecter à Jalon avec lui, sans changer de compte.",
+    "on": "Associé",
+    "off": "Non associé",
+    "rowOff": "Aucun compte {{label}} associé",
+    "rowOffHint": "Votre mot de passe est redemandé, puis {{label}} confirme votre identité.",
+    "since": "Associé depuis le {{date}}",
+    "link": "Associer mon compte",
+    "unlink": "Dissocier",
+    "linkDialog": {
+      "title": "Associer mon compte à {{label}}",
+      "lead": "Saisissez votre mot de passe actuel : vous serez ensuite envoyé chez {{label}} pour confirmer votre identité.",
+      "confirm": "Continuer vers {{label}}",
+      "already": "Ce compte est déjà associé à {{label}}."
+    },
+    "unlinkDialog": {
+      "title": "Dissocier mon compte de {{label}} ?",
+      "lead": "Vous ne pourrez plus vous connecter à Jalon avec {{label}}. Saisissez votre mot de passe actuel pour confirmer.",
+      "confirm": "Dissocier",
+      "lastMethod": "Dissocier ne laisserait aucun moyen de se connecter : il faut garder un mot de passe et une seconde vérification.",
+      "done": "Votre compte n'est plus associé à {{label}}."
+    },
+    "outcome": {
+      "linked": "Votre compte est maintenant associé à {{label}}.",
+      "taken": "Ce compte {{label}} est déjà associé à un autre compte Jalon. Utilisez-en un autre.",
+      "unverified": "{{label}} n'a pas confirmé l'adresse e-mail de ce compte. Confirmez-la chez {{label}}, puis réessayez.",
+      "unavailable": "{{label}} n'a pas répondu comme prévu. Réessayez ; si cela persiste, prévenez un administrateur.",
+      "failed": "L'association n'a pas pu aboutir. Réessayez depuis cette page, sans changer de session entre-temps."
+    }
+  },
   "totp": {
     "title": "Application d'authentification",
     "description": "Code à six chiffres demandé à chaque connexion.",

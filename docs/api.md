@@ -6,6 +6,8 @@ Jalon has an HTTP API for your own tools: scripts, CI jobs and internal applicat
 
 Everything below uses `https://jalon.example.com` as the address of your instance.
 
+AI assistants and agent workflows do not need to call this API by hand: the same tokens work with the [MCP server](mcp.md) at `/api/mcp`, which gives them Markdown tools over the same data and the same rules.
+
 ## How access works
 
 - **Only service accounts hold tokens.** A service account is an account for a tool, not a person. It never signs in, has no password, and belongs to no group. People keep using the web interface.
@@ -68,7 +70,7 @@ curl -H "Authorization: Bearer $TOKEN" https://jalon.example.com/api/v1/projects
 ```
 
 - Only `Authorization: Bearer <token>` is read. The session cookie never authenticates a request to `/api/v1`: a request with a cookie and no token is a `401`.
-- A token is read only under `/api/v1`. Anywhere else (including `/api/admin`) it is ignored, and the route answers as for an anonymous caller.
+- A token is read only under `/api/v1` and on the [MCP server](mcp.md) at `/api/mcp`. Anywhere else (including `/api/admin`) it is ignored, and the route answers as for an anonymous caller.
 - No CSRF header is needed on `/api/v1`, because no cookie is ever accepted there.
 - A missing, malformed, unknown, revoked or expired token, or one whose account is deactivated, answers the same `401`.
 

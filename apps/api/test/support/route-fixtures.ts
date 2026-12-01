@@ -1,5 +1,6 @@
 import { Controller, Get, Post, SetMetadata } from '@nestjs/common'
 
+import { McpController } from '../../src/security/mcp-route.js'
 import {
   Authenticated,
   Internal,
@@ -112,6 +113,26 @@ export class V1OpenFixtureController {
   @Public('EXP-92')
   @Get()
   open(): { ok: true } {
+    return { ok: true }
+  }
+}
+
+/** Une route ouverte sur le serveur MCP : refusée, elle exige toujours un jeton. */
+@McpController()
+export class McpOpenFixtureController {
+  @Public('EXP-93')
+  @Post()
+  open(): { ok: true } {
+    return { ok: true }
+  }
+}
+
+/** Le chemin du serveur MCP sans la marque : le jeton ne serait pas lu, le cookie le serait. */
+@Controller('mcp')
+export class McpPathWithoutMarkFixtureController {
+  @Authenticated()
+  @Post()
+  leak(): { ok: true } {
     return { ok: true }
   }
 }

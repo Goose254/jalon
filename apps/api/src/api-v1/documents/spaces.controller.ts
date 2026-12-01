@@ -26,7 +26,7 @@ import { paginateList, pagingShape } from '../core/pagination.js'
 const TAG = 'Spaces'
 const SPACE = { space: 'params.spaceId' } as const
 
-const listQuery = z
+export const listSpacesQuery = z
   .object({
     archived: z
       .enum(['true', 'false', 'all'])
@@ -42,7 +42,7 @@ const list = {
   description:
     'Spaces the token can read: standalone spaces and the knowledge base of readable projects.',
   tag: TAG,
-  query: listQuery,
+  query: listSpacesQuery,
   response: spacePageSchema,
   errors: [400],
 } as const
@@ -91,7 +91,7 @@ export class V1SpacesController {
   @Get()
   async list(
     @CurrentPrincipal() principal: Principal,
-    @V1Query() query: z.infer<typeof listQuery>,
+    @V1Query() query: z.infer<typeof listSpacesQuery>,
   ): Promise<{ items: ReturnType<typeof toSpace>[]; nextCursor: string | null }> {
     const archived = query.archived === 'all' ? undefined : query.archived === 'true'
     const page = paginateList(

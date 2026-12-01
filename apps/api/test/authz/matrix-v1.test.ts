@@ -18,7 +18,7 @@ const UNKNOWN_ID = '00000000-0000-7000-8000-000000000009'
 
 const keyOf = (entry: RouteManifestEntry): string => `${entry.method} ${entry.path}`
 
-describe("matrice des droits de l'API publique", () => {
+describe("matrice des droits de l'API publique et du serveur MCP", () => {
   let context: AccountsContext
   let world: World
   let tokens: TokenWorld
@@ -31,7 +31,7 @@ describe("matrice des droits de l'API publique", () => {
     manifest = context.app
       .get(RouteAuditService)
       .manifest()
-      .filter((entry) => entry.v1)
+      .filter((entry) => entry.v1 || entry.mcp)
   })
 
   afterAll(async () => {
@@ -68,7 +68,9 @@ describe("matrice des droits de l'API publique", () => {
     if (keys.length > 0) {
       await context.valkey.client.del(...keys)
     }
-    const test = request(context.server())[entry.method.toLowerCase() as 'get'](path)
+    const test = request(context.server())
+      [entry.method.toLowerCase() as 'get'](path)
+      .set('Accept', 'application/json, text/event-stream')
     for (const [name, value] of Object.entries(await tokens.headersOf(persona))) {
       test.set(name, value)
     }
@@ -76,7 +78,7 @@ describe("matrice des droits de l'API publique", () => {
     return (await test.send({})).status
   }
 
-  it('chaque route /api/v1 du manifeste a sa ligne, et la matrice ne contient aucune autre route', () => {
+  it('chaque route /api/v1 et /api/mcp du manifeste a sa ligne, et la matrice ne contient aucune autre route', () => {
     expect(Object.keys(V1_MATRIX).sort()).toEqual(manifest.map(keyOf).sort())
   })
 

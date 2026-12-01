@@ -1,7 +1,8 @@
 import request from 'supertest'
 
-import { cookiePair, createAccountsApp } from './accounts.js'
+import { cookiePair, createAccountsApp, PASSWORD } from './accounts.js'
 import type { AccountsContext } from './accounts.js'
+import { call } from './admin.js'
 import { FAKE_CLIENT_ID, FAKE_CLIENT_SECRET, FakeOidcProvider } from './fake-oidc-provider.js'
 import type { FakeIdentity } from './fake-oidc-provider.js'
 import { flushTestValkey } from './valkey-test.js'
@@ -59,6 +60,42 @@ export const signInWithProvider = async (
 
   return { start, callback, session: cookiePair(callback, 'jalon_sid') }
 }
+
+export type LinkJourney = {
+  /** Réponse du départ (POST authentifié) : son corps porte l'adresse du fournisseur. */
+  start: request.Response
+  /** `nom=valeur` du cookie de transaction posé par le départ. */
+  pending: string
+  /** Chaîne de requête du retour, rendue par la page d'autorisation simulée. */
+  returned: string
+}
+
+/** Départ d'un rattachement par un compte connecté, puis page d'autorisation simulée ; le retour reste à jouer. */
+export const startLinking = async (
+  context: OidcContext,
+  session: string,
+  identity?: FakeIdentity,
+): Promise<LinkJourney> => {
+  if (identity !== undefined) {
+    context.provider.identity = identity
+  }
+  const start = await call(context, 'post', '/api/account/identity/link', session).send({
+    currentPassword: PASSWORD,
+  })
+  const returned = context.provider.authorize(String(start.body.url))
+
+  return { start, pending: cookiePair(start, 'jalon_pending') ?? '', returned }
+}
+
+/** Retour du fournisseur avec les cookies donnés. */
+export const returnFromProvider = (
+  context: OidcContext,
+  journey: LinkJourney,
+  cookies: string[],
+): request.Test =>
+  request(context.server())
+    .get(`/api/auth/oidc/callback?${journey.returned}`)
+    .set('Cookie', cookies.join('; '))
 
 export const oidcIdentity = (sub: string, email: string): FakeIdentity => ({
   sub,

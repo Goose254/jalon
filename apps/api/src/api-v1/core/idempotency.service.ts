@@ -46,24 +46,46 @@ export class IdempotencyService {
     now: Date = new Date(),
   ): Promise<T> {
     const header = request.headers['idempotency-key']
-    if (header === undefined) {
+    if (header !== undefined && typeof header !== 'string') {
+      throw new BadRequestException()
+    }
+
+    return this.runKeyed(
+      header,
+      `${request.method} ${request.path}`,
+      request.body,
+      principal,
+      action,
+      now,
+    )
+  }
+
+  /**
+   * Le même mécanisme pour un appelant qui n'est pas une requête HTTP (un outil MCP) : `route` et `body` forment
+   * l'empreinte de la requête ; sans clé, l'action s'exécute simplement.
+   */
+  async runKeyed<T extends object>(
+    key: string | undefined,
+    route: string,
+    body: unknown,
+    principal: Principal,
+    action: () => Promise<T>,
+    now: Date = new Date(),
+  ): Promise<T> {
+    if (key === undefined) {
       return action()
     }
-    if (
-      typeof header !== 'string' ||
-      !KEY_PATTERN.test(header) ||
-      principal.tokenId === undefined
-    ) {
+    if (!KEY_PATTERN.test(key) || principal.tokenId === undefined) {
       throw new BadRequestException()
     }
     const tokenId = principal.tokenId
     const hash = createHash('sha256')
-      .update(`${request.method} ${request.path}\n${canonical(request.body)}`)
+      .update(`${route}\n${canonical(body)}`)
       .digest('hex')
     await this.repo.purge(tokenId, new Date(now.getTime() - IDEMPOTENCY_TTL_MS))
-    const id = await this.repo.reserve(tokenId, header, hash)
+    const id = await this.repo.reserve(tokenId, key, hash)
     if (id === null) {
-      return this.replay<T>(tokenId, header, hash)
+      return this.replay<T>(tokenId, key, hash)
     }
     try {
       const result = await action()

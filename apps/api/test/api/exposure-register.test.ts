@@ -84,7 +84,7 @@ describe("registre d'exposition", () => {
     const rows = readLiveRegister().filter((row) => row.carriedBy === 'api:token')
     const v1Routes = manifest.filter((entry) => entry.v1)
 
-    expect(rows).toEqual([{ id: 'EXP-09', carriedBy: 'api:token', route: '/api/v1/*' }])
+    expect(rows[0]).toEqual({ id: 'EXP-09', carriedBy: 'api:token', route: '/api/v1/*' })
     expect(v1Routes.length).toBeGreaterThan(0)
     for (const entry of v1Routes) {
       expect(['permission', 'authenticated'], `${entry.method} ${entry.path}`).toContain(
@@ -94,6 +94,23 @@ describe("registre d'exposition", () => {
     expect(
       manifest.filter((entry) => !entry.v1 && entry.path.toLowerCase().startsWith('/api/v1/')),
     ).toEqual([])
+  })
+
+  it('liste le serveur MCP sur /api/mcp, route par route, sans aucune route ouverte ni autre route marquée', () => {
+    const registered = readLiveRegister()
+      .filter((row) => row.carriedBy === 'api:token' && row.route !== '/api/v1/*')
+      .map((row) => `${row.id} ${row.route}`)
+      .sort()
+    const mcpRoutes = manifest.filter((entry) => entry.mcp)
+
+    expect(registered).toEqual(
+      mcpRoutes.map((entry) => `EXP-13 ${entry.method} ${entry.path}`).sort(),
+    )
+    expect(mcpRoutes.map((entry) => entry.path)).toEqual(['/api/mcp', '/api/mcp', '/api/mcp'])
+    for (const entry of mcpRoutes) {
+      expect(entry.marker?.kind, `${entry.method} ${entry.path}`).toBe('authenticated')
+    }
+    expect(manifest.filter((entry) => !entry.mcp && entry.path.startsWith('/api/mcp'))).toEqual([])
   })
 
   it("liste l'ouverture de la WebSocket de co-édition sur le chemin que le code écoute, et sur lui seul", () => {
@@ -149,6 +166,7 @@ describe('lecture du registre', () => {
     marker: { kind: 'public', exposureId },
     markerCount: 1,
     v1: false,
+    mcp: false,
   })
 
   it('détecte un identifiant inconnu, une route en trop et une route manquante', () => {

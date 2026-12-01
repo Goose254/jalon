@@ -2,7 +2,7 @@ import { TOKEN_PERSONAS } from './world.tokens.js'
 import type { TokenPersona } from './world.tokens.js'
 
 /*
- * La matrice de l'API publique : une ligne par route `/api/v1`, avec la réponse de chaque profil à jeton. Les
+ * La matrice de l'API publique : une ligne par route `/api/v1` et par route du serveur MCP, avec la réponse de chaque profil à jeton. Les
  * réponses sont écrites ici, jamais calculées depuis le code. Un jeton perdu (absent, mal formé, expiré, révoqué, compte
  * désactivé) ou un cookie de session reçoit 401 partout. Les identifiants inconnus et les corps vides sont voulus :
  * pour un profil admis, la réponse est celle du gestionnaire (400 pour un corps vide, 404 pour un identifiant inconnu).
@@ -92,4 +92,10 @@ export const V1_MATRIX: Record<string, V1Row> = {
   'POST /api/v1/pages/:pageId/restore': onS('page.delete', DELETE_S, 200),
   'GET /api/v1/pages/:pageId/comments': onS('page.read', READ_S, 200),
   'POST /api/v1/pages/:pageId/comments': onS('page.comment', WRITE_S, 400),
+
+  // Le serveur MCP : aucune ressource, tout jeton valable est admis. `POST` avec un corps vide n'est pas un message
+  // JSON-RPC (400) ; ce que le jeton peut faire ensuite se juge outil par outil (mcp-narrowing, mcp-visibility).
+  'POST /api/mcp': anyToken(400),
+  'GET /api/mcp': anyToken(405),
+  'DELETE /api/mcp': anyToken(405),
 }

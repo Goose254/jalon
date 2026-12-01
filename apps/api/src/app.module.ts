@@ -26,6 +26,7 @@ import { IssuesModule } from './issues/issues.module.js'
 import { LinksModule } from './links/links.module.js'
 import { MailModule } from './mail/mail.module.js'
 import { MaintenanceModule } from './maintenance/maintenance.module.js'
+import { McpModule } from './mcp/mcp.module.js'
 import { MonitoringModule } from './monitoring/monitoring.module.js'
 import { NotificationsModule } from './notifications/notifications.module.js'
 import { PageAttachmentsModule } from './page-attachments/page-attachments.module.js'
@@ -102,6 +103,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     NotificationsModule,
     GitlabModule,
     ApiV1Module,
+    McpModule,
     WebhooksModule,
     DirectoryModule,
     SetupModule,

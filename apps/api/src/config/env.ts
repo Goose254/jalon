@@ -64,6 +64,14 @@ const envSchema = z
         .transform((value) => value === 'true')
         .optional(),
     ),
+    // Serveur MCP (`/api/mcp`) : actif par défaut ; à `false` la route répond 404 à tout le monde.
+    MCP_ENABLED: z.preprocess(
+      emptyToUndefined,
+      z
+        .enum(['true', 'false'])
+        .default('true')
+        .transform((value) => value === 'true'),
+    ),
     // Livraisons de webhooks : nombre d'abandons consécutifs après lequel un webhook est désactivé.
     WEBHOOK_DISABLE_AFTER: z.preprocess(
       emptyToUndefined,

@@ -34,6 +34,16 @@ export class PageExportService {
   ) {}
 
   async export(caller: AuthzCaller, pageId: string): Promise<MarkdownExport> {
+    const { title, markdown } = await this.body(caller, pageId)
+
+    return {
+      fileName: exportFileName(title),
+      markdown: `# ${title.replace(/\s+/g, ' ').trim()}\n\n${markdown}`,
+    }
+  }
+
+  /** Le titre et le contenu de la page en Markdown, sans le titre en tête du texte. */
+  async body(caller: AuthzCaller, pageId: string): Promise<{ title: string; markdown: string }> {
     const page = await this.pages.requireDocument(pageId)
     const parsed = parsePageDocument(page.content)
     if (!parsed.ok) {
@@ -41,14 +51,13 @@ export class PageExportService {
     }
     const readable = await this.references.resolve(caller, referencedPageIds(parsed.document), [])
     const titles = new Map(readable.map((item) => [item.id, item.title]))
-    const body = toMarkdown(parsed.document, {
-      attachmentHref: (id) => `/api/pages/${pageId}/attachments/${id}/content`,
-      pageTitle: (id) => titles.get(id) ?? null,
-    })
 
     return {
-      fileName: exportFileName(page.title),
-      markdown: `# ${page.title.replace(/\s+/g, ' ').trim()}\n\n${body}`,
+      title: page.title,
+      markdown: toMarkdown(parsed.document, {
+        attachmentHref: (id) => `/api/pages/${pageId}/attachments/${id}/content`,
+        pageTitle: (id) => titles.get(id) ?? null,
+      }),
     }
   }
 }
