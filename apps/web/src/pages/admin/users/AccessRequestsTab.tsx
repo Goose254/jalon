@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
@@ -10,7 +10,8 @@ import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { useAccessRequestsQuery, useDecideAccessRequest } from '@/hooks/admin/useAccessRequests'
 import { AdminFailure } from '@/pages/admin/shared/AdminFailure'
 import { TableSkeleton } from '@/pages/admin/shared/TableSkeleton'
-import { isConflict } from '@/pages/admin/shared/adminError.utils'
+import { isConflict, isForbidden } from '@/pages/admin/shared/adminError.utils'
+import { AccessRequestLinkDialog } from '@/pages/admin/users/AccessRequestLinkDialog'
 import { AccessRequestsTable } from '@/pages/admin/users/AccessRequestsTable'
 import classes from '@/pages/admin/users/Users.module.css'
 import type { AccessDecision, AccessRequest } from '@/types/admin/requests.types'
@@ -20,6 +21,7 @@ export const AccessRequestsTab = (): ReactElement => {
   const { t } = useTranslation('admin')
   const query = useAccessRequestsQuery()
   const decide = useDecideAccessRequest()
+  const [linking, setLinking] = useState<AccessRequest | null>(null)
 
   if (query.isError) {
     return (
@@ -40,8 +42,14 @@ export const AccessRequestsTab = (): ReactElement => {
     (request: AccessRequest): boolean => request.status !== 'pending',
   )
   const pendingId: string | null = decide.isPending ? (decide.variables?.id ?? null) : null
-  const onDecide = (request: AccessRequest, decision: AccessDecision): void =>
+  const onDecide = (request: AccessRequest, decision: AccessDecision): void => {
+    if (decision === 'approve' && request.existingAccount !== null) {
+      setLinking(request)
+
+      return
+    }
     decide.mutate({ id: request.id, decision })
+  }
 
   return (
     <>
@@ -49,7 +57,11 @@ export const AccessRequestsTab = (): ReactElement => {
       {decide.isError && (
         <Box className={classes['decideAlert']}>
           <InlineAlert tone="danger">
-            {isConflict(decide.error) ? t('requests.conflict') : t('requests.decideFailed')}
+            {isConflict(decide.error)
+              ? t('requests.conflict')
+              : isForbidden(decide.error)
+                ? t('requests.forbidden')
+                : t('requests.decideFailed')}
           </InlineAlert>
         </Box>
       )}
@@ -80,6 +92,17 @@ export const AccessRequestsTab = (): ReactElement => {
             onDecide={onDecide}
           />
         </Box>
+      )}
+      {linking !== null && (
+        <AccessRequestLinkDialog
+          request={linking}
+          loading={decide.isPending}
+          onCancel={(): void => setLinking(null)}
+          onConfirm={(): void => {
+            decide.mutate({ id: linking.id, decision: 'approve' })
+            setLinking(null)
+          }}
+        />
       )}
     </>
   )

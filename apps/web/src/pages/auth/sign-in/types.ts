@@ -6,8 +6,9 @@ export type SignInView =
   | { name: 'credentials' }
   | { name: 'factor'; factor: SecondFactor; factors: readonly SecondFactor[] }
 
-/** Résultat de la connexion par GitLab, lu dans l'adresse */
-export type SsoOutcome = 'request' | 'refused'
+/** Résultat de la connexion par GitLab, lu dans l'adresse : un ensemble fermé, jamais un texte reflété */
+export type SsoOutcome =
+  'request' | 'refused' | 'unavailable' | 'unverified' | 'requestRefused' | 'deactivated'
 
 /** Propriétés de l'écran des identifiants */
 export type CredentialsStepProps = {

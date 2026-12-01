@@ -5,7 +5,7 @@ import type { Request, Response } from 'express'
 // -- Imports internes --
 import { AuthThrottleService } from './auth-throttle.service.js'
 import { OidcLoginService } from './oidc-login.service.js'
-import type { OidcOutcome } from './oidc-login.service.js'
+import type { OidcOutcome } from './oidc-outcome.js'
 import { originOf } from './request-context.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
@@ -13,6 +13,7 @@ import { isToken } from '../crypto/token.js'
 import { OidcProviderService } from '../oidc/oidc-provider.service.js'
 import { clearPendingCookie, readPendingId, setPendingCookie } from '../pending/pending-cookie.js'
 import { Public } from '../security/route-markers.js'
+import { readSessionId } from '../session/session-cookie.js'
 import { SettingsService } from '../settings/settings.service.js'
 
 export type AuthMethodsResponse = {
@@ -27,6 +28,15 @@ const DESTINATIONS: Record<OidcOutcome, string> = {
   success: '/',
   request: '/connexion?sso=demande',
   refused: '/connexion?sso=refuse',
+  unavailable: '/connexion?sso=indisponible',
+  unverified: '/connexion?sso=adresse',
+  request_refused: '/connexion?sso=demande-refusee',
+  deactivated: '/connexion?sso=desactive',
+  linked: '/compte/securite?sso=lie',
+  link_taken: '/compte/securite?sso=pris',
+  link_unavailable: '/compte/securite?sso=indisponible',
+  link_unverified: '/compte/securite?sso=adresse',
+  link_refused: '/compte/securite?sso=echec',
 }
 
 /** Connexion par le fournisseur d'identité OpenID Connect ; sans configuration, ces routes répondent 404. */
@@ -65,7 +75,7 @@ export class OidcController {
 
     const started = await this.login.start(isToken(invitation) ? invitation : null, origin)
     if (started === null) {
-      response.redirect(302, this.destination('refused'))
+      response.redirect(302, this.destination('unavailable'))
 
       return
     }
@@ -87,6 +97,7 @@ export class OidcController {
         response,
         new URL(request.originalUrl, this.config.APP_ORIGIN).searchParams,
         transactionId,
+        readSessionId(request, this.config),
         origin,
       )
     } catch {

@@ -30,12 +30,33 @@ export type OidcSettings = {
   source: 'environment' | 'database'
 }
 
-/** Échec de l'échange avec le fournisseur ; le motif ne sert qu'au journal d'audit. */
+/** Échec de l'échange avec le fournisseur ; le motif et le code d'erreur OAuth ne servent qu'au journal d'audit. */
 export class OidcExchangeError extends Error {
-  constructor(readonly reason: OidcFailureReason) {
+  constructor(
+    readonly reason: OidcFailureReason,
+    readonly providerError?: string,
+  ) {
     super(reason)
     this.name = 'OidcExchangeError'
   }
+}
+
+/** Vocabulaire des codes d'erreur OAuth (`invalid_client`, `invalid_grant`...) : minuscules et soulignés, jamais le texte libre. */
+const OAUTH_ERROR_CODE = /^[a-z][a-z_]{0,39}$/
+
+/** Le code d'erreur OAuth annoncé par le fournisseur, seulement s'il a la forme d'un code. */
+const oauthCodeOf = (error: unknown): string | undefined => {
+  if (error instanceof OidcExchangeError) {
+    return error.providerError
+  }
+  if (
+    error instanceof client.ResponseBodyError ||
+    error instanceof client.AuthorizationResponseError
+  ) {
+    return OAUTH_ERROR_CODE.test(error.error) ? error.error : undefined
+  }
+
+  return undefined
 }
 
 const PROTOCOL_ERROR_CODES = new Set([
@@ -203,7 +224,7 @@ export class OidcProviderService {
       }
       claims = tokens.claims()
     } catch (error) {
-      throw new OidcExchangeError(reasonOf(error))
+      throw new OidcExchangeError(reasonOf(error), oauthCodeOf(error))
     }
     if (claims === undefined) {
       throw new OidcExchangeError('id_token_invalid')

@@ -286,7 +286,7 @@ describe('connexion, retour de GitLab', () => {
     renderWithProviders(<AppRoutes />, '/connexion?sso=demande')
 
     expect(await screen.findByRole('heading', { name: 'Demande envoyée' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent("Aucune action n'est nécessaire")
+    expect(screen.getByRole('status')).toHaveTextContent("aucune action n'est nécessaire")
     expect(screen.queryByLabelText('Adresse e-mail')).not.toBeInTheDocument()
   })
 

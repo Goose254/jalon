@@ -17,6 +17,11 @@ const transactionSchema = z.object({
   nonce: z.string().min(1),
   codeVerifier: z.string().min(1),
   invitationToken: z.string().nullable(),
+  // Les transactions déjà en vol avant l'ajout du rattachement n'ont pas ce champ : ce sont des connexions.
+  link: z
+    .object({ userId: z.string().min(1), sessionRef: z.string().min(1) })
+    .nullable()
+    .default(null),
   createdAt: z.number().int(),
 })
 

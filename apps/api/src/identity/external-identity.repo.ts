@@ -6,6 +6,15 @@ import type { UserRecord } from './user.types.js'
 import { AuthzRepo } from '../authz/authz.repo.js'
 import { PrismaService } from '../database/prisma.service.js'
 
+/** Issue d'un rattachement : fait, identité déjà prise par un compte, compte déjà rattaché au fournisseur, ou compte inapte. */
+export type LinkResult = 'linked' | 'taken' | 'already_linked' | 'not_active'
+
+/** L'identité d'un compte chez un fournisseur : de quoi l'afficher, rien qui permette de s'en servir. */
+export type LinkedIdentity = { username: string; createdAt: Date }
+
+const isUniqueViolation = (error: unknown): boolean =>
+  typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002'
+
 @Injectable()
 export class ExternalIdentityRepo {
   constructor(
@@ -27,5 +36,59 @@ export class ExternalIdentityRepo {
     const admins = await this.authz.instanceAdminIdsAmong([row.user.id])
 
     return { ...row.user, isInstanceAdmin: admins.has(row.user.id) }
+  }
+
+  /** L'identité du compte chez ce fournisseur, ou `null` quand il n'en a pas. */
+  async findOf(userId: string, provider: 'gitlab'): Promise<LinkedIdentity | null> {
+    return this.prisma.externalIdentity.findFirst({
+      where: { userId, provider },
+      select: { username: true, createdAt: true },
+    })
+  }
+
+  /**
+   * Rattache l'identité à un compte actif de personne : au plus une identité par fournisseur et par compte, et
+   * une identité déjà rattachée à un compte ne passe jamais à un autre. Un verrou par compte et fournisseur
+   * serialise deux rattachements simultanés.
+   */
+  async link(
+    userId: string,
+    provider: 'gitlab',
+    subject: string,
+    username: string,
+  ): Promise<LinkResult> {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`identity_link:${userId}:${provider}`}::text, 0))`
+        const user = await tx.user.findFirst({
+          where: { id: userId, kind: 'person', status: 'active' },
+          select: { id: true },
+        })
+        if (user === null) {
+          return 'not_active'
+        }
+        if ((await tx.externalIdentity.count({ where: { userId, provider } })) > 0) {
+          return 'already_linked'
+        }
+        if ((await tx.externalIdentity.count({ where: { provider, subject } })) > 0) {
+          return 'taken'
+        }
+        await tx.externalIdentity.create({ data: { userId, provider, subject, username } })
+
+        return 'linked'
+      })
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        return 'taken'
+      }
+      throw error
+    }
+  }
+
+  /** Détache l'identité du compte ; faux quand il n'en avait pas. */
+  async unlink(userId: string, provider: 'gitlab'): Promise<boolean> {
+    const removed = await this.prisma.externalIdentity.deleteMany({ where: { userId, provider } })
+
+    return removed.count > 0
   }
 }

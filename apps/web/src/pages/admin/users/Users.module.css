@@ -136,3 +136,14 @@
 .decideAlert {
   margin-bottom: var(--jl-s4);
 }
+
+/* Mention sous un demandeur dont l'adresse a déjà un compte. */
+.existing {
+  margin: var(--jl-s2) 0 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.linkLead {
+  margin: 0;
+}

@@ -206,7 +206,16 @@ Optional. Jalon can open sessions through a GitLab instance (OpenID Connect).
 2. In `.env` set `OIDC_ISSUER` (the instance address, HTTPS required in production), `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`. All three, or none.
 3. Run `jalon restart`.
 
-Only invited or approved people get in; any other GitLab account files an access request that an administrator approves or refuses. Jalon does not ask GitLab accounts for a second factor: it relies on the two-factor authentication your GitLab enforces, so enable it for every account of that instance. The API must be able to reach the instance over HTTPS.
+Only invited, approved or linked people get in; any other GitLab account files an access request that an administrator approves or refuses. Jalon does not ask GitLab accounts for a second factor: it relies on the two-factor authentication your GitLab enforces, so enable it for every account of that instance, linked accounts included. The API must be able to reach the instance over HTTPS.
+
+### People who already have a Jalon account
+
+A matching email address never links anything by itself: whoever controls a GitLab account does not thereby take the local account with the same address. There are two ways to link on purpose.
+
+- **By the person.** Sign in with the password and second factor, then open Account > Security, section "Connexion par GitLab" (the button label you set), and choose "Associer mon compte". Jalon asks for the current password again, sends the browser to GitLab, and attaches the GitLab identity to the signed-in account when it comes back. The GitLab address must be confirmed there, but it does not have to equal the Jalon address. One GitLab identity per account, and an identity already attached to another account is refused. "Dissocier" detaches it (current password required) and is refused when the account would be left without a password and a second factor. From then on, "Continuer avec GitLab" opens a session on that account, with no second factor asked by Jalon.
+- **By an administrator.** An access request whose address matches an active person account is flagged "Cette adresse correspond au compte de ...". Approving it, after a confirmation, links the GitLab identity to that account instead of creating one. A service account, a deactivated account, or an account that already has a GitLab identity cannot receive it (conflict), and linking to an instance administrator account needs the approver to hold every instance key (see [administration.md](security/administration.md)).
+
+When a sign-in does not succeed, the screen tells the person which kind of problem it was: GitLab unreachable or answering badly, address not confirmed, request sent and waiting, request refused, account deactivated. For an address that has a local account but no linked identity it says only that a request was sent, exactly as for an unknown address. If the provider rejects the code exchange, the `auth.oidc.failure` audit event carries its OAuth error code (`providerError`, for example `invalid_client`) next to the reason.
 
 ## What the installer does not do
 

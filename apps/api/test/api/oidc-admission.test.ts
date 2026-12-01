@@ -128,7 +128,7 @@ describe('connexion par le fournisseur : admission', () => {
 
       expect([first.session, second.session]).toEqual([null, null])
       expect([redirectPath(first.callback), redirectPath(second.callback)]).toEqual([
-        '/connexion?sso=refuse',
+        '/connexion?sso=desactive',
         '/connexion?sso=refuse',
       ])
       expect(reason.data).toEqual({ reason: 'account_deactivated' })

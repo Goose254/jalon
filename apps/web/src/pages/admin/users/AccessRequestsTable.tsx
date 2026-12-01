@@ -43,7 +43,7 @@ export const AccessRequestsTable = ({
           size="sm"
           aria-label={t('requests.approveLabel', { name: request.name })}
           loading={pendingId === request.id}
-          disabled={pendingId !== null}
+          disabled={pendingId !== null || request.existingAccount?.linkable === false}
           onClick={(): void => onDecide(request, 'approve')}
         >
           {t('requests.approve')}
@@ -65,10 +65,18 @@ export const AccessRequestsTable = ({
       key: 'requester',
       header: t('requests.requester'),
       render: (request: AccessRequest): ReactElement => (
-        <PersonCell
-          name={request.name}
-          email={request.email}
-        />
+        <>
+          <PersonCell
+            name={request.name}
+            email={request.email}
+          />
+          {request.existingAccount !== null && (
+            <p className={classes['existing']}>
+              {t('requests.existing', { name: request.existingAccount.displayName })}
+              {!request.existingAccount.linkable && ` ${t('requests.existingBlocked')}`}
+            </p>
+          )}
+        </>
       ),
     },
     {

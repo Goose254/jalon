@@ -7,14 +7,19 @@ import { SignInFlow } from '@/pages/auth/sign-in/SignInFlow'
 import { SsoNoticePage } from '@/pages/auth/sign-in/SsoNoticePage'
 import type { SsoOutcome } from '@/pages/auth/sign-in/types'
 
-/** Lit le paramètre `sso` posé par le retour de GitLab ; toute autre valeur est ignorée. */
-const readOutcome = (value: string | null): SsoOutcome | null => {
-  if (value === 'demande') {
-    return 'request'
-  }
+/** Valeurs du paramètre `sso` posé par le retour de GitLab, et le résultat que chacune désigne. */
+const OUTCOMES: ReadonlyMap<string, SsoOutcome> = new Map<string, SsoOutcome>([
+  ['demande', 'request'],
+  ['refuse', 'refused'],
+  ['indisponible', 'unavailable'],
+  ['adresse', 'unverified'],
+  ['demande-refusee', 'requestRefused'],
+  ['desactive', 'deactivated'],
+])
 
-  return value === 'refuse' ? 'refused' : null
-}
+/** Lit le paramètre `sso` ; toute autre valeur est ignorée. */
+const readOutcome = (value: string | null): SsoOutcome | null =>
+  value === null ? null : (OUTCOMES.get(value) ?? null)
 
 /** Page de connexion : le parcours par mot de passe, ou la page neutre du retour de GitLab. */
 export const SignInPage = (): ReactElement => {

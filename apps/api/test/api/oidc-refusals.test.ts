@@ -14,6 +14,8 @@ import type { OidcContext } from '../support/oidc.js'
 import { flushTestValkey } from '../support/valkey-test.js'
 
 const REFUSED = '/connexion?sso=refuse'
+const UNAVAILABLE = '/connexion?sso=indisponible'
+const UNVERIFIED = '/connexion?sso=adresse'
 
 describe('connexion par le fournisseur : refus', () => {
   let context: OidcContext
@@ -58,30 +60,33 @@ describe('connexion par le fournisseur : refus', () => {
     })
   }
 
-  const faults: [Fault, string][] = [
-    ['issuer', 'id_token_invalid'],
-    ['audience', 'id_token_invalid'],
-    ['nonce', 'id_token_invalid'],
-    ['expired', 'id_token_invalid'],
-    ['signature', 'id_token_invalid'],
-    ['unsigned', 'token_error'],
-    ['email_unverified', 'email_unverified'],
-    ['email_missing', 'email_missing'],
-    ['token_endpoint_error', 'token_error'],
+  /** Défaut, motif d'audit, code d'erreur OAuth du fournisseur dans l'audit (s'il y en a un), page de retour. */
+  const faults: [Fault, string, string | null, string][] = [
+    ['issuer', 'id_token_invalid', null, UNAVAILABLE],
+    ['audience', 'id_token_invalid', null, UNAVAILABLE],
+    ['nonce', 'id_token_invalid', null, UNAVAILABLE],
+    ['expired', 'id_token_invalid', null, UNAVAILABLE],
+    ['signature', 'id_token_invalid', null, UNAVAILABLE],
+    ['unsigned', 'token_error', null, UNAVAILABLE],
+    ['email_unverified', 'email_unverified', null, UNVERIFIED],
+    ['email_missing', 'email_missing', null, UNVERIFIED],
+    ['token_endpoint_error', 'token_error', 'invalid_grant', UNAVAILABLE],
   ]
 
   it.each(faults)(
     'refuse sans session quand le fournisseur est en défaut : %s',
-    async (fault, reason) => {
+    async (fault, reason, providerError, page) => {
       await seedKnownUser()
       context.provider.fault = fault
 
       const journey = await signInWithProvider(context)
 
       expect(journey.callback.status).toBe(302)
-      expect(redirectPath(journey.callback)).toBe(REFUSED)
+      expect(redirectPath(journey.callback)).toBe(page)
       expect(journey.session).toBeNull()
-      expect(await lastReason()).toEqual({ reason })
+      expect(await lastReason()).toEqual(
+        providerError === null ? { reason } : { reason, providerError },
+      )
       expect(await context.prisma.accessRequest.count({ where: { subject: '9001' } })).toBe(0)
     },
   )
@@ -160,7 +165,7 @@ describe('connexion par le fournisseur : refus', () => {
       .set('Cookie', cookiePair(start, 'jalon_pending')!)
 
     expect(redirectPath(response)).toBe(REFUSED)
-    expect(await lastReason()).toEqual({ reason: 'provider_error' })
+    expect(await lastReason()).toEqual({ reason: 'provider_error', providerError: 'access_denied' })
   })
 
   it('ne redirige que vers des chemins fixes de APP_ORIGIN, quoi que porte la requête', async () => {
@@ -220,7 +225,7 @@ describe('connexion par le fournisseur : panne', () => {
       const start = await request(context.server()).get('/api/auth/oidc/start')
 
       expect(start.status).toBe(302)
-      expect(redirectPath(start)).toBe(REFUSED)
+      expect(redirectPath(start)).toBe(UNAVAILABLE)
       expect(cookiePair(start, 'jalon_pending')).toBeNull()
       expect(await context.valkey.client.keys('jalon:oidc:*')).toEqual([])
 

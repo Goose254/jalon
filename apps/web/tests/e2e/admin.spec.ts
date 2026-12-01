@@ -120,6 +120,38 @@ test.describe('administration des utilisateurs', () => {
   })
 })
 
+test.describe("demande d'accès dont l'adresse a déjà un compte", () => {
+  test("annonce le compte, demande confirmation, puis associe l'identité", async ({ page }) => {
+    const state = await installAdminApi(page, { requestMatchesAccount: true })
+    await page.goto('/administration/utilisateurs')
+
+    await page.getByRole('tab', { name: /Demandes d'accès/ }).click()
+    await expect(page.getByText('Cette adresse correspond au compte de Sam Durand')).toBeVisible()
+    await page.getByRole('button', { name: 'Approuver la demande de Lou Demande' }).click()
+
+    const dialog = page.getByRole('dialog', { name: 'Associer GitLab à un compte existant ?' })
+    await expect(
+      dialog.getByText('Cette personne pourra se connecter à ce compte avec GitLab.'),
+    ).toBeVisible()
+    await dialog.getByRole('button', { name: 'Approuver et associer' }).click()
+
+    await expect(page.getByText('Approuvée')).toBeVisible()
+    expect(state.pendingRequest).toBe(false)
+  })
+
+  test('annuler la confirmation laisse la demande en attente', async ({ page }) => {
+    const state = await installAdminApi(page, { requestMatchesAccount: true })
+    await page.goto('/administration/utilisateurs')
+
+    await page.getByRole('tab', { name: /Demandes d'accès/ }).click()
+    await page.getByRole('button', { name: 'Approuver la demande de Lou Demande' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Annuler' }).click()
+
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(state.pendingRequest).toBe(true)
+  })
+})
+
 test.describe("journal d'audit", () => {
   test('filtre, charge la suite et garde une clé inconnue lisible', async ({ page }) => {
     const state = await installAdminApi(page)

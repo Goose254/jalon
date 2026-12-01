@@ -4,16 +4,16 @@ import type { Response } from 'express'
 
 // -- Imports internes --
 import { OidcAdmissionService } from './oidc-admission.service.js'
+import { OidcLinkService } from './oidc-link.service.js'
+import { failureEntry, signInOutcome } from './oidc-outcome.js'
+import type { OidcOutcome } from './oidc-outcome.js'
 import type { RequestOrigin } from './request-context.js'
 import { SessionOpenerService } from './session-opener.service.js'
 import { AuditService } from '../audit/audit.service.js'
 import { generateToken, safeEqual } from '../crypto/token.js'
 import { OidcExchangeError, OidcProviderService } from '../oidc/oidc-provider.service.js'
 import { OidcTransactionService, pkceChallenge } from '../oidc/oidc-transaction.service.js'
-import type { OidcFailureReason } from '../oidc/oidc.types.js'
-
-/** Issue d'un retour du fournisseur, traduite en chemin de l'application par le contrôleur. */
-export type OidcOutcome = 'success' | 'request' | 'refused'
+import type { OidcFailureReason, OidcLink } from '../oidc/oidc.types.js'
 
 /** Départ prêt : l'URL du fournisseur et l'identifiant de transaction pour le cookie. */
 export type OidcStart = { url: URL; transactionId: string }
@@ -21,8 +21,9 @@ export type OidcStart = { url: URL; transactionId: string }
 /**
  * Connexion par le fournisseur d'identité : le départ crée la transaction (état, nonce, vérificateur
  * PKCE, invitation éventuelle), le retour la consomme avant toute autre chose puis échange le code.
- * Tous les refus ont la même issue pour le navigateur ; le motif va seulement au journal d'audit, sans
- * jeton, code, état ni nonce.
+ * Le navigateur ne reçoit qu'une classe d'issue fermée (voir `oidc-outcome.ts`), jamais un motif libre ; le
+ * motif va au journal d'audit, sans jeton, code, état ni nonce. Une transaction de rattachement (lancée par un
+ * compte connecté) est traitée par `OidcLinkService` et n'ouvre jamais de session.
  */
 @Injectable()
 export class OidcLoginService {
@@ -32,12 +33,20 @@ export class OidcLoginService {
     private readonly provider: OidcProviderService,
     private readonly transactions: OidcTransactionService,
     private readonly admission: OidcAdmissionService,
+    private readonly linking: OidcLinkService,
     private readonly opener: SessionOpenerService,
     private readonly audit: AuditService,
   ) {}
 
-  /** Crée la transaction et l'URL d'autorisation ; `null` quand le fournisseur ne répond pas (journalisé). */
-  async start(invitationToken: string | null, origin: RequestOrigin): Promise<OidcStart | null> {
+  /**
+   * Crée la transaction et l'URL d'autorisation ; `null` quand le fournisseur ne répond pas (journalisé).
+   * `link` fait de la transaction un rattachement lié à la session du compte connecté.
+   */
+  async start(
+    invitationToken: string | null,
+    origin: RequestOrigin,
+    link: OidcLink | null = null,
+  ): Promise<OidcStart | null> {
     const state = generateToken()
     const nonce = generateToken()
     const codeVerifier = generateToken()
@@ -52,6 +61,7 @@ export class OidcLoginService {
         nonce,
         codeVerifier,
         invitationToken,
+        link,
       })
 
       return { url, transactionId }
@@ -59,6 +69,8 @@ export class OidcLoginService {
       await this.failure(
         error instanceof OidcExchangeError ? error.reason : 'internal_error',
         origin,
+        undefined,
+        error instanceof OidcExchangeError ? error.providerError : undefined,
       )
 
       return null
@@ -70,15 +82,16 @@ export class OidcLoginService {
     response: Response,
     query: URLSearchParams,
     transactionId: string | null,
+    sessionId: string | null,
     origin: RequestOrigin,
   ): Promise<OidcOutcome> {
     try {
-      return await this.complete(response, query, transactionId, origin)
+      return await this.complete(response, query, transactionId, sessionId, origin)
     } catch (error) {
       this.logger.error(error instanceof Error ? error.name : 'erreur inattendue')
       await this.failure('internal_error', origin).catch(() => undefined)
 
-      return 'refused'
+      return signInOutcome('internal_error')
     }
   }
 
@@ -86,6 +99,7 @@ export class OidcLoginService {
     response: Response,
     query: URLSearchParams,
     transactionId: string | null,
+    sessionId: string | null,
     origin: RequestOrigin,
   ): Promise<OidcOutcome> {
     if (transactionId === null) {
@@ -100,15 +114,17 @@ export class OidcLoginService {
     if (state === null || !safeEqual(state, transaction.state)) {
       return this.refuse('state_mismatch', origin)
     }
+    if (transaction.link !== null) {
+      return this.linking.finish(transaction.link, transaction, query, sessionId, origin)
+    }
 
     let profile
     try {
       profile = await this.provider.identify(query, transaction)
     } catch (error) {
-      return this.refuse(
-        error instanceof OidcExchangeError ? error.reason : 'internal_error',
-        origin,
-      )
+      return error instanceof OidcExchangeError
+        ? this.refuse(error.reason, origin, undefined, error.providerError)
+        : this.refuse('internal_error', origin)
     }
 
     const admission = await this.admission.admit(profile, transaction.invitationToken)
@@ -145,24 +161,19 @@ export class OidcLoginService {
     reason: OidcFailureReason,
     origin: RequestOrigin,
     userId?: string,
+    providerError?: string,
   ): Promise<OidcOutcome> {
-    await this.failure(reason, origin, userId)
+    await this.failure(reason, origin, userId, providerError)
 
-    return 'refused'
+    return signInOutcome(reason)
   }
 
   private failure(
     reason: OidcFailureReason,
     origin: RequestOrigin,
     userId?: string,
+    providerError?: string,
   ): Promise<void> {
-    return this.audit.record({
-      actorId: userId ?? null,
-      action: 'auth.oidc.failure',
-      targetType: userId === undefined ? undefined : 'user',
-      targetId: userId,
-      data: { reason },
-      ip: origin.ip,
-    })
+    return this.audit.record(failureEntry(reason, origin, userId, providerError))
   }
 }

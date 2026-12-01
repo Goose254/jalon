@@ -198,6 +198,7 @@ describe("administration : invitations et demandes d'accès", () => {
           createdAt: expect.any(String),
           decidedAt: null,
           decidedBy: null,
+          existingAccount: null,
         },
       ])
       expect(invalid.status).toBe(400)
@@ -275,9 +276,13 @@ describe("administration : invitations et demandes d'accès", () => {
       expect(responses.map((response) => response.status)).toEqual([409, 409, 404, 404, 404])
     })
 
-    it("n'approuve pas une demande dont l'adresse est déjà un compte : 409, la demande reste en attente", async () => {
+    it("n'approuve pas une demande dont l'adresse est un compte désactivé : 409, la demande reste en attente", async () => {
       const admin = await signedIn(context, 'admin@example.test', true)
-      await seedActiveAccount(context, 'taken@example.test')
+      const taken = await seedActiveAccount(context, 'taken@example.test')
+      await context.prisma.user.update({
+        where: { id: taken.userId },
+        data: { status: 'deactivated' },
+      })
       const pending = await request('taken@example.test', 's-1')
 
       const response = await call(

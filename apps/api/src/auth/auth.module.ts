@@ -10,6 +10,7 @@ import { InvitationController } from './invitation.controller.js'
 import { LoginController } from './login.controller.js'
 import { LoginService } from './login.service.js'
 import { OidcAdmissionService } from './oidc-admission.service.js'
+import { OidcLinkService } from './oidc-link.service.js'
 import { OidcLoginService } from './oidc-login.service.js'
 import { OidcController } from './oidc.controller.js'
 import { SessionOpenerService } from './session-opener.service.js'
@@ -30,8 +31,9 @@ import { OidcModule } from '../oidc/oidc.module.js'
     EnrollmentService,
     LoginService,
     OidcAdmissionService,
+    OidcLinkService,
     OidcLoginService,
   ],
-  exports: [AuthThrottleService],
+  exports: [AuthThrottleService, OidcLoginService],
 })
 export class AuthModule {}

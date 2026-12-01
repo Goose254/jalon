@@ -29,6 +29,20 @@ export type DialogProps = {
   onDone: () => void
 }
 
+/** Propriétés de la boîte de début d'association au fournisseur de connexion unique */
+export type IdentityDialogProps = {
+  /** Libellé du fournisseur */
+  label: string
+  /** Appelé à la fermeture de la boîte */
+  onClose: () => void
+}
+
+/** Propriétés de la boîte de dissociation */
+export type IdentityUnlinkDialogProps = IdentityDialogProps & {
+  /** Appelé quand la dissociation a réussi ; la boîte est alors à fermer */
+  onDone: () => void
+}
+
 /** Propriétés de la boîte de retrait d'une clé d'accès */
 export type PasskeyRemoveDialogProps = DialogProps & {
   /** Identifiant de la clé */

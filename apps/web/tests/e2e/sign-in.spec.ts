@@ -107,6 +107,31 @@ test.describe('connexion', () => {
     await expect(page.getByRole('heading', { name: 'Connexion' })).toBeVisible()
   })
 
+  test('la demande envoyée porte la même phrase pour tout le monde sur les comptes existants', async ({
+    page,
+  }) => {
+    await mockAuthApi(page, { gitlab: true })
+    await page.goto('/connexion?sso=demande')
+
+    await expect(page.getByRole('status')).toContainText(
+      'Si vous avez déjà un compte, connectez-vous avec votre mot de passe puis associez GitLab depuis Compte > Sécurité.',
+    )
+  })
+
+  for (const [value, title] of [
+    ['indisponible', 'Connexion impossible pour le moment'],
+    ['adresse', 'Adresse non confirmée'],
+    ['demande-refusee', 'Demande refusée'],
+    ['desactive', 'Compte désactivé'],
+  ]) {
+    test(`le retour ?sso=${value} affiche « ${title} »`, async ({ page }) => {
+      await mockAuthApi(page, { gitlab: true })
+      await page.goto(`/connexion?sso=${value}`)
+
+      await expect(page.getByRole('heading', { name: title })).toBeVisible()
+    })
+  }
+
   test('un retour refusé affiche un échec neutre', async ({ page }) => {
     await mockAuthApi(page, { gitlab: true })
     await page.goto('/connexion?sso=refuse')

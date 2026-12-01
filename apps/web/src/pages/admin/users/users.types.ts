@@ -136,3 +136,11 @@ export type AccessRequestsTableProps = {
   pendingId: string | null
   onDecide: (request: AccessRequest, decision: AccessDecision) => void
 }
+
+/** Propriétés de la boîte qui confirme l'association d'une demande à un compte existant */
+export type AccessRequestLinkDialogProps = {
+  request: AccessRequest
+  loading: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}

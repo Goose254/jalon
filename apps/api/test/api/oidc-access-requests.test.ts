@@ -65,7 +65,7 @@ describe("connexion par le fournisseur : demandes d'accès", () => {
       const again = await signInWithProvider(context, { identity: unknown })
 
       expect(again.session).toBeNull()
-      expect(redirectPath(again.callback)).toBe('/connexion?sso=refuse')
+      expect(redirectPath(again.callback)).toBe('/connexion?sso=demande-refusee')
       const requests = await context.prisma.accessRequest.findMany({ where: { subject: '4002' } })
       expect(requests).toMatchObject([{ status: 'refused' }])
       expect((await lastOidcAudit(context)).data).toEqual({ reason: 'access_request_refused' })

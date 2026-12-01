@@ -5,8 +5,13 @@ export type OidcTransaction = {
   codeVerifier: string
   /** Jeton d'invitation à accepter avec le fournisseur, sinon `null`. */
   invitationToken: string | null
+  /** Rattachement à un compte connecté : le compte et l'empreinte de la session qui a lancé le départ, sinon `null`. */
+  link: OidcLink | null
   createdAt: number
 }
+
+/** Ce qui lie une transaction de rattachement à la session qui l'a démarrée. */
+export type OidcLink = { userId: string; sessionRef: string }
 
 export type NewOidcTransaction = Omit<OidcTransaction, 'createdAt'>
 
@@ -40,4 +45,7 @@ export type OidcFailureReason =
   | 'account_deactivated'
   | 'account_not_admitted'
   | 'access_request_refused'
+  | 'link_session'
+  | 'identity_taken'
+  | 'identity_already_linked'
   | 'internal_error'

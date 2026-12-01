@@ -21,6 +21,8 @@ Only an account holding every instance key can:
 - create or renew an invitation that grants administrator;
 - act on an account that is an instance administrator: reset link, deactivation, reactivation, session revocation.
 
+Approving an access request whose address matches an existing active person account links the provider identity to that account instead of creating one, and gives its new holder a way into it. The same rule applies: when the target is an instance administrator, the approver must hold every instance key, otherwise the approval is a `403` and nothing is linked. A service account, a deactivated account and an account that already has an identity for that provider are refused with a `409`, and the request stays pending. The audit event `access_request.approve` carries `linkedTo` (the account id) when it linked.
+
 A reset link lets its holder set a new password and second factor on the account, so it gives that account's access. The rule above protects administrator accounts only: an account that holds other instance keys through a custom role can still be reset by a holder of `instance.users.manage`. Give the key to people who may take over any non-administrator account.
 
 ## Other instance keys
