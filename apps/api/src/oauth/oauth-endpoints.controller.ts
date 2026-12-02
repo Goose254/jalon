@@ -1,14 +1,14 @@
 // -- Imports bibliothèques --
 import { randomUUID } from 'node:crypto'
 
-import { Body, Get, HttpCode, Inject, Post, Query, Req, Res } from '@nestjs/common'
+import { Body, Get, HttpCode, Inject, Logger, Post, Query, Req, Res } from '@nestjs/common'
 import type { Request, Response } from 'express'
 
 // -- Imports internes --
 import { judgeAuthorization, redirectWith } from './authorization-request.js'
 import { AuthorizationStore } from './authorization-store.js'
 import { ensureBinder } from './binder-cookie.js'
-import { judgeRegistration } from './client-registration.js'
+import { judgeRegistration, registrationShape } from './client-registration.js'
 import { OAuthClientRepo } from './oauth-client.repo.js'
 import { noStore, sendOAuthError } from './oauth-errors.js'
 import { issuerOf, mcpResourceOf } from './oauth-urls.js'
@@ -69,6 +69,8 @@ const sendLimited = (response: Response, resetMs: number): void => {
  */
 @OAuthController('oauth')
 export class OAuthEndpointsController {
+  private readonly logger = new Logger(OAuthEndpointsController.name)
+
   constructor(
     @Inject(APP_CONFIG) private readonly config: Env,
     private readonly clients: OAuthClientRepo,
@@ -96,6 +98,12 @@ export class OAuthEndpointsController {
     }
     const judged = judgeRegistration(body, this.redirectPolicy())
     if (!judged.ok) {
+      // Un assistant qui ne parvient pas à s'inscrire ne laisse aucune trace chez la personne : le motif et la forme
+      // de la demande vont au journal, sans le nom déclaré ni les adresses entières.
+      this.logger.warn(
+        `Inscription refusée (${judged.error}) : ${JSON.stringify(registrationShape(body))}`,
+      )
+
       return sendOAuthError(response, 400, judged.error, judged.description)
     }
     // Plafond commun à toutes les adresses : aucun ensemble d'adresses ne fait tourner les inscriptions sans borne.

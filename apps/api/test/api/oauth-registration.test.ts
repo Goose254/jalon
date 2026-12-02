@@ -78,6 +78,38 @@ describe('inscription dynamique des clients, plafond et purge', () => {
     expect(response.body.client_secret).toBeUndefined()
   })
 
+  it('inscrit en client public un assistant hébergé qui demande une méthode à secret, sur un hôte permis', async () => {
+    context.app.get<Env>(APP_CONFIG).MCP_PERSONAL_REDIRECT_HOSTS = ['assistant.example.com']
+    const response = await registerRaw({
+      client_name: 'Assistant',
+      redirect_uris: ['https://assistant.example.com/api/mcp/auth_callback'],
+      grant_types: ['authorization_code', 'refresh_token', 'urn:exemple:autre'],
+      response_types: ['code', 'token'],
+      token_endpoint_auth_method: 'client_secret_post',
+      scope: 'portee-inconnue',
+    })
+
+    expect(response.status).toBe(201)
+    expect(response.body).toMatchObject({
+      token_endpoint_auth_method: 'none',
+      grant_types: ['authorization_code', 'refresh_token'],
+      response_types: ['code'],
+    })
+    expect(response.body.client_secret).toBeUndefined()
+  })
+
+  it("refuse le même assistant quand son hôte n'est pas permis", async () => {
+    context.app.get<Env>(APP_CONFIG).MCP_PERSONAL_REDIRECT_HOSTS = []
+    const response = await registerRaw({
+      client_name: 'Assistant',
+      redirect_uris: ['https://assistant.example.com/api/mcp/auth_callback'],
+      token_endpoint_auth_method: 'client_secret_post',
+    })
+
+    expect(response.status).toBe(400)
+    expect(response.body.error).toBe('invalid_redirect_uri')
+  })
+
   it.each([
     ['sans adresse de retour', { redirect_uris: [] }, 'invalid_redirect_uri'],
     [
@@ -106,11 +138,6 @@ describe('inscription dynamique des clients, plafond et purge', () => {
       'avec une adresse trop longue',
       { redirect_uris: [`https://assistant.example.com/${'a'.repeat(520)}`] },
       'invalid_redirect_uri',
-    ],
-    [
-      'en client confidentiel',
-      { token_endpoint_auth_method: 'client_secret_basic' },
-      'invalid_client_metadata',
     ],
     [
       'avec un autre type de demande',
