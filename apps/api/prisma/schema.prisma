@@ -153,6 +153,7 @@ model User {
   pageRelationsMade     PageRelation[]
   serviceAccount        ServiceAccount?      @relation("ServiceAccountUser")
   serviceAccountsMade   ServiceAccount[]     @relation("ServiceAccountCreator")
+  oauthConnections      OAuthConnection[]
 
   @@map("user")
 }
@@ -1542,4 +1543,102 @@ model InstanceSetting {
   updatedById String?  @map("updated_by_id") @db.Uuid
 
   @@map("instance_setting")
+}
+
+/// Un client OAuth inscrit par l'inscription dynamique : un client public (aucun secret), ses adresses de retour et
+/// son nom, déclarés par l'application et jamais vérifiés. Un client jamais servi ou délaissé est purgé.
+model OAuthClient {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  clientId       String    @unique @map("client_id")
+  name           String?
+  redirectUris   String[]  @map("redirect_uris")
+  /// Vrai quand l'inscription a demandé le jeton de rafraîchissement (`grant_types`).
+  refreshAllowed Boolean   @map("refresh_allowed")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt     DateTime? @map("last_used_at") @db.Timestamptz(3)
+
+  connections OAuthConnection[]
+
+  @@index([createdAt])
+  @@map("oauth_client")
+}
+
+/// Une connexion d'assistant : ce qu'une personne a approuvé pour un client. `limits` borne les projets et les espaces
+/// (`projects`, `spaces`) ; absent, tous ceux que la personne lit. Seules les empreintes des jetons sont conservées.
+model OAuthConnection {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  userId       String      @map("user_id") @db.Uuid
+  clientId     String      @map("client_id") @db.Uuid
+  access       OAuthAccess
+  limits       Json?
+  resource     String
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt    DateTime    @map("expires_at") @db.Timestamptz(3)
+  lastUsedAt   DateTime?   @map("last_used_at") @db.Timestamptz(3)
+  lastUsedIp   String?     @map("last_used_ip")
+  revokedAt    DateTime?   @map("revoked_at") @db.Timestamptz(3)
+  /// Compte qui a révoqué ; sans lien, la trace complète est dans le journal d'audit.
+  revokedById  String?     @map("revoked_by_id") @db.Uuid
+  revokeReason String?     @map("revoke_reason")
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client      OAuthClient        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  tokens      OAuthToken[]
+  idempotency OAuthIdempotency[]
+
+  @@index([userId])
+  @@index([clientId])
+  @@index([expiresAt])
+  @@map("oauth_connection")
+}
+
+/// Jeton d'une connexion : l'empreinte seule. Un jeton de rafraîchissement déjà échangé garde `usedAt` : le présenter
+/// de nouveau révoque la connexion.
+model OAuthToken {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  connectionId String         @map("connection_id") @db.Uuid
+  kind         OAuthTokenKind
+  tokenHash    String         @unique @map("token_hash")
+  expiresAt    DateTime       @map("expires_at") @db.Timestamptz(3)
+  usedAt       DateTime?      @map("used_at") @db.Timestamptz(3)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  connection OAuthConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@index([connectionId])
+  @@index([expiresAt])
+  @@map("oauth_token")
+}
+
+/// Résultat d'une création faite par une connexion d'assistant avec une clé d'idempotence (voir `ApiIdempotency`).
+model OAuthIdempotency {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  connectionId String   @map("connection_id") @db.Uuid
+  key          String
+  requestHash  String   @map("request_hash")
+  status       Int?
+  response     Json?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  connection OAuthConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, key])
+  @@index([createdAt])
+  @@map("oauth_idempotency")
+}
+
+/// Ce qu'une connexion d'assistant permet : la lecture seule, ou la lecture et l'écriture.
+enum OAuthAccess {
+  read
+  write
+
+  @@map("oauth_access")
+}
+
+/// Genre d'un jeton d'une connexion d'assistant.
+enum OAuthTokenKind {
+  access
+  refresh
+
+  @@map("oauth_token_kind")
 }

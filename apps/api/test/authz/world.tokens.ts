@@ -2,6 +2,7 @@ import type { World } from './world.js'
 import { ServiceAccountService } from '../../src/service-accounts/service-account.service.js'
 import { ApiTokenService } from '../../src/service-accounts/tokens/api-token.service.js'
 import type { AccountsContext } from '../support/accounts.js'
+import { seedConnection } from '../support/oauth.js'
 import {
   grantToServiceAccount,
   issueToken,
@@ -20,6 +21,12 @@ export const TOKEN_PERSONAS = [
   'narrowed',
   'onlyB',
   'otherAccount',
+  'personalWrite',
+  'personalRead',
+  'personalOtherPerson',
+  'personalExpired',
+  'personalRevoked',
+  'personalOtherResource',
 ] as const
 
 export type TokenPersona = (typeof TOKEN_PERSONAS)[number]
@@ -34,6 +41,9 @@ export type TokenWorld = {
  * `full` : administrateur du projet A et de l'espace S. `narrowed` : le même compte, jeton limité à la lecture.
  * `onlyB` : un compte administrateur de A et B et membre de S, jeton limité au projet B et à l'espace S. `otherAccount` :
  * administrateur du seul projet B. `expired`, `revoked` et `deactivated` : jeton de `full` perdu de trois façons.
+ * `personal*` : jetons de connexions d'assistants. `personalWrite` : l'administrateur du projet A, en lecture et écriture ;
+ * `personalRead` : la même personne, en lecture seule ; `personalOtherPerson` : l'administrateur du seul projet B ;
+ * `personalExpired`, `personalRevoked` et `personalOtherResource` : une connexion perdue, ou délivrée pour un autre serveur.
  */
 export const seedTokenWorld = async (
   context: AccountsContext,
@@ -75,6 +85,27 @@ export const seedTokenWorld = async (
   const deactivated = (await issueToken(context, admin, lost)).token
   await context.app.get(ServiceAccountService).deactivate({ userId: admin }, lost)
 
+  const personal = {
+    personalWrite: (await seedConnection(context, world.userIds.adminA)).access,
+    personalRead: (await seedConnection(context, world.userIds.adminA, { access: 'read' })).access,
+    personalOtherPerson: (await seedConnection(context, world.userIds.adminB)).access,
+    personalExpired: (
+      await seedConnection(context, world.userIds.adminA, {
+        accessExpiresAt: new Date(Date.now() - 1000),
+      })
+    ).access,
+    personalOtherResource: (
+      await seedConnection(context, world.userIds.adminA, {
+        resource: 'https://autre.example.com/api/mcp',
+      })
+    ).access,
+  }
+  const revokedConnection = await seedConnection(context, world.userIds.adminA)
+  await context.prisma.oAuthConnection.update({
+    where: { id: revokedConnection.id },
+    data: { revokedAt: new Date() },
+  })
+
   const bearer = (token: string): Record<string, string> => ({ Authorization: `Bearer ${token}` })
 
   return {
@@ -92,6 +123,14 @@ export const seedTokenWorld = async (
           return bearer(revoked.token)
         case 'deactivated':
           return bearer(deactivated)
+        case 'personalRevoked':
+          return bearer(revokedConnection.access)
+        case 'personalWrite':
+        case 'personalRead':
+        case 'personalOtherPerson':
+        case 'personalExpired':
+        case 'personalOtherResource':
+          return bearer(personal[persona])
         default:
           return bearer(tokens[persona])
       }

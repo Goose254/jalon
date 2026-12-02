@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Sécurité du compte",
-    "subtitle": "Gérez votre mot de passe, votre seconde vérification, vos sessions et vos notifications."
+    "subtitle": "Gérez votre mot de passe, votre seconde vérification, vos sessions, vos assistants connectés et vos notifications."
   },
   "state": {
     "loading": "Chargement en cours",
@@ -33,7 +33,7 @@
     "hint": "12 caractères minimum.",
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "done": "Mot de passe modifié. Vos autres sessions ont été fermées.",
+    "done": "Mot de passe modifié. Vos autres sessions ont été fermées et vos assistants déconnectés.",
     "strength": {
       "meter": "Force du mot de passe",
       "0": "Force : aucune",
@@ -105,7 +105,7 @@
       "confirm": "Vérifier et remplacer",
       "incomplete": "Saisissez les six chiffres du code.",
       "invalid": "Code incorrect. Vérifiez votre application et réessayez.",
-      "done": "Application d'authentification remplacée."
+      "done": "Application d'authentification remplacée. Vos assistants ont été déconnectés."
     },
     "removeDialog": {
       "title": "Retirer l'application d'authentification ?",
@@ -170,7 +170,7 @@
   "sessions": {
     "title": "Sessions actives",
     "description": "Appareils connectés à votre compte.",
-    "revokeOthers": "Se déconnecter des autres sessions",
+    "revokeOthers": "Déconnecter les autres sessions et les assistants",
     "noOthers": "Aucune autre session ouverte.",
     "caption": "Sessions ouvertes sur votre compte",
     "device": "Appareil",
@@ -191,6 +191,13 @@
       "title": "Fermer cette session ?",
       "lead": "Vous serez déconnecté(e) de Jalon sur cet appareil.",
       "confirm": "Se déconnecter"
+    },
+    "assistantsRevoked_one": "{{count}} assistant a été déconnecté.",
+    "assistantsRevoked_other": "{{count}} assistants ont été déconnectés.",
+    "revokeOthersDialog": {
+      "title": "Déconnecter les autres sessions et les assistants ?",
+      "lead": "Vos autres appareils seront déconnectés de Jalon, et tous les assistants connectés à votre compte perdront l'accès aussitôt : il faudra les autoriser de nouveau. Cette session reste ouverte.",
+      "confirm": "Tout déconnecter"
     }
   },
   "notifications": {
@@ -203,5 +210,37 @@
     "groupLabel": "Courriels de notification",
     "saved": "Préférence enregistrée.",
     "failed": "La préférence n'a pas pu être enregistrée. Veuillez réessayer."
+  },
+  "assistants": {
+    "title": "Assistants connectés",
+    "description": "Les assistants que vous avez autorisés à agir en votre nom par le serveur MCP de Jalon.",
+    "caption": "Assistants autorisés sur votre compte",
+    "client": "Application",
+    "declared": "(nom déclaré par l'application)",
+    "unnamed": "Application sans nom",
+    "access": "Accès",
+    "accessValue": {
+      "read": "Lecture seule",
+      "write": "Lecture et écriture"
+    },
+    "scope": "Portée",
+    "scopeAll": "Tous vos projets et espaces",
+    "scopeRemoved": "élément supprimé",
+    "used": "Dernière utilisation",
+    "never": "jamais",
+    "expires": "Fin de l'accès",
+    "revoke": "Révoquer",
+    "revokeLabel": "Révoquer l'accès de {{name}}",
+    "empty": "Aucun assistant n'est connecté à votre compte.",
+    "failed": "L'accès n'a pas pu être révoqué. Veuillez réessayer.",
+    "howTo": "Pour connecter un assistant à votre compte, ajoutez-y l'adresse du serveur MCP ci-dessous : il ouvrira Jalon dans votre navigateur pour vous demander votre accord. Vous choisirez alors ce qu'il peut faire.",
+    "address": "Adresse du serveur MCP de cette instance",
+    "automation": "Pour une automatisation qui tourne sans personne, demandez plutôt à un administrateur un compte de service et son jeton.",
+    "dialog": {
+      "title": "Révoquer l'accès de {{name}} ?",
+      "lead": "L'assistant perd l'accès aussitôt. Pour le reconnecter, il faudra l'autoriser de nouveau.",
+      "confirm": "Révoquer l'accès"
+    },
+    "disabled": "L'administrateur de cette instance n'a pas activé la connexion d'un assistant à votre compte. Un assistant déjà connecté ci-dessus peut toujours être révoqué."
   }
 }

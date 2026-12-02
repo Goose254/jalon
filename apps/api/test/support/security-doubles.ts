@@ -11,6 +11,7 @@ import { APP_CONFIG } from '../../src/config/config.module.js'
 import type { Env } from '../../src/config/env.js'
 import { UserService } from '../../src/identity/user.service.js'
 import type { UserRecord } from '../../src/identity/user.types.js'
+import { McpBearerAuthenticator } from '../../src/oauth/mcp-bearer.authenticator.js'
 import { ProjectRefService } from '../../src/projects/project-ref.service.js'
 import { ApiTokenAuthenticator } from '../../src/service-accounts/tokens/api-token-authenticator.service.js'
 import { SessionService } from '../../src/session/session.service.js'
@@ -30,6 +31,10 @@ export const TEST_CONFIG: Env = {
   MAIL_FROM: 'Jalon <jalon@localhost>',
   TRUSTED_PROXY_HOPS: 0,
   MCP_ENABLED: true,
+  MCP_PERSONAL_ENABLED: true,
+  MCP_PERSONAL_REDIRECT_HOSTS: [],
+  MCP_PERSONAL_REGISTRATIONS_PER_HOUR: 60,
+  MCP_PERSONAL_CONNECTION_DAYS: 90,
   ATTACHMENTS_PATH: TEST_ATTACHMENTS_PATH,
   ATTACHMENT_MAX_BYTES: 25 * 1024 * 1024,
   COLLAB_MAX_UPDATE_BYTES: 1_048_576,
@@ -159,6 +164,10 @@ export const doublesModule = (doubles: SecurityDoubles): Type => {
         useValue: { authenticate: () => Promise.reject(new UnauthorizedException()) },
       },
       {
+        provide: McpBearerAuthenticator,
+        useValue: { authenticate: () => Promise.reject(new UnauthorizedException()) },
+      },
+      {
         provide: ProjectRefService,
         useValue: { projectOf: () => null, projectOfTicket: () => null },
       },
@@ -169,6 +178,7 @@ export const doublesModule = (doubles: SecurityDoubles): Type => {
       UserService,
       AuthzService,
       ApiTokenAuthenticator,
+      McpBearerAuthenticator,
       ProjectRefService,
     ],
   })

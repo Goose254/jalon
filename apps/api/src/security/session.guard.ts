@@ -11,6 +11,7 @@ import { isV1Route } from './v1-route.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
 import { UserService } from '../identity/user.service.js'
+import { McpBearerAuthenticator } from '../oauth/mcp-bearer.authenticator.js'
 import { ApiTokenAuthenticator } from '../service-accounts/tokens/api-token-authenticator.service.js'
 import { readSessionId } from '../session/session-cookie.js'
 import { SessionService } from '../session/session.service.js'
@@ -21,7 +22,8 @@ import { SessionService } from '../session/session.service.js'
  * non actif, panne de Valkey ou de la base : le résultat est toujours un 401, jamais un passage.
  * Une session acceptée voit son échéance d'inactivité repoussée et le principal est posé sur la requête. Une route
  * de l'API publique et la route du serveur MCP n'acceptent que le jeton de l'en-tête `Authorization` : le cookie n'y
- * authentifie jamais, et le jeton n'authentifie nulle part ailleurs.
+ * authentifie jamais, et le jeton n'authentifie nulle part ailleurs. Le jeton d'une connexion d'assistant n'ouvre que
+ * le serveur MCP : l'API publique ne connaît que les jetons de compte de service.
  */
 @Injectable()
 export class SessionGuard implements CanActivate {
@@ -32,6 +34,7 @@ export class SessionGuard implements CanActivate {
     private readonly sessions: SessionService,
     private readonly users: UserService,
     private readonly tokens: ApiTokenAuthenticator,
+    private readonly mcpTokens: McpBearerAuthenticator,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -40,8 +43,13 @@ export class SessionGuard implements CanActivate {
         throw new UnauthorizedException()
       }
       const http = context.switchToHttp()
-      if (isV1Route(context) || isMcpRoute(context)) {
+      if (isV1Route(context)) {
         await this.tokens.authenticate(http.getRequest<Request>(), http.getResponse<Response>())
+
+        return true
+      }
+      if (isMcpRoute(context)) {
+        await this.mcpTokens.authenticate(http.getRequest<Request>(), http.getResponse<Response>())
 
         return true
       }

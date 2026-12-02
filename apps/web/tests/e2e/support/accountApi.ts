@@ -26,6 +26,24 @@ export type AccountApi = {
   failPreferenceNext: boolean
   /** Le compte est associé au fournisseur de connexion unique */
   identityLinked: boolean
+  /** Identifiants des assistants connectés encore actifs */
+  assistants: string[]
+}
+
+/** Les assistants connectés du compte, par identifiant. */
+const ASSISTANTS = {
+  'a1-0000': {
+    clientName: 'Claude Code',
+    access: 'write',
+    limits: {
+      projects: [{ id: 'p1', key: 'ALPHA', name: 'Projet Alpha' }],
+      spaces: [],
+    },
+    createdAt: '2026-11-20T08:00:00.000Z',
+    expiresAt: '2027-02-18T08:00:00.000Z',
+    lastUsedAt: '2026-11-30T08:00:00.000Z',
+    lastUsedIp: '203.0.113.24',
+  },
 }
 
 const ME = {
@@ -91,6 +109,7 @@ export const mockAccountApi = async (
     preferences: { emailOnAssignment: true, emailOnMention: true },
     failPreferenceNext: false,
     identityLinked: options.sso === 'linked',
+    assistants: ['a1-0000'],
   }
   const method = options.signInMethod ?? 'local'
 
@@ -211,11 +230,27 @@ export const mockAccountApi = async (
 
         return route.fulfill({ status: 204 })
       }
+      if (key === 'GET /account/assistants') {
+        return json(route, 200, {
+          enabled: true,
+          connections: state.assistants.map((id: string) => ({
+            id,
+            ...ASSISTANTS[id as keyof typeof ASSISTANTS],
+          })),
+        })
+      }
+      if (key.startsWith('DELETE /account/assistants/')) {
+        state.assistants = state.assistants.filter((id: string) => id !== key.split('/').pop())
+
+        return route.fulfill({ status: 204 })
+      }
       if (key === 'POST /account/sessions/revoke-others') {
         const revoked: number = state.sessions.length - 1
+        const revokedAssistants: number = state.assistants.length
         state.sessions = ['r1']
+        state.assistants = []
 
-        return json(route, 200, { revoked })
+        return json(route, 200, { revoked, revokedAssistants })
       }
 
       return json(route, 404)

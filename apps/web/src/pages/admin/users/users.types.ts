@@ -71,6 +71,14 @@ export type UserSessionsSectionProps = {
   onError: (error: Error | null) => void
 }
 
+/** Propriétés de la section des assistants connectés d'un compte */
+export type UserAssistantsSectionProps = {
+  /** Compte administré */
+  userId: string
+  /** Vrai quand le compte est un administrateur que le viewer ne peut pas modifier */
+  locked: boolean
+}
+
 /** Propriétés de la section des actions */
 export type UserActionsSectionProps = {
   user: AdminUser

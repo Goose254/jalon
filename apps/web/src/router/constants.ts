@@ -39,6 +39,7 @@ export const ROUTES = {
   projectDocuments: '/projets/:projectId/documents',
   projectDocumentPage: '/projets/:projectId/documents/:pageId',
   accountSecurity: '/compte/securite',
+  assistantConsent: '/assistant/autoriser',
   ticketShort: '/t/:key',
 } as const
 

@@ -71,6 +71,7 @@ curl -H "Authorization: Bearer $TOKEN" https://jalon.example.com/api/v1/projects
 
 - Only `Authorization: Bearer <token>` is read. The session cookie never authenticates a request to `/api/v1`: a request with a cookie and no token is a `401`.
 - A token is read only under `/api/v1` and on the [MCP server](mcp.md) at `/api/mcp`. Anywhere else (including `/api/admin`) it is ignored, and the route answers as for an anonymous caller.
+- The tokens of assistants that people connect under their own account (prefix `jlp_`, see [the MCP guide](mcp.md)) work on `/api/mcp` only: `/api/v1` answers `401` to them.
 - No CSRF header is needed on `/api/v1`, because no cookie is ever accepted there.
 - A missing, malformed, unknown, revoked or expired token, or one whose account is deactivated, answers the same `401`.
 

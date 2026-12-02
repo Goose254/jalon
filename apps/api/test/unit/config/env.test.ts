@@ -39,7 +39,61 @@ describe('parseEnv', () => {
       PAGE_VERSION_IDLE_MS: 600_000,
       WEBHOOK_DISABLE_AFTER: 20,
       MCP_ENABLED: true,
+      MCP_PERSONAL_ENABLED: false,
+      MCP_PERSONAL_REDIRECT_HOSTS: [],
+      MCP_PERSONAL_REGISTRATIONS_PER_HOUR: 60,
+      MCP_PERSONAL_CONNECTION_DAYS: 90,
     })
+  })
+
+  it('lit les connexions personnelles : désactivées par défaut, durée de 90 jours, bornée de 1 à 365', () => {
+    expect(parseEnv(valid).MCP_PERSONAL_ENABLED).toBe(false)
+    expect(parseEnv({ ...valid, MCP_PERSONAL_ENABLED: '' }).MCP_PERSONAL_ENABLED).toBe(false)
+    expect(parseEnv({ ...valid, MCP_PERSONAL_ENABLED: 'true' }).MCP_PERSONAL_ENABLED).toBe(true)
+    expect(parseEnv({ ...valid, MCP_PERSONAL_ENABLED: 'false' }).MCP_PERSONAL_ENABLED).toBe(false)
+    expect(() => parseEnv({ ...valid, MCP_PERSONAL_ENABLED: 'oui' })).toThrow(
+      /MCP_PERSONAL_ENABLED/,
+    )
+    expect(
+      parseEnv({ ...valid, MCP_PERSONAL_CONNECTION_DAYS: '30' }).MCP_PERSONAL_CONNECTION_DAYS,
+    ).toBe(30)
+    expect(() => parseEnv({ ...valid, MCP_PERSONAL_CONNECTION_DAYS: '0' })).toThrow(
+      /MCP_PERSONAL_CONNECTION_DAYS/,
+    )
+    expect(() => parseEnv({ ...valid, MCP_PERSONAL_CONNECTION_DAYS: '366' })).toThrow(
+      /MCP_PERSONAL_CONNECTION_DAYS/,
+    )
+  })
+
+  it('lit les hôtes de retour permis : noms exacts séparés par des virgules, en minuscules, sans port ni joker', () => {
+    expect(
+      parseEnv({
+        ...valid,
+        MCP_PERSONAL_REDIRECT_HOSTS: ' Assistant.example.com, xn--caf-dma.example ',
+      }).MCP_PERSONAL_REDIRECT_HOSTS,
+    ).toEqual(['assistant.example.com', 'xn--caf-dma.example'])
+    for (const value of [
+      'assistant.example.com:443',
+      '*.example.com',
+      'https://assistant.example.com',
+      'assistant.example.com/cb',
+      'café.example',
+      '-bad.example.com',
+    ]) {
+      expect(() => parseEnv({ ...valid, MCP_PERSONAL_REDIRECT_HOSTS: value }), value).toThrow(
+        /MCP_PERSONAL_REDIRECT_HOSTS/,
+      )
+    }
+  })
+
+  it('lit le plafond horaire des inscriptions : 60 par défaut, borné de 1 à 10000', () => {
+    expect(
+      parseEnv({ ...valid, MCP_PERSONAL_REGISTRATIONS_PER_HOUR: '5' })
+        .MCP_PERSONAL_REGISTRATIONS_PER_HOUR,
+    ).toBe(5)
+    expect(() => parseEnv({ ...valid, MCP_PERSONAL_REGISTRATIONS_PER_HOUR: '0' })).toThrow(
+      /MCP_PERSONAL_REGISTRATIONS_PER_HOUR/,
+    )
   })
 
   it('lit MCP_ENABLED : actif par défaut ou vide, désactivé par false, et refuse une autre valeur', () => {

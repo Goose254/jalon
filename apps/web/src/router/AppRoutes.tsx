@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router'
 
 // -- Imports internes --
 import { LazyAccountSecurityPage } from '@/pages/account/LazyAccountScreens'
+import { LazyConsentPage } from '@/pages/assistants/LazyAssistantScreens'
 import { InvitationPage } from '@/pages/auth/InvitationPage'
 import { SignInPage } from '@/pages/auth/SignInPage'
 import { LazyProjectGitlabTab } from '@/pages/gitlab/LazyGitlabScreens'
@@ -46,6 +47,7 @@ import {
   ROUTES,
   SPACE_SETTINGS,
 } from '@/router/constants'
+import { HomeRedirect } from '@/router/guards/HomeRedirect'
 import { RedirectIfSignedIn } from '@/router/guards/RedirectIfSignedIn'
 import { RequireInstance } from '@/router/guards/RequireInstance'
 import { RequirePermission } from '@/router/guards/RequirePermission'
@@ -59,6 +61,10 @@ export const AppRoutes = (): ReactElement => {
         <Route
           path={ROUTES.setup}
           element={<LazySetupPage />}
+        />
+        <Route
+          path={ROUTES.assistantConsent}
+          element={<LazyConsentPage />}
         />
         <Route element={<RedirectIfSignedIn />}>
           <Route
@@ -74,12 +80,7 @@ export const AppRoutes = (): ReactElement => {
           <Route element={<DocumentsShell />}>
             <Route
               path={ROUTES.home}
-              element={
-                <Navigate
-                  to={ROUTES.projects}
-                  replace
-                />
-              }
+              element={<HomeRedirect />}
             />
             <Route
               path={ROUTES.projects}

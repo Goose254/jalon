@@ -16,6 +16,7 @@ import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useAccountMutation } from '@/hooks/account/useAccountMutation'
 import { useSessionsQuery } from '@/hooks/account/useAccountQueries'
 import { useRevokeSession } from '@/hooks/account/useRevokeSession'
+import { useMyAssistants } from '@/hooks/assistants/useAssistantQueries'
 import { CardState } from '@/pages/account/security/CardState'
 import classes from '@/pages/account/security/Security.module.css'
 import { deviceIcon } from '@/pages/account/security/security.utils'
@@ -24,17 +25,23 @@ import { revokeOtherSessions } from '@/services/account/sessions.service'
 import type { AccountSession, RevokedSessions } from '@/types/account/sessions.types'
 import { formatRelative } from '@/utils/date.utils'
 
-/** Sessions ouvertes : l'appareil, l'adresse, la dernière activité ; fermer une session, ou toutes les autres. */
+/**
+ * Sessions ouvertes : l'appareil, l'adresse, la dernière activité ; fermer une session, ou toutes les autres, ce qui
+ * déconnecte aussi les assistants du compte, après confirmation.
+ */
 export const SessionsCard = (): ReactElement => {
   const { t } = useTranslation('account')
   const deviceName = useDeviceName()
   const query = useSessionsQuery()
+  const assistants = useMyAssistants()
   const revoke = useRevokeSession()
   const revokeOthers = useAccountMutation(revokeOtherSessions)
   const [confirming, setConfirming] = useState<boolean>(false)
-  const [closed, setClosed] = useState<number | null>(null)
+  const [confirmingOthers, setConfirmingOthers] = useState<boolean>(false)
+  const [closed, setClosed] = useState<RevokedSessions | null>(null)
   const sessions: AccountSession[] = query.data ?? []
   const hasOthers: boolean = sessions.some((session: AccountSession): boolean => !session.current)
+  const hasAssistants: boolean = (assistants.data?.connections.length ?? 0) > 0
   const busy: boolean = revoke.isPending || revokeOthers.isPending
 
   const revokeRow = (session: AccountSession): void => {
@@ -111,13 +118,11 @@ export const SessionsCard = (): ReactElement => {
       action={
         <DangerButton
           size="sm"
-          disabled={!hasOthers || busy}
+          disabled={!(hasOthers || hasAssistants) || busy}
           loading={revokeOthers.isPending}
           onClick={(): void => {
             setClosed(null)
-            revokeOthers.mutate(undefined, {
-              onSuccess: (result: RevokedSessions): void => setClosed(result.revoked),
-            })
+            setConfirmingOthers(true)
           }}
         >
           {t('sessions.revokeOthers')}
@@ -126,7 +131,10 @@ export const SessionsCard = (): ReactElement => {
     >
       {closed !== null && (
         <Box className={classes['notice']}>
-          <InlineAlert tone="ok">{t('sessions.revoked', { count: closed })}</InlineAlert>
+          <InlineAlert tone="ok">
+            {t('sessions.revoked', { count: closed.revoked })}{' '}
+            {t('sessions.assistantsRevoked', { count: closed.revokedAssistants })}
+          </InlineAlert>
         </Box>
       )}
       {(revoke.isError || revokeOthers.isError) && (
@@ -165,6 +173,25 @@ export const SessionsCard = (): ReactElement => {
         onCancel={(): void => setConfirming(false)}
       >
         <p className={classes['dialogLead']}>{t('sessions.signOutDialog.lead')}</p>
+      </ConfirmDialog>
+      <ConfirmDialog
+        opened={confirmingOthers}
+        tone="danger"
+        title={t('sessions.revokeOthersDialog.title')}
+        confirmLabel={t('sessions.revokeOthersDialog.confirm')}
+        loading={revokeOthers.isPending}
+        onConfirm={(): void => {
+          revokeOthers.mutate(undefined, {
+            onSuccess: (result: RevokedSessions): void => setClosed(result),
+            onSettled: (): void => {
+              setConfirmingOthers(false)
+              void assistants.refetch()
+            },
+          })
+        }}
+        onCancel={(): void => setConfirmingOthers(false)}
+      >
+        <p className={classes['dialogLead']}>{t('sessions.revokeOthersDialog.lead')}</p>
       </ConfirmDialog>
     </Card>
   )

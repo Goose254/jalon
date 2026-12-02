@@ -5,6 +5,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { useSignOut } from '@/hooks/useSignOut'
+import { rememberConsent, takeConsentReturn } from '@/utils/consentReturn.utils'
 import { mockApi } from '@tests/utils/mockApi'
 
 afterEach(() => {
@@ -27,5 +28,20 @@ describe('useSignOut', () => {
     await act(() => result.current())
 
     expect(client.getQueryCache().getAll()).toHaveLength(0)
+  })
+
+  it("oublie la demande d'assistant retenue : la personne suivante ne la reprend pas", async () => {
+    mockApi({ 'POST /api/auth/logout': () => ({ status: 204 }) })
+    rememberConsent('d'.repeat(43))
+    const wrapper = ({ children }: { children: ReactNode }): ReactElement => (
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>{children}</MemoryRouter>
+      </QueryClientProvider>
+    )
+    const { result } = renderHook(() => useSignOut(), { wrapper })
+
+    await act(() => result.current())
+
+    expect(takeConsentReturn()).toBeNull()
   })
 })

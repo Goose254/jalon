@@ -9,6 +9,7 @@ import type { Method } from '../support/admin.js'
 import { flushTestValkey } from '../support/valkey-test.js'
 
 const ID = '00000000-0000-7000-8000-000000000001'
+const CONNECTION = '00000000-0000-7000-8000-000000000002'
 const USERS: PermissionKey = 'instance.users.manage'
 const AUDIT: PermissionKey = 'instance.audit.read'
 
@@ -22,6 +23,8 @@ const ROUTES: [Method, string, PermissionKey][] = [
   ['post', `/api/admin/users/${ID}/reset-link`, USERS],
   ['post', `/api/admin/users/${ID}/sessions/revoke-all`, USERS],
   ['delete', `/api/admin/users/${ID}/sessions/${'a'.repeat(64)}`, USERS],
+  ['get', `/api/admin/users/${ID}/assistants`, USERS],
+  ['delete', `/api/admin/users/${ID}/assistants/${CONNECTION}`, USERS],
   ['post', '/api/admin/invitations', USERS],
   ['post', `/api/admin/invitations/${ID}/renew`, USERS],
   ['delete', `/api/admin/invitations/${ID}`, USERS],
@@ -57,7 +60,10 @@ describe("routes d'administration", () => {
       .map((entry) => `${entry.method} ${entry.path} ${JSON.stringify(entry.marker)}`)
       .sort()
     const expected = ROUTES.map(([method, path, key]) => {
-      const pattern = path.replace(ID, ':id').replace('a'.repeat(64), ':ref')
+      const pattern = path
+        .replace(ID, ':id')
+        .replace('a'.repeat(64), ':ref')
+        .replace(CONNECTION, ':connectionId')
 
       return `${method.toUpperCase()} ${pattern} ${JSON.stringify({ kind: 'permission', key, options: {} })}`
     }).sort()

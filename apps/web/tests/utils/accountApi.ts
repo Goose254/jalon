@@ -81,4 +81,5 @@ export const LOCAL_READS: Record<string, FakeRoute> = {
   'GET /api/account/passkeys': PASSKEYS,
   'GET /api/account/sessions': SESSIONS,
   'GET /api/account/notifications': NOTIFICATION_PREFERENCES,
+  'GET /api/account/assistants': { body: { enabled: true, connections: [] } },
 }

@@ -30,3 +30,41 @@ export const clientAddress = (request: Request, hops: number): string | null => 
 
   return chosen !== undefined && isIP(chosen) !== 0 ? normalize(chosen) : fallback
 }
+
+/** Les huit groupes d'une adresse IPv6, développée ; `null` quand ce n'en est pas une. */
+const ipv6Groups = (address: string): string[] | null => {
+  if (isIP(address) !== 6) {
+    return null
+  }
+  const bare = address.split('%')[0] ?? ''
+  // Une adresse qui finit en notation IPv4 (`::ffff:1.2.3.4`, `64:ff9b::1.2.3.4`) en porte les deux derniers groupes.
+  const dotted = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(bare)
+  const hex =
+    dotted === null
+      ? bare
+      : bare.slice(0, dotted.index) +
+        [
+          ((Number(dotted[1]) << 8) | Number(dotted[2])).toString(16),
+          ((Number(dotted[3]) << 8) | Number(dotted[4])).toString(16),
+        ].join(':')
+  const [head = '', tail] = hex.split('::')
+  const left = head === '' ? [] : head.split(':')
+  const right = tail === undefined || tail === '' ? [] : tail.split(':')
+  const middle =
+    tail === undefined ? [] : new Array<string>(8 - left.length - right.length).fill('0')
+
+  return [...left, ...middle, ...right].map((group) => group.toLowerCase().padStart(4, '0'))
+}
+
+/**
+ * Sujet d'une limite de débit par adresse : une adresse IPv4 telle quelle, une adresse IPv6 réduite à son préfixe /64,
+ * qu'un seul abonné reçoit en entier et dont il peut changer chaque adresse à volonté.
+ */
+export const rateSubjectOf = (address: string | null): string => {
+  if (address === null) {
+    return 'unknown'
+  }
+  const groups = ipv6Groups(address)
+
+  return groups === null ? address : `${groups.slice(0, 4).join(':')}::/64`
+}

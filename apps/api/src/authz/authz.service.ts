@@ -13,7 +13,7 @@ import type {
   Snapshot,
   SpaceResource,
 } from './authz.types.js'
-import { currentNarrowing, narrowSnapshot } from './narrowing.js'
+import { connectionNarrowed, currentNarrowing, narrowSnapshot } from './narrowing.js'
 import { buildSnapshot } from './snapshot.build.js'
 import { SnapshotCache } from './snapshot.cache.js'
 import { SpaceAccessRepo } from './space-access.repo.js'
@@ -21,8 +21,11 @@ import { SpaceAccessRepo } from './space-access.repo.js'
 /** Clés qui exigent aussi de figurer sur la liste d'édition d'une page dont une restriction d'édition pèse. */
 const EDIT_GATED: ReadonlySet<PermissionKey> = new Set(['page.create', 'page.edit', 'page.delete'])
 
-/** L'appelant, réduit à ce que l'évaluation lit : son compte. */
-export type AuthzCaller = { userId: string }
+/**
+ * L'appelant, réduit à ce que l'évaluation lit : son compte et, pour une connexion d'assistant, la connexion, dont la
+ * restriction doit alors être posée sur la requête.
+ */
+export type AuthzCaller = { userId: string; connection?: { id: string } }
 
 /**
  * Évaluateur des droits. Le jeu de clés d'un compte actif est construit depuis ses accords (directs et par
@@ -43,15 +46,24 @@ export class AuthzService {
 
   /**
    * Jeu de clés du compte. Quand la requête en cours est authentifiée par un jeton restreint de ce compte, le jeu
-   * est croisé avec la restriction du jeton : tout contrôle de la requête passe par ici, aucun ne l'ignore.
+   * est croisé avec la restriction du jeton : tout contrôle de la requête passe par ici, aucun ne l'ignore. Pour une
+   * connexion d'assistant, la restriction de cette connexion est exigée : sans elle, l'évaluation échoue au lieu de
+   * rendre tous les droits de la personne.
    */
-  async snapshotFor(userId: string): Promise<Snapshot> {
+  async snapshotFor(userId: string, connectionId?: string): Promise<Snapshot> {
+    if (connectionId !== undefined && !connectionNarrowed(userId, connectionId)) {
+      throw new Error("Connexion d'assistant sans sa restriction : évaluation refusée.")
+    }
     const base = await this.accountSnapshot(userId)
     const narrowing = currentNarrowing()
 
     return narrowing !== null && narrowing.userId === userId
       ? narrowSnapshot(base, narrowing)
       : base
+  }
+
+  private snapshotOf(caller: AuthzCaller): Promise<Snapshot> {
+    return this.snapshotFor(caller.userId, caller.connection?.id)
   }
 
   private async accountSnapshot(userId: string): Promise<Snapshot> {
@@ -83,7 +95,7 @@ export class AuthzService {
     if (!isPermissionKey(key)) {
       return 'forbidden'
     }
-    const snapshot = await this.snapshotFor(caller.userId)
+    const snapshot = await this.snapshotOf(caller)
     if (resource === undefined) {
       return isValidInScope(key, 'instance') && snapshot.instance.has(key) ? 'allow' : 'forbidden'
     }
@@ -110,7 +122,7 @@ export class AuthzService {
 
   /** Identifiants des projets que l'appelant peut lire : la seule base des listes de projets. */
   async readableProjectIds(caller: AuthzCaller): Promise<string[]> {
-    const { projects } = await this.snapshotFor(caller.userId)
+    const { projects } = await this.snapshotOf(caller)
 
     return [...projects].filter(([, keys]) => keys.has('project.read')).map(([id]) => id)
   }
@@ -123,7 +135,7 @@ export class AuthzService {
     caller: AuthzCaller,
     resource?: ProjectResource | SpaceResource,
   ): Promise<ReadonlySet<PermissionKey>> {
-    const snapshot = await this.snapshotFor(caller.userId)
+    const snapshot = await this.snapshotOf(caller)
     if (resource === undefined) {
       return snapshot.instance
     }
@@ -147,7 +159,7 @@ export class AuthzService {
     if (!isPermissionKey(key)) {
       return 'forbidden'
     }
-    const held = await this.spaceKeys(await this.snapshotFor(caller.userId), resource)
+    const held = await this.spaceKeys(await this.snapshotOf(caller), resource)
     if (held === null) {
       return 'hidden'
     }
@@ -181,7 +193,7 @@ export class AuthzService {
     caller: AuthzCaller,
     resource: PageResource,
   ): Promise<ReadonlySet<PermissionKey> | null> {
-    const snapshot = await this.snapshotFor(caller.userId)
+    const snapshot = await this.snapshotOf(caller)
     if (snapshot.projects.size === 0 && snapshot.spaces.size === 0) {
       return null
     }
@@ -213,7 +225,7 @@ export class AuthzService {
   async readableSpaceScope(
     caller: AuthzCaller,
   ): Promise<{ projectIds: string[]; spaceIds: string[] }> {
-    const { projects, spaces } = await this.snapshotFor(caller.userId)
+    const { projects, spaces } = await this.snapshotOf(caller)
     const reads = (keys: ReadonlySet<PermissionKey>): boolean => keys.has('page.read')
 
     return {

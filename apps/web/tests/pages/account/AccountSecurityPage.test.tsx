@@ -177,18 +177,35 @@ describe('page de sécurité du compte', () => {
     await waitFor(() => expect(sessionReads()).toBe(2))
   })
 
-  it('annonce le nombre de sessions fermées', async () => {
-    mockAuthApi({
+  it('demande confirmation, dit que les assistants partent aussi, et annonce ce qui a été fermé', async () => {
+    const { fetchMock } = mockAuthApi({
       ...LOCAL_READS,
-      'POST /api/account/sessions/revoke-others': { body: { revoked: 2 } },
+      'POST /api/account/sessions/revoke-others': { body: { revoked: 2, revokedAssistants: 1 } },
     })
+    const revokeCalls = (): number =>
+      fetchMock.mock.calls.filter(
+        (call: unknown[]): boolean => call[0] === '/api/account/sessions/revoke-others',
+      ).length
     renderPage()
 
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Se déconnecter des autres sessions' }),
+      await screen.findByRole('button', {
+        name: 'Déconnecter les autres sessions et les assistants',
+      }),
     )
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Déconnecter les autres sessions et les assistants ?',
+    })
+    expect(
+      within(dialog).getByText(/tous les assistants connectés à votre compte perdront l'accès/),
+    ).toBeInTheDocument()
+    expect(revokeCalls()).toBe(0)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Tout déconnecter' }))
 
-    expect(await screen.findByText('2 autres sessions ont été fermées.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('2 autres sessions ont été fermées. 1 assistant a été déconnecté.'),
+    ).toBeInTheDocument()
+    expect(revokeCalls()).toBe(1)
   })
 
   it('renvoie à la connexion quand la session actuelle est fermée', async () => {

@@ -6,6 +6,7 @@ import type { Request } from 'express'
 
 // -- Imports internes --
 import { IdempotencyRepo } from './idempotency.repo.js'
+import type { IdempotencyOwner } from './idempotency.repo.js'
 import { conflict } from '../../authz/conflict.js'
 import type { Principal } from '../../security/principal.js'
 
@@ -13,6 +14,15 @@ import type { Principal } from '../../security/principal.js'
 export const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000
 
 const KEY_PATTERN = /^[\x21-\x7e]{1,255}$/
+
+/** Le jeton ou la connexion qui possède les clés de l'appelant ; `null` pour une session. */
+const ownerOf = (principal: Principal): IdempotencyOwner | null => {
+  if (principal.tokenId !== undefined) {
+    return { tokenId: principal.tokenId }
+  }
+
+  return principal.connection === undefined ? null : { connectionId: principal.connection.id }
+}
 
 /** JSON canonique : les clés triées, pour que deux corps équivalents donnent la même empreinte. */
 const canonical = (value: unknown): string => {
@@ -75,31 +85,31 @@ export class IdempotencyService {
     if (key === undefined) {
       return action()
     }
-    if (!KEY_PATTERN.test(key) || principal.tokenId === undefined) {
+    const owner = ownerOf(principal)
+    if (!KEY_PATTERN.test(key) || owner === null) {
       throw new BadRequestException()
     }
-    const tokenId = principal.tokenId
     const hash = createHash('sha256')
       .update(`${route}\n${canonical(body)}`)
       .digest('hex')
-    await this.repo.purge(tokenId, new Date(now.getTime() - IDEMPOTENCY_TTL_MS))
-    const id = await this.repo.reserve(tokenId, key, hash)
+    await this.repo.purge(owner, new Date(now.getTime() - IDEMPOTENCY_TTL_MS))
+    const id = await this.repo.reserve(owner, key, hash)
     if (id === null) {
-      return this.replay<T>(tokenId, key, hash)
+      return this.replay<T>(owner, key, hash)
     }
     try {
       const result = await action()
-      await this.repo.complete(id, 201, result)
+      await this.repo.complete(owner, id, 201, result)
 
       return result
     } catch (error) {
-      await this.repo.release(id)
+      await this.repo.release(owner, id)
       throw error
     }
   }
 
-  private async replay<T>(tokenId: string, key: string, hash: string): Promise<T> {
-    const stored = await this.repo.find(tokenId, key)
+  private async replay<T>(owner: IdempotencyOwner, key: string, hash: string): Promise<T> {
+    const stored = await this.repo.find(owner, key)
     if (stored === null) {
       throw conflict('idempotency_in_progress')
     }

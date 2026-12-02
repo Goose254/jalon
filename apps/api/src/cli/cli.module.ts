@@ -11,6 +11,7 @@ import { IdentityModule } from '../identity/identity.module.js'
 import { ImportModule } from '../import/import.module.js'
 import { MailModule } from '../mail/mail.module.js'
 import { MaintenanceCoreModule } from '../maintenance/maintenance-core.module.js'
+import { ConnectionsModule } from '../oauth/connections.module.js'
 import { RateLimitModule } from '../rate-limit/rate-limit.module.js'
 import { SecretsModule } from '../secrets/secrets.module.js'
 import { SessionModule } from '../session/session.module.js'
@@ -29,6 +30,7 @@ import { ValkeyModule } from '../valkey/valkey.module.js'
     ValkeyModule,
     SessionModule,
     IdentityModule,
+    ConnectionsModule,
     AuditModule,
     AuthzModule,
     MailModule,

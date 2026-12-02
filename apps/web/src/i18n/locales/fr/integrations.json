@@ -237,6 +237,7 @@
     "mcp": {
       "title": "Connecter un assistant (MCP)",
       "description": "Un assistant ou un agent compatible MCP lit et écrit les tickets et les pages avec les droits de ce jeton, rien de plus. Le jeton se présente dans l'en-tête Authorization, comme pour l'API.",
+      "personal": "Ce jeton sert aux automatisations qui tournent sans personne. Une personne qui veut connecter son propre assistant n'a pas besoin de jeton : elle ajoute l'adresse ci-dessous à son assistant, se connecte à Jalon quand il le demande et choisit ce qu'il peut faire ; ce qu'il écrit porte alors son nom. Elle retrouve et révoque ses assistants dans Compte > Sécurité.",
       "address": "Adresse du serveur MCP de cette instance",
       "command": "Commande pour Claude Code",
       "config": "Configuration JSON pour les clients qui lisent un fichier mcpServers",

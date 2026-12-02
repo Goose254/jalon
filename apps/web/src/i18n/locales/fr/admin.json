@@ -112,11 +112,36 @@
       "deviceName": "{{browser}}, {{system}}",
       "title": "Sessions actives ({{count}})"
     },
+    "assistants": {
+      "title": "Assistants connectés ({{count}})",
+      "caption": "Assistants autorisés sur ce compte",
+      "client": "Application (nom déclaré)",
+      "unnamed": "Application sans nom",
+      "access": "Accès",
+      "accessValue": {
+        "read": "Lecture seule",
+        "write": "Lecture et écriture"
+      },
+      "scope": "Portée",
+      "scopeAll": "Tous ses projets et espaces",
+      "scopeRemoved": "élément supprimé",
+      "used": "Dernière utilisation",
+      "never": "jamais",
+      "revoke": "Révoquer",
+      "revokeLabel": "Révoquer l'accès de {{name}}",
+      "empty": "Aucun assistant connecté.",
+      "failed": "Les assistants de ce compte n'ont pas pu être lus ou révoqués. Veuillez réessayer.",
+      "dialog": {
+        "title": "Révoquer l'accès de {{name}} ?",
+        "lead": "L'assistant perd l'accès aussitôt ; la personne devra l'autoriser de nouveau pour le reconnecter.",
+        "confirm": "Révoquer l'accès"
+      }
+    },
     "actions": {
       "title": "Actions",
       "resetLink": "Générer un lien de réinitialisation",
       "resetLinkLabel": "Lien valable 24 heures, à usage unique",
-      "resetLinkHint": "La génération révoque toutes les sessions de l'utilisateur.",
+      "resetLinkHint": "La génération révoque toutes les sessions et tous les assistants connectés de l'utilisateur.",
       "revokeAll": "Révoquer toutes les sessions",
       "grantAdmin": "Nommer administrateur",
       "removeAdmin": "Retirer le rôle d'administrateur",

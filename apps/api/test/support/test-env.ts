@@ -65,6 +65,8 @@ export const loadTestEnv = (): Record<string, string> => {
     TRUSTED_PROXY_HOPS: '0',
     // Les fichiers des tests vont dans un dossier temporaire, jamais dans le dossier de développement.
     ATTACHMENTS_PATH: TEST_ATTACHMENTS_PATH,
+    // Les suites du serveur d'autorisation l'exigent ; une suite qui vérifie la valeur par défaut retire la variable.
+    MCP_PERSONAL_ENABLED: 'true',
     // Vides : la connexion du poste de développement ne doit jamais être jointe par les tests.
     OIDC_ISSUER: '',
     OIDC_CLIENT_ID: '',

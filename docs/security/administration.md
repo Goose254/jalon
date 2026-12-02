@@ -13,13 +13,16 @@ This key does not make its holder an instance administrator. Without holding eve
 - invite ordinary people, renew and revoke their invitations;
 - deactivate and reactivate accounts that are not instance administrators;
 - issue a reset link for an account that is not an instance administrator, and revoke its sessions;
-- list accounts and read their sign-in methods and sessions.
+- list accounts and read their sign-in methods and sessions;
+- list the AI assistants a person has connected to their account (name declared by the application, read-only or read and write, projects and spaces, last use) and revoke any of them.
+
+Revoking all sessions of an account also revokes its connected assistants. So does deactivating it, and so does issuing a reset link (and using it). A revocation takes effect on the assistant's next request, and is recorded in the audit log (`oauth.connection.revoke`, with who revoked and why).
 
 Only an account holding every instance key can:
 
 - set or clear the administrator flag on any account;
 - create or renew an invitation that grants administrator;
-- act on an account that is an instance administrator: reset link, deactivation, reactivation, session revocation.
+- act on an account that is an instance administrator: reset link, deactivation, reactivation, session revocation, revocation of a connected assistant.
 
 Approving an access request whose address matches an existing active person account links the provider identity to that account instead of creating one, and gives its new holder a way into it. The same rule applies: when the target is an instance administrator, the approver must hold every instance key, otherwise the approval is a `403` and nothing is linked. A service account, a deactivated account and an account that already has an identity for that provider are refused with a `409`, and the request stays pending. The audit event `access_request.approve` carries `linkedTo` (the account id) when it linked.
 
@@ -40,3 +43,7 @@ A reset link lets its holder set a new password and second factor on the account
 | `instance.settings.manage`         | Change the instance settings: name, time zone, outgoing mail, single sign-on. Administrator-equivalent: it can redirect sign-in (an issuer the holder controls) and mail (a server that reads invitation and reset links), so it is held with every instance key in mind. Nobody grants or defines a role carrying it without holding it, and the account actions above need every instance key, this one included. Secrets are write-only: never returned. Tests and saved addresses go through the [address policy](outbound.md). |
 
 Changing or removing a member of a project or a space needs the keys of the member's current role as well as of the new one, so a holder of `project.members.manage` or `space.members.manage` cannot remove or demote someone holding a stronger role.
+
+## Assistants connected under a person's account
+
+A person can connect an AI assistant to the MCP server under their own account (see [`mcp.md`](../mcp.md)). The assistant never holds an instance key: whatever the person holds, a connection carries only the project and space keys the MCP tools use (`project.read`, `page.read`, `issue.create`, `issue.edit.own`, `issue.edit.any`, `issue.assign`, `issue.transition`, `issue.comment`, `page.create`, `page.edit`, `page.comment`), reduced to `project.read` and `page.read` when the person chose read-only, and only on the projects and spaces they chose. An instance administrator who connects an assistant does not give it administration. The feature is off until the administrator sets `MCP_PERSONAL_ENABLED=true`; `https` return addresses are then accepted only on the hosts listed in `MCP_PERSONAL_REDIRECT_HOSTS`. A person's own password change, closing of their other sessions, replacement or removal of their authenticator app and removal of a passkey revoke their assistant connections, each revocation audited with its reason.

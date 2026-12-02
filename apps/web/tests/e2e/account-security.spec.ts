@@ -15,7 +15,9 @@ test.describe('sécurité du compte, compte à mot de passe', () => {
     await page.getByRole('button', { name: 'Enregistrer' }).click()
 
     await expect(
-      page.getByText('Mot de passe modifié. Vos autres sessions ont été fermées.'),
+      page.getByText(
+        'Mot de passe modifié. Vos autres sessions ont été fermées et vos assistants déconnectés.',
+      ),
     ).toBeVisible()
     expect(api.sent['POST /account/password']).toEqual([
       { currentPassword: 'mot-de-passe-actuel', newPassword: 'printemps-bleu-pale' },
@@ -36,7 +38,11 @@ test.describe('sécurité du compte, compte à mot de passe', () => {
     await expect(dialog.getByText('JBSW Y3DP EHPK 3PXP')).toBeVisible()
     await page.keyboard.type('123456')
 
-    await expect(page.getByText("Application d'authentification remplacée.")).toBeVisible()
+    await expect(
+      page.getByText(
+        "Application d'authentification remplacée. Vos assistants ont été déconnectés.",
+      ),
+    ).toBeVisible()
     expect(api.sent['POST /account/totp/confirm']).toEqual([
       { currentPassword: 'mot-de-passe-actuel', code: '123456' },
     ])
@@ -85,7 +91,9 @@ test.describe('sécurité du compte, compte à mot de passe', () => {
     )
   })
 
-  test('révoque une session, puis toutes les autres', async ({ page }) => {
+  test('révoque une session, puis toutes les autres avec les assistants, après confirmation', async ({
+    page,
+  }) => {
     const api: AccountApi = await mockAccountApi(page)
     await page.goto(PAGE)
 
@@ -94,11 +102,20 @@ test.describe('sécurité du compte, compte à mot de passe', () => {
     await expect(page.getByRole('row', { name: /Safari, iPhone/ })).toHaveCount(0)
     expect(api.sessions).toEqual(['r1', 'r3'])
 
-    await page.getByRole('button', { name: 'Se déconnecter des autres sessions' }).click()
-    await expect(page.getByText('1 autre session a été fermée.')).toBeVisible()
+    const revokeAll = page.getByRole('button', {
+      name: 'Déconnecter les autres sessions et les assistants',
+    })
+    await revokeAll.click()
+    const dialog = page.getByRole('alertdialog', {
+      name: 'Déconnecter les autres sessions et les assistants ?',
+    })
+    await expect(dialog.getByText(/perdront l'accès aussitôt/)).toBeVisible()
+    await dialog.getByRole('button', { name: 'Tout déconnecter' }).click()
     await expect(
-      page.getByRole('button', { name: 'Se déconnecter des autres sessions' }),
-    ).toBeDisabled()
+      page.getByText('1 autre session a été fermée. 1 assistant a été déconnecté.'),
+    ).toBeVisible()
+    await expect(revokeAll).toBeDisabled()
+    expect(api.assistants).toEqual([])
   })
 })
 

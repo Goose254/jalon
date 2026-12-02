@@ -65,4 +65,77 @@ export class MaintenancePurgeRepo {
       return { count: result.count, storageKeys: files.map((file) => file.storageKey) }
     })
   }
+
+  /** Supprime les jetons d'accès des connexions d'assistants échus avant `now`. */
+  deleteExpiredAccessTokens(now: Date, limit: number): Promise<number> {
+    return this.prisma.$transaction(async (tx) => {
+      const rows = await tx.oAuthToken.findMany({
+        where: { kind: 'access', expiresAt: { lt: now } },
+        select: { id: true },
+        take: limit,
+      })
+      const result = await tx.oAuthToken.deleteMany({
+        where: { id: { in: rows.map((row) => row.id) } },
+      })
+
+      return result.count
+    })
+  }
+
+  /** Supprime les connexions d'assistants révoquées ou échues, avec leurs jetons ; le journal d'audit en garde la trace. */
+  deleteDeadConnections(now: Date, limit: number): Promise<number> {
+    return this.prisma.$transaction(async (tx) => {
+      const rows = await tx.oAuthConnection.findMany({
+        where: { OR: [{ revokedAt: { not: null } }, { expiresAt: { lt: now } }] },
+        select: { id: true },
+        take: limit,
+      })
+      const result = await tx.oAuthConnection.deleteMany({
+        where: { id: { in: rows.map((row) => row.id) } },
+      })
+
+      return result.count
+    })
+  }
+
+  /**
+   * Supprime les clients OAuth sans connexion jamais servis depuis `neverUsedBefore`, ou délaissés depuis
+   * `idleBefore`.
+   */
+  deleteStaleClients(neverUsedBefore: Date, idleBefore: Date, limit: number): Promise<number> {
+    return this.prisma.$transaction(async (tx) => {
+      const rows = await tx.oAuthClient.findMany({
+        where: {
+          connections: { none: {} },
+          OR: [
+            { lastUsedAt: null, createdAt: { lt: neverUsedBefore } },
+            { lastUsedAt: { lt: idleBefore } },
+          ],
+        },
+        select: { id: true },
+        take: limit,
+      })
+      const result = await tx.oAuthClient.deleteMany({
+        where: { id: { in: rows.map((row) => row.id) }, connections: { none: {} } },
+      })
+
+      return result.count
+    })
+  }
+
+  /** Supprime les lignes d'idempotence des connexions d'assistants réservées avant `cutoff`. */
+  deleteConnectionIdempotency(cutoff: Date, limit: number): Promise<number> {
+    return this.prisma.$transaction(async (tx) => {
+      const rows = await tx.oAuthIdempotency.findMany({
+        where: { createdAt: { lt: cutoff } },
+        select: { id: true },
+        take: limit,
+      })
+      const result = await tx.oAuthIdempotency.deleteMany({
+        where: { id: { in: rows.map((row) => row.id) } },
+      })
+
+      return result.count
+    })
+  }
 }

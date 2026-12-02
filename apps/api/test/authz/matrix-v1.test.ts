@@ -11,6 +11,7 @@ import { RouteAuditService } from '../../src/security/route-audit.service.js'
 import type { RouteManifestEntry } from '../../src/security/route-audit.service.js'
 import { createAccountsApp } from '../support/accounts.js'
 import type { AccountsContext } from '../support/accounts.js'
+import { purgeOAuth } from '../support/oauth.js'
 import { purgeServiceAccounts } from '../support/service-accounts.js'
 import { flushTestValkey } from '../support/valkey-test.js'
 
@@ -36,6 +37,7 @@ describe("matrice des droits de l'API publique et du serveur MCP", () => {
 
   afterAll(async () => {
     await purgeServiceAccounts(context)
+    await purgeOAuth(context)
     await world.cleanup()
     await flushTestValkey(context.valkey.client)
     await context.app.close()

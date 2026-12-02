@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common'
 
 // -- Imports internes --
 import { AdminAccessRequestsController } from './admin-access-requests.controller.js'
+import { AdminAssistantsController } from './admin-assistants.controller.js'
 import { AdminAuditController } from './admin-audit.controller.js'
 import { AdminGrantsController } from './admin-grants.controller.js'
 import { AdminGroupsController } from './admin-groups.controller.js'
@@ -35,6 +36,7 @@ import { SpacesModule } from '../spaces/spaces.module.js'
   ],
   controllers: [
     AdminUsersController,
+    AdminAssistantsController,
     AdminInvitationsController,
     AdminAccessRequestsController,
     AdminAuditController,

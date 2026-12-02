@@ -27,10 +27,12 @@
 		>Strict-Transport-Security "max-age=31536000"
 	}
 
-	# Only /api, /hooks and /collab reach the API. /collab is the co-editing WebSocket: reverse_proxy passes the
-	# upgrade through. /healthz has no route to it: it falls through to the web server, which answers 404, and the
-	# API refuses it off the loopback interface anyway.
-	@backend path /api /api/* /hooks /hooks/* /collab /collab/*
+	# Only /api, /hooks, /collab and three exact discovery documents reach the API. /collab is the co-editing WebSocket:
+	# reverse_proxy passes the upgrade through. The three /.well-known paths are the OAuth metadata that AI assistants
+	# read before they ask a person to sign in; nothing else under /.well-known reaches the API, and the web server
+	# answers 404 for the rest. /healthz has no route to it: it falls through to the web server, which answers 404, and
+	# the API refuses it off the loopback interface anyway.
+	@backend path /api /api/* /hooks /hooks/* /collab /collab/* /.well-known/oauth-protected-resource/api/mcp /.well-known/oauth-protected-resource /.well-known/oauth-authorization-server
 	handle @backend {
 		reverse_proxy api:3000
 	}

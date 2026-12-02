@@ -13,6 +13,10 @@ const encryptionKeySchema = z.string().regex(/^[A-Za-z0-9+/]{43}=$/)
 
 const cookieNameSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)
 
+/** Nom d'hôte DNS en minuscules ASCII (un nom internationalisé s'écrit sous sa forme punycode), sans port. */
+const HOST_NAME_PATTERN =
+  /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/
+
 /** Une variable laissée vide (compose la transmet ainsi) vaut une variable absente. */
 const emptyToUndefined = (value: unknown): unknown => (value === '' ? undefined : value)
 
@@ -71,6 +75,42 @@ const envSchema = z
         .enum(['true', 'false'])
         .default('true')
         .transform((value) => value === 'true'),
+    ),
+    // Connexion d'un assistant sous le compte d'une personne (autorisation OAuth du serveur MCP) : désactivée par
+    // défaut ; les documents de découverte, l'inscription, l'autorisation et les jetons répondent alors 404, et seuls les
+    // jetons de compte de service ouvrent `/api/mcp`. Sans effet quand `MCP_ENABLED` vaut `false`.
+    MCP_PERSONAL_ENABLED: z.preprocess(
+      emptyToUndefined,
+      z
+        .enum(['true', 'false'])
+        .default('false')
+        .transform((value) => value === 'true'),
+    ),
+    // Hôtes (noms exacts, séparés par des virgules) sur lesquels une application hébergée peut recevoir la personne
+    // en `https` après son approbation. Vide : seules les adresses de la boucle locale sont acceptées.
+    MCP_PERSONAL_REDIRECT_HOSTS: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .max(2000)
+        .default('')
+        .transform((value) =>
+          value
+            .split(',')
+            .map((host) => host.trim().toLowerCase())
+            .filter((host) => host !== ''),
+        )
+        .pipe(z.array(z.string().regex(HOST_NAME_PATTERN)).max(50)),
+    ),
+    // Inscriptions de clients acceptées par heure, toutes adresses confondues.
+    MCP_PERSONAL_REGISTRATIONS_PER_HOUR: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(10_000).default(60),
+    ),
+    // Durée de vie absolue d'une connexion d'assistant, en jours : passé ce délai, la personne approuve de nouveau.
+    MCP_PERSONAL_CONNECTION_DAYS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(365).default(90),
     ),
     // Livraisons de webhooks : nombre d'abandons consécutifs après lequel un webhook est désactivé.
     WEBHOOK_DISABLE_AFTER: z.preprocess(

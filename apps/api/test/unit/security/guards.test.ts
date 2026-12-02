@@ -8,6 +8,7 @@ import type { ExecutionContext } from '@nestjs/common'
 import { describe, expect, it } from 'vitest'
 
 import type { GrantRow } from '../../../src/authz/authz.types.js'
+import type { McpBearerAuthenticator } from '../../../src/oauth/mcp-bearer.authenticator.js'
 import { ProjectRefService } from '../../../src/projects/project-ref.service.js'
 import { PermissionGuard } from '../../../src/security/permission.guard.js'
 import type { Principal } from '../../../src/security/principal.js'
@@ -66,9 +67,17 @@ const SESSION_ID = 'a'.repeat(43)
 const cookieOf = (id: string): Record<string, string> => ({ cookie: `jalon_sid=${id}` })
 
 const guardWith = (doubles: SecurityDoubles): SessionGuard =>
-  new SessionGuard(TEST_CONFIG, doubles.asSessionService(), doubles.asUserService(), {
-    authenticate: () => Promise.reject(new UnauthorizedException()),
-  } as unknown as ApiTokenAuthenticator)
+  new SessionGuard(
+    TEST_CONFIG,
+    doubles.asSessionService(),
+    doubles.asUserService(),
+    {
+      authenticate: () => Promise.reject(new UnauthorizedException()),
+    } as unknown as ApiTokenAuthenticator,
+    {
+      authenticate: () => Promise.reject(new UnauthorizedException()),
+    } as unknown as McpBearerAuthenticator,
+  )
 
 describe('SessionGuard', () => {
   it('laisse passer @Public et @Internal', async () => {

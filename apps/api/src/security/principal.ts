@@ -3,15 +3,28 @@ import { createParamDecorator, UnauthorizedException } from '@nestjs/common'
 import type { ExecutionContext } from '@nestjs/common'
 import type { Request } from 'express'
 
+/** La connexion d'assistant par laquelle une personne appelle le serveur MCP. */
+export type PrincipalConnection = {
+  id: string
+  /** Identifiant OAuth du client, déclaré par l'application. */
+  clientId: string
+  /** Nom déclaré par l'application, jamais vérifié. */
+  clientName: string | null
+  /** Ce que la personne a permis : la lecture seule, ou la lecture et l'écriture. */
+  access: 'read' | 'write'
+}
+
 /**
  * Identité de l'appelant, posée sur la requête par le garde de session. Pour une requête de l'API publique, `userId`
- * est le compte de service, `sessionId` est vide et `tokenId` désigne le jeton présenté.
+ * est le compte de service, `sessionId` est vide et `tokenId` désigne le jeton présenté. Pour une connexion
+ * d'assistant sur le serveur MCP, `userId` est la personne, `sessionId` est vide et `connection` désigne la connexion.
  */
 export type Principal = {
   userId: string
   sessionId: string
   isInstanceAdmin: boolean
   tokenId?: string
+  connection?: PrincipalConnection
 }
 
 export type PrincipalRequest = Request & { principal?: Principal }

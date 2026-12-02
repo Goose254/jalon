@@ -35,7 +35,10 @@ import { Authenticated } from '../security/route-markers.js'
 const idSchema = z.uuid()
 const currentBody = z.object({ currentPassword: z.string().max(1000) })
 
-/** Clés d'accès du compte connecté : liste, ajout, retrait. Chaque requête ne touche que les clés de l'appelant. */
+/**
+ * Clés d'accès du compte connecté : liste, ajout, retrait. Chaque requête ne touche que les clés de l'appelant. Retirer
+ * une clé déconnecte aussi les assistants du compte : on retire une clé perdue ou volée.
+ */
 @Controller('account/passkeys')
 export class AccountPasskeysController {
   constructor(
@@ -143,12 +146,15 @@ export class AccountPasskeysController {
         message: 'Le dernier second facteur ne peut pas être retiré.',
       })
     }
+    const ip = originOf(request, this.config).ip
+    const revokedAssistants = await this.security.revokeAssistants(principal, 'passkey_removed', ip)
     await this.audit.record({
       actorId: principal.userId,
       action: 'account.passkey.removed',
       targetType: 'passkey',
       targetId: id,
-      ip: originOf(request, this.config).ip,
+      data: { revokedAssistants },
+      ip,
     })
   }
 }

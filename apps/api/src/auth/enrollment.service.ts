@@ -22,6 +22,7 @@ import { InvitationService } from '../identity/invitation.service.js'
 import type { OpenInvitation } from '../identity/invitation.types.js'
 import { UserService } from '../identity/user.service.js'
 import type { UserRecord } from '../identity/user.types.js'
+import { ConnectionService } from '../oauth/connection.service.js'
 import { PendingService } from '../pending/pending.service.js'
 import type { PendingData } from '../pending/pending.types.js'
 import { SessionService } from '../session/session.service.js'
@@ -57,6 +58,7 @@ export class EnrollmentService {
     private readonly pending: PendingService,
     private readonly opener: SessionOpenerService,
     private readonly audit: AuditService,
+    private readonly connections: ConnectionService,
   ) {}
 
   /** Motif de refus du mot de passe, ou `null` s'il convient. */
@@ -67,7 +69,7 @@ export class EnrollmentService {
   /**
    * Enregistre le mot de passe et ouvre l'étape d'enrôlement ; renvoie l'identifiant de l'état en attente.
    * Pour une réinitialisation, les anciens seconds facteurs disparaissent avec l'ancien mot de passe, en
-   * une transaction, et les sessions ouvertes depuis la pose du lien sont révoquées.
+   * une transaction, et les sessions et les assistants connectés depuis la pose du lien sont révoqués.
    */
   async setPassword(
     invitation: OpenInvitation,
@@ -78,6 +80,11 @@ export class EnrollmentService {
     if (invitation.purpose === 'reset') {
       await this.credentials.replaceAllForReset(invitation.userId, hash)
       await this.sessions.destroyAll(invitation.userId)
+      await this.connections.revokeAll(invitation.userId, {
+        actorId: invitation.userId,
+        reason: 'reset',
+        ip: origin.ip,
+      })
     } else {
       await this.credentials.savePasswordHash(invitation.userId, hash)
     }

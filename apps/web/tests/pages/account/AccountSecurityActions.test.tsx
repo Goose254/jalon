@@ -49,7 +49,9 @@ describe('mot de passe', () => {
     await fill(PASSWORD, NEW_PASSWORD)
 
     expect(
-      await screen.findByText('Mot de passe modifié. Vos autres sessions ont été fermées.'),
+      await screen.findByText(
+        'Mot de passe modifié. Vos autres sessions ont été fermées et vos assistants déconnectés.',
+      ),
     ).toBeInTheDocument()
     expect(sent['POST /api/account/password']).toEqual([
       { currentPassword: PASSWORD, newPassword: NEW_PASSWORD },
@@ -102,7 +104,11 @@ describe("application d'authentification", () => {
     expect(await within(dialog).findByText('JBSW Y3DP EHPK 3PXP')).toBeInTheDocument()
     await userEvent.keyboard('123456')
 
-    expect(await screen.findByText("Application d'authentification remplacée.")).toBeInTheDocument()
+    expect(
+      await screen.findByText(
+        "Application d'authentification remplacée. Vos assistants ont été déconnectés.",
+      ),
+    ).toBeInTheDocument()
     expect(sent['POST /api/account/totp/start']).toEqual([{ currentPassword: PASSWORD }])
     expect(sent['POST /api/account/totp/confirm']).toEqual([
       { currentPassword: PASSWORD, code: '123456' },
@@ -156,8 +162,8 @@ describe('codes de récupération', () => {
 
     const list = await screen.findByRole('list', { name: 'Codes de récupération' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(10)
-    expect(screen.getByRole('button', { name: 'Copier' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Télécharger' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Copier' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Télécharger' })).toBeInTheDocument()
     expect(sent['POST /api/account/recovery-codes/regenerate']).toEqual([
       { currentPassword: PASSWORD },
     ])

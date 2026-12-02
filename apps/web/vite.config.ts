@@ -65,6 +65,10 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: {
         '/api': `http://localhost:${apiPort}`,
+        // Les documents de découverte OAuth des assistants, chemins exacts, comme le proxy de production.
+        '^/\\.well-known/oauth-protected-resource/api/mcp$': `http://localhost:${apiPort}`,
+        '^/\\.well-known/oauth-protected-resource$': `http://localhost:${apiPort}`,
+        '^/\\.well-known/oauth-authorization-server$': `http://localhost:${apiPort}`,
         // La co-édition : la WebSocket passe par la même origine que l'application.
         '/collab': { target: `http://localhost:${apiPort}`, ws: true },
       },

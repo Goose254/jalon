@@ -19,6 +19,7 @@ import type {
   UserListItem,
   UserRecord,
 } from '../identity/user.types.js'
+import { ConnectionService } from '../oauth/connection.service.js'
 import { SessionService } from '../session/session.service.js'
 import type { SessionSummary } from '../session/session.types.js'
 
@@ -48,6 +49,7 @@ export class UserAdminService {
     private readonly authz: AuthzService,
     private readonly policy: GrantPolicy,
     private readonly authzRepo: AuthzRepo,
+    private readonly connections: ConnectionService,
   ) {}
 
   async list(filter: UserFilter): Promise<{ users: UserListItem[]; counts: StatusCounts }> {
@@ -73,7 +75,11 @@ export class UserAdminService {
     await this.assertMayActOn(id, actorId)
     const user = await this.change(id, { status: 'deactivated' })
     const revokedSessions = await this.sessions.destroyAll(id)
-    await this.record(actorId, 'user.deactivate', id, { revokedSessions })
+    const revokedConnections = await this.connections.revokeAll(id, {
+      actorId,
+      reason: 'deactivated',
+    })
+    await this.record(actorId, 'user.deactivate', id, { revokedSessions, revokedConnections })
 
     return user
   }
@@ -125,7 +131,11 @@ export class UserAdminService {
     await this.assertMayActOn(id, actorId)
     await this.requireUser(id)
     const revoked = await this.sessions.destroyAll(id)
-    await this.record(actorId, 'user.sessions_revoked', id, { revoked })
+    const revokedConnections = await this.connections.revokeAll(id, {
+      actorId,
+      reason: 'sessions_revoked',
+    })
+    await this.record(actorId, 'user.sessions_revoked', id, { revoked, revokedConnections })
 
     return revoked
   }
@@ -146,13 +156,14 @@ export class UserAdminService {
   }
 
   /** Un compte administrateur de l'instance n'est touché que par qui tient toutes les clés d'instance. */
-  private async assertMayActOn(id: string, actorId: string): Promise<void> {
+  async assertMayActOn(id: string, actorId: string): Promise<void> {
     if ((await this.authzRepo.instanceAdminIdsAmong([id])).has(id)) {
       await this.assertHoldsEveryInstanceKey(actorId)
     }
   }
 
-  private async requireUser(id: string): Promise<void> {
+  /** 404 pour un compte inconnu, ou qui n'est pas une personne. */
+  async requireUser(id: string): Promise<void> {
     if ((await this.users.findById(id)) === null) {
       throw new NotFoundException()
     }

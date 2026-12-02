@@ -19,7 +19,13 @@ const LOST: readonly TokenPersona[] = [
   'expired',
   'revoked',
   'deactivated',
+  'personalExpired',
+  'personalRevoked',
+  'personalOtherResource',
 ]
+
+/** Jetons de connexions d'assistants valables : le serveur MCP seul les accepte, l'API publique répond 401. */
+const PERSONAL: readonly TokenPersona[] = ['personalWrite', 'personalRead', 'personalOtherPerson']
 
 /** Profils qui lisent le projet A : le jeton complet, le jeton réduit à la lecture et celui du compte large limité à B ne le lisent pas. */
 const READ_A: readonly TokenPersona[] = ['full', 'narrowed']
@@ -30,8 +36,19 @@ const DELETE_S: readonly TokenPersona[] = ['full']
 
 const expectation = (answer: (persona: TokenPersona) => number): V1Expectation =>
   Object.fromEntries(
-    TOKEN_PERSONAS.map((persona) => [persona, LOST.includes(persona) ? 401 : answer(persona)]),
+    TOKEN_PERSONAS.map((persona) => [
+      persona,
+      LOST.includes(persona) || PERSONAL.includes(persona) ? 401 : answer(persona),
+    ]),
   ) as V1Expectation
+
+/** Route du serveur MCP : tout jeton valable, de compte de service ou de connexion, reçoit `ok`. */
+const anyMcpToken = (ok: number): V1Row => ({
+  kind: 'authenticated',
+  expect: Object.fromEntries(
+    TOKEN_PERSONAS.map((persona) => [persona, LOST.includes(persona) ? 401 : ok]),
+  ) as V1Expectation,
+})
 
 /** Route sans ressource : tout jeton valable reçoit `ok`. */
 const anyToken = (ok: number): V1Row => ({
@@ -95,7 +112,7 @@ export const V1_MATRIX: Record<string, V1Row> = {
 
   // Le serveur MCP : aucune ressource, tout jeton valable est admis. `POST` avec un corps vide n'est pas un message
   // JSON-RPC (400) ; ce que le jeton peut faire ensuite se juge outil par outil (mcp-narrowing, mcp-visibility).
-  'POST /api/mcp': anyToken(400),
-  'GET /api/mcp': anyToken(405),
-  'DELETE /api/mcp': anyToken(405),
+  'POST /api/mcp': anyMcpToken(400),
+  'GET /api/mcp': anyMcpToken(405),
+  'DELETE /api/mcp': anyMcpToken(405),
 }

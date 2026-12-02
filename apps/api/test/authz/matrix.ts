@@ -4,6 +4,7 @@ import { CONTENT_MATRIX } from './matrix.content.js'
 import { DOCUMENT_ROWS } from './matrix.documents.js'
 import { FIELD_ROWS } from './matrix.fields.js'
 import { GITLAB_ROWS } from './matrix.gitlab.js'
+import { OAUTH_ROWS } from './matrix.oauth.js'
 import { PLANNING_ROWS } from './matrix.planning.js'
 import { SEARCH_ROWS } from './matrix.search.js'
 import { SERVICE_ACCOUNT_ROWS } from './matrix.service-accounts.js'
@@ -270,6 +271,7 @@ export const MATRIX: Record<string, Row> = {
 
   // Réglages de l'instance, installation et informations publiques : lignes dans matrix.settings.ts.
   ...SETTINGS_ROWS,
+  ...OAUTH_ROWS,
 
   'GET /api/admin/projects': instanceKey(ADMINISTER, 200),
   'POST /api/admin/projects/:projectId/self-grant': instanceKey(ADMINISTER, 400),

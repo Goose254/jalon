@@ -1,7 +1,7 @@
 import type { Request } from 'express'
 import { describe, expect, it } from 'vitest'
 
-import { clientAddress } from '../../../src/security/client-address.js'
+import { clientAddress, rateSubjectOf } from '../../../src/security/client-address.js'
 
 const requestWith = (socket: string | undefined, forwarded?: string | string[]): Request =>
   ({
@@ -46,5 +46,18 @@ describe('clientAddress', () => {
 
   it('renvoie null sans adresse de socket', () => {
     expect(clientAddress(requestWith(undefined), 0)).toBeNull()
+  })
+})
+
+describe('rateSubjectOf', () => {
+  it('garde une adresse IPv4 et regroupe les adresses IPv6 par /64', () => {
+    expect(rateSubjectOf('203.0.113.9')).toBe('203.0.113.9')
+    expect(rateSubjectOf(null)).toBe('unknown')
+    expect(rateSubjectOf('2001:db8:1:2::1')).toBe('2001:0db8:0001:0002::/64')
+    expect(rateSubjectOf('2001:db8:1:2:ffff:ffff:ffff:ffff')).toBe('2001:0db8:0001:0002::/64')
+    expect(rateSubjectOf('2001:DB8:1:2:a:b:c:d')).toBe(rateSubjectOf('2001:db8:1:2::'))
+    expect(rateSubjectOf('2001:db8:1:3::1')).not.toBe(rateSubjectOf('2001:db8:1:2::1'))
+    expect(rateSubjectOf('::1')).toBe('0000:0000:0000:0000::/64')
+    expect(rateSubjectOf('64:ff9b::192.0.2.1')).toBe('0064:ff9b:0000:0000::/64')
   })
 })

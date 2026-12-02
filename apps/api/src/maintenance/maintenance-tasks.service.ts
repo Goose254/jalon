@@ -7,6 +7,7 @@ import type { MaintenanceJob } from './maintenance.types.js'
 import { IDEMPOTENCY_TTL_MS } from '../api-v1/core/idempotency.service.js'
 import { AttachmentStorage } from '../attachments/attachment-storage.js'
 import { READ_RETENTION_DAYS } from '../notifications/notification.service.js'
+import { IDLE_CLIENT_TTL_MS, UNUSED_CLIENT_TTL_MS } from '../oauth/oauth.constants.js'
 import { ARCHIVE_RETENTION_DAYS } from '../pages/page-archive.service.js'
 
 const HOUR_MS = 60 * 60 * 1000
@@ -68,7 +69,37 @@ export class MaintenanceTasks {
             this.purge.deleteIdempotency(new Date(now.getTime() - IDEMPOTENCY_TTL_MS), BATCH_SIZE),
           ),
       },
+      {
+        name: 'oauth.purge',
+        everyMs: HOUR_MS,
+        run: (now) => this.purgeOAuth(now),
+      },
     ]
+  }
+
+  /**
+   * Connexions d'assistants : jetons d'accès échus, connexions révoquées ou échues, lignes d'idempotence anciennes, puis
+   * clients sans connexion jamais servis ou délaissés. Les demandes d'autorisation et les codes vivent dans Valkey et
+   * s'y effacent seuls.
+   */
+  private async purgeOAuth(now: Date): Promise<number> {
+    const tokens = await drain(() => this.purge.deleteExpiredAccessTokens(now, BATCH_SIZE))
+    const connections = await drain(() => this.purge.deleteDeadConnections(now, BATCH_SIZE))
+    const idempotency = await drain(() =>
+      this.purge.deleteConnectionIdempotency(
+        new Date(now.getTime() - IDEMPOTENCY_TTL_MS),
+        BATCH_SIZE,
+      ),
+    )
+    const clients = await drain(() =>
+      this.purge.deleteStaleClients(
+        new Date(now.getTime() - UNUSED_CLIENT_TTL_MS),
+        new Date(now.getTime() - IDLE_CLIENT_TTL_MS),
+        BATCH_SIZE,
+      ),
+    )
+
+    return tokens + connections + idempotency + clients
   }
 
   private async purgeArchivedPages(now: Date): Promise<number> {

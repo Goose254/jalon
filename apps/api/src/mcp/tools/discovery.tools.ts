@@ -18,7 +18,7 @@ const whoami = defineTool({
   name: 'jalon_whoami',
   title: 'Who am I',
   description:
-    'Call this first. Names the service account behind the token, what the token is narrowed to, and the projects and spaces it can reach with the permissions it holds there.',
+    'Call this first. Names who the calls act as (a service account, or a person through a connection they approved), what the token or connection is limited to, and the projects and spaces it can reach with the permissions it holds there.',
   input: z.strictObject({}),
   annotations: READ_ONLY,
   run: async ({ principal, kit }) => {
@@ -31,8 +31,15 @@ const whoami = defineTool({
     const keyOf = new Map([...projects, ...spaces].map((item) => [item.id, item.key]))
     const named = (ids: ReadonlySet<string> | null | undefined): string[] | null =>
       ids === null || ids === undefined ? null : [...ids].map((id) => keyOf.get(id) ?? id).sort()
+    const connection = principal.connection
+    const name = account?.displayName ?? null
     const data = {
-      serviceAccount: { id: principal.userId, name: account?.displayName ?? null },
+      ...(connection === undefined
+        ? { serviceAccount: { id: principal.userId, name } }
+        : {
+            person: { id: principal.userId, name },
+            connection: { client: connection.clientName, access: connection.access },
+          }),
       instance: kit.origin,
       narrowing: {
         permissions: narrowing?.permissions == null ? null : [...narrowing.permissions].sort(),
@@ -53,15 +60,19 @@ const whoami = defineTool({
       })),
       truncated: projects.length > WHOAMI_LIST_MAX || spaces.length > WHOAMI_LIST_MAX,
     }
-    const narrowed =
+    const limited =
       narrowing === null ||
       (narrowing.permissions === null && narrowing.projects === null && narrowing.spaces === null)
-        ? 'The token is not narrowed.'
-        : `The token is narrowed: permissions ${data.narrowing.permissions?.join(', ') ?? 'all of the account'}; projects ${data.narrowing.projects?.join(', ') ?? 'all'}; spaces ${data.narrowing.spaces?.join(', ') ?? 'all'}.`
+        ? 'It is not narrowed.'
+        : `It is narrowed: permissions ${data.narrowing.permissions?.join(', ') ?? 'all of the account'}; projects ${data.narrowing.projects?.join(', ') ?? 'all'}; spaces ${data.narrowing.spaces?.join(', ') ?? 'all'}.`
+    const who =
+      connection === undefined
+        ? `Service account "${name ?? 'unknown'}" on ${kit.origin}.`
+        : `Person "${name ?? 'unknown'}" on ${kit.origin}, through the connection they approved for "${connection.clientName ?? 'an unnamed application'}": calls act in their name, never beyond their own rights, never on administration.`
 
     return {
       text: [
-        `Service account "${account?.displayName ?? 'unknown'}" on ${kit.origin}. ${narrowed}`,
+        `${who} ${limited}`,
         `Projects (${String(projects.length)}): ${projects.map((p) => line(p.key, `(${p.name})`)).join(', ') || 'none'}.`,
         `Spaces (${String(spaces.length)}): ${spaces.map((s) => line(s.key, s.id)).join(', ') || 'none'}.`,
         UNTRUSTED_NOTE,

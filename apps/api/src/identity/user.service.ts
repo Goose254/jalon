@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common'
 import { UserRepo } from './user.repo.js'
 import type { AccountIdentity, UserRecord, UserStatus } from './user.types.js'
 import { AuthzService } from '../authz/authz.service.js'
+import { ConnectionService } from '../oauth/connection.service.js'
 import { SessionService } from '../session/session.service.js'
 
 @Injectable()
@@ -13,6 +14,7 @@ export class UserService {
     private readonly users: UserRepo,
     private readonly sessions: SessionService,
     private readonly authz: AuthzService,
+    private readonly connections: ConnectionService,
   ) {}
 
   findById(id: string): Promise<UserRecord | null> {
@@ -38,7 +40,7 @@ export class UserService {
     return this.users.touchLastSignIn(id, at)
   }
 
-  /** Change le statut ; une désactivation révoque aussitôt toutes les sessions du compte. */
+  /** Change le statut ; une désactivation révoque aussitôt toutes les sessions et tous les assistants du compte. */
   async setStatus(id: string, status: UserStatus): Promise<UserRecord | null> {
     const user = await this.users.updateStatus(id, status)
     if (user !== null) {
@@ -46,6 +48,7 @@ export class UserService {
     }
     if (user !== null && status === 'deactivated') {
       await this.sessions.destroyAll(id)
+      await this.connections.revokeAll(id, { actorId: null, reason: 'deactivated' })
     }
 
     return user

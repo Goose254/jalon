@@ -7,10 +7,12 @@ import { ROUTES } from '@/router/constants'
 import { signOut } from '@/services/auth/session.service'
 import { useAuthStore } from '@/store/useAuthStore'
 import type { AuthState } from '@/types/auth/auth.types'
+import { forgetConsentReturn } from '@/utils/consentReturn.utils'
 
 /**
  * Ferme la session puis renvoie vers la connexion ; la session est oubliée côté interface même si l'appel échoue.
- * Tout le cache des requêtes est vidé : rien de ce que la personne lisait ne doit rester pour la suivante.
+ * Tout le cache des requêtes est vidé, et la demande d'assistant retenue oubliée : rien de ce que la personne lisait ou
+ * faisait ne doit rester pour la suivante.
  */
 export const useSignOut = (): (() => Promise<void>) => {
   const navigate: NavigateFunction = useNavigate()
@@ -25,6 +27,7 @@ export const useSignOut = (): (() => Promise<void>) => {
     }
     clear()
     queryClient.clear()
+    forgetConsentReturn()
     await navigate(ROUTES.signIn, { replace: true })
   }
 }

@@ -16,7 +16,7 @@ const sessionsSchema = z.object({
   ),
 })
 
-const revokedSchema = z.object({ revoked: z.number() })
+const revokedSchema = z.object({ revoked: z.number(), revokedAssistants: z.number() })
 
 /** Lit GET /api/account/sessions : la liste des sessions ouvertes. */
 export const parseSessions = (payload: unknown): AccountSession[] =>

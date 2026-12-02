@@ -79,7 +79,7 @@ describe('sessions du compte connecté', () => {
 
     const response = await call(context, 'post', '/api/account/sessions/revoke-others', second)
 
-    expect(response.body).toEqual({ revoked: 1 })
+    expect(response.body).toEqual({ revoked: 1, revokedAssistants: 0 })
     expect((await call(context, 'get', '/api/auth/me', account.session)).status).toBe(401)
     expect((await call(context, 'get', '/api/auth/me', second)).status).toBe(200)
     expect((await call(context, 'get', '/api/auth/me', other.session)).status).toBe(200)

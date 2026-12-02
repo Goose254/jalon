@@ -11,9 +11,16 @@ import { readHookBody } from './gitlab/hooks/hook-body.js'
 /** Réglages communs à l'application de production et à celles des tests. */
 export const configureApp = (app: INestApplication): void => {
   // /healthz reste hors du préfixe : il sert au conteneur, pas au routeur public. Le récepteur des webhooks GitLab aussi :
-  // le proxy de production route /hooks vers l'API.
+  // le proxy de production route /hooks vers l'API. Les documents de découverte OAuth vivent à la racine du site, où
+  // les clients MCP les cherchent ; le proxy route ces trois chemins exacts, et rien d'autre sous /.well-known.
   app.setGlobalPrefix('api', {
-    exclude: ['healthz', { path: 'hooks/gitlab/:linkId', method: RequestMethod.POST }],
+    exclude: [
+      'healthz',
+      { path: 'hooks/gitlab/:linkId', method: RequestMethod.POST },
+      { path: '.well-known/oauth-protected-resource/api/mcp', method: RequestMethod.GET },
+      { path: '.well-known/oauth-protected-resource', method: RequestMethod.GET },
+      { path: '.well-known/oauth-authorization-server', method: RequestMethod.GET },
+    ],
   })
   app.enableShutdownHooks()
 

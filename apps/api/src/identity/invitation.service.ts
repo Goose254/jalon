@@ -21,6 +21,7 @@ import type { Env } from '../config/env.js'
 import { generateToken, hashToken, isToken, safeEqual } from '../crypto/token.js'
 import { MailService } from '../mail/mail.service.js'
 import { invitationMail, resetMail } from '../mail/mail.templates.js'
+import { ConnectionService } from '../oauth/connection.service.js'
 import { SessionService } from '../session/session.service.js'
 import { SetupStateService } from '../settings/setup-state.service.js'
 
@@ -59,6 +60,7 @@ export class InvitationService {
     private readonly authz: AuthzService,
     private readonly policy: GrantPolicy,
     private readonly setup: SetupStateService,
+    private readonly connections: ConnectionService,
   ) {}
 
   /** Crée le compte invité (ou réutilise celui qui l'est déjà), envoie le courriel et renvoie le lien. */
@@ -99,7 +101,7 @@ export class InvitationService {
 
   /**
    * Pose un lien de réinitialisation (24 heures, usage unique) pour un compte actif et révoque ses
-   * sessions. Le mot de passe et les seconds facteurs restent valables jusqu'à l'usage du lien.
+   * sessions et ses assistants connectés. Le mot de passe et les seconds facteurs restent valables jusqu'à l'usage du lien.
    */
   async createReset(
     input: { email: string; requestedById?: string | null },
@@ -122,6 +124,10 @@ export class InvitationService {
       throw new InvitationError(created.kind)
     }
     const revokedSessions = await this.sessions.destroyAll(created.userId)
+    await this.connections.revokeAll(created.userId, {
+      actorId: input.requestedById ?? null,
+      reason: 'reset',
+    })
 
     const link = `${this.config.APP_ORIGIN}/invitation/${token}`
     const mailSent = await this.mail.send(

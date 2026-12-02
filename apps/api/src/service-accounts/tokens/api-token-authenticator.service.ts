@@ -1,12 +1,5 @@
 // -- Imports bibliothèques --
-import {
-  HttpException,
-  HttpStatus,
-  Inject,
-  Injectable,
-  Logger,
-  UnauthorizedException,
-} from '@nestjs/common'
+import { Inject, Injectable, Logger, UnauthorizedException } from '@nestjs/common'
 import type { Request, Response } from 'express'
 
 // -- Imports internes --
@@ -17,15 +10,12 @@ import { narrowRequest } from '../../authz/narrowing.js'
 import { APP_CONFIG } from '../../config/config.module.js'
 import type { Env } from '../../config/env.js'
 import { hashToken, safeEqual } from '../../crypto/token.js'
+import { admitBearer, tooManyRequests } from '../../rate-limit/bearer-admission.js'
 import {
   API_AUTH_FAILURES_PER_ADDRESS,
-  API_PER_ADDRESS,
-  API_PER_TOKEN,
-  API_WINDOW_MS,
   RATE_WINDOW_MS,
 } from '../../rate-limit/rate-limit.constants.js'
 import { RateLimitService } from '../../rate-limit/rate-limit.service.js'
-import type { RateHit } from '../../rate-limit/rate-limit.service.js'
 import { clientAddress } from '../../security/client-address.js'
 import type { PrincipalRequest } from '../../security/principal.js'
 import { ValkeyService } from '../../valkey/valkey.service.js'
@@ -34,18 +24,9 @@ import { ValkeyService } from '../../valkey/valkey.service.js'
 const LAST_USED_KEY = 'jalon:api-token-use:'
 const LAST_USED_EVERY_S = 60
 
-const FAILURES = 'api-auth-fail'
+/** Portée des échecs d'authentification par adresse, commune à tous les jetons porteurs. */
+export const BEARER_FAILURES = 'api-auth-fail'
 const PER_TOKEN = 'api-token'
-const PER_ADDRESS = 'api-address'
-
-const tooMany = (retryAfterMs: number, response: Response): HttpException => {
-  response.setHeader('Retry-After', String(Math.max(1, Math.ceil(retryAfterMs / 1000))))
-
-  return new HttpException(
-    { statusCode: HttpStatus.TOO_MANY_REQUESTS },
-    HttpStatus.TOO_MANY_REQUESTS,
-  )
-}
 
 /**
  * Authentifie une requête de l'API publique : seul `Authorization: Bearer <jeton>` compte. Un jeton mal formé est
@@ -67,8 +48,8 @@ export class ApiTokenAuthenticator {
 
   async authenticate(request: Request, response: Response): Promise<void> {
     const address = clientAddress(request, this.config.TRUSTED_PROXY_HOPS) ?? 'unknown'
-    if (await this.limits.reached(FAILURES, address, API_AUTH_FAILURES_PER_ADDRESS)) {
-      throw tooMany(RATE_WINDOW_MS, response)
+    if (await this.limits.reached(BEARER_FAILURES, address, API_AUTH_FAILURES_PER_ADDRESS)) {
+      throw tooManyRequests(RATE_WINDOW_MS, response)
     }
     // Sans en-tête, rien n'a été présenté : ce n'est pas une tentative, elle n'entre pas dans la limite des échecs.
     if (request.headers.authorization === undefined) {
@@ -90,7 +71,7 @@ export class ApiTokenAuthenticator {
     ) {
       return this.refuse(address)
     }
-    this.announce(response, await this.admit(found.id, address, response))
+    await admitBearer(this.limits, { scope: PER_TOKEN, id: found.id }, address, response)
     await this.noteUse(found.id, address)
     narrowRequest(toNarrowing(found.serviceAccountId, found.narrowing))
     const authenticated: PrincipalRequest = request
@@ -103,28 +84,9 @@ export class ApiTokenAuthenticator {
   }
 
   private async refuse(address: string): Promise<never> {
-    await this.limits.hit(FAILURES, address, API_AUTH_FAILURES_PER_ADDRESS, RATE_WINDOW_MS)
+    await this.limits.hit(BEARER_FAILURES, address, API_AUTH_FAILURES_PER_ADDRESS, RATE_WINDOW_MS)
 
     throw new UnauthorizedException()
-  }
-
-  /** Compte la requête par jeton puis par adresse ; l'état le plus serré est celui que les en-têtes annoncent. */
-  private async admit(tokenId: string, address: string, response: Response): Promise<RateHit> {
-    const byToken = await this.limits.hit(PER_TOKEN, tokenId, API_PER_TOKEN, API_WINDOW_MS)
-    const byAddress = await this.limits.hit(PER_ADDRESS, address, API_PER_ADDRESS, API_WINDOW_MS)
-    const tightest = byAddress.remaining < byToken.remaining ? byAddress : byToken
-    if (!byToken.allowed || !byAddress.allowed) {
-      this.announce(response, tightest)
-      throw tooMany(byToken.allowed ? byAddress.resetMs : byToken.resetMs, response)
-    }
-
-    return tightest
-  }
-
-  private announce(response: Response, hit: RateHit): void {
-    response.setHeader('RateLimit-Limit', String(hit.limit))
-    response.setHeader('RateLimit-Remaining', String(hit.remaining))
-    response.setHeader('RateLimit-Reset', String(Math.ceil(hit.resetMs / 1000)))
   }
 
   /** Écrit la dernière utilisation si elle n'a pas été écrite depuis une minute ; une erreur ici ne refuse pas la requête. */

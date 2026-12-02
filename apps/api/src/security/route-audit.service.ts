@@ -6,6 +6,7 @@ import { ApplicationConfig, DiscoveryService, MetadataScanner } from '@nestjs/co
 
 // -- Imports internes --
 import { isMcpClass, isMcpPath } from './mcp-route.js'
+import { isOAuthClass, isOAuthPath } from './oauth-route.js'
 import { isRouteMarker, readRawMarkers } from './route-markers.js'
 import type { RouteMarker } from './route-markers.js'
 import { isV1Class, isV1Path } from './v1-route.js'
@@ -46,6 +47,25 @@ const mcpFault = (path: string, mcp: boolean, marker: RouteMarker | null): strin
   }
   if (mcp && marker !== null && marker.kind !== 'permission' && marker.kind !== 'authenticated') {
     return 'la route MCP exige un jeton'
+  }
+
+  return undefined
+}
+
+/**
+ * Les points d'entrée du serveur d'autorisation et la marque `OAuthController` vont ensemble, et ces routes sont toutes
+ * `@Public` : aucune ne lit de session, et leur exemption CSRF n'en couvre pas d'autre.
+ */
+const oauthFault = (
+  path: string,
+  oauth: boolean,
+  marker: RouteMarker | null,
+): string | undefined => {
+  if (isOAuthPath(path) !== oauth) {
+    return "le chemin du serveur d'autorisation et la marque OAuthController doivent aller ensemble"
+  }
+  if (oauth && marker !== null && marker.kind !== 'public') {
+    return "une route du serveur d'autorisation est @Public"
   }
 
   return undefined
@@ -128,10 +148,14 @@ export class RouteAuditService implements OnModuleInit {
         const marker = raw.length === 1 && isRouteMarker(only) ? only : null
         const v1 = isV1Class(wrapper.metatype as object)
         const mcp = isMcpClass(wrapper.metatype as object)
+        const oauth = isOAuthClass(wrapper.metatype as object)
         for (const controllerPath of controllerPaths) {
           for (const handlerPath of asList(Reflect.getMetadata(PATH_METADATA, handler))) {
             const path = this.withPrefix(joinPath(controllerPath, handlerPath), requestMethod)
-            const fault = v1Fault(path, v1, marker) ?? mcpFault(path, mcp, marker)
+            const fault =
+              v1Fault(path, v1, marker) ??
+              mcpFault(path, mcp, marker) ??
+              oauthFault(path, oauth, marker)
             entries.push({
               method: RequestMethod[requestMethod] ?? String(requestMethod),
               path,

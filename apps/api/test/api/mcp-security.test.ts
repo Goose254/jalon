@@ -56,12 +56,14 @@ describe('serveur MCP : authentification, origine et limites', () => {
     await context.app.close()
   })
 
-  it('un appelant anonyme ne reçoit que le 401, avec le défi Bearer et aucun détail', async () => {
+  it('un appelant anonyme ne reçoit que le 401, avec le défi Bearer qui annonce la découverte et aucun détail', async () => {
     const response = await rawPost(context, {})
 
     expect(response.status).toBe(401)
     expect(response.body).toEqual(UNAUTHENTICATED)
-    expect(response.headers['www-authenticate']).toBe('Bearer realm="jalon-mcp"')
+    expect(response.headers['www-authenticate']).toBe(
+      `Bearer realm="jalon-mcp", resource_metadata="${TEST_APP_ORIGIN}/.well-known/oauth-protected-resource/api/mcp", scope="mcp:read mcp:write"`,
+    )
     expect(response.headers['mcp-session-id']).toBeUndefined()
   })
 

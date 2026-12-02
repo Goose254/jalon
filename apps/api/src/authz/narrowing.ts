@@ -14,6 +14,8 @@ import type { Snapshot } from './authz.types.js'
 export type Narrowing = {
   /** Compte dont le jeu de clés est restreint : aucun autre compte n'est touché. */
   userId: string
+  /** Connexion d'assistant qui a posé la restriction ; absente pour un jeton de compte de service. */
+  connectionId?: string
   permissions: ReadonlySet<PermissionKey> | null
   projects: ReadonlySet<string> | null
   spaces: ReadonlySet<string> | null
@@ -39,6 +41,18 @@ export const narrowRequest = (narrowing: Narrowing): void => {
 
 /** Restriction posée sur la requête en cours, `null` hors requête ou sans jeton. */
 export const currentNarrowing = (): Narrowing | null => storage.getStore()?.narrowing ?? null
+
+/**
+ * Vrai quand la requête en cours porte la restriction de cette connexion d'assistant. Sans elle, la personne serait
+ * évaluée avec tous ses droits : l'appelant refuse.
+ */
+export const connectionNarrowed = (userId: string, connectionId: string): boolean => {
+  const narrowing = currentNarrowing()
+
+  return (
+    narrowing !== null && narrowing.userId === userId && narrowing.connectionId === connectionId
+  )
+}
 
 const only = (
   keys: ReadonlySet<PermissionKey>,

@@ -69,6 +69,19 @@ export type AdminApiState = {
   pendingRequest: boolean
   /** La demande en attente porte l'adresse d'un compte existant (Sam Durand) quand vrai */
   requestMatchesAccount: boolean
+  /** Assistants connectés encore actifs, tous au compte de Sam Durand */
+  assistantIds: string[]
+}
+
+/** L'assistant connecté de Sam Durand, tel que l'administration le lit. */
+const ASSISTANT = {
+  clientName: 'Claude Code',
+  access: 'write',
+  limits: null,
+  createdAt: '2026-11-20T08:00:00.000Z',
+  expiresAt: '2027-02-18T08:00:00.000Z',
+  lastUsedAt: '2026-11-30T08:00:00.000Z',
+  lastUsedIp: '203.0.113.24',
 }
 
 const json = (route: Route, body: unknown, status: number = 200): Promise<void> =>
@@ -133,6 +146,7 @@ export const installAdminApi = async (
     mailSent: true,
     pendingRequest: true,
     requestMatchesAccount: false,
+    assistantIds: ['00000000-0000-7000-8000-0000000000a1'],
     ...over,
   }
 
@@ -195,6 +209,19 @@ export const installAdminApi = async (
               sessions: live,
             })
           : json(route, {}, 404)
+      }
+      const assistants: RegExpMatchArray | null = path.match(
+        /^\/admin\/users\/([^/]+)\/assistants(?:\/([^/]+))?$/,
+      )
+      if (assistants && method === 'GET') {
+        const ids: string[] = assistants[1] === IDS.sam ? state.assistantIds : []
+
+        return json(route, { connections: ids.map((id: string) => ({ id, ...ASSISTANT })) })
+      }
+      if (assistants && method === 'DELETE') {
+        state.assistantIds = state.assistantIds.filter((id: string) => id !== assistants[2])
+
+        return route.fulfill({ status: 204 })
       }
       const revoke: RegExpMatchArray | null = path.match(
         /^\/admin\/users\/[^/]+\/sessions\/([^/]+)$/,

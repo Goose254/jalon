@@ -16,4 +16,6 @@ export type AccountSession = {
 export type RevokedSessions = {
   /** Nombre de sessions fermées */
   revoked: number
+  /** Nombre d'assistants déconnectés */
+  revokedAssistants: number
 }

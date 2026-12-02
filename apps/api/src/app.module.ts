@@ -29,6 +29,9 @@ import { MaintenanceModule } from './maintenance/maintenance.module.js'
 import { McpModule } from './mcp/mcp.module.js'
 import { MonitoringModule } from './monitoring/monitoring.module.js'
 import { NotificationsModule } from './notifications/notifications.module.js'
+import { ConnectionsModule } from './oauth/connections.module.js'
+import { OAuthCoreModule } from './oauth/oauth-core.module.js'
+import { OAuthModule } from './oauth/oauth.module.js'
 import { PageAttachmentsModule } from './page-attachments/page-attachments.module.js'
 import { PageCommentsModule } from './page-comments/page-comments.module.js'
 import { PageExportModule } from './page-export/page-export.module.js'
@@ -73,6 +76,8 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     AuthzModule,
     SecurityModule,
     ServiceAccountsModule,
+    ConnectionsModule,
+    OAuthCoreModule,
     HealthModule,
     MonitoringModule,
     AuthModule,
@@ -104,6 +109,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     GitlabModule,
     ApiV1Module,
     McpModule,
+    OAuthModule,
     WebhooksModule,
     DirectoryModule,
     SetupModule,

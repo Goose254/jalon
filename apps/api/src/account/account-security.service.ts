@@ -20,6 +20,8 @@ import { TotpService } from '../credentials/totp.service.js'
 import type { TotpEnrollment } from '../credentials/totp.service.js'
 import { UserService } from '../identity/user.service.js'
 import type { UserRecord } from '../identity/user.types.js'
+import { ConnectionService } from '../oauth/connection.service.js'
+import type { RevokeReason } from '../oauth/oauth.types.js'
 import type { Principal } from '../security/principal.js'
 import { SessionService } from '../session/session.service.js'
 import type { SignInMethod } from '../session/session.types.js'
@@ -29,7 +31,9 @@ export type SecuritySummary = CredentialSummary & { signInMethod: SignInMethod }
 /**
  * Identifiants du compte connecté. Chaque changement exige le mot de passe actuel, compté par les mêmes
  * limites que l'étape du mot de passe de la connexion : ces routes ne servent pas à le deviner. Un compte
- * sans mot de passe (connexion par le fournisseur d'identité) n'a rien à changer ici : 409.
+ * sans mot de passe (connexion par le fournisseur d'identité) n'a rien à changer ici : 409. Changer le mot de
+ * passe, remplacer ou retirer l'authentificateur déconnecte aussi les assistants : ce sont les gestes d'une
+ * personne qui reprend la main sur son compte, et un accès obtenu avant eux ne doit pas leur survivre.
  */
 @Injectable()
 export class AccountSecurityService {
@@ -43,6 +47,7 @@ export class AccountSecurityService {
     private readonly sessions: SessionService,
     private readonly throttle: AuthThrottleService,
     private readonly audit: AuditService,
+    private readonly assistants: ConnectionService,
   ) {}
 
   async summary(principal: Principal): Promise<SecuritySummary> {
@@ -75,7 +80,16 @@ export class AccountSecurityService {
     }
     await this.credentials.savePasswordHash(principal.userId, await this.passwords.hash(next))
     const revokedSessions = await this.sessions.destroyOthers(principal.userId, principal.sessionId)
-    await this.record(principal, 'account.password.changed', ip, { revokedSessions })
+    const revokedAssistants = await this.revokeAssistants(principal, 'password_changed', ip)
+    await this.record(principal, 'account.password.changed', ip, {
+      revokedSessions,
+      revokedAssistants,
+    })
+  }
+
+  /** Révoque les connexions d'assistants de la personne, chacune journalisée avec le motif ; rend leur nombre. */
+  revokeAssistants(principal: Principal, reason: RevokeReason, ip: string | null): Promise<number> {
+    return this.assistants.revokeAll(principal.userId, { actorId: principal.userId, reason, ip })
   }
 
   /** Nouveau secret d'authentificateur ; l'actuel reste valable jusqu'à la confirmation. */
@@ -99,7 +113,8 @@ export class AccountSecurityService {
     if (!(await this.totp.confirmReplacement(principal.userId, principal.sessionId, code))) {
       throw new BadRequestException({ statusCode: 400, message: 'Code invalide.' })
     }
-    await this.record(principal, 'account.totp.replaced', ip)
+    const revokedAssistants = await this.revokeAssistants(principal, 'totp_replaced', ip)
+    await this.record(principal, 'account.totp.replaced', ip, { revokedAssistants })
   }
 
   async removeTotp(principal: Principal, current: string, ip: string | null): Promise<void> {
@@ -114,7 +129,8 @@ export class AccountSecurityService {
         message: 'Le dernier second facteur ne peut pas être retiré.',
       })
     }
-    await this.record(principal, 'account.totp.removed', ip)
+    const revokedAssistants = await this.revokeAssistants(principal, 'totp_removed', ip)
+    await this.record(principal, 'account.totp.removed', ip, { revokedAssistants })
   }
 
   /** Dix nouveaux codes de secours, en clair pour cette seule réponse ; les anciens ne valent plus. */

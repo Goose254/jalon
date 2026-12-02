@@ -91,6 +91,8 @@ const CONFLICTS = {
   webhook_limit: 'Le nombre maximal de webhooks du projet est atteint.',
   delivery_not_dead: "Cette livraison n'est pas abandonnée.",
   webhook_disabled: 'Ce webhook est désactivé.',
+  connection_limit:
+    "Le nombre maximal d'assistants connectés est atteint : en révoquer un d'abord.",
 } as const
 
 export type ConflictReason = keyof typeof CONFLICTS

@@ -1,0 +1,94 @@
+/* ==== Écran de consentement d'un assistant ==== */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s4);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: baseline;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.who {
+  font-weight: 600;
+  color: var(--jl-text);
+  overflow-wrap: anywhere;
+}
+
+.client {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s1);
+  padding: var(--jl-s3) var(--jl-s4);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.clientName {
+  font-weight: 600;
+  color: var(--jl-text);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.host {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-small);
+  color: var(--jl-text);
+  overflow-wrap: anywhere;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s2);
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--jl-s2);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  color: var(--jl-text);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s2);
+  max-height: 14rem;
+  padding: var(--jl-s2) var(--jl-s3);
+  overflow-y: auto;
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.choicesTitle {
+  margin: var(--jl-s1) 0 0;
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+  color: var(--jl-faint);
+  text-transform: uppercase;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+}

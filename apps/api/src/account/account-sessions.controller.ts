@@ -17,6 +17,7 @@ import { AuditService } from '../audit/audit.service.js'
 import { originOf } from '../auth/request-context.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
+import { ConnectionService } from '../oauth/connection.service.js'
 import { CurrentPrincipal } from '../security/principal.js'
 import type { Principal } from '../security/principal.js'
 import { Authenticated } from '../security/route-markers.js'
@@ -24,13 +25,17 @@ import { SessionService, sessionRefOf } from '../session/session.service.js'
 import { toSessionView } from '../session/session.view.js'
 import type { SessionView } from '../session/session.view.js'
 
-/** Sessions ouvertes du compte connecté. Une référence d'un autre compte est inconnue (404). */
+/**
+ * Sessions ouvertes du compte connecté. Une référence d'un autre compte est inconnue (404). Fermer les autres sessions
+ * déconnecte aussi les assistants du compte : une personne qui chasse un intrus ne lui laisse pas d'accès par ce biais.
+ */
 @Controller('account/sessions')
 export class AccountSessionsController {
   constructor(
     @Inject(APP_CONFIG) private readonly config: Env,
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
+    private readonly assistants: ConnectionService,
   ) {}
 
   @Authenticated()
@@ -52,11 +57,19 @@ export class AccountSessionsController {
   async revokeOthers(
     @CurrentPrincipal() principal: Principal,
     @Req() request: Request,
-  ): Promise<{ revoked: number }> {
+  ): Promise<{ revoked: number; revokedAssistants: number }> {
     const revoked = await this.sessions.destroyOthers(principal.userId, principal.sessionId)
-    await this.record(principal, 'account.sessions.revoked_others', request, { revoked })
+    const revokedAssistants = await this.assistants.revokeAll(principal.userId, {
+      actorId: principal.userId,
+      reason: 'other_sessions_revoked',
+      ip: originOf(request, this.config).ip,
+    })
+    await this.record(principal, 'account.sessions.revoked_others', request, {
+      revoked,
+      revokedAssistants,
+    })
 
-    return { revoked }
+    return { revoked, revokedAssistants }
   }
 
   @Authenticated()
@@ -77,7 +90,7 @@ export class AccountSessionsController {
     principal: Principal,
     action: string,
     request: Request,
-    data?: { revoked: number },
+    data?: { revoked: number; revokedAssistants: number },
   ): Promise<void> {
     return this.audit.record({
       actorId: principal.userId,

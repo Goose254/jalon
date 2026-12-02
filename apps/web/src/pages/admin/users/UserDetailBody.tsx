@@ -8,10 +8,11 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { ActionError } from '@/pages/admin/users/ActionError'
 import { UserAccountSection } from '@/pages/admin/users/UserAccountSection'
 import { UserActionsSection } from '@/pages/admin/users/UserActionsSection'
+import { UserAssistantsSection } from '@/pages/admin/users/UserAssistantsSection'
 import { UserSessionsSection } from '@/pages/admin/users/UserSessionsSection'
 import type { UserDetailBodyProps } from '@/pages/admin/users/users.types'
 
-/** Contenu du panneau : faits du compte, sessions, actions, et le message de la dernière action refusée. */
+/** Contenu du panneau : faits du compte, sessions, assistants connectés, actions, et le message de la dernière action refusée. */
 export const UserDetailBody = ({ detail, currentUserId }: UserDetailBodyProps): ReactElement => {
   const mutations: UserMutations = useUserMutations(detail.user.id)
   const { holdsEveryInstanceKey } = usePermissions()
@@ -29,6 +30,10 @@ export const UserDetailBody = ({ detail, currentUserId }: UserDetailBodyProps): 
         locked={detail.user.isInstanceAdmin && !holdsEveryInstanceKey}
         mutations={mutations}
         onError={setError}
+      />
+      <UserAssistantsSection
+        userId={detail.user.id}
+        locked={detail.user.isInstanceAdmin && !holdsEveryInstanceKey}
       />
       <UserActionsSection
         user={detail.user}

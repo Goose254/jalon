@@ -150,11 +150,33 @@ doctor_monitoring() {
 }
 
 doctor_mcp() {
+  local metadata path hosts
   if [ "$(env_get MCP_ENABLED)" = "false" ]; then
-    check_ok "MCP server: off (MCP_ENABLED=false), /api/mcp answers 404 to everybody."
-  else
-    check_ok "MCP server: on at /api/mcp, for service account tokens (MCP_ENABLED=false turns it off)."
+    check_ok "MCP server: off (MCP_ENABLED=false), /api/mcp and the assistant sign-in addresses answer 404 to everybody."
+    return
   fi
+  if [ "$(env_get MCP_PERSONAL_ENABLED)" != "true" ]; then
+    check_ok "MCP server: on at /api/mcp, for service account tokens only. Assistant sign-in is off (MCP_PERSONAL_ENABLED is not true): people cannot connect their own assistant. See docs/mcp.md before turning it on."
+    return
+  fi
+  hosts="$(env_get MCP_PERSONAL_REDIRECT_HOSTS)"
+  if [ -z "$hosts" ]; then
+    check_ok "MCP server: on at /api/mcp, for service account tokens and for assistants people connect by signing in. Only assistants that answer on the person's own machine can register (MCP_PERSONAL_REDIRECT_HOSTS is empty)."
+  else
+    check_ok "MCP server: on at /api/mcp, for service account tokens and for assistants people connect by signing in. Web-hosted assistants allowed on: $hosts."
+  fi
+  if ! command -v curl >/dev/null 2>&1; then
+    check_warn "MCP discovery: curl is not installed, so the discovery addresses were not probed."
+    return
+  fi
+  for path in /.well-known/oauth-protected-resource/api/mcp /.well-known/oauth-protected-resource /.well-known/oauth-authorization-server; do
+    metadata="$(curl -sS --max-time 8 "${DOCTOR_PROBE_OPTIONS[@]}" "$DOCTOR_PROBE_BASE$path" 2>/dev/null || true)"
+    if [[ "$metadata" != *"\"authorization_servers\""* && "$metadata" != *"\"issuer\""* ]]; then
+      check_fail "MCP discovery: $path does not reach the api through the bundled proxy, so assistants cannot find how to sign in. Check that the proxy routes this exact path to the api (deploy/Caddyfile), then run jalon logs proxy."
+      return
+    fi
+  done
+  check_ok "MCP discovery: the three discovery addresses reach the api through the bundled proxy."
 }
 
 doctor_attachments() {
@@ -197,9 +219,13 @@ doctor_mail() {
   fi
 }
 
-# APP_ORIGIN against the proxy settings, then a request to the bundled proxy from this machine.
-doctor_origin() {
-  local site origin host http_port https_port expected code probe
+# Where this machine reaches the bundled proxy: a base address and the curl options that route it to the site.
+DOCTOR_PROBE_BASE=""
+DOCTOR_PROBE_OPTIONS=()
+DOCTOR_EXPECTED_ORIGIN=""
+
+doctor_probe_target() {
+  local site origin host http_port https_port
   site="$(env_get JALON_SITE_ADDRESS)"
   origin="$(env_get APP_ORIGIN)"
   host="$(env_get JALON_HOST)"
@@ -209,17 +235,28 @@ doctor_origin() {
   https_port="${https_port:-443}"
 
   if [[ "$site" != :* ]]; then
-    expected="https://$site"
-    [ "$https_port" = "443" ] || expected="$expected:$https_port"
-    probe=(--resolve "$site:$https_port:127.0.0.1" "https://$site:$https_port/api/auth/methods")
+    DOCTOR_EXPECTED_ORIGIN="https://$site"
+    [ "$https_port" = "443" ] || DOCTOR_EXPECTED_ORIGIN="$DOCTOR_EXPECTED_ORIGIN:$https_port"
+    DOCTOR_PROBE_OPTIONS=(--resolve "$site:$https_port:127.0.0.1")
+    DOCTOR_PROBE_BASE="https://$site:$https_port"
   elif [[ "$origin" == https://* ]]; then
-    expected="https://$host"
-    probe=(-H "Host: $host" "http://127.0.0.1:$http_port/api/auth/methods")
+    DOCTOR_EXPECTED_ORIGIN="https://$host"
+    DOCTOR_PROBE_OPTIONS=(-H "Host: $host")
+    DOCTOR_PROBE_BASE="http://127.0.0.1:$http_port"
   else
-    expected="http://$host"
-    [ "$http_port" = "80" ] || expected="$expected:$http_port"
-    probe=(-H "Host: $host" "http://127.0.0.1:$http_port/api/auth/methods")
+    DOCTOR_EXPECTED_ORIGIN="http://$host"
+    [ "$http_port" = "80" ] || DOCTOR_EXPECTED_ORIGIN="$DOCTOR_EXPECTED_ORIGIN:$http_port"
+    DOCTOR_PROBE_OPTIONS=(-H "Host: $host")
+    DOCTOR_PROBE_BASE="http://127.0.0.1:$http_port"
   fi
+}
+
+# APP_ORIGIN against the proxy settings, then a request to the bundled proxy from this machine.
+doctor_origin() {
+  local site origin expected code
+  site="$(env_get JALON_SITE_ADDRESS)"
+  origin="$(env_get APP_ORIGIN)"
+  expected="$DOCTOR_EXPECTED_ORIGIN"
   if [ "$origin" = "$expected" ]; then
     check_ok "Origin: APP_ORIGIN ($origin) matches the proxy settings."
   else
@@ -233,7 +270,7 @@ doctor_origin() {
     check_warn "Proxy: curl is not installed, so the bundled proxy was not probed."
     return
   fi
-  code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 "${probe[@]}" 2>&1 || true)"
+  code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 "${DOCTOR_PROBE_OPTIONS[@]}" "$DOCTOR_PROBE_BASE/api/auth/methods" 2>&1 || true)"
   if [ "$code" = "200" ]; then
     check_ok "Proxy: a request for /api/auth/methods through the bundled proxy reached the api (200)."
   else
@@ -355,6 +392,7 @@ cmd_doctor() {
   doctor_valkey
   doctor_mail
   doctor_monitoring
+  doctor_probe_target
   doctor_mcp
   doctor_origin
   doctor_tls
