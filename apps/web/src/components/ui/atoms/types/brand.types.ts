@@ -31,6 +31,8 @@ export type LogoProps = {
   tone?: LogoTone
   /** Détermine si le piquet se plante à l'affichage */
   plant?: boolean
+  /** Détermine si le logo réagit au survol */
+  lively?: boolean
 }
 
 /** Propriétés de l'illustration du chemin de repères */

@@ -2,15 +2,7 @@
 import { ApiClientError } from '@/services/api/client'
 
 /** Motifs de refus d'une image que le serveur nomme ; chacun a son texte. */
-const REASONS = [
-  'unsupported_type',
-  'malformed',
-  'animated',
-  'metadata',
-  'trailing_data',
-  'dimensions',
-  'not_square',
-] as const
+const REASONS = ['unsupported_type', 'malformed', 'animated', 'dimensions', 'not_square'] as const
 
 /** Clé de texte d'un échec d'envoi d'image */
 export type AvatarFailureKey = (typeof REASONS)[number] | 'tooLarge' | 'unknown'

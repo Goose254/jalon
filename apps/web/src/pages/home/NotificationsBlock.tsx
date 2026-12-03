@@ -50,7 +50,7 @@ export const NotificationsBlock = ({
                   key={item.id}
                   className={classes['item']}
                 >
-                  <span className={classes['meta']}>
+                  <span className={classes['kind']}>
                     {t(`home.notifications.kinds.${item.kind}`)}
                   </span>
                   <Link

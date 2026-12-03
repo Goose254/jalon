@@ -75,6 +75,13 @@
   white-space: nowrap;
 }
 
+/* Genre d'une notification, en tête de ligne : il garde la première colonne, même dans une liste étroite. */
+.kind {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  white-space: nowrap;
+}
+
 .note {
   margin: 0;
   color: var(--jl-muted);

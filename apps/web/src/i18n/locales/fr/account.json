@@ -333,7 +333,7 @@
         "pebble": "Galet"
       },
       "photo": {
-        "help": "PNG, JPEG ou WebP, 2 Mo au plus. Votre navigateur recadre l'image en carré, la réduit à 256 pixels et la ré-encode : ce ré-encodage retire les informations cachées de la photo d'origine (lieu, appareil, date). Les personnes de l'instance voient cette image à côté de votre nom.",
+        "help": "PNG, JPEG ou WebP, 2 Mo au plus. Votre navigateur recadre l'image en carré et la réduit à 256 pixels ; les informations cachées de la photo d'origine (lieu, appareil, date) sont retirées. Les personnes de l'instance voient cette image à côté de votre nom.",
         "choose": "Choisir une photo",
         "remove": "Retirer ma photo",
         "removed": "Photo retirée : vos initiales sont de retour.",
@@ -351,8 +351,6 @@
           "unsupported_type": "Seules les images PNG, JPEG et WebP sont acceptées.",
           "malformed": "Cette image est abîmée ou incomplète.",
           "animated": "Les images animées ne sont pas acceptées.",
-          "metadata": "Cette image contient des informations cachées que Jalon refuse. Cadrez-la de nouveau depuis cette page pour les retirer.",
-          "trailing_data": "Ce fichier contient autre chose qu'une image.",
           "dimensions": "Les dimensions de l'image sont refusées.",
           "not_square": "L'image doit être carrée.",
           "unknown": "L'image n'a pas pu être enregistrée. Veuillez réessayer."

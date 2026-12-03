@@ -24,25 +24,28 @@ const reasonOf = (bytes: Buffer): string => {
   return 'accepted'
 }
 
+/** Octets gardés après nettoyage. */
+const cleanedOf = (bytes: Buffer): Buffer => inspectAvatarImage(bytes).bytes
+
 describe("contrôle de l'en-tête d'une image d'avatar", () => {
   describe('images valides', () => {
     it('reconnaît PNG, JPEG et WebP (avec perte, sans perte, étendu) par leur contenu', () => {
-      expect(inspectAvatarImage(png(256, 256))).toEqual({
+      expect(inspectAvatarImage(png(256, 256))).toMatchObject({
         type: 'image/png',
         width: 256,
         height: 256,
       })
-      expect(inspectAvatarImage(jpeg(256, 256))).toEqual({
+      expect(inspectAvatarImage(jpeg(256, 256))).toMatchObject({
         type: 'image/jpeg',
         width: 256,
         height: 256,
       })
-      expect(inspectAvatarImage(webpLossy(256, 256))).toEqual({
+      expect(inspectAvatarImage(webpLossy(256, 256))).toMatchObject({
         type: 'image/webp',
         width: 256,
         height: 256,
       })
-      expect(inspectAvatarImage(webpLossless(128, 128))).toEqual({
+      expect(inspectAvatarImage(webpLossless(128, 128))).toMatchObject({
         type: 'image/webp',
         width: 128,
         height: 128,
@@ -155,18 +158,31 @@ describe("contrôle de l'en-tête d'une image d'avatar", () => {
   })
 
   describe('métadonnées', () => {
-    it('refuse EXIF, texte et date dans un PNG', () => {
-      for (const type of ['eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME']) {
-        expect(reasonOf(png(64, 64, { extra: [pngChunk(type, Buffer.alloc(8))] })), type).toBe(
-          'metadata',
-        )
+    it("retire EXIF, texte, date et profil trop gros d'un PNG, et garde le reste tel quel", () => {
+      const clean = png(64, 64)
+      for (const type of ['eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME', 'cICP', 'sBIT']) {
+        const cleaned = cleanedOf(png(64, 64, { extra: [pngChunk(type, Buffer.alloc(8))] }))
+        expect(cleaned.equals(clean), type).toBe(true)
       }
-      expect(reasonOf(png(64, 64, { extra: [pngChunk('iCCP', Buffer.alloc(20_000))] }))).toBe(
-        'metadata',
+      const bigProfile = png(64, 64, { extra: [pngChunk('iCCP', Buffer.alloc(20_000))] })
+      expect(cleanedOf(bigProfile).equals(clean)).toBe(true)
+    })
+
+    it('garde les segments de rendu et un profil court dans un PNG', () => {
+      const kept = png(64, 64, {
+        extra: [pngChunk('sRGB', Buffer.from([0])), pngChunk('iCCP', Buffer.alloc(400))],
+      })
+      expect(cleanedOf(kept).equals(kept)).toBe(true)
+    })
+
+    it('refuse un segment critique inconnu dans un PNG', () => {
+      expect(reasonOf(png(64, 64, { extra: [pngChunk('ABCD', Buffer.alloc(8))] }))).toBe(
+        'malformed',
       )
     })
 
-    it('refuse EXIF, XMP, commentaire, multi-images (MPF) et profil trop gros dans un JPEG', () => {
+    it("retire EXIF, XMP, commentaire, MPF et profil trop gros d'un JPEG", () => {
+      const clean = jpeg(64, 64)
       const exif = [0xe1, Buffer.from('Exif\0\0abcd', 'latin1')] as [number, Buffer]
       const comment = [0xfe, Buffer.from('un commentaire')] as [number, Buffer]
       const mpf = [0xe2, Buffer.from('MPF\0abcd', 'latin1')] as [number, Buffer]
@@ -176,36 +192,63 @@ describe("contrôle de l'en-tête d'une image d'avatar", () => {
       ] as [number, Buffer]
 
       for (const extra of [exif, comment, mpf, bigIcc]) {
-        expect(reasonOf(jpeg(64, 64, { extra: [extra] }))).toBe('metadata')
+        expect(cleanedOf(jpeg(64, 64, { extra: [extra] })).equals(clean)).toBe(true)
       }
+      expect(cleanedOf(jpeg(64, 64, { extra: [exif, comment, mpf, bigIcc] })).equals(clean)).toBe(
+        true,
+      )
     })
 
-    it('refuse EXIF et XMP dans un WebP, par drapeau comme par segment', () => {
-      expect(reasonOf(webpExtended(64, 64, 0x08))).toBe('metadata')
-      expect(reasonOf(webpExtended(64, 64, 0x04))).toBe('metadata')
-      expect(reasonOf(webpExtended(64, 64, 0x00, [webpChunk('EXIF', Buffer.alloc(8))]))).toBe(
-        'metadata',
-      )
-      expect(reasonOf(webpExtended(64, 64, 0x00, [webpChunk('XMP ', Buffer.alloc(8))]))).toBe(
-        'metadata',
-      )
+    it('garde un profil court dans un JPEG, à sa place', () => {
+      const icc = [
+        0xe2,
+        Buffer.concat([Buffer.from('ICC_PROFILE\0', 'latin1'), Buffer.alloc(400)]),
+      ] as [number, Buffer]
+      const kept = jpeg(64, 64, { extra: [icc] })
+      expect(cleanedOf(kept).equals(kept)).toBe(true)
+    })
+
+    it("retire EXIF et XMP d'un WebP et remet les drapeaux d'accord avec ce qui reste", () => {
+      const plain = webpExtended(64, 64, 0x00)
+      expect(cleanedOf(webpExtended(64, 64, 0x08)).equals(plain)).toBe(true)
+      expect(cleanedOf(webpExtended(64, 64, 0x04)).equals(plain)).toBe(true)
+      for (const type of ['EXIF', 'XMP ', 'ABCD']) {
+        const dirty = webpExtended(64, 64, 0x0c, [webpChunk(type, Buffer.alloc(9))])
+        const cleaned = cleanedOf(dirty)
+        expect(cleaned.equals(plain), type).toBe(true)
+        expect(cleaned.readUInt32LE(4), type).toBe(cleaned.length - 8)
+      }
+      // Un drapeau de profil sans profil gardé est effacé.
+      expect(cleanedOf(webpExtended(64, 64, 0x20)).equals(plain)).toBe(true)
+    })
+
+    it('un fichier nettoyé repasse le contrôle sans changer', () => {
+      const dirty = [
+        png(64, 64, { extra: [pngChunk('tEXt', Buffer.alloc(8))], trailing: Buffer.from('PK') }),
+        jpeg(64, 64, { extra: [[0xe1, Buffer.from('Exif\0\0abcd', 'latin1')]] }),
+        webpExtended(64, 64, 0x08, [webpChunk('EXIF', Buffer.alloc(8))]),
+      ]
+      for (const bytes of dirty) {
+        const once = cleanedOf(bytes)
+        expect(cleanedOf(once).equals(once)).toBe(true)
+      }
     })
   })
 
   describe('fichiers à double lecture', () => {
     const archive = Buffer.concat([Buffer.from('PK\x03\x04', 'latin1'), Buffer.alloc(40)])
 
-    it("refuse des octets après la fin de l'image, dans les trois formats", () => {
-      expect(reasonOf(png(64, 64, { trailing: archive }))).toBe('trailing_data')
-      expect(reasonOf(jpeg(64, 64, { trailing: archive }))).toBe('trailing_data')
-      expect(reasonOf(Buffer.concat([webpLossy(64, 64), archive]))).toBe('trailing_data')
-      expect(reasonOf(webpLossy(64, 64, { declaredDelta: -4 }))).toBe('trailing_data')
+    it("coupe les octets après la fin de l'image, dans les trois formats", () => {
+      expect(cleanedOf(png(64, 64, { trailing: archive })).equals(png(64, 64))).toBe(true)
+      expect(cleanedOf(jpeg(64, 64, { trailing: archive })).equals(jpeg(64, 64))).toBe(true)
+      expect(cleanedOf(Buffer.concat([webpLossy(64, 64), archive])).equals(webpLossy(64, 64))).toBe(
+        true,
+      )
     })
 
-    it('refuse un script glissé après IEND', () => {
-      expect(reasonOf(png(64, 64, { trailing: Buffer.from('<script>alert(1)</script>') }))).toBe(
-        'trailing_data',
-      )
+    it("ne garde rien d'un script glissé après IEND", () => {
+      const cleaned = cleanedOf(png(64, 64, { trailing: Buffer.from('<script>alert(1)</script>') }))
+      expect(cleaned.includes('script')).toBe(false)
     })
   })
 })

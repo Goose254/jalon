@@ -109,6 +109,7 @@ export const Sidebar = ({ section }: SidebarProps): ReactElement => {
         <Logo
           markSize={30}
           wordSize={26}
+          lively
         />
         <button
           type="button"

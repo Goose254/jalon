@@ -17,4 +17,12 @@ describe('Logo', () => {
 
     expect(container.querySelector('svg')).toHaveClass('jl-plant')
   })
+
+  it('ne réagit au survol que si lively est actif', () => {
+    const still = renderWithProviders(<Logo />)
+    const lively = renderWithProviders(<Logo lively />)
+
+    expect(still.container.querySelector('[class*="lively"]')).toBeNull()
+    expect(lively.container.querySelector('[class*="lively"]')).not.toBeNull()
+  })
 })

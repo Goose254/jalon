@@ -103,6 +103,36 @@
   gap: 0.32em;
 }
 
+/* Logo vivant : au survol, le point du j saute une fois comme sur le logotype de chargement, et le piquet oscille
+   autour de son pied avant de se reposer. */
+.lively:hover .initial::after {
+  animation: hop 1.5s var(--jl-ease) 1;
+}
+
+.lively:hover .mark {
+  transform-origin: 50% 98%;
+  animation: sway 0.7s var(--jl-ease) 1;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  30% {
+    transform: rotate(7deg);
+  }
+
+  60% {
+    transform: rotate(-4deg);
+  }
+
+  82% {
+    transform: rotate(1.5deg);
+  }
+}
+
 /* ==== Chemin de repères ==== */
 
 /* Illustration décorative : repères le long d'un chemin pointillé. */

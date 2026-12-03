@@ -40,7 +40,10 @@ export class AvatarService {
       }
       throw error
     }
-    const stored = await this.storage.save(ReadableStream.from([bytes]), AVATAR_UPLOAD_MAX_BYTES)
+    const stored = await this.storage.save(
+      ReadableStream.from([info.bytes]),
+      AVATAR_UPLOAD_MAX_BYTES,
+    )
     let previous
     try {
       previous = await this.avatars.setImage(userId, {

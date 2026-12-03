@@ -100,7 +100,22 @@ describe('avatars : image intégrée, image déposée, route de lecture, retrait
       expect((await me(alice)).avatar).toEqual({ kind: 'image', version: 2 })
     })
 
-    it('refuse sans rien ranger : trop gros, vide, hors format, animé, avec métadonnées, non carré, trop grand', async () => {
+    it("accepte une image avec métadonnées et octets en trop, et ne range que l'image nettoyée", async () => {
+      const alice = await person(context, `alice${SUFFIX}`)
+      const dirty = png(64, 64, {
+        extra: [pngChunk('eXIf', Buffer.alloc(8)), pngChunk('tEXt', Buffer.from('Lieu\0ici'))],
+        trailing: Buffer.from('PK\x03\x04'),
+      })
+
+      const created = await upload(alice, dirty)
+      const served = await call(context, 'get', `/api/avatars/${alice.id}?v=1`, alice.cookie)
+
+      expect(created.status).toBe(204)
+      expect(served.status).toBe(200)
+      expect(Buffer.from(served.body).equals(png(64, 64))).toBe(true)
+    })
+
+    it('refuse sans rien ranger : trop gros, vide, hors format, animé, non carré, trop grand', async () => {
       const alice = await person(context, `alice${SUFFIX}`)
       const cases: [string, Buffer, number, string?][] = [
         ['trop gros', Buffer.alloc(1024 * 1024 + 1, 1), 413],
@@ -112,15 +127,8 @@ describe('avatars : image intégrée, image déposée, route de lecture, retrait
           'unsupported_type',
         ],
         ['animé', webpExtended(64, 64, 0x02), 400, 'animated'],
-        ['exif', png(64, 64, { extra: [pngChunk('eXIf', Buffer.alloc(8))] }), 400, 'metadata'],
         ['non carré', png(256, 128), 400, 'not_square'],
         ['trop grand', png(8, 8, { declared: [2000, 2000] }), 400, 'dimensions'],
-        [
-          'double lecture',
-          png(64, 64, { trailing: Buffer.from('PK\x03\x04') }),
-          400,
-          'trailing_data',
-        ],
       ]
 
       for (const [label, bytes, status, reason] of cases) {

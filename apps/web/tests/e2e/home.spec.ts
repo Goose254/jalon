@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { installNotificationsApi } from '@tests/e2e/support/notificationsApi'
-import { EMPTY_HOME, installOverviewApi } from '@tests/e2e/support/overviewApi'
+import { EMPTY_HOME, FULL_HOME, installOverviewApi } from '@tests/e2e/support/overviewApi'
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { expect, test } from '@tests/e2e/support/test'
 import { installTicketScreens } from '@tests/e2e/support/ticketsApi'
@@ -67,6 +67,44 @@ test.describe("page d'accueil", () => {
     )
 
     expect(overflow).toBeLessThanOrEqual(0)
+  })
+
+  test('un long titre de mention reste dans sa carte, coupé par une ellipse', async ({ page }) => {
+    await installTicketScreens(page)
+    const long: string = 'Un titre de ticket très long qui ne tient pas dans la colonne de droite '
+    await installOverviewApi(page, {
+      home: {
+        ...FULL_HOME,
+        notifications: {
+          ...FULL_HOME.notifications,
+          items: FULL_HOME.notifications.items.map((item) => ({
+            ...item,
+            issue: { ...item.issue, title: long.repeat(3) },
+          })),
+        },
+      },
+    })
+    await page.goto('/accueil')
+    const card = section(page, 'Mentions et assignations')
+    const link = card.getByRole('link', { name: /Un titre de ticket très long/ })
+    await expect(link).toBeVisible()
+
+    // Le genre, le titre et la date tiennent dans la liste, sans rien de poussé hors de la carte.
+    const list = await card.getByRole('list').boundingBox()
+    const item = card.getByRole('listitem').first()
+    for (const part of [
+      link,
+      item.getByText('Assigné', { exact: true }),
+      item.locator('span').last(),
+    ]) {
+      const box = await part.boundingBox()
+      expect(box!.x).toBeGreaterThanOrEqual(list!.x)
+      expect(box!.x + box!.width).toBeLessThanOrEqual(list!.x + list!.width + 1)
+    }
+    const clipped: boolean = await link.evaluate(
+      (node: Element): boolean => node.scrollWidth > node.clientWidth,
+    )
+    expect(clipped).toBe(true)
   })
 
   test('une personne qui arrive voit des états vides qui disent quoi faire', async ({ page }) => {
