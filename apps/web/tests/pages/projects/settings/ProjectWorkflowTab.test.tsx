@@ -164,4 +164,43 @@ describe('ProjectWorkflowTab', () => {
     expect(await screen.findByText('Écran des tickets')).toBeInTheDocument()
     expect(screen.queryByRole('table', { name: 'Statuts du projet' })).not.toBeInTheDocument()
   })
+
+  it("propose la durée d'archivage automatique, « jamais » pour un projet existant, et l'envoie au serveur", async () => {
+    const fetchMock = mockApi({
+      'GET /api/projects/p1': () => ({ body: PROJECT }),
+      'GET /api/projects/p1/workflow': () => ({ body: { ...WORKFLOW, autoArchiveDays: null } }),
+      'GET /api/projects/p1/roles': () => ({ body: { roles: ROLES } }),
+      'PUT /api/projects/p1/workflow/auto-archive': () => ({ status: 204 }),
+    })
+    renderWithProviders(
+      <Routes>
+        <Route
+          path="/projets/:projectId"
+          element={<ProjectPage />}
+        >
+          <Route
+            path="workflow"
+            element={<ProjectWorkflowTab />}
+          />
+        </Route>
+      </Routes>,
+      '/projets/p1/workflow',
+    )
+
+    const select = await screen.findByLabelText(
+      'Archiver automatiquement les tickets terminés depuis',
+    )
+    expect(select).toHaveValue('')
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Jamais', '7 jours', '14 jours', '30 jours', '90 jours'])
+    await userEvent.selectOptions(select, '30')
+
+    const [call] = (fetchMock.mock.calls as [string, RequestInit][]).filter(
+      ([url, init]) => init.method === 'PUT' && url.endsWith('/workflow/auto-archive'),
+    )
+    expect(JSON.parse(call?.[1].body as string)).toEqual({ days: 30 })
+  })
 })

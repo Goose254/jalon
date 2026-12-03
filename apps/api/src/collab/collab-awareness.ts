@@ -71,7 +71,12 @@ export const imposeIdentity = (
     for (const key of Object.keys(state)) {
       delete state[key]
     }
-    state['user'] = { userId: context.userId, name: context.displayName, color: context.color }
+    state['user'] = {
+      userId: context.userId,
+      name: context.displayName,
+      color: context.color,
+      ...(context.avatar === undefined ? {} : { avatar: context.avatar }),
+    }
     if (cursor !== null) {
       state['cursor'] = cursor
     }

@@ -91,6 +91,9 @@ export const V1_MATRIX: Record<string, V1Row> = {
   'POST /api/v1/tickets/:key/transitions': onA('issue.transition', WRITE_A, 400),
   'GET /api/v1/tickets/:key/comments': onA('project.read', READ_A, 200),
   'POST /api/v1/tickets/:key/comments': onA('issue.comment', WRITE_A, 400),
+  'GET /api/v1/tickets/:key/links': onA('project.read', READ_A, 200),
+  'POST /api/v1/tickets/:key/links': onA('project.read', READ_A, 400),
+  'DELETE /api/v1/tickets/:key/links/:linkId': onA('project.read', READ_A, 404),
   'GET /api/v1/tickets/:key/attachments': onA('project.read', READ_A, 200),
   'GET /api/v1/tickets/:key/attachments/:attachmentId/content': onA('project.read', READ_A, 404),
 

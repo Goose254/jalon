@@ -6,6 +6,7 @@ import { rejection } from './issue-conflicts.js'
 import { encodeIssueCursor } from './issue-cursor.js'
 import { IssueRedirectRepo } from './issue-redirect.repo.js'
 import { IssueRefsService } from './issue-refs.service.js'
+import { IssueRemoveRepo } from './issue-remove.repo.js'
 import { IssueWriteRepo } from './issue-write.repo.js'
 import { IssueRepo } from './issue.repo.js'
 import type { CreateIssueBody } from './issue.schemas.js'
@@ -14,7 +15,6 @@ import { AttachmentStorage } from '../attachments/attachment-storage.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { conflict } from '../authz/conflict.js'
-import { DomainEvents } from '../domain-events/domain-events.service.js'
 import { toIssueEventData } from '../domain-events/issue-event-data.js'
 import { CustomValuesService } from '../fields/custom-values.service.js'
 import { NotificationService } from '../notifications/notification.service.js'
@@ -28,12 +28,12 @@ export class IssueService {
     private readonly issues: IssueRepo,
     private readonly redirects: IssueRedirectRepo,
     private readonly writes: IssueWriteRepo,
+    private readonly removals: IssueRemoveRepo,
     private readonly refs: IssueRefsService,
     private readonly authz: AuthzService,
     private readonly values: CustomValuesService,
     private readonly storage: AttachmentStorage,
     private readonly notifications: NotificationService,
-    private readonly events: DomainEvents,
   ) {}
 
   /** Page de tickets d'un projet ; `nextCursor` est la position du dernier ticket servi quand il en reste. */
@@ -135,36 +135,35 @@ export class IssueService {
         reporterId: caller.userId,
       },
       plan,
+      (issue) => ({
+        name: 'issue.created',
+        projectId,
+        actor: { kind: 'user', id: caller.userId },
+        issue: toIssueEventData(issue),
+      }),
     )
     if (result.kind === 'rejected') {
       throw rejection(result.reason)
     }
     await this.notifications.deliver(plan, result.issue)
-    await this.events.emit({
-      name: 'issue.created',
-      projectId,
-      actor: { kind: 'user', id: caller.userId },
-      issue: toIssueEventData(result.issue),
-    })
 
     return result.issue
   }
 
   async delete(caller: AuthzCaller, projectId: string, number: number): Promise<void> {
     const issue = await this.get(projectId, number)
-    const files = await this.writes.remove(projectId, issue.id, caller.userId)
+    const files = await this.removals.remove(projectId, issue.id, caller.userId, {
+      name: 'issue.deleted',
+      projectId,
+      actor: { kind: 'user', id: caller.userId },
+      issue: toIssueEventData(issue),
+    })
     if (files === null) {
       throw new NotFoundException()
     }
     if (files === 'has_subtasks') {
       throw conflict('has_subtasks')
     }
-    await this.events.emit({
-      name: 'issue.deleted',
-      projectId,
-      actor: { kind: 'user', id: caller.userId },
-      issue: toIssueEventData(issue),
-    })
     await Promise.all(files.map((key) => this.storage.remove(key)))
   }
 }

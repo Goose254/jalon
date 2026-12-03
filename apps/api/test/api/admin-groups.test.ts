@@ -84,7 +84,13 @@ describe('administration : groupes et accords d’instance', () => {
     ]).toEqual([201, 409, 409, 400, 204, 404])
     expect(inactive.body).toMatchObject({ reason: 'inactive_user' })
     expect(detail.body.members).toEqual([
-      { id: user.id, displayName: 'user', email: user.email, status: 'active' },
+      {
+        id: user.id,
+        displayName: 'user',
+        email: user.email,
+        status: 'active',
+        avatar: { kind: 'initials' },
+      },
     ])
     expect(detail.body.group).toMatchObject({ memberCount: 1 })
   })

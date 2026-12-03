@@ -37,7 +37,7 @@ export const UserDetailPanel = ({ user, onClose }: UserDetailPanelProps): ReactE
         shown && (
           <Box className={classes['headBody']}>
             <UserAvatar
-              name={shown.displayName}
+              person={shown}
               size="lg"
             />
             <Box className={classes['headText']}>

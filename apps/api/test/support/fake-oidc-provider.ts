@@ -20,6 +20,8 @@ export type Fault =
   | 'email_missing'
   | 'token_endpoint_error'
   | 'discovery_down'
+  | 'auth_time_missing'
+  | 'auth_time_stale'
 
 export type FakeIdentity = {
   sub: string
@@ -63,6 +65,8 @@ export class FakeOidcProvider {
     name: 'Personne Test',
     preferred_username: 'personne',
   }
+  /** Paramètres de la dernière page d'autorisation visitée (`prompt`, `max_age`...), pour les contrôles. */
+  lastAuthorization: URLSearchParams = new URLSearchParams()
   /** Requêtes reçues sur le point de terminaison des jetons, pour les contrôles. */
   readonly tokenRequests: {
     authorization: string | undefined
@@ -115,6 +119,7 @@ export class FakeOidcProvider {
    */
   authorize(authorizationUrl: string): string {
     const params = new URL(authorizationUrl).searchParams
+    this.lastAuthorization = params
     const code = randomBytes(16).toString('hex')
     this.codes.set(code, {
       nonce: params.get('nonce') ?? '',
@@ -142,6 +147,9 @@ export class FakeOidcProvider {
     }
     if (this.fault === 'email_missing') {
       delete claims['email']
+    }
+    if (this.fault !== 'auth_time_missing') {
+      claims['auth_time'] = this.fault === 'auth_time_stale' ? now - 3600 : now
     }
 
     if (this.fault === 'unsigned') {

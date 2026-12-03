@@ -7,6 +7,7 @@ import type { CreateVersionBody, ReleaseVersionBody, UpdateVersionBody } from '.
 import type { VersionView } from './version.types.js'
 import { PrismaService } from '../../database/prisma.service.js'
 import { toDate } from '../../issues/issue-data.repo.js'
+import { OutboxWriter } from '../../outbox/outbox-writer.repo.js'
 import { lockProject } from '../../workflow/project-counter.repo.js'
 import { recordPlanning } from '../shared/planning-audit.repo.js'
 import { today } from '../shared/planning-date.js'
@@ -23,7 +24,10 @@ const nameTaken = (error: unknown): unknown =>
 /** Versions d'un projet : lecture, réglages, livraison, archivage et suppression. Toute écriture se fait sous le verrou du projet. */
 @Injectable()
 export class VersionRepo {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly outbox: OutboxWriter,
+  ) {}
 
   list(projectId: string): Promise<VersionView[]> {
     return listVersionViews(this.prisma, projectId)
@@ -118,7 +122,7 @@ export class VersionRepo {
     id: string,
     body: ReleaseVersionBody,
   ): Promise<VersionView> {
-    return this.prisma.$transaction(async (tx) => {
+    return this.outbox.transaction(async (tx) => {
       await lockProject(tx, projectId)
       const version = await tx.version.findFirst({ where: { id, projectId } })
       if (version === null) {
@@ -173,6 +177,12 @@ export class VersionRepo {
         releaseDate,
         unfinished: unfinished.length,
         treatment: body.unfinished ?? null,
+      })
+      await this.outbox.write(tx, {
+        name: 'version.released',
+        projectId,
+        actor: actorId === null ? null : { kind: 'user', id: actorId },
+        version: { id, name: version.name, releasedAt: releaseDate },
       })
 
       return (await loadVersionView(tx, projectId, id)) as VersionView

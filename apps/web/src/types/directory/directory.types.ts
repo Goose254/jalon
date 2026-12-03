@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { AvatarRef } from '@jalon/shared'
+
 /** Compte actif trouvé dans l'annuaire */
 export type DirectoryUser = {
   /** Identifiant du compte */
@@ -8,6 +11,8 @@ export type DirectoryUser = {
   email: string
   /** Intitulé de poste, ou null */
   jobTitle?: string | null
+  /** Avatar du compte */
+  avatar?: AvatarRef
 }
 
 /** Groupe trouvé dans l'annuaire */

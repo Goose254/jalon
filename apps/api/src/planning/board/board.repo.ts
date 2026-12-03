@@ -6,14 +6,18 @@ import { BOARD_COLUMN_CAP } from './board.schemas.js'
 import type { BoardQuery } from './board.schemas.js'
 import type { BoardColumn, BoardView } from './board.types.js'
 import { PrismaService } from '../../database/prisma.service.js'
+import { doneCutoff, doneCutoffDate, doneWindowDays } from '../shared/done-window.js'
 import { issuesInOrder } from '../shared/ranked-issues.repo.js'
 import {
   TICKETS_FROM,
   allOf,
   boardConditions,
+  doneBefore,
   inProject,
   inSprint,
   NONE,
+  notArchived,
+  notDoneBefore,
   notEpic,
   notSubtask,
 } from '../shared/ticket-conditions.repo.js'
@@ -30,7 +34,7 @@ export class BoardRepo {
     const [project, statuses, sprints] = await Promise.all([
       this.prisma.project.findUniqueOrThrow({
         where: { id: projectId },
-        select: { sprintsEnabled: true, wipLimitsBlocking: true },
+        select: { sprintsEnabled: true, wipLimitsBlocking: true, autoArchiveDays: true },
       }),
       this.prisma.issueStatus.findMany({
         where: { projectId },
@@ -44,14 +48,24 @@ export class BoardRepo {
       : null
     // Avec les sprints, le tableau montre le sprint actif ; sans sprint actif, il est vide.
     // Les sous-tâches se montrent sous leur parent (avancement de la carte), ou comme des cartes quand on le demande.
+    const now = new Date()
+    const windowDays = doneWindowDays(project.autoArchiveDays)
+    const cutoff = doneCutoff(now, windowDays)
     const scope: TicketCondition[] = [
+      notArchived,
       ...(filter.subtasks === true ? [] : [notSubtask]),
       ...(!project.sprintsEnabled ? [] : [sprint === null ? NONE : inSprint(sprint.id)]),
     ]
     const slices = await topPerGroup(
       this.prisma,
       'status_id',
-      [inProject(projectId), notEpic, ...scope, ...boardConditions(filter, userId)],
+      [
+        inProject(projectId),
+        notEpic,
+        ...scope,
+        notDoneBefore(cutoff),
+        ...boardConditions(filter, userId),
+      ],
       [],
       BOARD_COLUMN_CAP,
     )
@@ -60,6 +74,12 @@ export class BoardRepo {
       SELECT i."status_id", COUNT(*)::int AS n ${TICKETS_FROM}
       ${allOf([inProject(projectId), notEpic, ...scope])} GROUP BY i."status_id"`
     const wipCounts = new Map(wipRows.map((row) => [row.status_id, row.n]))
+    // Les tickets terminés que la colonne replie : plus anciens que la fenêtre, avec les filtres de la personne.
+    const olderRows = await this.prisma.$queryRaw<{ status_id: string; n: number }[]>`
+      SELECT i."status_id", COUNT(*)::int AS n ${TICKETS_FROM}
+      ${allOf([inProject(projectId), notEpic, ...scope, doneBefore(cutoff), ...boardConditions(filter, userId)])}
+      GROUP BY i."status_id"`
+    const olderCounts = new Map(olderRows.map((row) => [row.status_id, row.n]))
     const issues = await issuesInOrder(
       this.prisma,
       projectId,
@@ -73,6 +93,8 @@ export class BoardRepo {
     return {
       sprintsEnabled: project.sprintsEnabled,
       wipLimitsBlocking: project.wipLimitsBlocking,
+      doneWindowDays: windowDays,
+      doneBefore: doneCutoffDate(now, windowDays),
       sprint,
       columns: statuses.map((status) => {
         const slice = slices.get(status.id)
@@ -85,6 +107,7 @@ export class BoardRepo {
           points: slice?.points ?? 0,
           wipCount: wipCounts.get(status.id) ?? 0,
           beyond: (slice?.total ?? 0) - served.length,
+          older: olderCounts.get(status.id) ?? 0,
         }
       }),
     }

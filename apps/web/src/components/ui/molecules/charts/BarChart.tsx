@@ -5,7 +5,6 @@ import type { ReactElement } from 'react'
 import { ChartFrame } from '@/components/ui/molecules/charts/ChartFrame'
 import classes from '@/components/ui/molecules/charts/Charts.module.css'
 import {
-  chartGeometry,
   formatNumber,
   labelIndices,
   legendOf,
@@ -13,10 +12,10 @@ import {
   axisOf,
 } from '@/components/ui/molecules/charts/chart.utils'
 import { useChartCursor, type ChartCursor } from '@/components/ui/molecules/charts/useChartCursor'
+import { useChartGeometry } from '@/components/ui/molecules/charts/useChartGeometry'
 import type {
   AxisTick,
   BarChartProps,
-  ChartGeometry,
   ChartReference,
   ChartSeries,
   ChartTableRow,
@@ -42,7 +41,7 @@ export const BarChart = ({
   yLabel,
   formatValue = formatNumber,
 }: BarChartProps): ReactElement => {
-  const geometry: ChartGeometry = chartGeometry()
+  const { canvasRef, geometry } = useChartGeometry()
   const { plotWidth, plotHeight } = geometry
   const cursor: ChartCursor = useChartCursor(categories.length, plotWidth)
   const axis = axisOf([
@@ -77,6 +76,7 @@ export const BarChart = ({
       title={title}
       description={description}
       geometry={geometry}
+      canvasRef={canvasRef}
       xTicks={labelIndices(categories.length).map((index: number): AxisTick => ({
         position: centre(index),
         label: formatCategory(categories[index] ?? ''),

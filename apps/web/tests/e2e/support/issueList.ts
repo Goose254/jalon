@@ -68,6 +68,12 @@ export const listIssues = (
       (params.get('hasPoints') === null ||
         (params.get('hasPoints') === 'true') === (issue.points !== null)) &&
       (params.get('watching') !== 'true' || issue.watching) &&
+      // Un groupe du backlog : ni epic, ni terminé.
+      (params.get('backlog') === null ||
+        (issue.status.category !== 'done' && !issue.type.isEpic)) &&
+      // Comme le serveur : les tickets archivés sont masqués sauf `archived=only` ou `archived=all`.
+      (params.get('archived') === 'all' ||
+        (params.get('archived') === 'only') === (issue.archivedAt != null)) &&
       issue.title.toLowerCase().includes(text) &&
       custom.every(([name, value]) => {
         const stored = issue.custom[name.slice(3)] as { id?: string } | string | undefined

@@ -12,7 +12,12 @@ describe('EVENT_GROUPS', () => {
     const grouped = EVENT_GROUPS.flatMap((group) => [...group.events])
 
     expect([...grouped].sort()).toEqual([...WEBHOOK_EVENTS].sort())
-    expect(EVENT_GROUPS.map((group) => group.id)).toEqual(['issues', 'versions', 'pages'])
+    expect(EVENT_GROUPS.map((group) => group.id)).toEqual([
+      'issues',
+      'sprints',
+      'versions',
+      'pages',
+    ])
   })
 
   it('montre trois pastilles avant le compteur', () => {

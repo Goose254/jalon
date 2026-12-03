@@ -1,12 +1,12 @@
 /* Le texte laisse la place du chevron ; la liste native garde le focus et le clavier du navigateur. */
 .input {
-  padding-right: 2.625rem;
+  padding-right: var(--jl-field-icon-w);
   cursor: pointer;
   appearance: none;
 }
 
 .section {
-  width: 2.625rem;
+  width: var(--jl-field-icon-w);
   color: var(--jl-faint);
   pointer-events: none;
 }

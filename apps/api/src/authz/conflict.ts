@@ -53,6 +53,12 @@ const CONFLICTS = {
   epic_in_sprint: 'Un epic ne se met pas dans un sprint.',
   version_in_use: 'Des tickets sont encore dans cette version.',
   version_archived: 'Une version archivée ne reçoit plus de ticket.',
+  issue_archived: 'Ce ticket est archivé : le restaurer pour le modifier.',
+  not_done: "Seul un ticket terminé s'archive.",
+  has_open_subtasks:
+    "Des sous-tâches de ce ticket ne sont pas terminées : elles s'archivent avec lui une fois terminées.",
+  not_archived: "Ce ticket n'est pas archivé.",
+  subtask_follows_parent: "Une sous-tâche s'archive et se restaure avec son parent.",
   version_state: "Cette version n'est pas dans un état qui permet cette action.",
   unfinished_tickets: "Des tickets ne sont pas terminés : indiquer ce qu'il en advient.",
   connection_in_use: 'Des projets sont encore reliés à cette connexion GitLab.',

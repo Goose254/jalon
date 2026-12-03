@@ -10,6 +10,7 @@ import { AttachmentsModule } from './attachments/attachments.module.js'
 import { AuditModule } from './audit/audit.module.js'
 import { AuthModule } from './auth/auth.module.js'
 import { AuthzModule } from './authz/authz.module.js'
+import { AvatarsModule } from './avatars/avatars.module.js'
 import { CollabModule } from './collab/collab.module.js'
 import { CommentsModule } from './comments/comments.module.js'
 import { ConfigModule } from './config/config.module.js'
@@ -35,6 +36,7 @@ import { NotificationsModule } from './notifications/notifications.module.js'
 import { ConnectionsModule } from './oauth/connections.module.js'
 import { OAuthCoreModule } from './oauth/oauth-core.module.js'
 import { OAuthModule } from './oauth/oauth.module.js'
+import { OutboxModule } from './outbox/outbox.module.js'
 import { PageAttachmentsModule } from './page-attachments/page-attachments.module.js'
 import { PageCommentsModule } from './page-comments/page-comments.module.js'
 import { PageExportModule } from './page-export/page-export.module.js'
@@ -70,6 +72,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     CryptoModule,
     SettingsModule,
     DomainEventsModule,
+    OutboxModule,
     SessionModule,
     PendingModule,
     RateLimitModule,
@@ -86,6 +89,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     MonitoringModule,
     AuthModule,
     AccountModule,
+    AvatarsModule,
     AdminModule,
     ProjectsModule,
     ProjectRefsModule,

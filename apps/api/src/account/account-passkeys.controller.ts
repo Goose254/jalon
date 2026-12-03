@@ -13,7 +13,6 @@ import {
   Patch,
   Post,
   Req,
-  UnauthorizedException,
 } from '@nestjs/common'
 import type { PublicKeyCredentialCreationOptionsJSON } from '@simplewebauthn/server'
 import type { Request } from 'express'
@@ -22,6 +21,7 @@ import { z } from 'zod'
 // -- Imports internes --
 import { passkeyRenameBody } from './account-profile.schemas.js'
 import { AccountSecurityService } from './account-security.service.js'
+import { passwordOf, withReauth } from './reauth.schemas.js'
 import { AuditService } from '../audit/audit.service.js'
 import { originOf, parseBody } from '../auth/request-context.js'
 import { APP_CONFIG } from '../config/config.module.js'
@@ -29,13 +29,12 @@ import type { Env } from '../config/env.js'
 import { registrationBody } from '../credentials/passkey.schemas.js'
 import { PasskeyService } from '../credentials/passkey.service.js'
 import type { PasskeyView } from '../credentials/passkey.types.js'
-import { UserService } from '../identity/user.service.js'
 import { CurrentPrincipal } from '../security/principal.js'
 import type { Principal } from '../security/principal.js'
 import { Authenticated } from '../security/route-markers.js'
 
 const idSchema = z.uuid()
-const currentBody = z.object({ currentPassword: z.string().max(1000) })
+const currentBody = withReauth({})
 
 /**
  * Clés d'accès du compte connecté : liste, ajout, retrait. Chaque requête ne touche que les clés de l'appelant. Retirer
@@ -46,7 +45,6 @@ export class AccountPasskeysController {
   constructor(
     @Inject(APP_CONFIG) private readonly config: Env,
     private readonly passkeys: PasskeyService,
-    private readonly users: UserService,
     private readonly audit: AuditService,
     private readonly security: AccountSecurityService,
   ) {}
@@ -65,16 +63,12 @@ export class AccountPasskeysController {
     @Body() body: unknown,
     @Req() request: Request,
   ): Promise<PublicKeyCredentialCreationOptionsJSON> {
-    const { currentPassword } = parseBody(currentBody, body)
-    await this.security.confirmPassword(
+    const { user } = await this.security.confirm(
       principal,
-      currentPassword,
+      passwordOf(parseBody(currentBody, body)),
       originOf(request, this.config).ip,
+      { keep: true },
     )
-    const user = await this.users.findById(principal.userId)
-    if (user === null) {
-      throw new UnauthorizedException()
-    }
 
     return this.passkeys.beginRegistration('account', principal.sessionId, user)
   }
@@ -109,11 +103,14 @@ export class AccountPasskeysController {
       }
       throw new BadRequestException({ statusCode: 400, message: 'Clé refusée.' })
     }
+    // Le geste est accompli : un marqueur encore présent est détruit, et c'est lui qui a servi.
+    const via = (await this.security.finishRecent(principal)) ? 'provider' : 'password'
     await this.audit.record({
       actorId: principal.userId,
       action: 'account.passkey.added',
       targetType: 'passkey',
       targetId: result.passkey.id,
+      data: { via },
       ip: originOf(request, this.config).ip,
     })
 
@@ -158,10 +155,9 @@ export class AccountPasskeysController {
     if (!idSchema.safeParse(id).success) {
       throw new NotFoundException()
     }
-    const { currentPassword } = parseBody(currentBody, body)
-    await this.security.confirmPassword(
+    const { means } = await this.security.confirm(
       principal,
-      currentPassword,
+      passwordOf(parseBody(currentBody, body)),
       originOf(request, this.config).ip,
     )
     const outcome = await this.passkeys.remove(principal.userId, id)
@@ -181,7 +177,7 @@ export class AccountPasskeysController {
       action: 'account.passkey.removed',
       targetType: 'passkey',
       targetId: id,
-      data: { revokedAssistants },
+      data: { via: means, revokedAssistants },
       ip,
     })
   }

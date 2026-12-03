@@ -58,6 +58,8 @@ export const PROJECT_TABS = {
   versions: 'versions',
   epics: 'epics',
   roadmap: 'feuille-de-route',
+  /** Onglet de regroupement : n'a pas d'adresse propre, il ouvre les versions */
+  planning: 'planification',
   documents: 'documents',
   reports: 'rapports',
 } as const

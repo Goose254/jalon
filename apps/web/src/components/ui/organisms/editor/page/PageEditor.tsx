@@ -3,6 +3,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type ChangeEvent,
   type ClipboardEvent,
   type ReactElement,
@@ -43,6 +44,7 @@ import type {
   PageRefOption,
   ResolvedPageRef,
 } from '@/components/ui/organisms/types/pageEditor.types'
+import { useKeyboardFocus } from '@/hooks/useKeyboardFocus'
 import { spacePagePath } from '@/router/constants'
 
 const imagesOf = (files: FileList | null | undefined): File[] =>
@@ -70,6 +72,8 @@ const PageEditor = ({
   const client: QueryClient = useQueryClient()
   const menu = useSuggestionMenu()
   const picker = useRef<HTMLInputElement>(null)
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null)
+  const keyboardFocus: boolean = useKeyboardFocus(frame)
   // Les extensions ne se recréent pas : elles lisent les valeurs courantes par cette référence.
   const latest = useRef({ members, searchIssues, pages, editable })
   useEffect((): void => {
@@ -163,8 +167,10 @@ const PageEditor = ({
   return (
     <Box className={pageClasses['fill']}>
       <Box
-        className={editorClasses['root']}
+        ref={setFrame}
+        className={`${editorClasses['root']} ${pageClasses['frame']}`}
         data-readonly={editable ? undefined : ''}
+        data-keyboard-focus={keyboardFocus ? '' : undefined}
       >
         {canEdit && (
           <>

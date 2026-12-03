@@ -52,7 +52,7 @@ export const EntityPicker = ({
           aria-labelledby={labelId}
           data-error={error ? '' : undefined}
         >
-          <UserAvatar name={value.primary} />
+          <UserAvatar person={value.person ?? { displayName: value.primary }} />
           <Box className={classes['item']}>
             <span className={classes['primary']}>{value.primary}</span>
             {value.secondary && <span className={classes['secondary']}>{value.secondary}</span>}
@@ -131,8 +131,11 @@ export const EntityPicker = ({
                 value={item.id}
                 className={classes['option']}
               >
-                <span className={classes['primary']}>{item.primary}</span>
-                {item.secondary && <span className={classes['secondary']}>{item.secondary}</span>}
+                {item.person && <UserAvatar person={item.person} />}
+                <span className={classes['optionText']}>
+                  <span className={classes['primary']}>{item.primary}</span>
+                  {item.secondary && <span className={classes['secondary']}>{item.secondary}</span>}
+                </span>
               </Combobox.Option>
             ))}
         </Combobox.Options>

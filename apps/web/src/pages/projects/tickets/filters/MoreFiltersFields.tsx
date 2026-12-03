@@ -184,6 +184,23 @@ export const MoreFiltersFields = ({ scope, onClose }: MoreFiltersFieldsProps): R
           })
         }
       />
+      <SelectField
+        label={t('list.panel.archived')}
+        options={[
+          { value: '', label: t('list.panel.archivedExclude') },
+          { value: 'only', label: t('list.panel.archivedOnly') },
+          { value: 'all', label: t('list.panel.archivedAll') },
+        ]}
+        value={filters.archived ?? ''}
+        onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
+          patch({
+            archived:
+              event.currentTarget.value === ''
+                ? undefined
+                : (event.currentTarget.value as 'only' | 'all'),
+          })
+        }
+      />
       <CheckField
         label={t('list.panel.watching')}
         hint={t('list.panel.watchingHint')}

@@ -16,6 +16,7 @@ import type {
   onCreateDocumentPayload,
 } from '@hocuspocus/server'
 import { COLLAB_CLOSE, collabColorOf } from '@jalon/shared'
+import type { AvatarRef } from '@jalon/shared'
 import { Logger } from '@nestjs/common'
 
 // -- Imports internes --
@@ -40,6 +41,7 @@ export type CollabGuardOptions = {
   connections: CollabConnections
   instance: () => Hocuspocus
   displayName: (userId: string) => Promise<string | null>
+  avatar?: (userId: string) => Promise<AvatarRef>
   /** Numéro de la dernière annonce de révocation reçue. */
   sequence: () => number
   /** Réévalue une connexion qui s'est établie pendant qu'une annonce de révocation passait. */
@@ -121,6 +123,7 @@ export class CollabGuardExtension implements Extension {
       return fail(verdict.code, verdict.reason)
     }
     const displayName = await this.options.displayName(socket.userId)
+    const avatar = await this.options.avatar?.(socket.userId)
     if (displayName === null) {
       return fail(COLLAB_CLOSE.unauthenticated, 'account')
     }
@@ -138,6 +141,7 @@ export class CollabGuardExtension implements Extension {
       userId: socket.userId,
       sessionId: socket.sessionId,
       displayName,
+      ...(avatar === undefined ? {} : { avatar }),
       color: collabColorOf(socket.userId),
       sequence,
     }

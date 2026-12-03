@@ -115,6 +115,7 @@ test.describe('documents : barre fine et panneau latéral', () => {
   test("les sections sont dans un panneau à droite, fermé au départ, ouvert d'un clic et retenu", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1600, height: 900 })
     await installSpacesApi(page)
     await page.goto(`/espaces/WIKI/pages/${PAGE_IDS.home}`)
 
@@ -182,9 +183,9 @@ test.describe('documents : mode concentration et fenêtre étroite', () => {
     await expect(nav(page)).toBeHidden()
     await expect(page.locator('header[class*="topbar"]')).toBeHidden()
     await expect(bar(page)).toBeVisible()
-    await expect(
-      bar(page).getByRole('button', { name: 'Quitter le mode concentration' }),
-    ).toHaveAttribute('aria-pressed', 'true')
+    const toggle = bar(page).getByRole('button', { name: 'Mode concentration' })
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(toggle).toHaveAttribute('title', 'Quitter le mode concentration')
     await page.keyboard.press('Escape')
     await expect(nav(page)).toBeVisible()
   })

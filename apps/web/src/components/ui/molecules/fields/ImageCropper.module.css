@@ -1,0 +1,65 @@
+/* ==== Cadrage carré d'une image ==== */
+
+.root {
+  display: grid;
+  gap: var(--jl-s2);
+  justify-items: center;
+  width: 100%;
+}
+
+.frame {
+  position: relative;
+  width: min(100%, 18rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border-strong);
+  border-radius: var(--jl-radius);
+}
+
+.frame:active {
+  cursor: grabbing;
+}
+
+.frame:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 2px;
+}
+
+.image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  user-select: none;
+}
+
+/* Le disque que l'avatar montrera : un repère, sans effet sur le cadrage. */
+.frame::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  border-radius: 50%;
+  box-shadow: 0 0 0 999px var(--jl-scrim);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+  text-align: center;
+}
+
+.zoomLabel {
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  color: var(--jl-text);
+}
+
+.zoom {
+  width: min(100%, 18rem);
+  accent-color: var(--jl-accent);
+}

@@ -21,6 +21,7 @@ const boardColumn = z.object({
   points: z.number(),
   beyond: z.number(),
   wipCount: z.number().default(0),
+  older: z.number().default(0),
 })
 
 const backlogGroup = z.object({
@@ -39,6 +40,8 @@ export const parseBoard = (payload: unknown): Board =>
     .object({
       sprintsEnabled: z.boolean(),
       wipLimitsBlocking: z.boolean().default(false),
+      doneWindowDays: z.number().default(14),
+      doneBefore: z.string().default(''),
       sprint: sprintSchema.nullable(),
       columns: z.array(boardColumn),
     })

@@ -56,7 +56,12 @@ export const LinksSection = ({ context }: TicketSectionProps): ReactElement => {
           ))}
         </ul>
       )}
-      {access.edit && <AddLinkForm mutations={mutations} />}
+      {access.edit && (
+        <AddLinkForm
+          mutations={mutations}
+          projectId={project.id}
+        />
+      )}
     </Box>
   )
 }

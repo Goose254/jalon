@@ -31,6 +31,8 @@ export const bulkAction = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('version'), versionId: z.uuid().nullable() }),
   z.strictObject({ kind: z.literal('epic'), epicId: z.uuid().nullable() }),
   z.strictObject({ kind: z.literal('delete') }),
+  z.strictObject({ kind: z.literal('archive') }),
+  z.strictObject({ kind: z.literal('restore') }),
   z.strictObject({ kind: z.literal('watch') }),
   z.strictObject({ kind: z.literal('unwatch') }),
 ])
@@ -55,5 +57,13 @@ export const bulkBody = z
   .refine((body) => body.filter?.project === undefined && body.filter?.sort === undefined)
 
 export type BulkBody = z.infer<typeof bulkBody>
+
+/** Archiver les tickets terminés depuis plus de `days` jours (la fenêtre du projet sans précision), dans une colonne ou dans toutes. */
+export const archiveDoneBody = z.strictObject({
+  statusId: z.uuid().optional(),
+  days: z.number().int().min(1).max(3650).optional(),
+})
+
+export type ArchiveDoneBody = z.infer<typeof archiveDoneBody>
 export type LabelsAction = Extract<BulkActionBody, { kind: 'labels' }>
 export const LABELS_MAX = ISSUE_LABELS_MAX

@@ -30,10 +30,7 @@ describe('ActorName', () => {
 describe("UserAvatar d'application", () => {
   it('remplace les initiales par une icône neutre', () => {
     const { container } = renderWithProviders(
-      <UserAvatar
-        name="Robot de livraison"
-        application
-      />,
+      <UserAvatar person={{ displayName: 'Robot de livraison', kind: 'service_account' }} />,
     )
 
     expect(container.querySelector('[data-application]')).not.toBeNull()
@@ -42,7 +39,7 @@ describe("UserAvatar d'application", () => {
   })
 
   it('garde les initiales pour une personne', () => {
-    const { container } = renderWithProviders(<UserAvatar name="Ada Admin" />)
+    const { container } = renderWithProviders(<UserAvatar person={{ displayName: 'Ada Admin' }} />)
 
     expect(container.querySelector('[data-application]')).toBeNull()
     expect(screen.getByText('AA')).toBeInTheDocument()

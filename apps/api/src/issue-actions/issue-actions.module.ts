@@ -2,6 +2,7 @@
 import { Module } from '@nestjs/common'
 
 // -- Imports internes --
+import { ArchiveDoneService } from './bulk/archive-done.service.js'
 import { BulkController } from './bulk/bulk.controller.js'
 import { IssueBulkService } from './bulk/issue-bulk.service.js'
 import { CloneController } from './clone/clone.controller.js'
@@ -39,6 +40,7 @@ import { WatchersModule } from '../watchers/watchers.module.js'
     IssueMoveRepo,
     MoveTargetRepo,
     IssueBulkService,
+    ArchiveDoneService,
     IssueExportService,
   ],
   controllers: [BulkController, CloneController, MoveController, ExportController],

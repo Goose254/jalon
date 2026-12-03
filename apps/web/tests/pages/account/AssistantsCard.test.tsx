@@ -28,7 +28,7 @@ describe('carte des assistants connectés', () => {
     expect(within(table).getByText('Lecture et écriture')).toBeInTheDocument()
     expect(within(table).getByText('Tous vos projets et espaces')).toBeInTheDocument()
     expect(within(table).getByText('ALPHA, élément supprimé')).toBeInTheDocument()
-    expect(within(table).getByText('jamais')).toBeInTheDocument()
+    expect(within(table).getByText('Jamais utilisé')).toBeInTheDocument()
     expect(screen.getByDisplayValue(`${window.location.origin}/api/mcp`)).toBeInTheDocument()
     expect(screen.getByText(/compte de service/)).toBeInTheDocument()
   })

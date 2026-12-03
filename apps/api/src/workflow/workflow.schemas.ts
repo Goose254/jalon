@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { ISSUE_STATUS_CATEGORIES, WIP_LIMIT_MAX } from '@jalon/shared'
+import { AUTO_ARCHIVE_DAYS, ISSUE_STATUS_CATEGORIES, WIP_LIMIT_MAX } from '@jalon/shared'
 import { z } from 'zod'
 
 const name = z.string().trim().min(1).max(60)
@@ -52,6 +52,16 @@ export const updateStatusBody = z
 
 /** Les limites d'en-cours refusent un déplacement (vrai), ou le signalent seulement (faux). */
 export const wipBlockingBody = z.object({ blocking: z.boolean() }).strict()
+
+/** Jours après lesquels un ticket terminé s'archive seul ; `null` pour ne jamais archiver. */
+export const autoArchiveBody = z
+  .object({
+    days: z
+      .number()
+      .nullable()
+      .refine((days) => days === null || (AUTO_ARCHIVE_DAYS as readonly number[]).includes(days)),
+  })
+  .strict()
 
 /** Statut de destination des tickets d'un statut supprimé. */
 export const deleteStatusQuery = z.object({ moveTo: z.uuid().optional() })

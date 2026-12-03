@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { formatIssueKey, parseIssueKey } from '@jalon/shared'
+import { formatIssueKey, parseTicketReference } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -16,7 +16,6 @@ import type {
 } from './search.types.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
-import { ProjectRepo } from '../projects/project.repo.js'
 
 const toHit = (row: SearchRow): IssueSearchHit => {
   const title = unmark(row.titleMarked)
@@ -31,6 +30,7 @@ const toHit = (row: SearchRow): IssueSearchHit => {
     titleMatches: title.text === row.title ? title.matches : [],
     status: { name: row.statusName, category: row.statusCategory },
     excerpt: excerptOf(row.bodyMarked),
+    archived: row.archived,
   }
 }
 
@@ -58,20 +58,21 @@ export class SearchService {
     private readonly repo: SearchRepo,
     private readonly pageRepo: SearchPageRepo,
     private readonly authz: AuthzService,
-    private readonly projects: ProjectRepo,
   ) {}
 
   /**
    * Au plus `SEARCH_RESULTS_MAX` résultats, du plus pertinent au moins pertinent : des tickets, des pages ou les deux
-   * selon `kind`. Une saisie qui est la clé d'un ticket lisible le place en tête.
+   * selon `kind`. Une saisie qui désigne un ticket par son numéro (`104`, `BSN-104`, `bsn 104`) place les tickets
+   * lisibles qui le portent en tête, ceux du projet `context` d'abord.
    */
   async search(
     caller: AuthzCaller,
     term: string,
     requested: readonly string[] | undefined,
     kind: SearchKind = 'issue',
+    context?: string,
   ): Promise<SearchHit[]> {
-    const issues = kind === 'page' ? [] : await this.issueRows(caller, term, requested)
+    const issues = kind === 'page' ? [] : await this.issueRows(caller, term, requested, context)
     const pages = kind === 'issue' ? [] : await this.pageRows(caller, term, requested)
     const ranked = [
       ...issues.map((row) => ({ rank: row.rank, hit: toHit(row) })),
@@ -85,14 +86,27 @@ export class SearchService {
     caller: AuthzCaller,
     term: string,
     requested: readonly string[] | undefined,
+    context: string | undefined,
   ): Promise<SearchRow[]> {
     const readable = await this.authz.readableProjectIds(caller)
     const scope =
       requested === undefined ? readable : readable.filter((id) => requested.includes(id))
-    const direct = await this.direct(scope, term)
+    const reference = parseTicketReference(term)
+    const direct =
+      reference === null ? [] : await this.repo.byReference(scope, reference, SEARCH_RESULTS_MAX)
+    // Dans un projet lisible, son ticket passe avant ceux des autres projets qui portent le même numéro.
+    const first = direct.filter((row) => row.projectId === context)
+    const found = [...first, ...direct.filter((row) => row.projectId !== context)]
+    const ids = new Set(found.map((row) => row.id))
     const ranked = await this.repo.search(scope, term, SEARCH_RESULTS_MAX)
 
-    return [...(direct === null ? [] : [direct]), ...ranked.filter((row) => row.id !== direct?.id)]
+    return [
+      ...found.map((row) => ({
+        ...row,
+        rank: row.projectId === context ? Number.POSITIVE_INFINITY : Number.MAX_VALUE,
+      })),
+      ...ranked.filter((row) => !ids.has(row.id)),
+    ]
   }
 
   /** Les pages que l'appelant lit ; avec des projets demandés, seules leurs bases de connaissances. */
@@ -111,16 +125,5 @@ export class SearchService {
           }
 
     return this.pageRepo.search(scope, caller.userId, term, SEARCH_RESULTS_MAX)
-  }
-
-  /** Le ticket que `term` désigne par sa clé (`ABC-12`), s'il est dans les projets de `scope`. */
-  private async direct(scope: readonly string[], term: string): Promise<SearchRow | null> {
-    const parsed = parseIssueKey(term.toUpperCase())
-    const projectId = parsed === null ? null : await this.projects.findIdByKey(parsed.projectKey)
-    if (parsed === null || projectId === null || !scope.includes(projectId)) {
-      return null
-    }
-
-    return this.repo.byNumber(projectId, parsed.number)
   }
 }

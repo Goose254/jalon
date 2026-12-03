@@ -13,6 +13,7 @@ const toAuthUser = (me: MeResponse): AuthUser => ({
   isInstanceAdmin: me.isInstanceAdmin,
   instancePermissions: me.instancePermissions,
   avatarColor: me.avatarColor ?? null,
+  avatar: me.avatar,
   preferences: me.preferences ?? null,
 })
 

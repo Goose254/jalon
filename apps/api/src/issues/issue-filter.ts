@@ -1,6 +1,7 @@
 // -- Imports bibliothèques --
 import {
   ISSUE_LABELS_MAX,
+  ISSUE_ARCHIVED_FILTERS,
   ISSUE_LABEL_MAX_LENGTH,
   ISSUE_PRIORITIES,
   ISSUE_STATUS_CATEGORIES,
@@ -74,6 +75,12 @@ export const issueFilterSchema = z
     subtasks: z.boolean(),
     /** Vrai pour les tickets qui ont des sous-tâches, faux pour ceux qui n'en ont pas. */
     hasSubtasks: z.boolean(),
+    /** Les tickets archivés : `exclude` (par défaut) les masque, `only` ne garde qu'eux, `all` les mêle aux autres. */
+    archived: z.enum(ISSUE_ARCHIVED_FILTERS),
+    /** Un groupe du backlog : un sprint ouvert, `backlog` pour les tickets hors des sprints ouverts, ou `all` pour tous les groupes. */
+    backlog: z.union([z.uuid(), z.literal('backlog'), z.literal('all')]),
+    /** Terminés avant cette date (UTC) et hors du sprint actif : ce que la colonne terminée du tableau replie. */
+    doneBefore: z.iso.date(),
     q: text(200),
     sort: z.enum(ISSUE_SORTS),
     order: z.enum(['asc', 'desc']),

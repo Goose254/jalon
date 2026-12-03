@@ -12,6 +12,8 @@ import type {
 } from './activity.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT, toUserRef } from '../identity/user-ref.js'
+import type { UserRef } from '../identity/user-ref.js'
 import { readablePage } from '../pages/page-sql.repo.js'
 
 /** Longueur maximale de l'extrait d'un commentaire. */
@@ -93,13 +95,29 @@ export class ActivityRepo {
       this.pages(scope, filters, cursor, limit),
     ])
 
-    return batches
+    const rows = batches
       .flat()
       .sort(
         (a, b) => b.at.getTime() - a.at.getTime() || (a.key < b.key ? 1 : a.key > b.key ? -1 : 0),
       )
       .slice(0, limit)
-      .map((row) => toEvent(row))
+    const actors = await this.actorsOf(rows)
+
+    return rows.map((row) => toEvent(row, actors.get(row.actor_id ?? '')))
+  }
+
+  /** Les comptes auteurs des lignes retenues, lus en une requête : le flux ne porte que ceux qu'il montre. */
+  private async actorsOf(rows: readonly Row[]): Promise<Map<string, UserRef>> {
+    const ids = [...new Set(rows.flatMap((row) => (row.actor_id === null ? [] : [row.actor_id])))]
+    if (ids.length === 0) {
+      return new Map()
+    }
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: ids } },
+      select: USER_REF_SELECT,
+    })
+
+    return new Map(users.map((user) => [user.id, toUserRef(user)]))
   }
 
   private async issueChanges(
@@ -269,11 +287,18 @@ export class ActivityRepo {
   }
 }
 
-const toEvent = (row: Row): ActivityEvent => ({
+const toEvent = (row: Row, actor: UserRef | undefined): ActivityEvent => ({
   id: row.key,
   kind: row.kind,
   at: row.at.toISOString(),
-  actor: row.actor_id === null ? null : { id: row.actor_id, displayName: row.actor_name ?? '' },
+  actor:
+    row.actor_id === null
+      ? null
+      : {
+          id: row.actor_id,
+          displayName: row.actor_name ?? '',
+          avatar: actor?.avatar ?? { kind: 'initials' },
+        },
   project: { id: row.project_id, key: row.project_key, name: row.project_name },
   issue:
     row.issue_number === null

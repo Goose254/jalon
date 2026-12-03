@@ -14,7 +14,6 @@ import type { AuthzCaller } from '../authz/authz.service.js'
 import { PageContentWriter } from '../collab/page-content-writer.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
-import { DomainEvents } from '../domain-events/domain-events.service.js'
 
 /** Titre maximal d'une page, le même que celui de la création. */
 const TITLE_MAX = 200
@@ -33,7 +32,6 @@ export class PageDuplicateService {
     private readonly copies: PageDuplicateRepo,
     private readonly storage: AttachmentStorage,
     private readonly writer: PageContentWriter,
-    private readonly events: DomainEvents,
     @Inject(APP_CONFIG) private readonly config: Pick<Env, 'ATTACHMENT_MAX_BYTES'>,
   ) {}
 
@@ -55,6 +53,11 @@ export class PageDuplicateService {
         iconColor: source.iconColor,
       },
       { after: pageId },
+      (copyId) => ({
+        name: 'page.created',
+        pageId: copyId,
+        actor: { kind: 'user', id: caller.userId },
+      }),
     )
     if (created.kind === 'invalid') {
       throw new BadRequestException('Requête invalide.')
@@ -73,11 +76,6 @@ export class PageDuplicateService {
       await this.copies.discard(created.id)
       throw error
     }
-    await this.events.emit({
-      name: 'page.created',
-      pageId: created.id,
-      actor: { kind: 'user', id: caller.userId },
-    })
 
     return this.pages.get(caller, created.id)
   }

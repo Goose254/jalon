@@ -19,6 +19,7 @@ const ROUTES: [Method, string, PermissionKey][] = [
   ['get', `/api/admin/users/${ID}`, USERS],
   ['patch', `/api/admin/users/${ID}`, USERS],
   ['patch', `/api/admin/users/${ID}/profile`, USERS],
+  ['delete', `/api/admin/users/${ID}/avatar`, USERS],
   ['post', `/api/admin/users/${ID}/deactivate`, USERS],
   ['post', `/api/admin/users/${ID}/reactivate`, USERS],
   ['post', `/api/admin/users/${ID}/reset-link`, USERS],

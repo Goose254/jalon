@@ -2,7 +2,9 @@
 import {
   avatarColorSchema,
   dateFormatSchema,
+  densitySchema,
   firstNameSchema,
+  fontScaleSchema,
   jobTitleSchema,
   lastNameSchema,
   preferredNameSchema,
@@ -38,6 +40,9 @@ export const preferencesBody = z
     dateFormat: dateFormatSchema.nullable(),
     theme: themeSchema,
     startPage: startPageSchema,
+    fontScale: fontScaleSchema.nullable(),
+    density: densitySchema.nullable(),
+    shortcutsEnabled: z.boolean().nullable(),
   })
   .partial()
   .strict()

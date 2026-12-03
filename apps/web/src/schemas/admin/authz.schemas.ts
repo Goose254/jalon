@@ -3,6 +3,7 @@ import { ROLE_SCOPES } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
+import { avatarSchema } from '@/schemas/shared/avatar.schemas'
 import type {
   AccessBinding,
   AdminGroup,
@@ -44,6 +45,7 @@ const memberSchema = z.object({
   displayName: z.string(),
   email: z.string(),
   status: z.enum(['invited', 'active', 'deactivated']),
+  avatar: avatarSchema.optional(),
 })
 
 const groupDetailSchema = z.object({
@@ -70,6 +72,7 @@ const bindingSchema = z.object({
   principalId: z.string(),
   name: z.string(),
   email: z.string().nullable(),
+  avatar: avatarSchema.nullable().optional(),
   active: z.boolean(),
   memberCount: z.number().nullable(),
   role: bindingRoleSchema,

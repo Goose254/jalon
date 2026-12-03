@@ -52,9 +52,12 @@ export const SearchOption = ({
           />
         </span>
         {hit.kind === 'issue' ? (
-          <StatusPill
-            status={{ id: hit.key, name: hit.status.name, category: hit.status.category }}
-          />
+          <>
+            <StatusPill
+              status={{ id: hit.key, name: hit.status.name, category: hit.status.category }}
+            />
+            {hit.archived && <StatusBadge tone="outline">{t('shell.topbar.archived')}</StatusBadge>}
+          </>
         ) : (
           <StatusBadge tone="outline">
             {hit.pageKind === 'folder' ? t('shell.topbar.kindFolder') : t('shell.topbar.kindPage')}

@@ -51,7 +51,7 @@ describe('administration : vue des projets et accord à soi-même', () => {
         id: a.body.id,
         key: 'ADA',
         name: 'Alpha',
-        lead: { id: owner.id, displayName: 'owner', kind: 'person' },
+        lead: { id: owner.id, displayName: 'owner', kind: 'person', avatar: { kind: 'initials' } },
         memberCount: 2,
         archived: true,
       },

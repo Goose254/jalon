@@ -15,6 +15,7 @@ import type {
 } from './binding.types.js'
 import { keysOfRole } from './role-keys.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { toUserRef } from '../identity/user-ref.js'
 
 const ROLE_SELECTION = {
   id: true,
@@ -107,7 +108,18 @@ export class BindingRepo {
     const [users, groups] = await Promise.all([
       this.prisma.user.findMany({
         where: { id: { in: userIds } },
-        select: { id: true, displayName: true, email: true, jobTitle: true, status: true },
+        select: {
+          id: true,
+          displayName: true,
+          email: true,
+          jobTitle: true,
+          status: true,
+          kind: true,
+          avatarKind: true,
+          avatarColor: true,
+          avatarPreset: true,
+          avatarVersion: true,
+        },
       }),
       this.prisma.group.findMany({
         where: { id: { in: groupIds } },
@@ -129,6 +141,7 @@ export class BindingRepo {
           name: user?.displayName ?? group?.name ?? '',
           email: withEmail && row.principalType === 'user' ? (user?.email ?? null) : null,
           jobTitle: row.principalType === 'user' ? (user?.jobTitle ?? null) : null,
+          avatar: user === undefined ? null : toUserRef(user).avatar,
           active: row.principalType === 'group' || user?.status === 'active',
           memberCount: group === undefined ? null : group._count.members,
           role: toRole(row.role),

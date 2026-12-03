@@ -1,6 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { DomainEvents } from '../../src/domain-events/domain-events.service.js'
 import { createAccountsApp } from '../support/accounts.js'
 import type { AccountsContext } from '../support/accounts.js'
 import { grantRole } from '../support/authz.js'
@@ -340,16 +339,12 @@ describe('déplacement d un ticket dans un autre projet', () => {
     it('est audité, et ne déclenche qu un événement de webhook par ticket', async () => {
       await seed()
       const original = await ticket(context, a, { title: 'Tâche' })
-      const emit = vi.spyOn(context.app.get(DomainEvents), 'emit')
+      await context.prisma.domainEventOutbox.deleteMany({})
 
       await move(1, { version: 1 })
 
-      expect(
-        emit.mock.calls.map(([event]) => [
-          event.name,
-          'projectId' in event ? event.projectId : null,
-        ]),
-      ).toEqual([['issue.updated', b.projectId]])
+      const rows = await context.prisma.domainEventOutbox.findMany({ orderBy: { seq: 'asc' } })
+      expect(rows.map((row) => [row.name, row.projectId])).toEqual([['issue.updated', b.projectId]])
       expect(
         await context.prisma.auditEvent.count({
           where: { action: 'issue.move', targetId: original.id },

@@ -71,13 +71,17 @@ export const HistorySection = ({ context }: TicketSectionProps): ReactElement =>
                 key={change.id}
                 className={classes['historyItem']}
               >
-                {automatic === null ? (
+                {automatic === null && line.system === true ? (
+                  <span>{line.summary}</span>
+                ) : automatic === null ? (
                   <span>
                     <strong>
                       {change.actor === null ? (
                         t('history.unknownActor')
                       ) : (
                         <ActorName
+                          id={change.actor.id}
+                          avatar={change.actor.avatar}
                           name={change.actor.displayName}
                           kind={change.actor.kind}
                         />

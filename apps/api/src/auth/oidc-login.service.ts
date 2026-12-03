@@ -7,6 +7,7 @@ import { OidcAdmissionService } from './oidc-admission.service.js'
 import { OidcLinkService } from './oidc-link.service.js'
 import { failureEntry, signInOutcome } from './oidc-outcome.js'
 import type { OidcOutcome } from './oidc-outcome.js'
+import { OidcReauthService } from './oidc-reauth.service.js'
 import type { RequestOrigin } from './request-context.js'
 import { SessionOpenerService } from './session-opener.service.js'
 import { AuditService } from '../audit/audit.service.js'
@@ -22,8 +23,9 @@ export type OidcStart = { url: URL; transactionId: string }
  * Connexion par le fournisseur d'identité : le départ crée la transaction (état, nonce, vérificateur
  * PKCE, invitation éventuelle), le retour la consomme avant toute autre chose puis échange le code.
  * Le navigateur ne reçoit qu'une classe d'issue fermée (voir `oidc-outcome.ts`), jamais un motif libre ; le
- * motif va au journal d'audit, sans jeton, code, état ni nonce. Une transaction de rattachement (lancée par un
- * compte connecté) est traitée par `OidcLinkService` et n'ouvre jamais de session.
+ * motif va au journal d'audit, sans jeton, code, état ni nonce. Une transaction lancée par un compte connecté est
+ * traitée par `OidcLinkService` (rattachement) ou `OidcReauthService` (nouvelle authentification) et n'ouvre jamais
+ * de session.
  */
 @Injectable()
 export class OidcLoginService {
@@ -34,13 +36,15 @@ export class OidcLoginService {
     private readonly transactions: OidcTransactionService,
     private readonly admission: OidcAdmissionService,
     private readonly linking: OidcLinkService,
+    private readonly reauth: OidcReauthService,
     private readonly opener: SessionOpenerService,
     private readonly audit: AuditService,
   ) {}
 
   /**
    * Crée la transaction et l'URL d'autorisation ; `null` quand le fournisseur ne répond pas (journalisé).
-   * `link` fait de la transaction un rattachement lié à la session du compte connecté.
+   * `link` lie la transaction à la session du compte connecté : un rattachement, ou une nouvelle authentification
+   * (`purpose: 'reauth'`), pour laquelle le fournisseur est prié d'authentifier la personne de nouveau.
    */
   async start(
     invitationToken: string | null,
@@ -55,6 +59,7 @@ export class OidcLoginService {
         state,
         nonce,
         codeChallenge: pkceChallenge(codeVerifier),
+        reauthenticate: link?.purpose === 'reauth',
       })
       const transactionId = await this.transactions.create({
         state,
@@ -115,7 +120,9 @@ export class OidcLoginService {
       return this.refuse('state_mismatch', origin)
     }
     if (transaction.link !== null) {
-      return this.linking.finish(transaction.link, transaction, query, sessionId, origin)
+      return transaction.link.purpose === 'reauth'
+        ? this.reauth.finish(transaction.link, transaction, query, sessionId, origin)
+        : this.linking.finish(transaction.link, transaction, query, sessionId, origin)
     }
 
     let profile

@@ -11,15 +11,19 @@ import {
 
 // -- Imports internes --
 import {
+  archiveDone,
+  archiveIssue,
   cloneIssue,
   moveIssue,
   previewMove,
+  restoreIssue,
   runBulkChunked,
 } from '@/services/issues/actions.service'
 import { ISSUE_KEYS } from '@/services/issues/issueKeys'
 import { PLANNING_KEYS } from '@/services/planning/planningKeys'
 import { RELEASE_KEYS } from '@/services/releases/releaseKeys'
 import type {
+  ArchiveDoneInput,
   BulkInput,
   BulkResult,
   CloneInput,
@@ -29,6 +33,7 @@ import type {
   MovePlan,
   MoveResult,
 } from '@/types/issues/actions.types'
+import type { Issue } from '@/types/issues/issues.types'
 
 /** Recharge ce que le projet affiche : les listes, le tableau, le backlog et les totaux des versions et des epics. */
 const refresh = async (client: QueryClient, projectId: string): Promise<void> => {
@@ -81,6 +86,41 @@ export const useMoveIssue = (
   return useMutation<MoveResult, Error, MoveInput>({
     mutationFn: (input: MoveInput): Promise<MoveResult> => moveIssue(projectId, number, input),
     onSuccess: (result: MoveResult): Promise<void> => refresh(client, result.issue.projectId),
+    onSettled: (): Promise<void> => refresh(client, projectId),
+  })
+}
+
+/** Archivage et restauration d'un ticket, à partir de sa version lue. */
+export const useArchiveIssue = (
+  projectId: string,
+  number: number,
+): {
+  archive: UseMutationResult<Issue, Error, number>
+  restore: UseMutationResult<Issue, Error, number>
+} => {
+  const client: QueryClient = useQueryClient()
+  const settle = (): Promise<void> => refresh(client, projectId)
+  const archive = useMutation<Issue, Error, number>({
+    mutationFn: (version: number): Promise<Issue> => archiveIssue(projectId, number, version),
+    onSettled: settle,
+  })
+  const restore = useMutation<Issue, Error, number>({
+    mutationFn: (version: number): Promise<Issue> => restoreIssue(projectId, number, version),
+    onSettled: settle,
+  })
+
+  return { archive, restore }
+}
+
+/** Archivage des tickets terminés depuis longtemps : le tableau et les listes sont rechargés. */
+export const useArchiveDone = (
+  projectId: string,
+): UseMutationResult<{ archived: number }, Error, ArchiveDoneInput> => {
+  const client: QueryClient = useQueryClient()
+
+  return useMutation<{ archived: number }, Error, ArchiveDoneInput>({
+    mutationFn: (input: ArchiveDoneInput): Promise<{ archived: number }> =>
+      archiveDone(projectId, input),
     onSettled: (): Promise<void> => refresh(client, projectId),
   })
 }

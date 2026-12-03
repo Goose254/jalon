@@ -81,20 +81,22 @@ export const PrincipalPicker = ({
           onClear={(): void => setChosen(null)}
         />
       </Box>
-      <SecondaryButton
-        size="sm"
-        disabled={chosen === null}
-        loading={pending}
-        onClick={(): void => {
-          if (chosen !== null && chosen.principalType !== 'service_account') {
-            onAdd(chosen.principalType, chosen.principalId)
-            setChosen(null)
-            setSearch('')
-          }
-        }}
-      >
-        {t('restrictions.addAction')}
-      </SecondaryButton>
+      <Box className="jl-field-row-end">
+        <SecondaryButton
+          size="sm"
+          disabled={chosen === null}
+          loading={pending}
+          onClick={(): void => {
+            if (chosen !== null && chosen.principalType !== 'service_account') {
+              onAdd(chosen.principalType, chosen.principalId)
+              setChosen(null)
+              setSearch('')
+            }
+          }}
+        >
+          {t('restrictions.addAction')}
+        </SecondaryButton>
+      </Box>
     </Box>
   )
 }

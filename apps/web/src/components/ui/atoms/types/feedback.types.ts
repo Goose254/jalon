@@ -1,8 +1,9 @@
 // -- Imports bibliothèques --
 import type { ReactNode } from 'react'
-import type { AvatarColor } from '@jalon/shared'
+import type { AvatarRef } from '@jalon/shared'
 
 // -- Imports internes --
+import type { AvatarPerson } from '@/components/ui/atoms/types/avatar.types'
 import type { ActorKind } from '@/types/shared/actor.types'
 
 /** Tons de statut : succès, alerte, danger, neutre, information */
@@ -36,16 +37,12 @@ export type BandedRuleProps = {
   variant?: 'short' | 'long'
 }
 
-/** Propriétés d'un avatar à initiales */
+/** Propriétés d'un avatar */
 export type UserAvatarProps = {
-  /** Nom complet dont les initiales sont tirées */
-  name: string
-  /** Taille : 36 px ou 56 px */
-  size?: 'md' | 'lg'
-  /** Détermine si l'avatar est celui d'une application (compte de service) : icône neutre au lieu des initiales */
-  application?: boolean
-  /** Couleur choisie dans la palette du thème ; absente : la couleur d'origine */
-  color?: AvatarColor | null
+  /** Le compte, tel que l'API le cite : l'avatar choisit lui-même initiales, image intégrée ou image déposée */
+  person: AvatarPerson
+  /** Taille : petite (en ligne avec un texte), 36 px ou 56 px */
+  size?: 'sm' | 'md' | 'lg'
 }
 
 /** Propriétés du nom d'un auteur, suivi de la mention « Application » pour un compte de service */
@@ -54,4 +51,8 @@ export type ActorNameProps = {
   name: string
   /** Nature de l'auteur ; absente, une personne */
   kind?: ActorKind
+  /** Identifiant du compte, pour l'image de son avatar */
+  id?: string
+  /** Avatar du compte ; avec lui ou avec l'identifiant, un petit avatar précède le nom */
+  avatar?: AvatarRef
 }

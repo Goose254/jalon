@@ -8,6 +8,7 @@ import type { IconButtonProps } from '@/components/ui/atoms/types/button.types'
 /** Bouton d'outil carré avec une icône : une action, ou une bascule quand `pressed` est donné. */
 export const IconButton = ({
   label,
+  hint,
   children,
   onClick,
   pressed,
@@ -19,7 +20,7 @@ export const IconButton = ({
       type="button"
       className={classes['iconButton']}
       aria-label={label}
-      title={label}
+      title={hint ?? label}
       aria-pressed={pressed}
       data-filled={filled ? '' : undefined}
       disabled={disabled}

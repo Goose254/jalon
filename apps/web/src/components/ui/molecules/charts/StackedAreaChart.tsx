@@ -7,16 +7,15 @@ import { ChartFrame } from '@/components/ui/molecules/charts/ChartFrame'
 import classes from '@/components/ui/molecules/charts/Charts.module.css'
 import {
   categoryTicks,
-  chartGeometry,
   formatNumber,
   legendOf,
   linearScale,
   axisOf,
 } from '@/components/ui/molecules/charts/chart.utils'
 import { useChartCursor, type ChartCursor } from '@/components/ui/molecules/charts/useChartCursor'
+import { useChartGeometry } from '@/components/ui/molecules/charts/useChartGeometry'
 import type {
   AxisTick,
-  ChartGeometry,
   ChartSeries,
   ChartTableRow,
   ChartTip,
@@ -41,7 +40,7 @@ export const StackedAreaChart = ({
   formatValue = formatNumber,
 }: StackedAreaChartProps): ReactElement => {
   const { t } = useTranslation()
-  const geometry: ChartGeometry = chartGeometry()
+  const { canvasRef, geometry } = useChartGeometry()
   const { plotWidth, plotHeight } = geometry
   const cursor: ChartCursor = useChartCursor(categories.length, plotWidth)
   const totals: number[] = categories.map((_: string, index: number): number =>
@@ -100,6 +99,7 @@ export const StackedAreaChart = ({
       title={title}
       description={description}
       geometry={geometry}
+      canvasRef={canvasRef}
       xTicks={categoryTicks(categories, formatCategory, x)}
       yTicks={yTicks}
       xLabel={xLabel}

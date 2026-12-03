@@ -57,6 +57,8 @@ const CREATED = {
   linkCount: 0,
   watcherCount: 0,
   watching: false,
+  archivedAt: null,
+  archivedBy: null,
 }
 
 describe('ajout rapide d une sous-tâche', () => {

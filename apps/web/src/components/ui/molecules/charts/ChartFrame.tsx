@@ -20,6 +20,7 @@ export const ChartFrame = ({
   title,
   description,
   geometry,
+  canvasRef,
   xTicks,
   yTicks,
   xLabel,
@@ -33,7 +34,7 @@ export const ChartFrame = ({
   onFocusPlot,
   onBlurPlot,
 }: ChartFrameProps): ReactElement => {
-  const { width, height, margin, plotWidth, plotHeight } = geometry
+  const { width, height, margin, plotWidth, plotHeight, scale } = geometry
 
   const toPlotX = (event: PointerEvent<SVGRectElement>): number => {
     const svg: SVGSVGElement | null = event.currentTarget.ownerSVGElement
@@ -55,7 +56,10 @@ export const ChartFrame = ({
         <span>{description}</span>
       </figcaption>
       <ChartLegend items={legend} />
-      <Box className={classes['canvas']}>
+      <Box
+        ref={canvasRef}
+        className={classes['canvas']}
+      >
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className={classes['svg']}
@@ -74,7 +78,7 @@ export const ChartFrame = ({
                 />
                 <text
                   className={classes['tick']}
-                  x={-8}
+                  x={-8 * scale}
                   y={tick.position}
                   textAnchor="end"
                   dominantBaseline="middle"
@@ -104,12 +108,12 @@ export const ChartFrame = ({
                   x1={tick.position}
                   x2={tick.position}
                   y1={plotHeight}
-                  y2={plotHeight + 5}
+                  y2={plotHeight + 5 * scale}
                 />
                 <text
                   className={classes['tick']}
                   x={tick.position}
-                  y={plotHeight + 20}
+                  y={plotHeight + 20 * scale}
                   textAnchor="middle"
                 >
                   {tick.label}
@@ -119,14 +123,14 @@ export const ChartFrame = ({
             <text
               className={classes['axisName']}
               x={plotWidth / 2}
-              y={plotHeight + 42}
+              y={plotHeight + 42 * scale}
               textAnchor="middle"
             >
               {xLabel}
             </text>
             <text
               className={classes['axisName']}
-              transform={`translate(${-margin.left + 12} ${plotHeight / 2}) rotate(-90)`}
+              transform={`translate(${-margin.left + 12 * scale} ${plotHeight / 2}) rotate(-90)`}
               textAnchor="middle"
             >
               {yLabel}

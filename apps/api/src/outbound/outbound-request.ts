@@ -14,9 +14,12 @@ import { AddressRefusal, checkAddress } from './address-policy.js'
 import type { AddressPolicy } from './address-policy.js'
 import { guardedLookup } from './guarded-lookup.js'
 
-/** Échec avant toute réponse : adresse refusée par la politique, délai dépassé, ou réseau (connexion, TLS, coupure). */
+/**
+ * Échec avant toute réponse : adresse refusée par la politique, délai dépassé, certificat du serveur refusé (`tls`),
+ * ou réseau (connexion, coupure).
+ */
 export class OutboundError extends Error {
-  constructor(readonly code: 'address_refused' | 'timeout' | 'network') {
+  constructor(readonly code: 'address_refused' | 'timeout' | 'tls' | 'network') {
     super(code)
     this.name = 'OutboundError'
   }
@@ -42,6 +45,29 @@ export type OutboundResponse = {
 }
 
 const DEFAULT_MAX_RESPONSE_BYTES = 16 * 1024
+
+/** Codes des erreurs de vérification du certificat : chaîne non reconnue, certificat échu, nom qui ne correspond pas. */
+const CERTIFICATE_ERRORS: ReadonlySet<string> = new Set([
+  'DEPTH_ZERO_SELF_SIGNED_CERT',
+  'SELF_SIGNED_CERT_IN_CHAIN',
+  'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+  'UNABLE_TO_GET_ISSUER_CERT',
+  'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
+  'CERT_HAS_EXPIRED',
+  'CERT_NOT_YET_VALID',
+  'CERT_UNTRUSTED',
+  'CERT_REVOKED',
+  'ERR_TLS_CERT_ALTNAME_INVALID',
+])
+
+const failureOf = (error: Error): OutboundError => {
+  if (error instanceof AddressRefusal) {
+    return new OutboundError('address_refused')
+  }
+  const code = (error as NodeJS.ErrnoException).code
+
+  return new OutboundError(code !== undefined && CERTIFICATE_ERRORS.has(code) ? 'tls' : 'network')
+}
 
 export const sendOutbound = (input: OutboundRequest): Promise<OutboundResponse> => {
   let url: URL
@@ -80,13 +106,7 @@ export const sendOutbound = (input: OutboundRequest): Promise<OutboundResponse> 
       req.destroy()
     }, input.timeoutMs)
     req.on('error', (error) => {
-      finish(() =>
-        reject(
-          error instanceof AddressRefusal
-            ? new OutboundError('address_refused')
-            : new OutboundError('network'),
-        ),
-      )
+      finish(() => reject(failureOf(error)))
     })
     req.on('response', (res) => {
       let read = 0

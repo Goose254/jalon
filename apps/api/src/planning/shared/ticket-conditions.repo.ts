@@ -23,6 +23,25 @@ export const notSubtask = Prisma.sql`(t."is_subtask" = false OR i."parent_id" IS
 
 export const notDone = Prisma.sql`s."category" <> 'done'`
 
+/** Les tickets actifs : ni les archivés. */
+export const notArchived = Prisma.sql`i."archived_at" IS NULL`
+
+/** Quand le ticket est passé à son statut terminé : son dernier changement de statut, ou sa création sans changement. */
+const DONE_SINCE = Prisma.sql`COALESCE(
+  (SELECT MAX(c."created_at") FROM "issue_change" c WHERE c."issue_id" = i."id" AND c."field" = 'status'),
+  i."created_at")`
+
+/**
+ * Les tickets terminés avant `cutoff` et hors du sprint actif : ce que la colonne terminée du tableau replie et que
+ * l'archivage retient. Un ticket du sprint actif n'est jamais ancien.
+ */
+export const doneBefore = (cutoff: Date): TicketCondition =>
+  Prisma.sql`(s."category" = 'done' AND sp."state" IS DISTINCT FROM 'active' AND ${DONE_SINCE} < ${cutoff}::timestamptz)`
+
+/** Tout sauf les tickets que `doneBefore` désigne. */
+export const notDoneBefore = (cutoff: Date): TicketCondition =>
+  Prisma.sql`NOT ${doneBefore(cutoff)}`
+
 export const inSprint = (sprintId: string): TicketCondition =>
   Prisma.sql`i."sprint_id" = ${sprintId}::uuid`
 

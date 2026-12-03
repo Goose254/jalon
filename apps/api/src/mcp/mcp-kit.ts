@@ -21,6 +21,7 @@ import { IssueKeyService } from '../issues/issue-key.service.js'
 import { IssueTransitionService } from '../issues/issue-transition.service.js'
 import { IssueUpdateService } from '../issues/issue-update.service.js'
 import { IssueService } from '../issues/issue.service.js'
+import { LinkService } from '../links/link.service.js'
 import { PageCommentService } from '../page-comments/page-comment.service.js'
 import { PageExportService } from '../page-export/page-export.service.js'
 import { PageContentService } from '../pages/page-content.service.js'
@@ -51,6 +52,7 @@ export class McpKit {
     readonly updates: IssueUpdateService,
     readonly moves: IssueTransitionService,
     readonly comments: CommentService,
+    readonly links: LinkService,
     readonly search: SearchService,
     readonly spaces: SpaceService,
     readonly pages: PageService,

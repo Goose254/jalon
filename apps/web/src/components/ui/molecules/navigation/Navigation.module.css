@@ -138,6 +138,7 @@
 /* La barre ne défile pas : ce qui ne tient pas passe dans le menu « Plus ». */
 .tabsBar {
   position: relative;
+  overflow-x: clip;
 }
 
 .tabsList {

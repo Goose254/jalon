@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import type { Connection } from '@hocuspocus/server'
+import type { AvatarRef } from '@jalon/shared'
 import type { WebSocket } from 'ws'
 
 /** Ce que l'authentification d'une connexion ajoute à son contexte : l'identité que le serveur impose. */
@@ -7,6 +8,8 @@ export type CollabContext = {
   userId: string
   sessionId: string
   displayName: string
+  /** Avatar de la personne, montré avec son curseur ; absent, ses initiales. */
+  avatar?: AvatarRef
   color: string
   /** Numéro de la dernière annonce de révocation vue avant l'évaluation des droits de la connexion. */
   sequence: number

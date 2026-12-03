@@ -16,6 +16,7 @@ import type {
   CollabUser,
 } from '@/components/ui/organisms/types/pageEditor.types'
 import { codeOfTicketStatus } from '@/hooks/spaces/collab.utils'
+import { avatarSchema } from '@/schemas/shared/avatar.schemas'
 import { statusOf } from '@/services/api/error.utils'
 import { fetchCollabTicket } from '@/services/spaces/collab.service'
 
@@ -25,7 +26,7 @@ const CONNECT_ATTEMPTS_MAX: number = 6
 const socketUrl = (): string =>
   `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${COLLAB_PATH}`
 
-/** Participants lus dans la présence : seuls les autres, une fois par compte, avec le nom et la couleur du serveur. */
+/** Participants lus dans la présence : seuls les autres, une fois par compte, avec le nom, la couleur et l'avatar du serveur. */
 export const usersOfAwareness = (
   states: ReadonlyMap<number, Record<string, unknown>>,
   ownClientId: number,
@@ -36,9 +37,10 @@ export const usersOfAwareness = (
     if (clientId === ownClientId || typeof user !== 'object' || user === null) {
       return
     }
-    const { userId, name, color } = user as Record<string, unknown>
+    const { userId, name, color, avatar } = user as Record<string, unknown>
     if (typeof userId === 'string' && typeof name === 'string' && typeof color === 'string') {
-      seen.set(userId, { userId, name, color })
+      const parsed = avatarSchema.safeParse(avatar)
+      seen.set(userId, { userId, name, color, ...(parsed.success ? { avatar: parsed.data } : {}) })
     }
   })
 

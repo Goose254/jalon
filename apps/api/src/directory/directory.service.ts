@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { PermissionKey } from '@jalon/shared'
+import type { AvatarRef, PermissionKey } from '@jalon/shared'
 import { ForbiddenException, Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -26,6 +26,7 @@ export type DirectoryUser = {
   displayName: string
   email: string
   jobTitle: string | null
+  avatar: AvatarRef
 }
 
 /**

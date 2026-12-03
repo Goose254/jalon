@@ -1,42 +1,33 @@
 // -- Imports bibliothèques --
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AVATAR_COLORS } from '@jalon/shared'
-import type { AvatarColor } from '@jalon/shared'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { UserAvatar } from '@/components/ui/atoms/feedback/UserAvatar'
-import { getInitials } from '@/components/ui/atoms/utils/initials.utils'
 import { Card } from '@/components/ui/molecules/cards/Card'
 import { CardBody } from '@/components/ui/molecules/cards/CardBody'
-import { AvatarColorPicker } from '@/components/ui/molecules/fields/AvatarColorPicker'
-import type { AvatarColorOption } from '@/components/ui/molecules/types/picker.types'
-import { useUpdateProfile } from '@/hooks/account/useProfileMutations'
+import { SegmentedFilter } from '@/components/ui/molecules/navigation/SegmentedFilter'
+import type { SegmentedFilterOption } from '@/components/ui/molecules/types/navigation.types'
+import { useSession } from '@/hooks/useSession'
+import { AvatarInitialsPanel } from '@/pages/account/profile/AvatarInitialsPanel'
+import { AvatarPhotoPanel } from '@/pages/account/profile/AvatarPhotoPanel'
+import { AvatarPresetPanel } from '@/pages/account/profile/AvatarPresetPanel'
 import classes from '@/pages/account/profile/Profile.module.css'
-import type { ProfileCardProps } from '@/pages/account/profile/types'
+import type { AvatarNotice, AvatarSection, ProfileCardProps } from '@/pages/account/profile/types'
+
+const SECTIONS: readonly AvatarSection[] = ['initials', 'preset', 'image']
 
 /**
- * Avatar : les initiales sur une couleur de la palette du thème, enregistrée dès qu'on la choisit. Aucune image n'est
- * déposée : l'avatar est le même partout où le nom apparaît.
+ * Avatar : trois façons de se représenter, des initiales sur une couleur, une image de l'application ou sa propre photo.
+ * L'aperçu montre l'avatar tel que les autres le voient. Chaque choix est enregistré dès qu'on le fait.
  */
 export const AvatarCard = ({ profile }: ProfileCardProps): ReactElement => {
   const { t } = useTranslation('account')
-  const update = useUpdateProfile()
-  const [saved, setSaved] = useState<boolean>(false)
-  // Pendant l'enregistrement, l'aperçu montre déjà la couleur demandée.
-  const shown: AvatarColor | null =
-    update.isPending && update.variables.avatarColor !== undefined
-      ? update.variables.avatarColor
-      : profile.avatarColor
-  const options: AvatarColorOption[] = AVATAR_COLORS.map(
-    (value: AvatarColor): AvatarColorOption => ({
-      value,
-      label: t(`profile.avatar.colors.${value}`),
-    }),
-  )
-  const initials: string = getInitials(profile.displayName)
+  const session = useSession()
+  const [section, setSection] = useState<AvatarSection>(profile.avatar.kind)
+  const [notice, setNotice] = useState<AvatarNotice | null>(null)
 
   return (
     <Card
@@ -46,29 +37,51 @@ export const AvatarCard = ({ profile }: ProfileCardProps): ReactElement => {
       <CardBody>
         <Box className={classes['avatarRow']}>
           <UserAvatar
-            name={profile.displayName}
+            person={{
+              id: session.data?.id,
+              displayName: profile.displayName,
+              avatar: profile.avatar,
+            }}
             size="lg"
-            color={shown}
           />
-          <AvatarColorPicker
-            legend={t('profile.avatar.legend')}
-            initials={initials}
-            options={options}
-            value={shown ?? 'info'}
-            disabled={update.isPending}
-            onChange={(color: AvatarColor): void => {
-              setSaved(false)
-              update.mutate({ avatarColor: color }, { onSuccess: (): void => setSaved(true) })
+          <SegmentedFilter
+            label={t('profile.avatar.kindLabel')}
+            value={section}
+            options={SECTIONS.map((value: AvatarSection): SegmentedFilterOption => ({
+              value,
+              label: t(`profile.avatar.kinds.${value}`),
+            }))}
+            onChange={(value: string): void => {
+              setNotice(null)
+              setSection(value as AvatarSection)
             }}
           />
         </Box>
+        {section === 'initials' && (
+          <AvatarInitialsPanel
+            profile={profile}
+            onNotice={setNotice}
+          />
+        )}
+        {section === 'preset' && (
+          <AvatarPresetPanel
+            profile={profile}
+            onNotice={setNotice}
+          />
+        )}
+        {section === 'image' && (
+          <AvatarPhotoPanel
+            profile={profile}
+            onNotice={setNotice}
+          />
+        )}
         <Box
           role="status"
           className={classes['note']}
         >
-          {saved && t('profile.avatar.saved')}
+          {notice?.tone === 'ok' && notice.text}
         </Box>
-        {update.isError && <InlineAlert tone="danger">{t('profile.avatar.failed')}</InlineAlert>}
+        {notice?.tone === 'danger' && <InlineAlert tone="danger">{notice.text}</InlineAlert>}
       </CardBody>
     </Card>
   )

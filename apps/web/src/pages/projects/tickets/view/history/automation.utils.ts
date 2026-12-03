@@ -22,5 +22,11 @@ export const automationSourceOf = (change: HistoryChange): AutomationSource | nu
     return null
   }
 
-  return { iid, title, repository, url: typeof url === 'string' ? url : null }
+  return {
+    iid,
+    title,
+    repository,
+    url: typeof url === 'string' ? url : null,
+    wipLimitExceeded: change.after['wipLimitExceeded'] === true,
+  }
 }

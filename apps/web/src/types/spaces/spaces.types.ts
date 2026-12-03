@@ -1,6 +1,6 @@
 // -- Imports bibliothèques --
 import type { Document } from '@jalon/editor'
-import type { PageIcon, PageIconColor, PageKind, PermissionKey } from '@jalon/shared'
+import type { AvatarRef, PageIcon, PageIconColor, PageKind, PermissionKey } from '@jalon/shared'
 
 // -- Imports internes --
 import type { ActorKind } from '@/types/shared/actor.types'
@@ -77,6 +77,8 @@ export type PersonRef = {
   displayName: string
   /** `service_account` pour une application */
   kind?: ActorKind
+  /** Avatar du compte ; absent, les initiales */
+  avatar?: AvatarRef
 }
 
 /** Ancêtre d'une page */

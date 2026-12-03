@@ -24,6 +24,11 @@ const REASONS: readonly TicketErrorKey[] = [
   'move_subtask',
   'version_state',
   'bulk_too_large',
+  'issue_archived',
+  'not_done',
+  'has_open_subtasks',
+  'subtask_follows_parent',
+  'not_archived',
 ]
 
 /**

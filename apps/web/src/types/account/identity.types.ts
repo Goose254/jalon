@@ -9,4 +9,5 @@ export type LinkedIdentity = {
 }
 
 /** Résultat d'un retour du fournisseur sur la page du compte, lu dans l'adresse */
-export type IdentityOutcome = 'linked' | 'taken' | 'unverified' | 'unavailable' | 'failed'
+export type IdentityOutcome =
+  'linked' | 'taken' | 'unverified' | 'unavailable' | 'failed' | 'reauthenticated' | 'reauthFailed'

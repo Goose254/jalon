@@ -28,6 +28,16 @@
   transform: translateY(-50%);
 }
 
+/* Fenêtre étroite : le champ déplié recouvre la barre sur toute la largeur utile, sans compter une navigation absente. */
+@media (width <= 56rem) {
+  .search[data-collapsed] .field {
+    position: fixed;
+    top: calc(var(--jl-topbar-h) / 2);
+    left: var(--jl-s4);
+    width: calc(100vw - 2 * var(--jl-s4));
+  }
+}
+
 .trigger {
   display: grid;
   place-items: center;

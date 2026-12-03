@@ -67,6 +67,31 @@ export class AccountIdentityService {
     const started = await this.login.start(null, origin, {
       userId: principal.userId,
       sessionRef: sessionRefOf(principal.sessionId),
+      purpose: 'link',
+    })
+    if (started === null) {
+      throw new ServiceUnavailableException()
+    }
+
+    return started
+  }
+
+  /**
+   * Départ d'une nouvelle authentification : la transaction, liée à la session, demande au fournisseur d'authentifier
+   * la personne de nouveau. Seule l'identité déjà rattachée au compte peut la conclure, donc sans rattachement : 409.
+   */
+  async startReauth(principal: Principal, origin: RequestOrigin): Promise<OidcStart> {
+    if (!(await this.provider.isEnabled())) {
+      throw new NotFoundException()
+    }
+    await this.throttle.oidcRoute(origin.ip)
+    if ((await this.identities.findOf(principal.userId, PROVIDER)) === null) {
+      throw this.conflict("Ce compte n'est associé à aucun fournisseur.")
+    }
+    const started = await this.login.start(null, origin, {
+      userId: principal.userId,
+      sessionRef: sessionRefOf(principal.sessionId),
+      purpose: 'reauth',
     })
     if (started === null) {
       throw new ServiceUnavailableException()
@@ -76,8 +101,12 @@ export class AccountIdentityService {
   }
 
   /** Détache l'identité, sauf si le compte n'aurait plus aucun moyen de se connecter. */
-  async unlink(principal: Principal, password: string, ip: string | null): Promise<void> {
-    await this.security.confirmPassword(principal, password, ip)
+  async unlink(
+    principal: Principal,
+    password: string | undefined,
+    ip: string | null,
+  ): Promise<void> {
+    const { means } = await this.security.confirm(principal, password, ip)
     if ((await this.identities.findOf(principal.userId, PROVIDER)) === null) {
       throw new NotFoundException()
     }
@@ -94,7 +123,7 @@ export class AccountIdentityService {
       action: 'account.identity_unlinked',
       targetType: 'user',
       targetId: principal.userId,
-      data: { provider: PROVIDER },
+      data: { provider: PROVIDER, via: means },
       ip,
     })
   }

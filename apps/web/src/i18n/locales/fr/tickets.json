@@ -45,7 +45,12 @@
     "version_state": "Une version publiée ne change plus.",
     "bulk_too_large": "Trop de tickets pour une seule action : affinez la sélection.",
     "export_too_large": "L'export dépasse {{max}} tickets : affinez les filtres.",
-    "move_subtask": "Une sous-tâche se déplace avec son parent."
+    "move_subtask": "Une sous-tâche se déplace avec son parent.",
+    "issue_archived": "Ce ticket est archivé : désarchivez-le pour le modifier.",
+    "not_done": "Seul un ticket terminé peut être archivé.",
+    "has_open_subtasks": "Des sous-tâches de ce ticket ne sont pas terminées : elles s'archivent avec lui une fois terminées.",
+    "subtask_follows_parent": "Une sous-tâche s'archive et se restaure avec son parent.",
+    "not_archived": "Ce ticket n'est pas archivé."
   },
   "notFound": {
     "title": "Ticket introuvable",
@@ -143,7 +148,11 @@
       "estimate": "Estimé ou non",
       "anyEstimate": "Tous les tickets",
       "estimated": "Estimés",
-      "notEstimated": "Non estimés"
+      "notEstimated": "Non estimés",
+      "archived": "Archivés",
+      "archivedExclude": "Non archivés",
+      "archivedOnly": "Archivés seuls",
+      "archivedAll": "Tous les tickets"
     },
     "chips": {
       "status": "Statut : {{value}}",
@@ -170,7 +179,12 @@
       "noVersion": "Sans version",
       "noSprint": "Sans sprint",
       "unknownVersion": "Une version",
-      "unknownSprint": "Un sprint"
+      "unknownSprint": "Un sprint",
+      "archived": {
+        "only": "Archivés seuls",
+        "all": "Archivés compris"
+      },
+      "doneBefore": "Terminés avant le {{value}}"
     },
     "saved": {
       "menu": "Filtres enregistrés",
@@ -341,8 +355,8 @@
     "add": "Ajouter un lien",
     "type": "Relation",
     "key": "Clé du ticket",
-    "keyPlaceholder": "ABC-12",
-    "keyInvalid": "La clé d'un ticket ressemble à ABC-12.",
+    "keyPlaceholder": "ABC-12 ou 12",
+    "keyInvalid": "La clé d'un ticket ressemble à ABC-12. Un numéro seul convient aussi.",
     "submit": "Lier",
     "relation": {
       "blocks": "Bloque",
@@ -357,7 +371,8 @@
   "history": {
     "automatic": {
       "before": "Déplacé automatiquement vers {{status}} par la merge request ",
-      "after": " ({{repository}})"
+      "after": " ({{repository}})",
+      "limitExceeded": "La limite d'en-cours de la colonne est dépassée par cette règle."
     },
     "loading": "Chargement de l'historique",
     "none": "Aucun changement enregistré.",
@@ -392,7 +407,10 @@
       "cleared": "Retiré (c'était « {{before}} »)"
     },
     "moved": "de {{before}} à {{after}}",
-    "droppedValues": "Valeurs abandonnées : {{values}}"
+    "droppedValues": "Valeurs abandonnées : {{values}}",
+    "archived": "a archivé le ticket",
+    "restored": "a restauré le ticket",
+    "autoArchived": "Archivé automatiquement : ticket terminé depuis longtemps."
   },
   "side": {
     "label": "Champs du ticket",
@@ -584,7 +602,9 @@
       "epic": "Changer l'epic",
       "delete": "Supprimer",
       "watch": "Suivre",
-      "unwatch": "Ne plus suivre"
+      "unwatch": "Ne plus suivre",
+      "archive": "Archiver",
+      "restore": "Désarchiver"
     },
     "title": "{{action}} : {{count}} tickets",
     "status": "Nouveau statut",
@@ -625,9 +645,17 @@
       "sprints_disabled": "sprints désactivés",
       "required_field_missing": "champ obligatoire manquant",
       "error": "échec inattendu",
-      "conflict": "conflit"
+      "conflict": "conflit",
+      "not_done": "pas terminé",
+      "has_open_subtasks": "sous-tâches non terminées",
+      "issue_archived": "archivé",
+      "subtask_follows_parent": "suit son parent"
     },
-    "gathering": "Récupération des tickets du filtre..."
+    "gathering": "Récupération des tickets du filtre...",
+    "archiveText": "Les tickets terminés sélectionnés seront archivés : ils quittent le tableau et la liste, restent trouvables et comptent encore dans les rapports. Un ticket non terminé, ou dont une sous-tâche ne l'est pas, est ignoré.",
+    "restoreText": "Les tickets archivés sélectionnés reprendront leur statut terminé.",
+    "selectAllCount_one": "Sélectionner le résultat",
+    "selectAllCount_other": "Sélectionner les {{count}} résultats"
   },
   "export": {
     "menu": "Exporter",
@@ -646,5 +674,14 @@
     "parentInvalid": "Ce ticket n'existe pas dans le projet, ou ne peut pas être un parent.",
     "type": "Type",
     "submit": "Convertir"
+  },
+  "archive": {
+    "menu": "Archiver",
+    "restore": "Désarchiver",
+    "marker": "archivé",
+    "banner": {
+      "title": "Ticket archivé.",
+      "text": "Archivé le {{date}}, il est en lecture seule. Désarchivez-le pour le modifier : il reprend son statut « {{status}} »."
+    }
   }
 }

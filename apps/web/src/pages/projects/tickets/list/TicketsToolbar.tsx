@@ -122,12 +122,14 @@ export const TicketsToolbar = ({
           />
         </Box>
         {canCreate && (
-          <PrimaryButton
-            leftSection={<Icon name="plus" />}
-            onClick={onCreate}
-          >
-            {t('list.create')}
-          </PrimaryButton>
+          <Box className="jl-field-row-end">
+            <PrimaryButton
+              leftSection={<Icon name="plus" />}
+              onClick={onCreate}
+            >
+              {t('list.create')}
+            </PrimaryButton>
+          </Box>
         )}
       </Box>
       <FilterTools scope={scope} />

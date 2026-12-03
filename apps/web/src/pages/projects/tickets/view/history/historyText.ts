@@ -78,6 +78,13 @@ export const describeChange = (
   if (field === 'description') {
     return { summary: t('history.description') }
   }
+  if (field === 'archived') {
+    const archiving: boolean = change.after === true
+
+    return change.actor === null
+      ? { summary: t('history.autoArchived'), system: true }
+      : { summary: t(archiving ? 'history.archived' : 'history.restored') }
+  }
   if (field === 'project') {
     const after: unknown = isObject(change.after) ? change.after['dropped'] : null
     const dropped: string = Array.isArray(after)

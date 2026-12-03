@@ -3,6 +3,7 @@ import { PROJECT_KEY_PATTERN } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
+import { avatarSchema } from '@/schemas/shared/avatar.schemas'
 import type { UserRef } from '@/types/issues/issues.types'
 import type { GrantableRole, Project, ProjectMember } from '@/types/projects/projects.types'
 
@@ -35,6 +36,7 @@ const memberSchema = z.object({
   name: z.string(),
   email: z.string().nullable(),
   jobTitle: z.string().nullable().optional(),
+  avatar: avatarSchema.nullable().optional(),
   active: z.boolean(),
   memberCount: z.number().nullable(),
   role: roleSchema,
@@ -65,7 +67,11 @@ export const parseGrantableRoles = (payload: unknown): GrantableRole[] =>
 /** Lit GET /api/projects/:projectId/people. */
 export const parsePeople = (payload: unknown): UserRef[] =>
   z
-    .object({ people: z.array(z.object({ id: z.string(), displayName: z.string() })) })
+    .object({
+      people: z.array(
+        z.object({ id: z.string(), displayName: z.string(), avatar: avatarSchema.optional() }),
+      ),
+    })
     .parse(payload).people
 
 /** Forme d'une clé de projet, la même que côté serveur. */

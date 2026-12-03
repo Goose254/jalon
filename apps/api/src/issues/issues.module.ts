@@ -2,6 +2,9 @@
 import { Module } from '@nestjs/common'
 
 // -- Imports internes --
+import { IssueArchiveController } from './issue-archive.controller.js'
+import { IssueArchiveRepo } from './issue-archive.repo.js'
+import { IssueArchiveService } from './issue-archive.service.js'
 import { IssueHistoryService } from './issue-history.service.js'
 import { IssueKeyController } from './issue-key.controller.js'
 import { IssueKeyService } from './issue-key.service.js'
@@ -9,6 +12,7 @@ import { IssueListController } from './issue-list.controller.js'
 import { PlanningRefsRepo } from './issue-planning-refs.repo.js'
 import { IssueRedirectRepo } from './issue-redirect.repo.js'
 import { IssueRefsService } from './issue-refs.service.js'
+import { IssueRemoveRepo } from './issue-remove.repo.js'
 import { IssueSubtaskService } from './issue-subtask.service.js'
 import { IssueTransitionService } from './issue-transition.service.js'
 import { IssueTransitionsController } from './issue-transitions.controller.js'
@@ -36,6 +40,9 @@ import { WorkflowModule } from '../workflow/workflow.module.js'
     IssueRepo,
     IssueRedirectRepo,
     IssueWriteRepo,
+    IssueRemoveRepo,
+    IssueArchiveRepo,
+    IssueArchiveService,
     PlanningRefsRepo,
     IssueRefsService,
     IssueService,
@@ -51,6 +58,7 @@ import { WorkflowModule } from '../workflow/workflow.module.js'
     IssueListController,
     IssueTransitionsController,
     IssueKeyController,
+    IssueArchiveController,
   ],
   // Les modules des commentaires, pièces jointes, liens et observateurs s'appuient sur ces services.
   exports: [
@@ -64,6 +72,8 @@ import { WorkflowModule } from '../workflow/workflow.module.js'
     IssueViewerService,
     IssueService,
     IssueUpdateService,
+    IssueArchiveService,
+    IssueArchiveRepo,
   ],
 })
 export class IssuesModule {}

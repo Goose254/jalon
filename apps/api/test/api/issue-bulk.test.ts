@@ -369,4 +369,56 @@ describe('actions en lot sur les tickets', () => {
     expect(viewer.body.results[0]).toMatchObject({ status: 'skipped', reason: 'forbidden' })
     expect(outsider.status).toBe(404)
   })
+
+  it('« tous les résultats » du backlog : le filtre de groupe vise les tickets du backlog, ni epics, ni terminés, ni sous-tâches, ni sprint ouvert', async () => {
+    await seed(3)
+    await enableSprints(context, world)
+    const planned = await sprint(context, world, 'S1')
+    const inSprint = await ticket(context, world, { title: 'Au sprint', sprintId: planned.id })
+    await ticket(context, world, { title: 'Epic', typeId: world.types['Epic'] })
+    const parent = await ticket(context, world, { title: 'Parent' })
+    await ticket(context, world, {
+      title: 'Sous',
+      typeId: world.types['Sous-tâche'],
+      parentId: parent.id,
+    })
+    const finished = await ticket(context, world, { title: 'Fini' })
+    await context.prisma.issue.update({
+      where: { id: finished.id },
+      data: { statusId: world.statuses['Terminé'] },
+    })
+
+    const group = await bulk({
+      filter: { backlog: 'backlog' },
+      action: { kind: 'priority', priority: 'high' },
+    })
+    const sprintGroup = await bulk({
+      filter: { backlog: planned.id },
+      action: { kind: 'priority', priority: 'low' },
+    })
+
+    expect(group.body.results.map((entry: Outcome) => entry.key)).toEqual([
+      'BLK-1',
+      'BLK-2',
+      'BLK-3',
+      'BLK-6',
+    ])
+    expect(group.body.summary).toEqual({ done: 4, skipped: 0, failed: 0 })
+    expect(sprintGroup.body.results.map((entry: Outcome) => entry.id)).toEqual([inSprint.id])
+    const every = await bulk({
+      filter: { backlog: 'all' },
+      action: { kind: 'priority', priority: 'low' },
+    })
+
+    expect(every.body.results.map((entry: Outcome) => entry.key)).toEqual([
+      'BLK-1',
+      'BLK-2',
+      'BLK-3',
+      'BLK-4',
+      'BLK-6',
+    ])
+    expect(
+      (await bulk({ filter: { backlog: 'nimporte' }, action: { kind: 'watch' } })).status,
+    ).toBe(400)
+  })
 })

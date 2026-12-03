@@ -46,6 +46,11 @@ export class ExternalIdentityRepo {
     })
   }
 
+  /** Vrai quand ce compte est rattaché à cette identité précise du fournisseur. */
+  async holds(userId: string, provider: 'gitlab', subject: string): Promise<boolean> {
+    return (await this.prisma.externalIdentity.count({ where: { userId, provider, subject } })) > 0
+  }
+
   /**
    * Rattache l'identité à un compte actif de personne : au plus une identité par fournisseur et par compte, et
    * une identité déjà rattachée à un compte ne passe jamais à un autre. Un verrou par compte et fournisseur

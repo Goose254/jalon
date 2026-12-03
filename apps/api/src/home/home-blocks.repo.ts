@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common'
 // -- Imports internes --
 import type { HomeIssue, HomePage, HomeSprint, HomeWatched } from './home.types.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT, toUserRef } from '../identity/user-ref.js'
 import { readablePage } from '../pages/page-sql.repo.js'
 import type { ReadableScope } from '../pages/page-sql.repo.js'
 
@@ -131,6 +132,18 @@ export class HomeBlocksRepo {
       ORDER BY ch."created_at" DESC, i."id"
       LIMIT ${HOME_WATCHED_MAX}`
 
+    const actorIds = [
+      ...new Set(rows.flatMap((row) => (row.actor_id === null ? [] : [row.actor_id]))),
+    ]
+    const actors = new Map(
+      (
+        await this.prisma.user.findMany({
+          where: { id: { in: actorIds } },
+          select: USER_REF_SELECT,
+        })
+      ).map((user) => [user.id, toUserRef(user)]),
+    )
+
     return {
       total: rows[0]?.total ?? 0,
       issues: rows.map((row) => ({
@@ -141,7 +154,13 @@ export class HomeBlocksRepo {
         status: { id: row.status_id, name: row.status_name, category: row.status_category },
         changedAt: row.changed_at.toISOString(),
         changedBy:
-          row.actor_id === null ? null : { id: row.actor_id, displayName: row.actor_name ?? '' },
+          row.actor_id === null
+            ? null
+            : {
+                id: row.actor_id,
+                displayName: row.actor_name ?? '',
+                avatar: actors.get(row.actor_id)?.avatar ?? { kind: 'initials' },
+              },
         field: row.field,
         projectId: row.project_id,
         projectKey: row.project_key,

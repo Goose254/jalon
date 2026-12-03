@@ -45,6 +45,8 @@ export const FILTER_PARAM_NAMES: readonly string[] = [
   'hasPoints',
   'subtasks',
   'hasSubtasks',
+  'archived',
+  'doneBefore',
   'q',
   'sort',
   'order',
@@ -80,7 +82,7 @@ export const filtersFromSearch = (search: URLSearchParams): IssueFilters => {
   if (parent !== undefined) {
     filters.parent = parent
   }
-  for (const name of ['dueBefore', 'dueAfter'] as const) {
+  for (const name of ['dueBefore', 'dueAfter', 'doneBefore'] as const) {
     const date: string | undefined = all(name)[0]
     if (date !== undefined && DATE_PATTERN.test(date)) {
       filters[name] = date
@@ -99,6 +101,10 @@ export const filtersFromSearch = (search: URLSearchParams): IssueFilters => {
   const withSubtasks: string | null = search.get('hasSubtasks')
   if (withSubtasks === 'true' || withSubtasks === 'false') {
     filters.hasSubtasks = withSubtasks === 'true'
+  }
+  const archived: string | null = search.get('archived')
+  if (archived === 'only' || archived === 'all') {
+    filters.archived = archived
   }
   const text: string = (search.get('q') ?? '').trim()
   if (text !== '') {

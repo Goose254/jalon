@@ -38,7 +38,7 @@ export class OidcLinkService {
     sessionId: string | null,
     origin: RequestOrigin,
   ): Promise<OidcOutcome> {
-    if (!(await this.sameSession(link, sessionId))) {
+    if (!(await this.ownsLink(link, sessionId))) {
       return this.refuse('link_session', origin, link.userId)
     }
     let profile
@@ -84,8 +84,8 @@ export class OidcLinkService {
     return 'linked'
   }
 
-  /** Le cookie de session présent est celui de la session qui a lancé le rattachement, et elle vit encore. */
-  private async sameSession(link: OidcLink, sessionId: string | null): Promise<boolean> {
+  /** Le cookie de session présent est celui de la session qui a lancé la transaction, et elle vit encore. */
+  async ownsLink(link: OidcLink, sessionId: string | null): Promise<boolean> {
     if (sessionId === null || !safeEqual(sessionRefOf(sessionId), link.sessionRef)) {
       return false
     }

@@ -24,6 +24,8 @@ export type DangerButtonProps = UiButtonProps & {
 export type IconButtonProps = {
   /** Nom du bouton, lu par les lecteurs d'écran et montré en info-bulle */
   label: string
+  /** Info-bulle qui dit ce que le clic fera, quand elle diffère du nom (une bascule garde le même nom) */
+  hint?: string
   /** Icône du bouton */
   children: ReactNode
   /** Appelé au clic */

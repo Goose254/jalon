@@ -11,6 +11,7 @@ import { useWorkflowQuery } from '@/hooks/workflow/useWorkflowQuery'
 import { TableSkeleton } from '@/pages/admin/shared/TableSkeleton'
 import { useProjectContext } from '@/pages/projects/project/useProjectContext'
 import classes from '@/pages/projects/settings/shared/Settings.module.css'
+import { ArchiveSection } from '@/pages/projects/settings/workflow/ArchiveSection'
 import { StatusesSection } from '@/pages/projects/settings/workflow/StatusesSection'
 import { TransitionsSection } from '@/pages/projects/settings/workflow/TransitionsSection'
 import { TypesSection } from '@/pages/projects/settings/workflow/TypesSection'
@@ -60,6 +61,10 @@ export const ProjectWorkflowTab = (): ReactElement => {
         rolesFailed={roles.isError}
       />
       <TypesSection
+        projectId={project.id}
+        workflow={workflow.data}
+      />
+      <ArchiveSection
         projectId={project.id}
         workflow={workflow.data}
       />

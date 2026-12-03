@@ -321,6 +321,48 @@ describe('GitLab : règles d automatisation', () => {
     expect(await statusOf(1)).toBe('À faire')
   })
 
+  it('déplace malgré une limite d en-cours bloquante, et l historique dit que la limite est dépassée par une automatisation', async () => {
+    await arrange()
+    await createIssue(h.context, h.world, h.world.member, { title: 'Second' })
+    await rule({})
+    const limit = await send(
+      h.context,
+      h.world.admin,
+      'patch',
+      `${h.world.base}/workflow/statuses/${status('En cours')}`,
+      { wipLimit: 1 },
+    )
+    const blocking = await send(
+      h.context,
+      h.world.admin,
+      'put',
+      `${h.world.base}/workflow/wip-blocking`,
+      { blocking: true },
+    )
+    expect([limit.status, blocking.status]).toEqual([200, 204])
+    await feed(mr({ iid: 5, title: 'GLA-1 Premier', action: 'open' }))
+    await feed(mr({ iid: 6, title: 'GLA-2 Second', action: 'open' }))
+
+    const changeOf = async (number: number): Promise<Record<string, unknown> | undefined> =>
+      (
+        (await send(h.context, h.world.viewer, 'get', `${h.world.base}/issues/${number}/history`))
+          .body.changes as Record<string, unknown>[]
+      ).find((entry) => entry['field'] === 'status')
+    const board = await send(h.context, h.world.viewer, 'get', `${h.world.base}/board`)
+    const column = (board.body.columns as { status: { name: string }; wipCount: number }[]).find(
+      (entry) => entry.status.name === 'En cours',
+    )
+
+    expect(await statusOf(1)).toBe('En cours')
+    expect(await statusOf(2)).toBe('En cours')
+    expect((await changeOf(1))?.['after']).not.toHaveProperty('wipLimitExceeded')
+    expect(await changeOf(2)).toMatchObject({
+      actor: null,
+      after: { name: 'En cours', wipLimitExceeded: true, source: { system: 'gitlab' } },
+    })
+    expect(column?.wipCount).toBe(2)
+  })
+
   it('réserve l écriture des règles à qui gère le workflow', async () => {
     await arrange()
     const body = { linkId, trigger: 'merge_request_opened', targetStatusId: status('En cours') }

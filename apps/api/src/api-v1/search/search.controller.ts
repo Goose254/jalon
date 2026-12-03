@@ -41,7 +41,13 @@ export class V1SearchController {
     @CurrentPrincipal() principal: Principal,
     @V1Query() parsed: z.infer<typeof v1SearchQuery>,
   ): Promise<{ items: ReturnType<typeof toSearchHit>[]; nextCursor: null }> {
-    const hits = await this.search.search(principal, parsed.q, parsed.project, parsed.kind)
+    const hits = await this.search.search(
+      principal,
+      parsed.q,
+      parsed.project,
+      parsed.kind,
+      parsed.context,
+    )
 
     return { items: hits.map(toSearchHit), nextCursor: null }
   }

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 // -- Imports internes --
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useAccountMutation } from '@/hooks/account/useAccountMutation'
+import { useReauth } from '@/hooks/account/useReauth'
 import { CurrentPasswordForm } from '@/pages/account/security/CurrentPasswordForm'
 import type { PasskeyRemoveDialogProps } from '@/pages/account/security/types'
 import { useFailureText } from '@/pages/account/security/useFailureText'
@@ -19,14 +20,15 @@ export const PasskeyRemoveDialog = ({
 }: PasskeyRemoveDialogProps): ReactElement => {
   const { t } = useTranslation('account')
   const failureText = useFailureText()
+  const reauth = useReauth()
   const [password, setPassword] = useState<string>('')
   const mutation = useAccountMutation(removePasskey, { secret: true })
 
   const submit = (): void => {
-    if (password === '') {
+    if (!reauth.canSubmit(password)) {
       return
     }
-    mutation.mutate({ id, currentPassword: password }, { onSuccess: onDone })
+    mutation.mutate({ id, proof: reauth.proof(password) }, { onSuccess: onDone })
   }
 
   return (

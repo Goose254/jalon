@@ -104,14 +104,16 @@ export const AddSubtaskForm = ({ context }: AddSubtaskFormProps): ReactElement |
           setAssigneeId(event.currentTarget.value)
         }
       />
-      <PrimaryButton
-        size="sm"
-        loading={create.isPending}
-        disabled={title.trim() === ''}
-        onClick={submit}
-      >
-        {t('subtasks.submit')}
-      </PrimaryButton>
+      <Box className="jl-field-row-end">
+        <PrimaryButton
+          size="sm"
+          loading={create.isPending}
+          disabled={title.trim() === ''}
+          onClick={submit}
+        >
+          {t('subtasks.submit')}
+        </PrimaryButton>
+      </Box>
       <span
         className="jl-sr-only"
         role="status"

@@ -23,6 +23,7 @@ const issueHit = z.object({
   title: z.string(),
   status: z.object({ name: z.string(), category: z.enum(ISSUE_STATUS_CATEGORIES) }),
   excerpt,
+  archived: z.boolean().describe('True for an archived ticket, which stays searchable.'),
 })
 
 const pageHit = z.object({
@@ -57,6 +58,7 @@ export const toSearchHit = (hit: SearchHit): SearchHitDto =>
         status: { name: hit.status.name, category: hit.status.category },
         excerpt:
           hit.excerpt === null ? null : { text: hit.excerpt.text, matches: hit.excerpt.matches },
+        archived: hit.archived,
       }
     : {
         kind: 'page',

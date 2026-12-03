@@ -11,6 +11,7 @@ import {
   deleteStatus,
   deleteTransition,
   deleteType,
+  setAutoArchive,
   setWipBlocking,
   updateStatus,
   updateTransition,
@@ -72,4 +73,12 @@ export const useWipBlockingMutation = (
 ): UseMutationResult<void, Error, boolean> =>
   useWorkflowMutation(projectId, (blocking: boolean): Promise<void> =>
     setWipBlocking(projectId, blocking),
+  )
+
+/** Durée d'archivage automatique des tickets terminés du projet. */
+export const useAutoArchiveMutation = (
+  projectId: string,
+): UseMutationResult<void, Error, number | null> =>
+  useWorkflowMutation(projectId, (days: number | null): Promise<void> =>
+    setAutoArchive(projectId, days),
   )

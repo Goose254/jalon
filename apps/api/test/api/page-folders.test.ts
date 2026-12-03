@@ -218,23 +218,16 @@ describe('dossiers, icônes et conversions', () => {
   })
 
   it("un dossier n'émet aucun événement de webhook, une page en émet", async () => {
-    const emitted: string[] = []
-    const { DomainEvents } = await import('../../src/domain-events/domain-events.service.js')
-    const events = context.app.get(DomainEvents)
-    const original = events.emit.bind(events)
-    events.emit = (event: Parameters<typeof original>[0]) => {
-      emitted.push(event.name)
+    const emitted = async (): Promise<string[]> =>
+      (await context.prisma.domainEventOutbox.findMany({ orderBy: { seq: 'asc' } })).map(
+        (row) => row.name,
+      )
+    await context.prisma.domainEventOutbox.deleteMany({})
 
-      return original(event)
-    }
-    try {
-      await folder('Silencieux')
-      expect(emitted).toEqual([])
-      await create({ title: 'Bruyante' })
-      expect(emitted).toEqual(['page.created'])
-    } finally {
-      events.emit = original
-    }
+    await folder('Silencieux')
+    expect(await emitted()).toEqual([])
+    await create({ title: 'Bruyante' })
+    expect(await emitted()).toEqual(['page.created'])
   })
 
   it('un dossier est une cible valable des références et de « mentionné dans »', async () => {

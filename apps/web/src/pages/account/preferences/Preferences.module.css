@@ -19,3 +19,34 @@
 .fixed {
   font-weight: 500;
 }
+
+/* Aperçu de la taille du texte et de la densité : mêmes jetons que le reste de l'application. */
+.preview {
+  display: grid;
+  gap: var(--jl-s3);
+  max-width: var(--jl-form-max);
+  padding: var(--jl-s4);
+  margin-top: var(--jl-s5);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.previewTitle {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-card);
+  font-weight: 650;
+}
+
+.previewText {
+  margin: 0;
+  font-size: var(--jl-fs-body);
+  color: var(--jl-muted);
+}
+
+.previewActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+}

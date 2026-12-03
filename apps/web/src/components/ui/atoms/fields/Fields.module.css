@@ -1,15 +1,17 @@
 /* ==== Champs ==== */
 
-/* Étiquette au-dessus, champ, puis aide ou erreur dessous. */
+/* Étiquette au-dessus, champ, puis aide ou erreur dessous. Les lignes gardent leur hauteur propre : un champ étiré par sa rangée ne déplace ni son étiquette ni son contrôle. */
 .root {
   display: grid;
   gap: var(--jl-s2);
+  align-content: start;
 }
 
 .label {
   margin: 0;
   font-size: var(--jl-fs-small);
   font-weight: 600;
+  line-height: var(--jl-label-lh);
   color: var(--jl-text);
 }
 
@@ -81,15 +83,18 @@
   font-size: var(--jl-fs-small);
 }
 
-/* Icône à gauche (recherche) : le texte se décale pour la laisser respirer. */
+/* Les icônes (à gauche ou à droite) sont centrées dans une case de même largeur : même retrait des deux côtés. */
 .wrapper[data-with-left-section] .input {
-  padding-left: 2.625rem;
+  padding-left: var(--jl-field-icon-w);
+}
+
+.wrapper[data-with-right-section] .input {
+  padding-right: var(--jl-field-icon-w);
 }
 
 .section {
-  justify-content: flex-start;
-  width: 2.625rem;
-  padding-left: 0.875rem;
+  justify-content: center;
+  width: var(--jl-field-icon-w);
   color: var(--jl-faint);
 }
 

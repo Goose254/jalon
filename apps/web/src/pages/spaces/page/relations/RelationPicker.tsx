@@ -8,7 +8,7 @@ import type { PickerItem, PickerStatus } from '@/components/ui/molecules/types/p
 import { useDebouncedSearch } from '@/hooks/admin/useDebouncedSearch'
 import { useSearchQuery } from '@/hooks/search/useSearchQuery'
 import type { RelationPickerProps } from '@/pages/spaces/page/relations/relations.types'
-import { SEARCH_MIN_LENGTH } from '@/services/search/search.service'
+import { isSearchable } from '@/services/search/search.service'
 import type { SearchHit } from '@/types/search/search.types'
 import type { RelationTarget } from '@/types/spaces/spaces.types'
 
@@ -28,7 +28,7 @@ const toItem = (hit: SearchHit): PickerItem =>
 export const RelationPicker = ({ pageId, onPick }: RelationPickerProps): ReactElement => {
   const { t } = useTranslation('spaces')
   const search = useDebouncedSearch()
-  const enabled: boolean = search.query.length >= SEARCH_MIN_LENGTH
+  const enabled: boolean = isSearchable(search.query)
   const query = useSearchQuery(search.query, [])
   const hits: readonly SearchHit[] = (query.data ?? []).filter(
     (hit: SearchHit): boolean => hit.kind !== 'page' || hit.id !== pageId,

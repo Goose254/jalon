@@ -74,17 +74,32 @@ export type BoardGridProps = {
   pendingId: string | null
   drag: BoardDragState
   onMove: (issue: PlanningIssue) => void
+  done: DoneWindow
 }
 
 /** Propriétés d'une ligne du tableau */
-export type BoardLaneViewProps = Omit<BoardGridProps, 'lanes' | 'mode'> & {
+export type BoardLaneViewProps = Omit<BoardGridProps, 'lanes' | 'mode' | 'done'> & {
   lane: BoardLane
   /** Vrai quand les cartes sont regroupées : la ligne a son titre et se replie */
   grouped: boolean
 }
 
+/** Ce que la colonne terminée sait des tickets qu'elle replie : la fenêtre, la date limite et le droit d'archiver */
+export type DoneWindow = {
+  windowDays: number
+  doneBefore: string
+  canArchive: boolean
+}
+
 /** Propriétés de l'en-tête d'une colonne */
 export type ColumnHeaderProps = {
+  projectId: string
+  column: BoardColumn
+  done: DoneWindow
+}
+
+/** Propriétés de la ligne des tickets terminés repliés */
+export type OlderDoneProps = DoneWindow & {
   projectId: string
   column: BoardColumn
 }

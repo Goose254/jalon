@@ -269,3 +269,8 @@
 .lead {
   margin: 0;
 }
+
+/* Sélecteur des sections de « Planification », au-dessus de leur contenu. */
+.planningNav {
+  margin-bottom: var(--jl-s4);
+}

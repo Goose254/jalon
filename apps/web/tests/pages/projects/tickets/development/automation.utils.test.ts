@@ -30,7 +30,14 @@ describe('automationSourceOf', () => {
       title: 'ALP-2 Page de connexion',
       url: 'https://gitlab.example.com/m/12',
       repository: 'equipe/portail',
+      wipLimitExceeded: false,
     })
+  })
+
+  it("lit le dépassement de la limite d'en-cours que la règle a causé", () => {
+    const after = { id: 's2', name: 'En cours', source: SOURCE, wipLimitExceeded: true }
+
+    expect(automationSourceOf(change({ after }))?.wipLimitExceeded).toBe(true)
   })
 
   it('rend une adresse nulle quand elle est absente', () => {

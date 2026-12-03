@@ -14,8 +14,7 @@ import type { IssueView } from './issue.types.js'
 import { coalescePlan } from './notification-coalesce.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
-import { conflictWith } from '../authz/conflict.js'
-import { DomainEvents } from '../domain-events/domain-events.service.js'
+import { conflict, conflictWith } from '../authz/conflict.js'
 import { toIssueEventData } from '../domain-events/issue-event-data.js'
 import { CustomValuesService } from '../fields/custom-values.service.js'
 import { NotificationService } from '../notifications/notification.service.js'
@@ -31,7 +30,6 @@ export class IssueUpdateService {
     private readonly authz: AuthzService,
     private readonly values: CustomValuesService,
     private readonly notifications: NotificationService,
-    private readonly events: DomainEvents,
   ) {}
 
   /**
@@ -58,6 +56,9 @@ export class IssueUpdateService {
       (touchesCustom && !mayEdit(keys, caller.userId, current))
     ) {
       throw new ForbiddenException()
+    }
+    if (current.archivedAt !== null) {
+      throw conflict('issue_archived')
     }
     if (body.version !== current.version) {
       throw conflictWith('stale', { current })
@@ -86,17 +87,17 @@ export class IssueUpdateService {
       rows: [...buildChanges(current, body, resolved, changed), ...(custom?.rows ?? [])],
       actorId: caller.userId,
       notifications: plan,
+      event: (issue) => ({
+        name: 'issue.updated',
+        projectId,
+        actor: { kind: 'user', id: caller.userId },
+        issue: toIssueEventData(issue),
+        changedFields: [...changed, ...((custom?.rows.length ?? 0) > 0 ? ['custom'] : [])],
+      }),
     })
     switch (result.kind) {
       case 'done':
         await this.notifications.deliver(plan, result.issue)
-        await this.events.emit({
-          name: 'issue.updated',
-          projectId,
-          actor: { kind: 'user', id: caller.userId },
-          issue: toIssueEventData(result.issue),
-          changedFields: [...changed, ...((custom?.rows.length ?? 0) > 0 ? ['custom'] : [])],
-        })
 
         return result.issue
       case 'not_found':

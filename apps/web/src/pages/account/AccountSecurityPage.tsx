@@ -8,18 +8,18 @@ import { useSecurityQuery } from '@/hooks/account/useAccountQueries'
 import classes from '@/pages/account/Account.module.css'
 import { AssistantsCard } from '@/pages/account/security/AssistantsCard'
 import { CardState } from '@/pages/account/security/CardState'
-import { ExternalAccountCard } from '@/pages/account/security/ExternalAccountCard'
-import { LocalCards } from '@/pages/account/security/LocalCards'
+import { SecurityCards } from '@/pages/account/security/SecurityCards'
 import { SessionsCard } from '@/pages/account/security/SessionsCard'
+import { useIdentityOutcome } from '@/pages/account/security/useIdentityOutcome'
 
 /**
- * Sécurité du compte : l'unique endroit des identifiants. Une carte par sujet, le mot de passe, la seconde vérification,
- * les codes de récupération et le fournisseur de connexion, puis les sessions et les assistants connectés. Un compte
- * GitLab ne garde que les sessions et les assistants, une carte explique le reste. Chaque carte charge ses données seule :
- * l'échec de l'une laisse les autres utilisables.
+ * Sécurité du compte : l'unique endroit des identifiants, le même quelle que soit la façon dont la session s'est
+ * ouverte, par mot de passe ou par le fournisseur de connexion unique. Une carte par sujet, puis les sessions et les
+ * assistants connectés. Chaque carte charge ses données seule : l'échec de l'une laisse les autres utilisables.
  */
 export const AccountSecurityPage = (): ReactElement => {
   const security = useSecurityQuery()
+  const outcome = useIdentityOutcome()
 
   return (
     <Box className={classes['stack']}>
@@ -30,10 +30,11 @@ export const AccountSecurityPage = (): ReactElement => {
             onRetry={(): void => void security.refetch()}
           />
         </Card>
-      ) : security.data.signInMethod === 'gitlab' ? (
-        <ExternalAccountCard />
       ) : (
-        <LocalCards summary={security.data} />
+        <SecurityCards
+          summary={security.data}
+          outcome={outcome}
+        />
       )}
       <SessionsCard />
       <AssistantsCard />

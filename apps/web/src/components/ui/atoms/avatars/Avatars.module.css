@@ -1,0 +1,66 @@
+/* Images intégrées : le fond et les trois teintes de chaque dessin sont des couleurs du thème. */
+
+.preset {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.preset[data-ground='info'] {
+  --pa-bg: var(--jl-info-bg);
+  --pa-1: var(--jl-info-text);
+  --pa-2: var(--jl-accent);
+  --pa-3: var(--jl-ink);
+}
+
+.preset[data-ground='accent'] {
+  --pa-bg: var(--jl-accent-soft);
+  --pa-1: var(--jl-accent);
+  --pa-2: var(--jl-ink);
+  --pa-3: var(--jl-accent-text);
+}
+
+.preset[data-ground='ok'] {
+  --pa-bg: var(--jl-ok-bg);
+  --pa-1: var(--jl-ok-text);
+  --pa-2: var(--jl-ink);
+  --pa-3: var(--jl-accent);
+}
+
+.preset[data-ground='warn'] {
+  --pa-bg: var(--jl-warn-bg);
+  --pa-1: var(--jl-warn-text);
+  --pa-2: var(--jl-accent);
+  --pa-3: var(--jl-ink);
+}
+
+.preset[data-ground='danger'] {
+  --pa-bg: var(--jl-danger-bg);
+  --pa-1: var(--jl-danger-text);
+  --pa-2: var(--jl-ink);
+  --pa-3: var(--jl-warn-text);
+}
+
+.preset[data-ground='neutral'] {
+  --pa-bg: var(--jl-neutral-bg);
+  --pa-1: var(--jl-neutral-text);
+  --pa-2: var(--jl-accent);
+  --pa-3: var(--jl-ink);
+}
+
+.ground,
+.tone0 {
+  fill: var(--pa-bg);
+}
+
+.tone1 {
+  fill: var(--pa-1);
+}
+
+.tone2 {
+  fill: var(--pa-2);
+}
+
+.tone3 {
+  fill: var(--pa-3);
+}

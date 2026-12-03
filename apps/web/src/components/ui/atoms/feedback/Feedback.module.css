@@ -138,6 +138,12 @@
   border-radius: 50%;
 }
 
+.avatar[data-avatar-size='sm'] {
+  width: calc(var(--jl-avatar-h) * 0.65);
+  height: calc(var(--jl-avatar-h) * 0.65);
+  font-size: calc(var(--jl-fs-badge) * 0.8);
+}
+
 .avatar[data-avatar-size='lg'] {
   width: var(--jl-avatar-lg);
   height: var(--jl-avatar-lg);
@@ -175,6 +181,22 @@
 .avatar[data-avatar-color='neutral'] {
   color: var(--jl-neutral-text);
   background: var(--jl-neutral-bg);
+}
+
+/* Image déposée : posée sur les initiales, qui restent dessous si elle ne se charge pas. */
+.avatarImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Image intégrée : le dessin remplit le disque. */
+.avatar[data-avatar-kind='preset'] svg {
+  width: 100%;
+  height: 100%;
 }
 
 /* Application : même disque, teinte neutre, icône à la place des initiales. */

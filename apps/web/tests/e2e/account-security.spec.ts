@@ -138,14 +138,20 @@ test.describe('sécurité du compte, compte à mot de passe', () => {
 })
 
 test.describe('sécurité du compte, compte GitLab', () => {
-  test('une carte explicative et les sessions seulement', async ({ page }) => {
-    await mockAccountApi(page, { signInMethod: 'gitlab' })
+  test('les mêmes cartes que pour un compte à mot de passe, sans carte réduite', async ({
+    page,
+  }) => {
+    await mockAccountApi(page, { signInMethod: 'gitlab', sso: 'linked', providerOnly: true })
     await page.goto(PAGE)
 
-    await expect(page.getByRole('heading', { name: 'Compte protégé par GitLab' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Sessions actives' })).toBeVisible()
-    for (const name of ['Mot de passe', "Clés d'accès", 'Codes de récupération']) {
-      await expect(page.getByRole('heading', { name })).toHaveCount(0)
+    for (const name of [
+      'Mot de passe',
+      "Clés d'accès",
+      'Codes de récupération',
+      'Sessions actives',
+    ]) {
+      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
     }
+    await expect(page.getByRole('heading', { name: 'Compte protégé par GitLab' })).toHaveCount(0)
   })
 })

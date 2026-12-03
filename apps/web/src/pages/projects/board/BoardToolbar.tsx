@@ -102,7 +102,7 @@ export const BoardToolbar = ({ state, types, people, epics }: BoardToolbarProps)
           }
         />
       </Box>
-      <Box className={classes['lanesChoice']}>
+      <Box className={`jl-field-row-end ${classes['lanesChoice']}`}>
         <SegmentedFilter
           label={t('board.lanes.label')}
           value={state.lanes}
@@ -114,12 +114,14 @@ export const BoardToolbar = ({ state, types, people, epics }: BoardToolbarProps)
         />
       </Box>
       {state.active && (
-        <DefaultButton
-          size="sm"
-          onClick={state.clear}
-        >
-          {t('board.filters.clear')}
-        </DefaultButton>
+        <Box className="jl-field-row-end">
+          <DefaultButton
+            size="sm"
+            onClick={state.clear}
+          >
+            {t('board.filters.clear')}
+          </DefaultButton>
+        </Box>
       )}
     </Box>
   )

@@ -278,4 +278,6 @@ export type AutomationSource = {
   title: string
   url: string | null
   repository: string
+  /** Vrai quand la règle a déplacé le ticket dans une colonne dont la limite bloquante était atteinte */
+  wipLimitExceeded: boolean
 }

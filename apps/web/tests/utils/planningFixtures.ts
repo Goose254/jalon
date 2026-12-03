@@ -35,11 +35,14 @@ export const column = (status: string, issues: PlanningIssue[]): BoardColumn => 
   points: issues.reduce((sum, issue) => sum + (issue.points ?? 0), 0),
   beyond: 0,
   wipCount: issues.length,
+  older: 0,
 })
 
 export const board = (columns: BoardColumn[]): Board => ({
   sprintsEnabled: false,
   wipLimitsBlocking: false,
+  doneWindowDays: 14,
+  doneBefore: '2026-11-19',
   sprint: null,
   columns,
 })

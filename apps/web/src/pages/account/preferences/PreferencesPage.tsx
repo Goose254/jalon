@@ -11,6 +11,7 @@ import { useSession } from '@/hooks/useSession'
 import classes from '@/pages/account/Account.module.css'
 import { AppearanceCard } from '@/pages/account/preferences/AppearanceCard'
 import { DisplayCard } from '@/pages/account/preferences/DisplayCard'
+import { DisplayScaleCard } from '@/pages/account/preferences/DisplayScaleCard'
 import { LanguageCard } from '@/pages/account/preferences/LanguageCard'
 import pageClasses from '@/pages/account/preferences/Preferences.module.css'
 import { CardState } from '@/pages/account/security/CardState'
@@ -22,6 +23,9 @@ const DEFAULTS: AccountPreferences = {
   dateFormat: null,
   theme: null,
   startPage: 'home',
+  fontScale: null,
+  density: null,
+  shortcutsEnabled: null,
 }
 
 /**
@@ -59,6 +63,10 @@ export const PreferencesPage = (): ReactElement => {
         onChange={save}
       />
       <AppearanceCard
+        preferences={preferences}
+        onChange={save}
+      />
+      <DisplayScaleCard
         preferences={preferences}
         onChange={save}
       />

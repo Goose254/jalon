@@ -25,6 +25,22 @@ export class MaintenancePurgeRepo {
     })
   }
 
+  /** Supprime les lignes de l'outbox remises avant `cutoff` ; celles qui attendent ou sont mises de côté restent. */
+  deleteProcessedOutbox(cutoff: Date, limit: number): Promise<number> {
+    return this.prisma.$transaction(async (tx) => {
+      const rows = await tx.domainEventOutbox.findMany({
+        where: { processedAt: { lt: cutoff } },
+        select: { id: true },
+        take: limit,
+      })
+      const result = await tx.domainEventOutbox.deleteMany({
+        where: { id: { in: rows.map((row) => row.id) } },
+      })
+
+      return result.count
+    })
+  }
+
   /** Supprime les demandes de changement d'adresse échues. */
   deleteExpiredEmailChanges(now: Date, limit: number): Promise<number> {
     return this.prisma.$transaction(async (tx) => {

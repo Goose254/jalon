@@ -256,13 +256,13 @@
   display: none;
 }
 
-/* En fenêtre étroite, la navigation des documents devient un tiroir par-dessus la page. */
+/* En fenêtre étroite, la navigation devient un tiroir par-dessus la page : un seul pour tous les écrans. */
 @media (width <= 56rem) {
-  .shell[data-docs] {
+  .shell {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .shell[data-docs] .nav {
+  .shell .nav {
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 200;
@@ -273,28 +273,35 @@
   }
 
   /* Fermé, le tiroir sort de l'ordre de tabulation et de l'arbre d'accessibilité une fois replié. */
-  .shell[data-docs] .nav:not([data-open]) {
+  .shell .nav:not([data-open]) {
     visibility: hidden;
     transition:
       transform var(--jl-dur) var(--jl-ease),
       visibility 0s linear var(--jl-dur);
   }
 
-  .shell[data-docs] .nav[data-open] {
+  .shell .nav[data-open] {
     box-shadow: var(--jl-shadow);
     transform: none;
   }
 
-  .shell[data-docs] .topbar {
+  .shell .topbar {
     grid-column: 1;
     padding: 0 var(--jl-s4);
   }
 
-  .shell[data-docs] .main {
+  .shell .main {
+    --jl-page-pad: var(--jl-s4);
+    --jl-page-pad-bottom: var(--jl-s5);
+
     grid-column: 1;
   }
 
-  .shell[data-docs] .navToggle {
+  .shell[data-docs] .main {
+    --jl-page-pad-bottom: 0;
+  }
+
+  .shell .navToggle {
     display: inline-grid;
   }
 
@@ -394,6 +401,17 @@
 
 .userButton:hover {
   background: var(--jl-hover);
+}
+
+/* Téléphone : le menu de la personne ne garde que son avatar. */
+@media (width <= 36rem) {
+  .userName {
+    display: none;
+  }
+
+  .userButton {
+    padding: 0 0.375rem;
+  }
 }
 
 /* ==== Menu utilisateur ==== */

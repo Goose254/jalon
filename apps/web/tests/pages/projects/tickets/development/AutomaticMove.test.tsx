@@ -9,6 +9,7 @@ const SOURCE = {
   title: 'ALP-2 Page de connexion',
   url: 'https://gitlab.example.com/m/12',
   repository: 'equipe/portail',
+  wipLimitExceeded: false,
 }
 
 describe('AutomaticMove', () => {
@@ -40,5 +41,29 @@ describe('AutomaticMove', () => {
 
     expect(screen.queryByRole('link')).toBeNull()
     expect(screen.getByText('!12 ALP-2 Page de connexion')).toBeInTheDocument()
+  })
+
+  it("dit que la limite d'en-cours est dépassée quand la règle a déplacé malgré elle", () => {
+    const { container } = renderWithProviders(
+      <AutomaticMove
+        source={{ ...SOURCE, wipLimitExceeded: true }}
+        status="En cours"
+      />,
+    )
+
+    expect(container).toHaveTextContent(
+      "La limite d'en-cours de la colonne est dépassée par cette règle.",
+    )
+  })
+
+  it('ne dit rien de la limite quand elle tient', () => {
+    const { container } = renderWithProviders(
+      <AutomaticMove
+        source={SOURCE}
+        status="En cours"
+      />,
+    )
+
+    expect(container).not.toHaveTextContent('limite')
   })
 })

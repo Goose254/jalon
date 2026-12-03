@@ -25,6 +25,7 @@ import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { conflict } from '../authz/conflict.js'
 import { PageContentWriter } from '../collab/page-content-writer.js'
+import type { DomainEvent } from '../domain-events/domain-event.types.js'
 import { DomainEvents } from '../domain-events/domain-events.service.js'
 
 /** Pages : lecture de l'arbre, d'une page et de ses enfants, création et changement de titre. */
@@ -98,16 +99,12 @@ export class PageService {
       spaceId,
       { ...page, kind, icon, iconColor, authorId: caller.userId },
       placement,
+      kind === 'page'
+        ? (pageId) => ({ name: 'page.created', pageId, actor: { kind: 'user', id: caller.userId } })
+        : undefined,
     )
     if (result.kind === 'invalid') {
       throw new BadRequestException('Requête invalide.')
-    }
-    if (kind === 'page') {
-      await this.events.emit({
-        name: 'page.created',
-        pageId: result.id,
-        actor: { kind: 'user', id: caller.userId },
-      })
     }
     if (content !== undefined) {
       await this.writer.applyContent(result.id, caller, content)
@@ -135,18 +132,16 @@ export class PageService {
       await this.authz.bumpVersion()
     }
     const changes: PagePatch = kind === 'page' ? { ...fields, kind } : fields
-    if (
-      Object.keys(changes).length > 0 &&
-      !(await this.writes.update(pageId, changes, caller.userId))
-    ) {
+    const event: DomainEvent | undefined =
+      (kind ?? page.kind) === 'page'
+        ? { name: 'page.updated', pageId, actor: { kind: 'user', id: caller.userId } }
+        : undefined
+    const written = Object.keys(changes).length > 0
+    if (written && !(await this.writes.update(pageId, changes, caller.userId, event))) {
       throw new NotFoundException()
     }
-    if ((kind ?? page.kind) === 'page') {
-      await this.events.emit({
-        name: 'page.updated',
-        pageId,
-        actor: { kind: 'user', id: caller.userId },
-      })
+    if (!written && event !== undefined) {
+      await this.events.emit(event)
     }
 
     return this.get(caller, pageId)

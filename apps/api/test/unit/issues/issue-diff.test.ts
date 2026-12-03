@@ -14,8 +14,18 @@ const current: IssueView = {
   priority: 'medium',
   title: 'Titre',
   description: { type: 'doc' },
-  reporter: { id: 'u1', displayName: 'Une', kind: 'person' as const },
-  assignee: { id: 'u2', displayName: 'Deux', kind: 'person' as const },
+  reporter: {
+    id: 'u1',
+    displayName: 'Une',
+    kind: 'person' as const,
+    avatar: { kind: 'initials' as const },
+  },
+  assignee: {
+    id: 'u2',
+    displayName: 'Deux',
+    kind: 'person' as const,
+    avatar: { kind: 'initials' as const },
+  },
   parent: { id: 'e1', key: 'AB-9', number: 9, title: 'Epic' },
   dueDate: '2027-01-01',
   startDate: null,
@@ -36,6 +46,8 @@ const current: IssueView = {
   linkCount: 0,
   watcherCount: 0,
   watching: false,
+  archivedAt: null,
+  archivedBy: null,
 }
 
 describe('différences entre un ticket et une écriture', () => {

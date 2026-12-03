@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { PermissionKey } from '@jalon/shared'
+import type { AvatarRef, PermissionKey } from '@jalon/shared'
 
 /** Responsable d'un projet */
 export type ProjectLead = {
@@ -80,6 +80,8 @@ export type ProjectMember = {
   email: string | null
   /** Intitulé de poste d'une personne, ou null */
   jobTitle?: string | null
+  /** Avatar d'un compte ; nul pour un groupe */
+  avatar?: AvatarRef | null
   /** Faux pour un compte désactivé ou invité */
   active: boolean
   /** Effectif d'un groupe ; nul pour un compte */

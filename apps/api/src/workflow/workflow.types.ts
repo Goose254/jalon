@@ -39,4 +39,6 @@ export type WorkflowView = {
   transitions: TransitionView[]
   /** Vrai quand une limite d'en-cours atteinte refuse le déplacement d'un ticket dans la colonne. */
   wipLimitsBlocking: boolean
+  /** Jours après lesquels un ticket terminé s'archive seul ; `null` quand le projet n'archive pas seul. */
+  autoArchiveDays: number | null
 }

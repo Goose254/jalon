@@ -4,7 +4,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--jl-s4);
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   margin-bottom: var(--jl-s5);
 }
@@ -13,8 +13,9 @@
   display: grid;
   max-width: 56rem;
   flex: 1;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(var(--jl-field-min-w), 1fr));
   gap: var(--jl-s3);
+  align-items: start;
   min-width: 0;
 }
 

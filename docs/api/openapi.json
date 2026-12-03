@@ -2268,9 +2268,18 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 2,
               "maxLength": 200,
               "pattern": "^[^\\0]+$"
+            }
+          },
+          {
+            "name": "context",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           },
           {
@@ -2925,7 +2934,7 @@
         "operationId": "listTickets",
         "tags": ["Tickets"],
         "summary": "List tickets",
-        "description": "Tickets of every project the token can read, most recently updated first. Filters combine with AND.",
+        "description": "Tickets of every project the token can read, most recently updated first. Filters combine with AND. Archived tickets are left out unless `archived` asks for them.",
         "parameters": [
           {
             "name": "project",
@@ -3060,12 +3069,23 @@
             }
           },
           {
+            "name": "archived",
+            "in": "query",
+            "required": false,
+            "description": "Archived tickets: `exclude` (default) leaves them out, `only` lists only them, `all` mixes both.",
+            "schema": {
+              "description": "Archived tickets: `exclude` (default) leaves them out, `only` lists only them, `all` mixes both.",
+              "type": "string",
+              "enum": ["exclude", "only", "all"]
+            }
+          },
+          {
             "name": "q",
             "in": "query",
             "required": false,
-            "description": "Text in the title or the description.",
+            "description": "Text in the title, or a ticket number (`104`, `#104`, `PROJ-104`, `proj 104`) which also matches the key the ticket had before a move.",
             "schema": {
-              "description": "Text in the title or the description.",
+              "description": "Text in the title, or a ticket number (`104`, `#104`, `PROJ-104`, `proj 104`) which also matches the key the ticket had before a move.",
               "type": "string",
               "minLength": 1,
               "maxLength": 200
@@ -3969,6 +3989,384 @@
           },
           "404": {
             "description": "The resource does not exist, or the token cannot read it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; wait `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{key}/links": {
+      "get": {
+        "operationId": "listTicketLinks",
+        "tags": ["Tickets"],
+        "summary": "List the links of a ticket",
+        "description": "Links in both directions, `relation` read from this ticket.",
+        "x-required-permission": "project.read",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "Ticket key, for example `PROJ-12`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque cursor from the previous page.",
+            "schema": {
+              "description": "Opaque cursor from the previous page.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Items per page, 1 to 100.",
+            "schema": {
+              "default": 50,
+              "description": "Items per page, 1 to 100.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests allowed in the window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketLinkPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, malformed, unknown, revoked, expired, or its account is deactivated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist, or the token cannot read it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; wait `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createTicketLink",
+        "tags": ["Tickets"],
+        "summary": "Link two tickets",
+        "description": "Links this ticket (the source) to the ticket `targetKey`, which the token must be able to read. Needs the right to edit this ticket. The type is `blocks`, `relates`, `duplicates` or `clones`; a link that already exists answers 409 `link_exists`.",
+        "x-required-permission": "project.read",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "Ticket key, for example `PROJ-12`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["blocks", "relates", "duplicates", "clones"]
+                  },
+                  "targetKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 30
+                  }
+                },
+                "required": ["type", "targetKey"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests allowed in the window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, malformed, unknown, revoked, expired, or its account is deactivated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not hold the permission this action needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist, or the token cannot read it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state; `reason` says how.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; wait `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{key}/links/{linkId}": {
+      "delete": {
+        "operationId": "deleteTicketLink",
+        "tags": ["Tickets"],
+        "summary": "Remove a link",
+        "description": "Removes the link from both tickets. Needs the right to edit this ticket.",
+        "x-required-permission": "project.read",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "Ticket key, for example `PROJ-12`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "linkId",
+            "in": "path",
+            "required": true,
+            "description": "linkId",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests allowed in the window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, malformed, unknown, revoked, expired, or its account is deactivated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not hold the permission this action needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist, or the token cannot read it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state; `reason` says how.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5089,9 +5487,22 @@
                     "type": "null"
                   }
                 ]
+              },
+              "archived": {
+                "type": "boolean",
+                "description": "True for an archived ticket, which stays searchable."
               }
             },
-            "required": ["kind", "key", "number", "projectId", "title", "status", "excerpt"],
+            "required": [
+              "kind",
+              "key",
+              "number",
+              "projectId",
+              "title",
+              "status",
+              "excerpt",
+              "archived"
+            ],
             "additionalProperties": false
           },
           {
@@ -5716,6 +6127,20 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "ISO 8601 instant, UTC."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the ticket was archived; null for an active ticket. An archived ticket is read-only."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -5753,10 +6178,104 @@
           "version",
           "commentCount",
           "attachmentCount",
+          "archivedAt",
           "createdAt",
           "updatedAt"
         ],
         "additionalProperties": false
+      },
+      "TicketLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["blocks", "relates", "duplicates", "clones"],
+            "description": "The stored type, read from the source ticket to the target."
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "blocks",
+              "blocked_by",
+              "relates",
+              "duplicates",
+              "duplicated_by",
+              "clones",
+              "cloned_by"
+            ],
+            "description": "The link as seen from the ticket of the route."
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": ["todo", "in_progress", "done"]
+                      }
+                    },
+                    "required": ["id", "name", "category"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["key", "title", "status"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other ticket; null when it is in a project the token cannot read."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "ISO 8601 instant, UTC."
+          }
+        },
+        "required": ["id", "type", "relation", "ticket", "createdAt"],
+        "additionalProperties": false
+      },
+      "TicketLinkPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketLink"
+            }
+          },
+          "nextCursor": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false,
+        "description": "A page of results."
       },
       "TicketPage": {
         "type": "object",

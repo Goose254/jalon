@@ -113,4 +113,19 @@ describe('describeChange', () => {
       detail: 'Défini sur « 3 mars 2026 »',
     })
   })
+
+  it("dit l'archivage et la restauration d'une personne, et l'archivage automatique sans auteur", () => {
+    const by = { id: 'u1', displayName: 'Ada' }
+
+    expect(describeChange(t, { ...change('archived', false, true), actor: by }, fields)).toEqual({
+      summary: 'a archivé le ticket',
+    })
+    expect(describeChange(t, { ...change('archived', true, false), actor: by }, fields)).toEqual({
+      summary: 'a restauré le ticket',
+    })
+    expect(describeChange(t, change('archived', false, true), fields)).toEqual({
+      summary: 'Archivé automatiquement : ticket terminé depuis longtemps.',
+      system: true,
+    })
+  })
 })

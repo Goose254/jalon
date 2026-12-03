@@ -169,7 +169,8 @@
       "bell_one": "Notifications, {{count}} non lue",
       "bell_other": "Notifications, {{count}} non lues",
       "kindPage": "Page",
-      "kindFolder": "Dossier"
+      "kindFolder": "Dossier",
+      "archived": "archivé"
     },
     "crumbs": {
       "label": "Fil d'Ariane",

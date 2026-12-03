@@ -11,6 +11,7 @@ import { ApiV1Module } from '../api-v1/api-v1.module.js'
 import { CommentsModule } from '../comments/comments.module.js'
 import { FieldsModule } from '../fields/fields.module.js'
 import { IssuesModule } from '../issues/issues.module.js'
+import { LinksModule } from '../links/links.module.js'
 import { PageCommentsModule } from '../page-comments/page-comments.module.js'
 import { PageExportModule } from '../page-export/page-export.module.js'
 import { PagesModule } from '../pages/pages.module.js'
@@ -26,6 +27,7 @@ import { WorkflowModule } from '../workflow/workflow.module.js'
     ApiV1Module,
     ProjectsModule,
     IssuesModule,
+    LinksModule,
     CommentsModule,
     WorkflowModule,
     PlanningModule,

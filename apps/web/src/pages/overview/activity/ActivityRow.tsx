@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 // -- Imports internes --
+import { UserAvatar } from '@/components/ui/atoms/feedback/UserAvatar'
 import classes from '@/pages/overview/activity/Activity.module.css'
 import type { ActivityRowProps } from '@/pages/overview/activity/activity.types'
 import { projectDocumentsPath, ticketPath } from '@/router/constants'
@@ -36,7 +37,13 @@ export const ActivityRow = ({ event, withProject }: ActivityRowProps): ReactElem
     <li className={classes['row']}>
       <span className={classes['sentence']}>
         {withProject && <span className={classes['project']}>{project.key}</span>}
-        {subject !== '' && <strong>{subject} </strong>}
+        {event.actor !== null && (
+          <UserAvatar
+            size="sm"
+            person={event.actor}
+          />
+        )}
+        {subject !== '' && <strong> {subject} </strong>}
         {t(`activity.kinds.${event.kind}`, { name: detail.name ?? '' })} {target}
         {tail !== '' && <span className={classes['detail']}> {tail}</span>}
       </span>

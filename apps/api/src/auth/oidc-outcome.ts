@@ -5,7 +5,7 @@ import type { OidcFailureReason } from '../oidc/oidc.types.js'
 
 /**
  * Issue d'un retour du fournisseur, traduite en chemin de l'application par le contrôleur. Les issues de la
- * connexion mènent à la page de connexion, celles du rattachement (`link_*`, `linked`) à la page du compte :
+ * connexion mènent à la page de connexion, celles du rattachement (`link_*`, `linked`) et de la nouvelle authentification (`reauth*`) à la page du compte :
  * chacune est une classe fermée, jamais un texte reflété.
  */
 export type OidcOutcome =
@@ -21,6 +21,10 @@ export type OidcOutcome =
   | 'link_unavailable'
   | 'link_unverified'
   | 'link_refused'
+  | 'reauthenticated'
+  | 'reauth_unavailable'
+  | 'reauth_unverified'
+  | 'reauth_refused'
 
 /** Motifs où le fournisseur n'a pas répondu comme il faut : réessayer, puis prévenir un administrateur. */
 const PROVIDER_FAULT: ReadonlySet<OidcFailureReason> = new Set([
@@ -62,6 +66,17 @@ export const linkOutcome = (reason: OidcFailureReason): OidcOutcome => {
     default:
       return 'link_refused'
   }
+}
+
+/** Issue d'une nouvelle authentification refusée. */
+export const reauthOutcome = (reason: OidcFailureReason): OidcOutcome => {
+  if (PROVIDER_FAULT.has(reason)) {
+    return 'reauth_unavailable'
+  }
+
+  return reason === 'email_unverified' || reason === 'email_missing'
+    ? 'reauth_unverified'
+    : 'reauth_refused'
 }
 
 /** Événement d'audit d'un refus : le motif, et le code d'erreur OAuth du fournisseur quand il en a donné un. */

@@ -17,13 +17,14 @@ export class WorkflowService {
   ) {}
 
   async get(projectId: string): Promise<WorkflowView> {
-    const [types, statuses, transitions, wipLimitsBlocking] = await Promise.all([
+    const [types, statuses, transitions, wipLimitsBlocking, autoArchiveDays] = await Promise.all([
       this.types.list(projectId),
       this.statuses.list(projectId),
       this.transitions.list(projectId),
       this.statuses.wipBlocking(projectId),
+      this.statuses.autoArchiveDays(projectId),
     ])
 
-    return { types, statuses, transitions, wipLimitsBlocking }
+    return { types, statuses, transitions, wipLimitsBlocking, autoArchiveDays }
   }
 }

@@ -19,6 +19,7 @@ import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { BindingRepo } from '../authz/binding.repo.js'
 import { conflict, conflictWith } from '../authz/conflict.js'
+import type { DomainEvent } from '../domain-events/domain-event.types.js'
 import { DomainEvents } from '../domain-events/domain-events.service.js'
 import { toIssueEventData } from '../domain-events/issue-event-data.js'
 import { toNotificationSource } from '../notifications/notification-source.js'
@@ -117,6 +118,9 @@ export class IssueTransitionService {
     if (!mayTake(transition, keys, roleIds)) {
       throw new ForbiddenException()
     }
+    if (issue.archivedAt !== null) {
+      throw conflict('issue_archived')
+    }
     if (input.version !== issue.version) {
       throw conflictWith('stale', { current: issue })
     }
@@ -138,20 +142,22 @@ export class IssueTransitionService {
       await this.notifications.forStatusChange(projectId, issue.id, caller.userId),
       input.coalesce,
     )
+    const event = (moved: IssueView): DomainEvent => ({
+      name: 'issue.transitioned',
+      projectId,
+      actor: { kind: 'user', id: caller.userId },
+      issue: toIssueEventData(moved),
+    })
     const result = await this.writes.moveToStatus(projectId, issue.id, input.version, {
       from: { id: issue.status.id, name: issue.status.name },
       to: { id: target.id, name: target.name },
       actorId: caller.userId,
       notifications: plan,
+      event,
     })
     switch (result.kind) {
       case 'done':
-        await this.events.emit({
-          name: 'issue.transitioned',
-          projectId,
-          actor: { kind: 'user', id: caller.userId },
-          issue: toIssueEventData(result.issue),
-        })
+        await this.events.emit(event(result.issue), { recorded: true })
         await this.subtasks.cascade(caller, projectId, cascade, target)
 
         return result.issue
@@ -243,20 +249,22 @@ export class IssueTransitionService {
         null,
         toNotificationSource(input.source, target.name),
       )
+      const event = (moved: IssueView): DomainEvent => ({
+        name: 'issue.transitioned',
+        projectId,
+        actor: null,
+        issue: toIssueEventData(moved),
+      })
       const result = await this.writes.moveToStatus(projectId, issue.id, issue.version, {
         from: { id: issue.status.id, name: issue.status.name },
         to: { id: target.id, name: target.name },
         actorId: null,
         source: input.source,
         notifications: plan,
+        event,
       })
       if (result.kind === 'done') {
-        await this.events.emit({
-          name: 'issue.transitioned',
-          projectId,
-          actor: null,
-          issue: toIssueEventData(result.issue),
-        })
+        await this.events.emit(event(result.issue), { recorded: true })
 
         return 'moved'
       }

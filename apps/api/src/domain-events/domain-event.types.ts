@@ -19,8 +19,9 @@ export type IssueEventData = IssueRef & {
 type Base = { projectId: string; actor: EventActor | null }
 
 /**
- * Un changement fait dans l'application, une fois écrit. Les pages ne portent que leur identifiant : le projet de la
- * page, sa visibilité et son titre se lisent chez l'écouteur, au plus près de l'envoi.
+ * Un changement fait dans l'application ; il s'écrit dans l'outbox, dans la transaction du changement. Les pages ne
+ * portent que leur identifiant : le projet de la page, sa visibilité et son titre se lisent chez l'écouteur, au plus
+ * près de l'envoi.
  */
 export type DomainEvent =
   | (Base & {
@@ -32,6 +33,10 @@ export type DomainEvent =
   | (Base & {
       name: 'version.released'
       version: { id: string; name: string; releasedAt: string | null }
+    })
+  | (Base & {
+      name: 'sprint.started' | 'sprint.completed'
+      sprint: { id: string; name: string }
     })
   | {
       name: 'page.created' | 'page.updated' | 'page.archived'

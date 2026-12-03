@@ -2,12 +2,12 @@
 import { useTranslation } from 'react-i18next'
 import { useMatch, useNavigate, type NavigateFunction } from 'react-router'
 import { parseIssueKey } from '@jalon/shared'
-import { useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 
 // -- Imports internes --
 import { arrange, matches } from '@/components/ui/organisms/command/palette.utils'
+import { useDisplayPaletteItems } from '@/components/ui/organisms/command/useDisplayPaletteItems'
 import { usePaletteTicketActions } from '@/components/ui/organisms/command/usePaletteActions'
 import {
   ADMIN_NAV,
@@ -23,6 +23,7 @@ import { useSession } from '@/hooks/useSession'
 import { projectPath, ROUTES, spacePagePath, ticketPath, ticketShortPath } from '@/router/constants'
 import { ISSUE_KEYS } from '@/services/issues/issueKeys'
 import { fetchTransitions } from '@/services/issues/issues.service'
+import { isSearchable } from '@/services/search/search.service'
 import type { Transition } from '@/types/issues/issues.types'
 import type { HomeRecent } from '@/types/overview/home.types'
 import type { Project } from '@/types/projects/projects.types'
@@ -58,8 +59,7 @@ export const usePaletteItems = (
   const navigate: NavigateFunction = useNavigate()
   const session = useSession().data
   const { hasInstancePermission } = usePermissions()
-  const { setColorScheme } = useMantineColorScheme()
-  const scheme = useComputedColorScheme('light')
+  const displayItems: PaletteItem[] = useDisplayPaletteItems(onClose)
   const projectMatch = useMatch(`${ROUTES.project}/*`)
   const ticketMatch = useMatch(ROUTES.projectTicket)
   const ticket: { projectId: string; number: number } | null =
@@ -70,7 +70,7 @@ export const usePaletteItems = (
   const recents = useRecentsQuery(mode === 'all')
   const ticketActions = usePaletteTicketActions()
   const [debounced] = useDebouncedValue<string>(query, SEARCH_DELAY_MS)
-  const hits = useSearchQuery(mode === 'all' ? debounced : '', [])
+  const hits = useSearchQuery(mode === 'all' ? debounced : '', [], projectMatch?.params.projectId)
   const transitions = useQuery<Transition[], Error>({
     queryKey: ISSUE_KEYS.transitions(ticket?.projectId ?? '', ticket?.number ?? 0),
     queryFn: (): Promise<Transition[]> =>
@@ -156,17 +156,7 @@ export const usePaletteItems = (
         return false
       },
     },
-    {
-      id: 'action:theme',
-      group: 'action',
-      label: tOverview('palette.actions.theme'),
-      icon: scheme === 'dark' ? 'sun' : 'moon',
-      keywords: tOverview('palette.keywords.theme'),
-      run: (): void => {
-        setColorScheme(scheme === 'dark' ? 'light' : 'dark')
-        onClose()
-      },
-    },
+    ...displayItems,
     {
       id: 'action:profile',
       group: 'action',
@@ -264,28 +254,29 @@ export const usePaletteItems = (
             run: (): void => go(ticketShortPath(asKey)),
           },
         ]
-  const found: PaletteItem[] =
-    typed.length < 2
-      ? []
-      : (hits.data ?? []).slice(0, HITS_SHOWN).map((hit: SearchHit): PaletteItem =>
-          hit.kind === 'issue'
-            ? {
-                id: `hit:issue:${hit.key}`,
-                group: 'ticket',
-                label: `${hit.key} ${hit.title}`,
-                hint: hit.status.name,
-                icon: 'check',
-                run: (): void => go(ticketPath(hit.projectId, hit.number)),
-              }
-            : {
-                id: `hit:page:${hit.id}`,
-                group: 'page',
-                label: hit.title,
-                hint: hit.spaceKey,
-                icon: 'doc',
-                run: (): void => go(spacePagePath(hit.spaceKey, hit.id)),
-              },
-        )
+  const found: PaletteItem[] = !isSearchable(typed)
+    ? []
+    : (hits.data ?? []).slice(0, HITS_SHOWN).map((hit: SearchHit): PaletteItem =>
+        hit.kind === 'issue'
+          ? {
+              id: `hit:issue:${hit.key}`,
+              group: 'ticket',
+              label: `${hit.key} ${hit.title}`,
+              hint: hit.archived
+                ? `${hit.status.name}, ${t('shell.topbar.archived')}`
+                : hit.status.name,
+              icon: 'check',
+              run: (): void => go(ticketPath(hit.projectId, hit.number)),
+            }
+          : {
+              id: `hit:page:${hit.id}`,
+              group: 'page',
+              label: hit.title,
+              hint: hit.spaceKey,
+              icon: 'doc',
+              run: (): void => go(spacePagePath(hit.spaceKey, hit.id)),
+            },
+      )
   const local: PaletteItem[] = [
     ...recentItems,
     ...actions,
@@ -301,6 +292,6 @@ export const usePaletteItems = (
         : local.filter((item: PaletteItem): boolean => matches(item, typed))),
       ...found,
     ]),
-    loading: typed.length >= 2 && (hits.isFetching || debounced !== query),
+    loading: isSearchable(typed) && (hits.isFetching || debounced !== query),
   }
 }

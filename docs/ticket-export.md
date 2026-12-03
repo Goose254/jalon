@@ -9,6 +9,8 @@ The route is `GET /api/projects/{projectId}/exports/issues` (session cookie, lik
 | `format`  | `csv` (default) or `json`                                                                      |
 | others    | The filters and sort of `GET /api/projects/{projectId}/issues` (`status`, `type`, `sort`, ...) |
 
+Archived tickets are left out like they are from the list; the export follows the list's **Archivés** filter (`archived=all` or `archived=only`) when it is asked for.
+
 The file is streamed. An export holds at most 10 000 tickets: beyond that the answer is `409` with `reason: "export_too_large"`, the total and the maximum, and nothing is written. Each export is recorded in the audit log (who, which filter, how many rows). The file name is `<PROJECT>-tickets-<YYYY-MM-DD>.csv` (or `.json`).
 
 ## CSV

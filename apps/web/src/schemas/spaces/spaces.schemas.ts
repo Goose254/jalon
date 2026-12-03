@@ -4,6 +4,7 @@ import { PAGE_ICON_COLORS, PAGE_ICONS, PAGE_KINDS } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
+import { avatarSchema } from '@/schemas/shared/avatar.schemas'
 import type {
   AdminSpace,
   ArchivedPage,
@@ -30,6 +31,7 @@ const personRef = z.object({
   id: z.string(),
   displayName: z.string(),
   kind: z.enum(['person', 'service_account']).optional(),
+  avatar: avatarSchema.optional(),
 })
 
 const spaceSchema = z.object({

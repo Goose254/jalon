@@ -69,6 +69,8 @@ export type MockIssue = {
   linkCount: number
   watcherCount: number
   watching: boolean
+  archivedAt: string | null
+  archivedBy: { id: string; displayName: string } | null
 }
 
 export const WORKFLOW = {
@@ -225,6 +227,8 @@ export const issue = (
   linkCount: 0,
   watcherCount: 0,
   watching: false,
+  archivedAt: null,
+  archivedBy: null,
   ...over,
 })
 

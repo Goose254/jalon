@@ -9,6 +9,7 @@ import { V1SearchController } from './search/search.controller.js'
 import { TicketAttachmentsController } from './tickets/ticket-attachments.controller.js'
 import { TicketCommentsController } from './tickets/ticket-comments.controller.js'
 import { TicketCreateController } from './tickets/ticket-create.controller.js'
+import { TicketLinksController } from './tickets/ticket-links.controller.js'
 import { TicketsController } from './tickets/tickets.controller.js'
 
 /** Tous les contrôleurs de l'API publique : le module les enregistre, le générateur OpenAPI les décrit. */
@@ -18,6 +19,7 @@ export const V1_CONTROLLERS = [
   TicketsController,
   TicketCommentsController,
   TicketAttachmentsController,
+  TicketLinksController,
   PlanningController,
   V1SearchController,
   V1SpacesController,

@@ -2,6 +2,7 @@
 import { z } from 'zod'
 
 // -- Imports internes --
+import { avatarSchema } from '@/schemas/shared/avatar.schemas'
 import type {
   NotificationPage,
   NotificationPreferences,
@@ -27,6 +28,7 @@ const notificationSchema = z.object({
       id: z.string(),
       displayName: z.string(),
       kind: z.enum(['person', 'service_account']).optional(),
+      avatar: avatarSchema.optional(),
     })
     .nullable(),
   source: sourceSchema.optional(),

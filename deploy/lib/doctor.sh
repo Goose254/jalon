@@ -141,6 +141,29 @@ doctor_maintenance() {
   fi
 }
 
+# Event outbox: the changes waiting to be handed to the webhooks. A parked one failed repeatedly; only counts are read.
+doctor_outbox() {
+  local counts parked waiting
+  [ "$DOCTOR_DB_UP" -eq 1 ] || return 0
+  counts="$(compose exec -T postgres psql -U jalon -d jalon -At -F ' ' -c "
+    SELECT count(*) FILTER (WHERE parked_at IS NOT NULL),
+           count(*) FILTER (WHERE parked_at IS NULL AND created_at < now() - interval '10 minutes')
+    FROM domain_event_outbox
+    WHERE processed_at IS NULL" 2>/dev/null || true)"
+  if [ -z "$counts" ]; then
+    check_warn "Event outbox: the table could not be read."
+    return
+  fi
+  read -r parked waiting <<<"$counts"
+  if [ "$parked" -gt 0 ]; then
+    check_warn "Event outbox: $parked change(s) parked after repeated failures, so their webhooks were not queued. Run jalon logs api for the cause (the content is not shown here); see docs/operations.md."
+  elif [ "$waiting" -gt 0 ]; then
+    check_warn "Event outbox: $waiting change(s) waiting for more than 10 minutes. Run jalon logs api."
+  else
+    check_ok "Event outbox: nothing parked, nothing late."
+  fi
+}
+
 doctor_monitoring() {
   if [ -z "$(env_get MONITORING_TOKEN)" ]; then
     check_warn "Monitoring: MONITORING_TOKEN is empty, so no uptime checker can call GET /api/monitoring/health (it answers 404). See jalon monitoring-url."
@@ -388,6 +411,7 @@ cmd_doctor() {
   doctor_migrations
   doctor_secrets
   doctor_maintenance
+  doctor_outbox
   doctor_attachments
   doctor_valkey
   doctor_mail

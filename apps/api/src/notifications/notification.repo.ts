@@ -12,7 +12,7 @@ import type {
 import type { AuditCursor } from '../audit/audit.types.js'
 import type { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
-import { USER_REF_SELECT } from '../identity/user-ref.js'
+import { USER_REF_SELECT, toUserRefOrNull } from '../identity/user-ref.js'
 
 /**
  * Écrit les notifications d'un événement dans la transaction qui le porte. Une personne qui ne veut pas la voir dans
@@ -102,7 +102,7 @@ export class NotificationRepo {
           projectId: row.issue.projectId,
           number: row.issue.number,
         },
-        actor: row.actor,
+        actor: toUserRefOrNull(row.actor),
         ...sourceOf(row.source),
         createdAt: row.createdAt,
         read: row.readAt !== null,

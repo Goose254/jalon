@@ -176,6 +176,15 @@
         "title": "Supprimer le type « {{name}} » ?",
         "live": "La suppression est immédiate et définitive. Un type que des tickets portent encore ne peut pas être supprimé."
       }
+    },
+    "archive": {
+      "title": "Archivage des tickets terminés",
+      "description": "Un ticket archivé quitte le tableau, le backlog et la liste par défaut ; il reste trouvable par sa clé et dans la recherche, et il compte toujours dans les rapports.",
+      "label": "Archiver automatiquement les tickets terminés depuis",
+      "hint": "Une fois par jour. Jamais un ticket du sprint actif, un epic ni un ticket dont une sous-tâche n'est pas terminée. Les tickets archivés se désarchivent un à un.",
+      "never": "Jamais",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours"
     }
   },
   "fields": {

@@ -7,11 +7,13 @@ import type { CommentRecord, CommentView } from './comment.types.js'
 import type { AuditCursor } from '../audit/audit.types.js'
 import type { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
-import { USER_REF_SELECT } from '../identity/user-ref.js'
-import type { UserRef } from '../identity/user-ref.js'
+import type { DomainEvent } from '../domain-events/domain-event.types.js'
+import { USER_REF_SELECT, toUserRefOrNull } from '../identity/user-ref.js'
+import type { UserRefRow } from '../identity/user-ref.js'
 import { insertNotifications } from '../notifications/notification.repo.js'
 import { EMPTY_PLAN } from '../notifications/notification.types.js'
 import type { NotificationPlan } from '../notifications/notification.types.js'
+import { OutboxWriter } from '../outbox/outbox-writer.repo.js'
 import { indexComments } from '../search/search-index.repo.js'
 import { addWatchers } from '../watchers/watcher.repo.js'
 
@@ -28,15 +30,22 @@ type Row = {
   body: unknown
   createdAt: Date
   editedAt: Date | null
-  author: UserRef | null
+  author: UserRefRow | null
 }
 
-const toView = (row: Row): CommentView => ({ ...row, body: row.body as Document })
+const toView = (row: Row): CommentView => ({
+  ...row,
+  body: row.body as Document,
+  author: toUserRefOrNull(row.author),
+})
 
 /** Commentaires d'un ticket. Ceux qui commentent ou sont mentionnés deviennent observateurs dans la même transaction. */
 @Injectable()
 export class CommentRepo {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly outbox: OutboxWriter,
+  ) {}
 
   /** Du plus ancien au plus récent, à partir du curseur ; `limit` lignes au plus. */
   async list(
@@ -78,8 +87,9 @@ export class CommentRepo {
     body: Document,
     mentioned: readonly string[],
     notifications: NotificationPlan = EMPTY_PLAN,
+    event?: (comment: CommentView) => DomainEvent,
   ): Promise<CommentView> {
-    return this.prisma.$transaction(async (tx) => {
+    return this.outbox.transaction(async (tx) => {
       const row = await tx.issueComment.create({
         data: { issueId, authorId, body: body as Prisma.InputJsonObject },
         select: SELECT,
@@ -87,8 +97,12 @@ export class CommentRepo {
       await addWatchers(tx, issueId, [authorId, ...mentioned])
       await indexComments(tx, issueId)
       await insertNotifications(tx, issueId, authorId, notifications)
+      const created = toView(row)
+      if (event !== undefined) {
+        await this.outbox.write(tx, event(created))
+      }
 
-      return toView(row)
+      return created
     })
   }
 

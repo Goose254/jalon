@@ -54,6 +54,8 @@ export type PlanningApiState = {
   wipLimits: Record<string, number>
   /** Vrai quand une colonne pleine refuse l'entrée d'une carte */
   wipBlocking: boolean
+  /** Tickets terminés repliés hors de la colonne, par identifiant de statut ; absent : aucun */
+  older: Record<string, number>
 }
 
 export const EPIC = {
@@ -193,6 +195,7 @@ export const installPlanningApi = async (
     sent: {},
     wipLimits: {},
     wipBlocking: false,
+    older: {},
     ...over,
   }
   const byId = (id: string) => state.issues.find((entry) => entry.id === id)
@@ -286,6 +289,8 @@ export const installPlanningApi = async (
         return json(route, {
           sprintsEnabled: state.sprintsEnabled,
           wipLimitsBlocking: state.wipBlocking,
+          doneWindowDays: 14,
+          doneBefore: '2026-11-19',
           sprint: active === null || !state.sprintsEnabled ? null : view(active),
           columns: WORKFLOW.statuses.map((status) => {
             const own = list.filter((entry) => entry.status.id === status.id)
@@ -304,6 +309,7 @@ export const installPlanningApi = async (
               points: own.reduce((sum, entry) => sum + (entry.points ?? 0), 0),
               beyond: own.length - shown.length + (state.beyond[status.id] ?? 0),
               wipCount: own.length,
+              older: state.older[status.id] ?? 0,
             }
           }),
         })

@@ -7,6 +7,7 @@ import { useNavigate, type NavigateFunction } from 'react-router'
 import { ActionMenu } from '@/components/ui/molecules/menus/ActionMenu'
 import type { ActionMenuItem } from '@/components/ui/molecules/types/menu.types'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
+import { useArchiveIssue } from '@/hooks/issues/useIssueActions'
 import { useIssueMutations } from '@/hooks/issues/useIssueMutations'
 import { TicketError } from '@/pages/projects/tickets/shared/TicketError'
 import { CloneDialog } from '@/pages/projects/tickets/view/menu/CloneDialog'
@@ -26,6 +27,7 @@ export const TicketMenu = ({ context }: TicketSectionProps): ReactElement | null
   const navigate: NavigateFunction = useNavigate()
   const { project, issue, access, workflow } = context
   const { remove } = useIssueMutations(project.id, issue.number)
+  const { archive, restore } = useArchiveIssue(project.id, issue.number)
   const [dialog, setDialog] = useState<MenuDialog>(null)
   const writable: boolean = project.archivedAt === null
   const hasKind = (subtask: boolean): boolean =>
@@ -57,6 +59,30 @@ export const TicketMenu = ({ context }: TicketSectionProps): ReactElement | null
             key: 'toTicket',
             label: t('convert.toTicket'),
             onSelect: (): void => setDialog('convert'),
+          },
+        ]
+      : []),
+    ...(access.archive
+      ? [
+          {
+            key: 'archive',
+            label: t('archive.menu'),
+            onSelect: (): void =>
+              archive.mutate(issue.version, {
+                onError: (error: Error): void => context.editing.fail(error),
+              }),
+          },
+        ]
+      : []),
+    ...(access.restore
+      ? [
+          {
+            key: 'restore',
+            label: t('archive.restore'),
+            onSelect: (): void =>
+              restore.mutate(issue.version, {
+                onError: (error: Error): void => context.editing.fail(error),
+              }),
           },
         ]
       : []),

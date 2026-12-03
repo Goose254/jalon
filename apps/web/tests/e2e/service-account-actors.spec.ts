@@ -215,7 +215,7 @@ test.describe('un compte de service comme auteur', () => {
     await page.goto(`/espaces/WIKI/pages/${PAGE_IDS.home}?tab=history`)
     const version = page.getByRole('article').filter({ hasText: 'Version 3' })
     await expect(version).toContainText('Par Robot de livraison')
-    await expect(version).toContainText('avec Sam Durand')
+    await expect(version).toContainText(/avec\s*(SD)?\s*Sam Durand/)
     await expect(version.getByText('Application', { exact: true })).toBeVisible()
   })
 

@@ -16,15 +16,17 @@ export const MetricFilter = ({ value, onChange }: MetricFilterProps): ReactEleme
   const { t } = useTranslation('overview')
 
   return (
-    <SegmentedFilter
-      label={t('reports.metric.label')}
-      value={value}
-      options={REPORT_METRICS.map((metric: ReportMetric): SegmentedFilterOption => ({
-        value: metric,
-        label: t(`reports.metric.${metric}`),
-      }))}
-      onChange={(next: string): void => onChange(next as ReportMetric)}
-    />
+    <Box className="jl-field-row-end">
+      <SegmentedFilter
+        label={t('reports.metric.label')}
+        value={value}
+        options={REPORT_METRICS.map((metric: ReportMetric): SegmentedFilterOption => ({
+          value: metric,
+          label: t(`reports.metric.${metric}`),
+        }))}
+        onChange={(next: string): void => onChange(next as ReportMetric)}
+      />
+    </Box>
   )
 }
 

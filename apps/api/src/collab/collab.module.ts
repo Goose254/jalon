@@ -14,11 +14,9 @@ import { CollabServer } from './collab.server.js'
 import { CollabService } from './collab.service.js'
 import { PageContentWriter } from './page-content-writer.js'
 import { PageVersionWriter } from './page-version-writer.js'
-import { DomainEventsModule } from '../domain-events/domain-events.module.js'
 
 /** Co-édition en temps réel des pages : WebSocket `/collab`, billets, droits, stockage et écritures du serveur. */
 @Module({
-  imports: [DomainEventsModule],
   providers: [
     CollabRepo,
     CollabVersionRepo,

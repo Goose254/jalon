@@ -10,19 +10,22 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--jl-s4);
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .fields {
   display: flex;
   flex-wrap: wrap;
   gap: var(--jl-s3);
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--jl-tile-min-w), calc(var(--jl-tile-min-w) * 1.4))
+  );
   gap: var(--jl-s3);
 }
 

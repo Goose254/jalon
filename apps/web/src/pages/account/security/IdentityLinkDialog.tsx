@@ -41,6 +41,7 @@ export const IdentityLinkDialog = ({ label, onClose }: IdentityDialogProps): Rea
           mutation.reset()
         }}
         onSubmit={submit}
+        passwordOnly
         failure={failureText(mutation.error, {
           conflict: t('identity.linkDialog.already', { label }),
         })}

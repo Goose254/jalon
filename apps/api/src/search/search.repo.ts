@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import type { TicketReference } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -16,6 +17,7 @@ type RawRow = {
   status_category: SearchRow['statusCategory']
   title_marked: string
   body_marked: string
+  archived: boolean
   rank: number
 }
 
@@ -29,6 +31,7 @@ const toRow = (row: RawRow): SearchRow => ({
   statusCategory: row.status_category,
   titleMarked: row.title_marked,
   bodyMarked: row.body_marked,
+  archived: row.archived,
   rank: row.rank,
 })
 
@@ -65,6 +68,7 @@ export class SearchRepo {
       )
       SELECT i."id", p."key" AS project_key, i."number", i."project_id", i."title",
              st."name" AS status_name, st."category"::text AS status_category, top.rank,
+             (i."archived_at" IS NOT NULL) AS archived,
              ts_headline(
                'jalon_french',
                translate(translate(top."title", ${reserved}, ''), '<>', ${angles}),
@@ -97,33 +101,60 @@ export class SearchRepo {
     return rows.map(toRow)
   }
 
-  /** Le ticket `number` du projet, sans extrait, pour une saisie qui est une clé de ticket. */
-  async byNumber(projectId: string, number: number): Promise<SearchRow | null> {
-    const row = await this.prisma.issue.findUnique({
-      where: { projectId_number: { projectId, number } },
+  /**
+   * Les tickets des projets `projectIds` que `reference` désigne : le numéro, dans le projet de la clé quand elle est
+   * donnée ou dans tous sinon, sous la clé actuelle du ticket ou sous celle qu'il portait avant un déplacement. Dans
+   * l'ordre des clés de projet.
+   */
+  async byReference(
+    projectIds: readonly string[],
+    reference: TicketReference,
+    limit: number,
+  ): Promise<SearchRow[]> {
+    if (projectIds.length === 0) {
+      return []
+    }
+    const keyed = reference.projectKey
+    const rows = await this.prisma.issue.findMany({
+      where: {
+        projectId: { in: [...projectIds] },
+        OR: [
+          { number: reference.number, ...(keyed === null ? {} : { project: { key: keyed } }) },
+          {
+            redirects: {
+              some: {
+                oldNumber: reference.number,
+                ...(keyed === null ? {} : { oldProject: { key: keyed } }),
+              },
+            },
+          },
+        ],
+      },
       select: {
         id: true,
         number: true,
         title: true,
         projectId: true,
+        archivedAt: true,
         project: { select: { key: true } },
         status: { select: { name: true, category: true } },
       },
+      orderBy: [{ project: { key: 'asc' } }, { number: 'asc' }],
+      take: limit,
     })
 
-    return row === null
-      ? null
-      : {
-          id: row.id,
-          projectKey: row.project.key,
-          number: row.number,
-          projectId: row.projectId,
-          title: row.title,
-          statusName: row.status.name,
-          statusCategory: row.status.category,
-          titleMarked: row.title,
-          bodyMarked: '',
-          rank: Number.POSITIVE_INFINITY,
-        }
+    return rows.map((row) => ({
+      id: row.id,
+      projectKey: row.project.key,
+      number: row.number,
+      projectId: row.projectId,
+      title: row.title,
+      statusName: row.status.name,
+      statusCategory: row.status.category,
+      titleMarked: row.title,
+      bodyMarked: '',
+      archived: row.archivedAt !== null,
+      rank: Number.POSITIVE_INFINITY,
+    }))
   }
 }

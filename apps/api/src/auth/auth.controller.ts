@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { AvatarColor, DisplayPreferences, PermissionKey } from '@jalon/shared'
+import type { AvatarColor, AvatarRef, DisplayPreferences, PermissionKey } from '@jalon/shared'
 import {
   Controller,
   Get,
@@ -40,6 +40,8 @@ export type SessionMeResponse = MeResponse & {
   instancePermissions: PermissionKey[]
   /** Couleur d'avatar choisie, ou `null` : celle d'origine. */
   avatarColor: AvatarColor | null
+  /** Avatar de la personne : initiales, image intégrée ou image déposée. */
+  avatar: AvatarRef
   /** Préférences d'affichage : l'interface les applique au chargement, sur tous les navigateurs de la personne. */
   preferences: DisplayPreferences
 }
@@ -77,6 +79,7 @@ export class AuthController {
       signInMethod: session.method,
       instancePermissions,
       avatarColor: profile.avatarColor,
+      avatar: profile.avatar,
       preferences,
     }
   }

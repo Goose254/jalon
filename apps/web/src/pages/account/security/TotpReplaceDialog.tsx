@@ -10,6 +10,7 @@ import { QrCode } from '@/components/ui/molecules/security/QrCode'
 import { SecretKeyBox } from '@/components/ui/molecules/security/SecretKeyBox'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useAccountMutation } from '@/hooks/account/useAccountMutation'
+import { useReauth } from '@/hooks/account/useReauth'
 import { CurrentPasswordForm } from '@/pages/account/security/CurrentPasswordForm'
 import classes from '@/pages/account/security/Security.module.css'
 import type { TotpReplaceDialogProps } from '@/pages/account/security/types'
@@ -29,6 +30,7 @@ export const TotpReplaceDialog = ({
 }: TotpReplaceDialogProps): ReactElement => {
   const { t } = useTranslation('account')
   const failureText = useFailureText()
+  const reauth = useReauth()
   const [password, setPassword] = useState<string>('')
   const [secret, setSecret] = useState<TotpSecret | null>(null)
   const [code, setCode] = useState<string>('')
@@ -39,10 +41,10 @@ export const TotpReplaceDialog = ({
   const confirm = useAccountMutation(confirmTotpReplacement, { secret: true })
 
   const submitPassword = (): void => {
-    if (password === '') {
+    if (!reauth.canSubmit(password)) {
       return
     }
-    start.mutate(password, { onSuccess: setSecret })
+    start.mutate(reauth.proof(password), { onSuccess: setSecret })
   }
 
   const submitCode = (value: string): void => {
@@ -53,7 +55,7 @@ export const TotpReplaceDialog = ({
     }
     setIncomplete(false)
     confirm.mutate(
-      { currentPassword: password, code: value },
+      { proof: reauth.proof(password), code: value },
       {
         onSuccess: onDone,
         onError: (): void => {

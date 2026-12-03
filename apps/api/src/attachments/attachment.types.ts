@@ -1,4 +1,5 @@
 // -- Imports internes --
+import type { UserRefRow } from '../identity/user-ref.js'
 import type { UserRef } from '../issues/issue.types.js'
 
 /** Nombre maximal de pièces jointes d'un ticket. */
@@ -16,8 +17,12 @@ export type AttachmentView = {
   createdAt: Date
 }
 
-/** Une pièce jointe avec ce qu'il faut pour la servir ou la supprimer. */
-export type AttachmentRecord = AttachmentView & { storageKey: string; uploaderId: string | null }
+/** Une pièce jointe telle que la base la rend, avec ce qu'il faut pour la servir ou la supprimer. */
+export type AttachmentRecord = Omit<AttachmentView, 'uploader'> & {
+  uploader: UserRefRow | null
+  storageKey: string
+  uploaderId: string | null
+}
 
 export type NewAttachment = {
   fileName: string

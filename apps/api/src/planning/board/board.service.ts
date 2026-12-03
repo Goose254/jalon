@@ -9,6 +9,7 @@ import type { BoardView } from './board.types.js'
 import { AuthzService } from '../../authz/authz.service.js'
 import type { AuthzCaller } from '../../authz/authz.service.js'
 import { conflict, conflictWith } from '../../authz/conflict.js'
+import type { DomainEvent } from '../../domain-events/domain-event.types.js'
 import { DomainEvents } from '../../domain-events/domain-events.service.js'
 import { toIssueEventData } from '../../domain-events/issue-event-data.js'
 import { rejection } from '../../issues/issue-conflicts.js'
@@ -72,6 +73,9 @@ export class BoardService {
     if (route === null && !(await this.authz.keysAt(caller, { projectId })).has('issue.edit.any')) {
       throw new ForbiddenException()
     }
+    if (current.archivedAt !== null) {
+      throw conflict('issue_archived')
+    }
     if (body.version !== current.version) {
       throw conflictWith('stale', { current })
     }
@@ -89,23 +93,25 @@ export class BoardService {
       route === null
         ? EMPTY_PLAN
         : await this.notifications.forStatusChange(projectId, current.id, caller.userId)
+    const event = (moved: IssueView): DomainEvent => ({
+      name: 'issue.transitioned',
+      projectId,
+      actor: { kind: 'user', id: caller.userId },
+      issue: toIssueEventData(moved),
+    })
     const result = await this.moves.move(projectId, current.id, body.version, {
       route,
       placement: placementOf(body, { at: 'bottom' }),
       statusId: body.statusId,
       actorId: caller.userId,
       notifications: plan,
+      ...(route === null ? {} : { event }),
     })
     switch (result.kind) {
       case 'done':
         if (route !== null) {
+          await this.events.emit(event(result.issue), { recorded: true })
           await this.subtasks.cascade(caller, projectId, cascade, route.to)
-          await this.events.emit({
-            name: 'issue.transitioned',
-            projectId,
-            actor: { kind: 'user', id: caller.userId },
-            issue: toIssueEventData(result.issue),
-          })
         }
 
         return this.viewer.mark(caller.userId, result.issue)

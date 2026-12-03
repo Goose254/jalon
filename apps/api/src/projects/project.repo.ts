@@ -4,8 +4,8 @@ import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { PrismaService } from '../database/prisma.service.js'
-import { USER_REF_SELECT } from '../identity/user-ref.js'
-import type { UserRef } from '../identity/user-ref.js'
+import { USER_REF_SELECT, toUserRefOrNull } from '../identity/user-ref.js'
+import type { UserRef, UserRefRow } from '../identity/user-ref.js'
 import { createKnowledgeBase } from '../spaces/knowledge-base.repo.js'
 import { seedProjectWorkflow } from '../workflow/workflow-seed.repo.js'
 
@@ -73,6 +73,11 @@ const ROW_SELECTION = {
   lead: { select: USER_REF_SELECT },
 } as const
 
+/** Une ligne de projet telle que `ROW_SELECTION` la sélectionne, avec son responsable en colonnes. */
+type SelectedRow = Omit<ProjectRow, 'lead'> & { lead: UserRefRow | null }
+
+const toProjectRow = (row: SelectedRow): ProjectRow => ({ ...row, lead: toUserRefOrNull(row.lead) })
+
 const isUniqueViolation = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002'
 
@@ -131,7 +136,7 @@ export class ProjectRepo {
           },
         })
 
-        return project
+        return toProjectRow(project)
       })
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -142,11 +147,11 @@ export class ProjectRepo {
   }
 
   /** Projets de la liste `readableIds` seulement : le filtre de visibilité est ici, l'appelant ne le contourne pas. */
-  listReadable(
+  async listReadable(
     readableIds: readonly string[],
     archived: boolean | undefined,
   ): Promise<ProjectRow[]> {
-    return this.prisma.project.findMany({
+    const rows = await this.prisma.project.findMany({
       where: {
         id: { in: [...readableIds] },
         ...(archived === undefined ? {} : { archivedAt: archived ? { not: null } : null }),
@@ -154,11 +159,15 @@ export class ProjectRepo {
       select: ROW_SELECTION,
       orderBy: [{ key: 'asc' }],
     })
+
+    return rows.map(toProjectRow)
   }
 
   /** Un projet par identifiant ; l'appelant a déjà établi que le compte le lit. */
-  findRow(id: string): Promise<ProjectRow | null> {
-    return this.prisma.project.findUnique({ where: { id }, select: ROW_SELECTION })
+  async findRow(id: string): Promise<ProjectRow | null> {
+    const row = await this.prisma.project.findUnique({ where: { id }, select: ROW_SELECTION })
+
+    return row === null ? null : toProjectRow(row)
   }
 
   /** Applique les changements de réglages ; `null` quand le projet n'existe plus. */
@@ -220,7 +229,11 @@ export class ProjectRepo {
       }
     }
 
-    return projects.map((project) => ({ ...project, memberCount: counts.get(project.id) ?? 0 }))
+    return projects.map((project) => ({
+      ...project,
+      lead: toUserRefOrNull(project.lead),
+      memberCount: counts.get(project.id) ?? 0,
+    }))
   }
 
   /** Identifiant du projet qui porte cette clé, ou `null` ; l'appelant décide ensuite si le compte le lit. */

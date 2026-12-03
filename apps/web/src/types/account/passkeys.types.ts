@@ -1,3 +1,6 @@
+// -- Imports internes --
+import type { ReauthProof } from '@/types/account/security.types'
+
 /** Clé d'accès du compte, telle que la liste la montre */
 export type AccountPasskey = {
   /** Identifiant de la clé */
@@ -14,6 +17,6 @@ export type AccountPasskey = {
 export type PasskeyRemoval = {
   /** Identifiant de la clé */
   id: string
-  /** Mot de passe actuel, exigé du retrait */
-  currentPassword: string
+  /** Preuve de présence, exigée du retrait */
+  proof: ReauthProof
 }

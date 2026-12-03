@@ -5,13 +5,14 @@ import { Injectable } from '@nestjs/common'
 // -- Imports internes --
 import type { MovePlan } from './move.types.js'
 import { Prisma } from '../../database/generated/client.js'
-import { PrismaService } from '../../database/prisma.service.js'
+import type { DomainEvent } from '../../domain-events/domain-event.types.js'
 import { claimIssue, readIssue } from '../../issues/issue-claim.repo.js'
 import { toChangeData } from '../../issues/issue-data.repo.js'
 import { replaceLabels } from '../../issues/issue-labels.repo.js'
 import type { ChangeRow, IssueView } from '../../issues/issue.types.js'
 import { insertNotifications } from '../../notifications/notification.repo.js'
 import type { NotificationPlan } from '../../notifications/notification.types.js'
+import { OutboxWriter } from '../../outbox/outbox-writer.repo.js'
 import { nextRank } from '../../planning/rank/rank.repo.js'
 import { lockProject, nextIssueNumber } from '../../workflow/project-counter.repo.js'
 
@@ -28,6 +29,8 @@ export type MoveWrite = {
   typeNames: ReadonlyMap<string, string>
   /** Notifications du déplacement, écrites avec lui (le statut a changé de nom). */
   notification: NotificationPlan
+  /** Les événements du déplacement, construits sur les tickets relus ; écrits dans la transaction. */
+  events: (moved: readonly IssueView[]) => DomainEvent[]
 }
 
 export type MoveResult =
@@ -44,7 +47,7 @@ class Abort extends Error {
 /** Déplacement d'un ticket et de ses sous-tâches dans un autre projet, en une transaction. */
 @Injectable()
 export class IssueMoveRepo {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly outbox: OutboxWriter) {}
 
   async move(input: MoveWrite): Promise<MoveResult> {
     try {
@@ -60,7 +63,7 @@ export class IssueMoveRepo {
   private async write(input: MoveWrite): Promise<MoveResult> {
     const targetId = input.plan.target.id
 
-    return this.prisma.$transaction(async (tx): Promise<MoveResult> => {
+    return this.outbox.transaction(async (tx): Promise<MoveResult> => {
       // Les deux verrous se prennent dans le même ordre pour deux déplacements en sens inverse.
       for (const id of [input.sourceProjectId, targetId].sort()) {
         await lockProject(tx, id)
@@ -127,6 +130,10 @@ export class IssueMoveRepo {
       const moved: IssueView[] = []
       for (const id of ids) {
         moved.push(await readIssue(tx, id))
+      }
+
+      for (const event of input.events(moved)) {
+        await this.outbox.write(tx, event)
       }
 
       return { kind: 'moved', issues: moved, detached }

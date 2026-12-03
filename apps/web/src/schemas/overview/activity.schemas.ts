@@ -3,6 +3,7 @@ import { ACTIVITY_KINDS } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
+import { avatarSchema } from '@/schemas/shared/avatar.schemas'
 import type { ActivityPage } from '@/types/overview/activity.types'
 
 const activityPage = z.object({
@@ -11,7 +12,9 @@ const activityPage = z.object({
       id: z.string(),
       kind: z.enum(ACTIVITY_KINDS),
       at: z.string(),
-      actor: z.object({ id: z.string(), displayName: z.string() }).nullable(),
+      actor: z
+        .object({ id: z.string(), displayName: z.string(), avatar: avatarSchema.optional() })
+        .nullable(),
       project: z.object({ id: z.string(), key: z.string(), name: z.string() }),
       issue: z.object({ key: z.string(), number: z.number(), title: z.string() }).nullable(),
       page: z.object({ id: z.string(), title: z.string(), spaceKey: z.string() }).nullable(),

@@ -10,12 +10,18 @@ import classes from '@/pages/admin/shared/Admin.module.css'
 import type { PersonCellProps } from '@/pages/admin/shared/shared.types'
 
 /** Cellule d'identité : avatar, nom (avec la pastille d'administrateur) et adresse dessous. */
-export const PersonCell = ({ name, email, isAdmin = false }: PersonCellProps): ReactElement => {
+export const PersonCell = ({
+  id,
+  name,
+  email,
+  avatar,
+  isAdmin = false,
+}: PersonCellProps): ReactElement => {
   const { t } = useTranslation('admin')
 
   return (
     <Box className={classes['person']}>
-      <UserAvatar name={name} />
+      <UserAvatar person={{ id, displayName: name, avatar }} />
       <Box className={classes['who']}>
         <span className={classes['name']}>
           {name}

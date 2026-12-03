@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { IssueStatusCategory } from '@jalon/shared'
+import type { AvatarRef, IssueStatusCategory } from '@jalon/shared'
 
 // -- Imports internes --
 import type { VersionView } from '../versions/version.types.js'
@@ -19,7 +19,7 @@ export type EpicView = {
   number: number
   title: string
   status: { id: string; name: string; category: IssueStatusCategory }
-  assignee: { id: string; displayName: string } | null
+  assignee: { id: string; displayName: string; avatar: AvatarRef } | null
   /** Dates au format `AAAA-MM-JJ`. */
   startDate: string | null
   dueDate: string | null

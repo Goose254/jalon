@@ -117,3 +117,6 @@ export const issueNumberParam = z
   .string()
   .regex(/^[1-9][0-9]{0,8}$/)
   .transform(Number)
+
+/** Archiver ou restaurer : la version lue du ticket, que l'écriture refuse si elle a changé ; sans elle, la courante. */
+export const archiveIssueBody = z.object({ version: z.number().int().min(1).optional() }).strict()

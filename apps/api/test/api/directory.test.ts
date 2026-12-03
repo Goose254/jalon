@@ -37,6 +37,7 @@ describe('annuaire des comptes', () => {
 
     expect(many.body.users).toHaveLength(20)
     expect(Object.keys(many.body.users[0]).sort()).toEqual([
+      'avatar',
       'displayName',
       'email',
       'id',
@@ -44,7 +45,13 @@ describe('annuaire des comptes', () => {
     ])
     expect(many.text).not.toMatch(/invited|diroff/)
     expect(byAddress.body.users).toEqual([
-      { id: admin.id, displayName: 'zadmin', email: admin.email, jobTitle: null },
+      {
+        id: admin.id,
+        displayName: 'zadmin',
+        email: admin.email,
+        jobTitle: null,
+        avatar: { kind: 'initials' },
+      },
     ])
     expect(none.body).toEqual({ users: [] })
     await context.prisma.user.update({

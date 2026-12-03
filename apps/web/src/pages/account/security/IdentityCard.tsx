@@ -15,22 +15,23 @@ import { CardState } from '@/pages/account/security/CardState'
 import { IdentityLinkDialog } from '@/pages/account/security/IdentityLinkDialog'
 import { IdentityUnlinkDialog } from '@/pages/account/security/IdentityUnlinkDialog'
 import classes from '@/pages/account/security/Security.module.css'
-import { useIdentityOutcome } from '@/pages/account/security/useIdentityOutcome'
+import type { IdentityCardProps } from '@/pages/account/security/types'
 import { useAuthMethods } from '@/pages/auth/hooks/useAuthMethods'
 import type { IdentityOutcome, LinkedIdentity } from '@/types/account/identity.types'
 import { formatLongDate } from '@/utils/date.utils'
 
 /**
- * Connexion par le fournisseur de connexion unique, pour un compte à mot de passe : associer son compte (le mot de
+ * Association au fournisseur de connexion unique : associer son compte (le mot de
  * passe est redemandé, puis le fournisseur prouve l'autre moitié) ou le dissocier. Absente quand l'instance n'a pas
  * de connexion unique.
  */
-export const IdentityCard = (): ReactElement | null => {
+export const IdentityCard = ({ outcome }: IdentityCardProps): ReactElement | null => {
   const { t } = useTranslation('account')
   const methods = useAuthMethods()
   const offered: boolean = methods.data?.gitlab === true
   const identity = useIdentityQuery(offered)
-  const returned: IdentityOutcome | null = useIdentityOutcome()
+  const returned: IdentityOutcome | null =
+    outcome === 'reauthenticated' || outcome === 'reauthFailed' ? null : outcome
   const [dialog, setDialog] = useState<'link' | 'unlink' | null>(null)
   const [done, setDone] = useState<boolean>(false)
 

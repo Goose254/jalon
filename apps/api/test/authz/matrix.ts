@@ -41,6 +41,7 @@ type ProjectRouteKey =
   | 'issue.transition'
   | 'issue.delete'
   | 'issue.move'
+  | 'issue.archive'
 
 /** Profils qui tiennent chaque clé d'instance. */
 const INSTANCE_HOLDERS: Record<InstanceKey, readonly Persona[]> = {
@@ -78,6 +79,7 @@ const PROJECT_HOLDERS: Record<ProjectRouteKey, readonly Persona[]> = {
   'issue.transition': ['memberA', 'leadA', 'adminA', 'groupMemberA'],
   'issue.delete': ['adminA'],
   'issue.move': ['leadA', 'adminA'],
+  'issue.archive': ['leadA', 'adminA'],
 }
 
 const expectation = (answer: (persona: Persona) => number): Expectation =>
@@ -185,10 +187,15 @@ export const MATRIX: Record<string, Row> = {
   'PATCH /api/account/passkeys/:id': authenticated(400),
   'GET /api/account/identity': authenticated(200),
   'POST /api/account/identity/link': authenticated(400),
+  'POST /api/account/identity/reauth': authenticated(404),
   'DELETE /api/account/identity': authenticated(400),
   'GET /api/account/security': authenticated(200),
   'GET /api/account/profile': authenticated(200),
   'PATCH /api/account/profile': authenticated(400),
+  'PUT /api/account/avatar': authenticated(400),
+  'PUT /api/account/avatar/image': authenticated(400),
+  'DELETE /api/account/avatar': authenticated(204),
+  'GET /api/avatars/:userId': authenticated(404),
   'POST /api/account/email/change': authenticated(400),
   'POST /api/account/email/confirm': authenticated(400),
   'GET /api/account/preferences': authenticated(200),
@@ -206,6 +213,7 @@ export const MATRIX: Record<string, Row> = {
   'GET /api/admin/users/:id': instanceKey(USERS, 404),
   'PATCH /api/admin/users/:id': instanceKey(USERS, 400),
   'PATCH /api/admin/users/:id/profile': instanceKey(USERS, 400),
+  'DELETE /api/admin/users/:id/avatar': instanceKey(USERS, 404),
   'POST /api/admin/users/:id/deactivate': instanceKey(USERS, 404),
   'POST /api/admin/users/:id/reactivate': instanceKey(USERS, 404),
   'POST /api/admin/users/:id/reset-link': instanceKey(USERS, 404),
@@ -245,6 +253,9 @@ export const MATRIX: Record<string, Row> = {
   'PATCH /api/projects/:projectId/issues/:number': projectKey('project.read', 400),
   'DELETE /api/projects/:projectId/issues/:number': projectKey('issue.delete', 404),
   'POST /api/projects/:projectId/issues/bulk': projectKey('project.read', 400),
+  'POST /api/projects/:projectId/issues/bulk/archive-done': projectKey('issue.archive', 200),
+  'POST /api/projects/:projectId/issues/:number/archive': projectKey('issue.archive', 409),
+  'POST /api/projects/:projectId/issues/:number/restore': projectKey('issue.archive', 409),
   'POST /api/projects/:projectId/issues/:number/clone': projectKey('issue.create', 400),
   'POST /api/projects/:projectId/issues/:number/move': projectKey('issue.move', 400),
   'POST /api/projects/:projectId/issues/:number/move/preview': projectKey('issue.move', 400),
@@ -257,6 +268,7 @@ export const MATRIX: Record<string, Row> = {
   'POST /api/projects/:projectId/workflow/statuses': projectKey(WORKFLOW, 400),
   'PATCH /api/projects/:projectId/workflow/statuses/:statusId': projectKey(WORKFLOW, 400),
   'DELETE /api/projects/:projectId/workflow/statuses/:statusId': projectKey(WORKFLOW, 404),
+  'PUT /api/projects/:projectId/workflow/auto-archive': projectKey(WORKFLOW, 400),
   'POST /api/projects/:projectId/workflow/transitions': projectKey(WORKFLOW, 400),
   'PATCH /api/projects/:projectId/workflow/transitions/:transitionId': projectKey(WORKFLOW, 400),
   'DELETE /api/projects/:projectId/workflow/transitions/:transitionId': projectKey(WORKFLOW, 404),

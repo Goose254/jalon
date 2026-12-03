@@ -20,6 +20,7 @@ const SUFFIX = '@v1tickets.example.test'
 const SA_NAME = 'sa-test-tickets'
 
 const TICKET_KEYS = [
+  'archivedAt',
   'assignee',
   'attachmentCount',
   'commentCount',
@@ -384,12 +385,19 @@ describe('API publique : projets, tickets, planification et recherche', () => {
       const actors = (
         history.body.changes as {
           field: string
-          actor: { id: string; displayName: string; kind: string } | null
+          actor: { id: string; displayName: string; kind: string; avatar: object } | null
         }[]
       )
         .filter((change) => change.field === 'title')
         .map((change) => change.actor)
-      expect(actors).toEqual([{ id: accountId, displayName: SA_NAME, kind: 'service_account' }])
+      expect(actors).toEqual([
+        {
+          id: accountId,
+          displayName: SA_NAME,
+          kind: 'service_account',
+          avatar: { kind: 'initials' },
+        },
+      ])
     })
 
     it('liste et télécharge les pièces jointes avec les en-têtes de téléchargement sûrs', async () => {

@@ -37,6 +37,10 @@ const DESTINATIONS: Record<OidcOutcome, string> = {
   link_unavailable: '/compte/securite?sso=indisponible',
   link_unverified: '/compte/securite?sso=adresse',
   link_refused: '/compte/securite?sso=echec',
+  reauthenticated: '/compte/securite?sso=confirme',
+  reauth_unavailable: '/compte/securite?sso=indisponible',
+  reauth_unverified: '/compte/securite?sso=adresse',
+  reauth_refused: '/compte/securite?sso=confirmation-refusee',
 }
 
 /** Connexion par le fournisseur d'identité OpenID Connect ; sans configuration, ces routes répondent 404. */

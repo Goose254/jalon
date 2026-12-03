@@ -21,6 +21,8 @@ export const GrantPrincipalCell = ({ grant }: GrantPrincipalCellProps): ReactEle
     return (
       <Box className={classes['group']}>
         <PersonCell
+          id={grant.principalId}
+          avatar={grant.avatar}
           name={grant.name}
           email={grant.email ?? ''}
         />

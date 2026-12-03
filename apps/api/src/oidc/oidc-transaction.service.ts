@@ -19,7 +19,12 @@ const transactionSchema = z.object({
   invitationToken: z.string().nullable(),
   // Les transactions déjà en vol avant l'ajout du rattachement n'ont pas ce champ : ce sont des connexions.
   link: z
-    .object({ userId: z.string().min(1), sessionRef: z.string().min(1) })
+    .object({
+      userId: z.string().min(1),
+      sessionRef: z.string().min(1),
+      // Les transactions de rattachement déjà en vol n'ont pas ce champ.
+      purpose: z.enum(['link', 'reauth']).default('link'),
+    })
     .nullable()
     .default(null),
   createdAt: z.number().int(),

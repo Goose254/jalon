@@ -18,10 +18,7 @@ export const PersonLabel = ({ person, emptyText }: PersonLabelProps): ReactEleme
 
   return (
     <span className={classes['person']}>
-      <UserAvatar
-        name={person.displayName}
-        application={person.kind === 'service_account'}
-      />
+      <UserAvatar person={person} />
       <ActorName
         name={person.displayName}
         kind={person.kind}

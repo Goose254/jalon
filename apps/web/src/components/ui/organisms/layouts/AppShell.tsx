@@ -105,8 +105,15 @@ export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
       className={classes['shell']}
       data-docs={docs ? '' : undefined}
       data-focus={focus ? '' : undefined}
-      data-drawer={docs && drawerOpen ? '' : undefined}
-      style={docs ? { ['--jl-nav-w' as string]: `${collapsed ? RAIL_WIDTH : width}px` } : undefined}
+      data-drawer={drawerOpen ? '' : undefined}
+      style={
+        docs
+          ? {
+              // La largeur choisie suit la taille du texte : les libellés de l'arbre gardent leur place.
+              ['--jl-nav-w' as string]: `calc(${collapsed ? RAIL_WIDTH : width}px * var(--jl-text-scale, 1))`,
+            }
+          : undefined
+      }
     >
       <a
         href={`#${MAIN_ID}`}
@@ -120,11 +127,10 @@ export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
         crumbs={crumbs}
         userName={user?.displayName ?? ''}
         userEmail={user?.email ?? ''}
-        userAvatarColor={user?.avatarColor ?? null}
+        userId={user?.id}
+        userAvatar={user?.avatar}
         onSignOut={(): void => void signOut()}
-        {...(docs
-          ? { onOpenNav: (): void => useDocsLayoutStore.getState().setDrawerOpen(true) }
-          : {})}
+        onOpenNav={(): void => useDocsLayoutStore.getState().setDrawerOpen(true)}
       />
       <Box
         component="main"
@@ -139,15 +145,13 @@ export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
           <Outlet />
         </Box>
       </Box>
-      {docs && (
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          className={classes['scrim']}
-          onClick={(): void => useDocsLayoutStore.getState().setDrawerOpen(false)}
-        />
-      )}
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        className={classes['scrim']}
+        onClick={(): void => useDocsLayoutStore.getState().setDrawerOpen(false)}
+      />
     </Box>
   )
 }

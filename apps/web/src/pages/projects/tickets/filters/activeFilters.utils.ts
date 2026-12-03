@@ -169,6 +169,22 @@ export const buildChips = (
       remove: { watching: undefined },
     })
   }
+  if (filters.archived !== undefined) {
+    chips.push({
+      key: 'archived',
+      text: text(`list.chips.archived.${filters.archived}`),
+      remove: { archived: undefined },
+    })
+  }
+  if (filters.doneBefore !== undefined) {
+    chips.push({
+      key: 'doneBefore',
+      text: text('list.chips.doneBefore', {
+        value: formatShortDate(`${filters.doneBefore}T12:00:00`),
+      }),
+      remove: { doneBefore: undefined },
+    })
+  }
   if (filters.q !== undefined) {
     chips.push({
       key: 'q',
@@ -210,6 +226,8 @@ export const moreFiltersCount = (filters: IssueFilters, hidden: readonly string[
     'version',
     'hasPoints',
     'hasSubtasks',
+    'archived',
+    'doneBefore',
   ]
   const own: number = names.filter(
     (name: keyof IssueFilters): boolean => !hidden.includes(name) && filters[name] !== undefined,

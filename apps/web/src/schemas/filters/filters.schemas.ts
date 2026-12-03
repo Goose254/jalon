@@ -28,6 +28,8 @@ const queryShape = z.object({
   dueBefore: z.string(),
   dueAfter: z.string(),
   watching: z.boolean(),
+  archived: z.enum(['only', 'all']),
+  doneBefore: z.string(),
   q: z.string(),
   sort: z.enum(['created', 'updated', 'priority', 'dueDate', 'number', 'rank', 'points']),
   order: z.enum(['asc', 'desc']),

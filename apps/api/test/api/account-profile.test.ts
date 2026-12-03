@@ -200,12 +200,18 @@ describe('profil et préférences du compte connecté', () => {
         dateFormat: null,
         theme: null,
         startPage: 'home',
+        fontScale: null,
+        density: null,
+        shortcutsEnabled: null,
       })
       const changed = await call(context, 'patch', '/api/account/preferences', who.cookie).send({
         timeZone: 'America/Toronto',
         dateFormat: 'short',
         theme: 'dark',
         startPage: 'my_tickets',
+        fontScale: 'large',
+        density: 'airy',
+        shortcutsEnabled: false,
       })
       const me = await call(context, 'get', '/api/auth/me', who.cookie)
       const reset = await call(context, 'patch', '/api/account/preferences', who.cookie).send({
@@ -218,9 +224,18 @@ describe('profil et préférences du compte connecté', () => {
         dateFormat: 'short',
         theme: 'dark',
         startPage: 'my_tickets',
+        fontScale: 'large',
+        density: 'airy',
+        shortcutsEnabled: false,
       })
       expect(me.body.preferences).toEqual(changed.body)
       expect(reset.body).toMatchObject({ timeZone: null, dateFormat: null, theme: 'dark' })
+      const back = await call(context, 'patch', '/api/account/preferences', who.cookie).send({
+        fontScale: null,
+        density: null,
+        shortcutsEnabled: null,
+      })
+      expect(back.body).toMatchObject({ fontScale: null, density: null, shortcutsEnabled: null })
     })
 
     it.each([
@@ -228,6 +243,9 @@ describe('profil et préférences du compte connecté', () => {
       ['un format inconnu', { dateFormat: 'full' }],
       ['un thème inconnu', { theme: 'sepia' }],
       ['une page de départ inconnue', { startPage: 'ailleurs' }],
+      ['une taille de texte inconnue', { fontScale: 'enorme' }],
+      ['une densité inconnue', { density: 'dense' }],
+      ['des raccourcis qui ne sont pas un booléen', { shortcutsEnabled: 'oui' }],
       ['un champ inconnu', { language: 'en' }],
       ['un corps vide', {}],
     ])('refuse %s (400)', async (_label, body) => {

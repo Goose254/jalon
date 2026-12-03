@@ -44,7 +44,7 @@ export const toActor = (actor: EventActor | null, info: ActorInfo | null): Paylo
     ? null
     : { kind: info.kind, id: actor.id, displayName: info.displayName }
 
-/** La ressource d'un événement de ticket ou de version et ses données ; les pages passent par `pageSubject`. */
+/** La ressource d'un événement de ticket, de version ou de sprint et ses données ; les pages passent par `pageSubject`. */
 export const subjectOf = (event: Exclude<DomainEvent, { pageId: string }>): EventSubject => {
   switch (event.name) {
     case 'issue.commented':
@@ -54,6 +54,9 @@ export const subjectOf = (event: Exclude<DomainEvent, { pageId: string }>): Even
       }
     case 'version.released':
       return { subjectId: event.version.id, data: { ...event.version } }
+    case 'sprint.started':
+    case 'sprint.completed':
+      return { subjectId: event.sprint.id, data: { ...event.sprint } }
     case 'issue.updated':
       return {
         subjectId: event.issue.id,

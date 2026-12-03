@@ -20,6 +20,7 @@ const WORKFLOW = {
   ],
   transitions: [{ id: 'x', name: 'Aller', fromStatusId: null, toStatusId: 's', roleIds: [] }],
   wipLimitsBlocking: true,
+  autoArchiveDays: 30,
 }
 
 describe('parseWorkflow', () => {
@@ -31,6 +32,12 @@ describe('parseWorkflow', () => {
 
   it('lit la réponse du serveur', () => {
     expect(parseWorkflow(WORKFLOW)).toEqual(WORKFLOW)
+  })
+
+  it("une réponse sans durée d'archivage se lit : le projet n'archive pas seul", () => {
+    const { autoArchiveDays: _days, ...rest } = WORKFLOW
+
+    expect(parseWorkflow(rest).autoArchiveDays).toBeNull()
   })
 
   it("une réponse sans limite d'en-cours se lit : aucune limite, jamais bloquante", () => {

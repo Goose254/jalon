@@ -8,18 +8,21 @@ import {
   parseMovePlan,
   parseMoveResult,
 } from '@/schemas/issues/actions.schemas'
+import { parseIssue } from '@/schemas/issues/issues.schemas'
 import { apiClient, ApiClientError } from '@/services/api/client'
 import type {
   BulkInput,
   BulkResult,
   CloneInput,
   CloneResult,
+  ArchiveDoneInput,
   ExportRequest,
   MoveChoice,
   MoveInput,
   MovePlan,
   MoveResult,
 } from '@/types/issues/actions.types'
+import type { Issue } from '@/types/issues/issues.types'
 import { requestParams } from '@/utils/issueFilters.utils'
 
 const issuePath = (projectId: string, number: number): string =>
@@ -55,6 +58,37 @@ export const runBulk = async (projectId: string, input: BulkInput): Promise<Bulk
   parseBulkResult(
     await apiClient.post<unknown>(`/projects/${encodeURIComponent(projectId)}/issues/bulk`, input),
   )
+
+/** Archive un ticket terminé, à partir de la version lue. */
+export const archiveIssue = async (
+  projectId: string,
+  number: number,
+  version: number,
+): Promise<Issue> =>
+  parseIssue(await apiClient.post<unknown>(`${issuePath(projectId, number)}/archive`, { version }))
+
+/** Restaure un ticket archivé : il reprend son statut terminé. */
+export const restoreIssue = async (
+  projectId: string,
+  number: number,
+  version: number,
+): Promise<Issue> =>
+  parseIssue(await apiClient.post<unknown>(`${issuePath(projectId, number)}/restore`, { version }))
+
+/** Archive les tickets terminés depuis plus longtemps que la fenêtre du projet, dans une colonne ou dans toutes. */
+export const archiveDone = async (
+  projectId: string,
+  input: ArchiveDoneInput,
+): Promise<{ archived: number }> => {
+  const payload: unknown = await apiClient.post<unknown>(
+    `/projects/${encodeURIComponent(projectId)}/issues/bulk/archive-done`,
+    input,
+  )
+  const archived: unknown =
+    typeof payload === 'object' && payload !== null && 'archived' in payload ? payload.archived : 0
+
+  return { archived: typeof archived === 'number' ? archived : 0 }
+}
 
 /** Adresse du fichier d'export de la liste : les filtres et le tri de l'écran, dans le format choisi. */
 export const exportUrl = ({ projectId, filters, format }: ExportRequest): string => {

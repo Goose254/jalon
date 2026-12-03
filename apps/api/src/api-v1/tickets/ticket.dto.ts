@@ -59,6 +59,11 @@ export const ticketSchema = z
       .describe('Write counter: send it back when editing or transitioning (optimistic locking).'),
     commentCount: z.number().int(),
     attachmentCount: z.number().int(),
+    archivedAt: dateTime
+      .nullable()
+      .describe(
+        'When the ticket was archived; null for an active ticket. An archived ticket is read-only.',
+      ),
     createdAt: dateTime,
     updatedAt: dateTime,
   })
@@ -107,6 +112,7 @@ export const toTicket = (issue: IssueView): TicketDto => ({
   version: issue.version,
   commentCount: issue.commentCount,
   attachmentCount: issue.attachmentCount,
+  archivedAt: issue.archivedAt === null ? null : issue.archivedAt.toISOString(),
   createdAt: issue.createdAt.toISOString(),
   updatedAt: issue.updatedAt.toISOString(),
 })

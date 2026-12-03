@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { AvatarRef } from '@jalon/shared'
+
 /** Statut d'un compte */
 export type UserStatus = 'invited' | 'active' | 'deactivated'
 
@@ -19,6 +22,8 @@ export type AdminUser = {
   firstName: string
   lastName: string
   jobTitle: string | null
+  /** Avatar du compte */
+  avatar?: AvatarRef
   status: UserStatus
   isInstanceAdmin: boolean
   createdAt: string

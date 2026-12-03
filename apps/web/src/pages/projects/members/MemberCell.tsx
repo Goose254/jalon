@@ -19,8 +19,12 @@ export const MemberCell = ({ member }: MemberCellProps): ReactElement => {
   return (
     <Box className={classes['member']}>
       <UserAvatar
-        name={member.name}
-        application={isApplication}
+        person={{
+          id: member.principalId,
+          displayName: member.name,
+          kind: isApplication ? 'service_account' : 'person',
+          avatar: member.avatar,
+        }}
       />
       <Box className={classes['who']}>
         <span className={classes['whoName']}>

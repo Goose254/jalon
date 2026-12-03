@@ -9,6 +9,8 @@ import type {
   UserPreferences,
   UserProfile,
 } from './user-profile.types.js'
+import { avatarOf } from './user-ref.js'
+import type { AvatarColumns } from './user-ref.js'
 import { PrismaService } from '../database/prisma.service.js'
 
 const PROFILE_SELECT = {
@@ -20,6 +22,9 @@ const PROFILE_SELECT = {
   preferredName: true,
   jobTitle: true,
   avatarColor: true,
+  avatarKind: true,
+  avatarPreset: true,
+  avatarVersion: true,
   createdAt: true,
 } as const
 
@@ -28,21 +33,33 @@ const PREFERENCES_SELECT = {
   dateFormat: true,
   theme: true,
   startPage: true,
+  fontScale: true,
+  density: true,
+  shortcutsEnabled: true,
 } as const
 
-type ProfileRow = Omit<UserProfile, 'avatarColor'> & { avatarColor: string | null }
+type ProfileRow = Omit<UserProfile, 'avatarColor' | 'avatar'> & AvatarColumns
 
 type PreferenceRow = {
   timeZone: string | null
   dateFormat: string | null
   theme: string | null
   startPage: string
+  fontScale: string | null
+  density: string | null
+  shortcutsEnabled: boolean | null
 }
 
 // Les colonnes sont du texte : la validité des valeurs est tenue à l'écriture, par les schémas de `@jalon/shared`.
-const toProfile = (row: ProfileRow): UserProfile => ({
+const toProfile = ({
+  avatarKind,
+  avatarPreset,
+  avatarVersion,
+  ...row
+}: ProfileRow): UserProfile => ({
   ...row,
   avatarColor: row.avatarColor as AvatarColor | null,
+  avatar: avatarOf({ avatarKind, avatarColor: row.avatarColor, avatarPreset, avatarVersion }),
 })
 
 const toPreferences = (row: PreferenceRow): UserPreferences => ({
@@ -50,6 +67,9 @@ const toPreferences = (row: PreferenceRow): UserPreferences => ({
   dateFormat: row.dateFormat as DisplayPreferences['dateFormat'],
   theme: row.theme as DisplayPreferences['theme'],
   startPage: row.startPage as DisplayPreferences['startPage'],
+  fontScale: row.fontScale as DisplayPreferences['fontScale'],
+  density: row.density as DisplayPreferences['density'],
+  shortcutsEnabled: row.shortcutsEnabled,
 })
 
 const isUniqueViolation = (error: unknown): boolean =>

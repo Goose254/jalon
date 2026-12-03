@@ -36,7 +36,9 @@ export class WatcherService {
     const user = await this.refs.activeReader(projectId, target)
     await this.watchers.add(issueId, user.id)
 
-    return { id: user.id, displayName: user.name }
+    const view = (await this.watchers.list(issueId)).find((watcher) => watcher.id === user.id)
+
+    return view ?? { id: user.id, displayName: user.name, avatar: { kind: 'initials' } }
   }
 
   /** Retire `userId`, sans effet quand le compte ne suit pas. */

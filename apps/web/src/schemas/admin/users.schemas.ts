@@ -2,6 +2,7 @@
 import { z } from 'zod'
 
 // -- Imports internes --
+import { avatarSchema } from '@/schemas/shared/avatar.schemas'
 import type {
   AdminUser,
   ChangedUser,
@@ -20,6 +21,7 @@ const adminUserSchema = z.object({
   firstName: z.string().default(''),
   lastName: z.string().default(''),
   jobTitle: z.string().nullable().default(null),
+  avatar: avatarSchema.optional(),
   status: statusSchema,
   isInstanceAdmin: z.boolean(),
   createdAt: z.string(),

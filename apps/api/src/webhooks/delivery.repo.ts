@@ -9,6 +9,8 @@ import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
 
 export type NewDelivery = {
+  /** Identifiant imposé : une livraison déjà rangée sous cet identifiant n'est pas rangée une seconde fois. */
+  id?: string
   webhookId: string
   event: string
   subjectId: string | null
@@ -37,14 +39,21 @@ export class DeliveryRepo {
   /**
    * Range une livraison. Avec `coalesceMs`, une livraison du même webhook, du même événement et de la même ressource
    * pas encore partie absorbe la nouvelle (sa charge est remplacée), et une nouvelle n'est programmée que `coalesceMs`
-   * après la précédente : au plus une livraison par fenêtre. Rend l'identifiant de la livraison. Les écritures d'un webhook sont sérialisées par un
-   * verrou sur sa ligne.
+   * après la précédente : au plus une livraison par fenêtre. Rend l'identifiant de la livraison. Les écritures d'un
+   * webhook sont sérialisées par un verrou sur sa ligne. Avec `id`, la livraison est rangée au plus une fois.
    */
   async enqueue(input: NewDelivery, now: Date, coalesceMs: number | null): Promise<string> {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw(
         Prisma.sql`SELECT id FROM webhook WHERE id = ${input.webhookId}::uuid FOR UPDATE`,
       )
+      if (
+        input.id !== undefined &&
+        (await tx.webhookDelivery.findUnique({ where: { id: input.id }, select: { id: true } })) !==
+          null
+      ) {
+        return input.id
+      }
       const data = { ...input, payload: input.payload as Prisma.InputJsonObject }
       if (coalesceMs === null || input.subjectId === null) {
         return (

@@ -61,15 +61,22 @@ describe('page de sécurité du compte', () => {
     expect(screen.getByText('Configurée')).toBeInTheDocument()
   })
 
-  it('réduit la page à une carte explicative et aux sessions pour un compte GitLab', async () => {
+  it('montre les mêmes cartes pour une session ouverte par GitLab, sans carte réduite', async () => {
     mockAuthApi({ ...LOCAL_READS, 'GET /api/account/security': GITLAB_SUMMARY })
     renderPage()
 
-    expect(await screen.findByRole('heading', { name: 'Compte protégé par GitLab' })).toBeVisible()
-    expect(await screen.findByRole('heading', { name: 'Sessions actives' })).toBeVisible()
-    for (const name of ['Mot de passe', "Clés d'accès", 'Codes de récupération']) {
-      expect(screen.queryByRole('heading', { name })).not.toBeInTheDocument()
+    for (const name of [
+      'Connexion',
+      'Mot de passe',
+      "Application d'authentification",
+      "Clés d'accès",
+      'Codes de récupération',
+      'Sessions actives',
+    ]) {
+      expect(await screen.findByRole('heading', { name, level: 2 })).toBeVisible()
     }
+    expect(screen.queryByRole('heading', { name: 'Compte protégé par GitLab' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Définir un mot de passe' })).toBeEnabled()
   })
 
   it("garde les sessions utilisables quand l'état de sécurité échoue", async () => {

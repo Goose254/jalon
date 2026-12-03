@@ -11,6 +11,7 @@ import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { BindingRepo } from '../authz/binding.repo.js'
 import { conflictWith } from '../authz/conflict.js'
+import type { DomainEvent } from '../domain-events/domain-event.types.js'
 import { DomainEvents } from '../domain-events/domain-events.service.js'
 import { toIssueEventData } from '../domain-events/issue-event-data.js'
 import { NotificationService } from '../notifications/notification.service.js'
@@ -102,19 +103,21 @@ export class IssueSubtaskService {
   ): Promise<void> {
     for (const subtask of subtasks) {
       const plan = await this.notifications.forStatusChange(projectId, subtask.id, caller.userId)
+      const event = (moved: IssueView): DomainEvent => ({
+        name: 'issue.transitioned',
+        projectId,
+        actor: { kind: 'user', id: caller.userId },
+        issue: toIssueEventData(moved),
+      })
       const result = await this.writes.moveToStatus(projectId, subtask.id, subtask.version, {
         from: { id: subtask.status.id, name: subtask.status.name },
         to: { id: target.id, name: target.name },
         actorId: caller.userId,
         notifications: plan,
+        event,
       })
       if (result.kind === 'done') {
-        await this.events.emit({
-          name: 'issue.transitioned',
-          projectId,
-          actor: { kind: 'user', id: caller.userId },
-          issue: toIssueEventData(result.issue),
-        })
+        await this.events.emit(event(result.issue), { recorded: true })
       }
     }
   }

@@ -6,24 +6,39 @@ import type {
   LegendItem,
 } from '@/components/ui/molecules/types/chart.types'
 
-/** Marges du dessin : de la place pour les graduations à gauche et les étiquettes en bas. */
-export const CHART_MARGIN: ChartMargin = { top: 16, right: 20, bottom: 48, left: 56 }
+/** Marges du dessin à l'échelle de référence : de la place pour les graduations à gauche et les étiquettes en bas. */
+const BASE_MARGIN: ChartMargin = { top: 16, right: 20, bottom: 48, left: 56 }
 
-/** Dimensions du dessin, en unités ; l'affichage le met à l'échelle de sa boîte. */
+/** Dimensions de référence du dessin, en pixels : la boîte réelle les remplace dès qu'elle est mesurée. */
 export const CHART_WIDTH: number = 760
-export const CHART_HEIGHT: number = 320
+export const CHART_HEIGHT: number = 272
 
 /** Nombre de graduations visé sur chaque axe. */
 const Y_TICKS: number = 5
 const X_TICKS_MAX: number = 8
 
-export const chartGeometry = (): ChartGeometry => ({
-  width: CHART_WIDTH,
-  height: CHART_HEIGHT,
-  margin: CHART_MARGIN,
-  plotWidth: CHART_WIDTH - CHART_MARGIN.left - CHART_MARGIN.right,
-  plotHeight: CHART_HEIGHT - CHART_MARGIN.top - CHART_MARGIN.bottom,
-})
+/** Géométrie d'une boîte de `width` x `height` pixels : le dessin est tracé à l'échelle 1, marges comprises. */
+export const chartGeometry = (
+  width: number = CHART_WIDTH,
+  height: number = CHART_HEIGHT,
+): ChartGeometry => {
+  const scale: number = height / CHART_HEIGHT
+  const margin: ChartMargin = {
+    top: BASE_MARGIN.top * scale,
+    right: BASE_MARGIN.right * scale,
+    bottom: BASE_MARGIN.bottom * scale,
+    left: BASE_MARGIN.left * scale,
+  }
+
+  return {
+    width,
+    height,
+    margin,
+    plotWidth: Math.max(1, width - margin.left - margin.right),
+    plotHeight: Math.max(1, height - margin.top - margin.bottom),
+    scale,
+  }
+}
 
 /** Échelle linéaire : envoie une valeur du domaine dans l'intervalle de sortie. Un domaine réduit à un point va au milieu. */
 export const linearScale =

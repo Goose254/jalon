@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 
 // -- Imports internes --
+import type { IdentityOutcome } from '@/types/account/identity.types'
 import type { AccountFailureKind, SecuritySummary } from '@/types/account/security.types'
 
 /** Textes propres à un écran pour certaines natures d'échec ; les autres ont le texte commun */
@@ -59,7 +60,7 @@ export type PasskeyRenameDialogProps = DialogProps & {
   name: string
 }
 
-/** Propriétés du formulaire qui demande le mot de passe actuel */
+/** Propriétés du formulaire qui demande la preuve de présence : mot de passe actuel, ou authentification récente */
 export type CurrentPasswordFormProps = {
   /** Phrase d'introduction */
   lead: string
@@ -71,6 +72,8 @@ export type CurrentPasswordFormProps = {
   onSubmit: () => void
   /** Texte de l'échec à annoncer, ou null */
   failure: string | null
+  /** Seul le mot de passe prouve la présence : ni authentification récente ni fournisseur n'est proposé */
+  passwordOnly?: boolean
   /** Contenu ajouté sous le champ */
   children?: ReactNode
 }
@@ -109,4 +112,22 @@ export type TotpReplaceDialogProps = DialogProps & {
 export type RecoveryDialogProps = {
   /** Appelé à la fermeture de la boîte */
   onClose: () => void
+}
+
+/** Propriétés de la carte de l'association au fournisseur de connexion unique */
+export type IdentityCardProps = {
+  /** Résultat d'un retour du fournisseur lu dans l'adresse, ou null */
+  outcome: IdentityOutcome | null
+}
+
+/** Propriétés de la carte qui dit comment le compte peut se connecter */
+export type SignInCardProps = SummaryCardProps & {
+  /** Résultat d'un retour du fournisseur lu dans l'adresse (association ou confirmation), ou null */
+  outcome: IdentityOutcome | null
+}
+
+/** Propriétés de l'ensemble des cartes des identifiants */
+export type SecurityCardsProps = SummaryCardProps & {
+  /** Résultat d'un retour du fournisseur lu dans l'adresse, ou null */
+  outcome: IdentityOutcome | null
 }

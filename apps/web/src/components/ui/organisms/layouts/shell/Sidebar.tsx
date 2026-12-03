@@ -24,7 +24,7 @@ import {
 } from '@/store/useDocsLayoutStore'
 import type { DocsLayoutState } from '@/types/shell/docsLayout.types'
 
-/** Largeur de fenêtre sous laquelle la navigation des documents devient un tiroir. */
+/** Largeur de fenêtre sous laquelle la navigation devient un tiroir. */
 const NARROW_QUERY: string = '(max-width: 56rem)'
 
 /**
@@ -33,7 +33,7 @@ const NARROW_QUERY: string = '(max-width: 56rem)'
  * Le fond et le jalon de l'entrée active appartiennent à chaque entrée (voir `NavItem`) : rien ne traverse la liste.
  * Avec une `section` (l'arbre des pages d'un espace), les entrées se resserrent, l'administration se replie en une
  * ligne qui se déplie à la demande, la section remplit la hauteur restante, et le panneau se redimensionne, se replie
- * en liseré ou, en fenêtre étroite, devient un tiroir.
+ * en liseré. En fenêtre étroite, la navigation de tout écran devient un tiroir.
  */
 export const Sidebar = ({ section }: SidebarProps): ReactElement => {
   const { t } = useTranslation()
@@ -93,8 +93,8 @@ export const Sidebar = ({ section }: SidebarProps): ReactElement => {
       aria-label={t('shell.nav.label')}
       className={classes['nav']}
       data-docs={docs ? '' : undefined}
-      data-open={docs && drawerOpen ? '' : undefined}
-      inert={docs && narrow && !drawerOpen}
+      data-open={drawerOpen ? '' : undefined}
+      inert={narrow && !drawerOpen}
       onKeyDown={(event: KeyboardEvent<HTMLElement>): void => {
         if (event.key === 'Escape' && narrow && drawerOpen) {
           event.stopPropagation()
@@ -107,7 +107,7 @@ export const Sidebar = ({ section }: SidebarProps): ReactElement => {
           markSize={30}
           wordSize={26}
         />
-        {docs && (
+        {(docs || narrow) && (
           <button
             type="button"
             className={classes['railToggle']}
@@ -165,5 +165,5 @@ export const Sidebar = ({ section }: SidebarProps): ReactElement => {
     </Box>
   )
 
-  return docs && narrow ? <FocusTrap active={drawerOpen}>{body}</FocusTrap> : body
+  return narrow ? <FocusTrap active={drawerOpen}>{body}</FocusTrap> : body
 }

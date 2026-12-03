@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { IssueStatusCategory } from '@jalon/shared'
+import type { AvatarRef, IssueStatusCategory } from '@jalon/shared'
 
 export type HomeStatus = { id: string; name: string; category: IssueStatusCategory }
 
@@ -25,7 +25,7 @@ export type HomeWatched = HomeProject & {
   title: string
   status: HomeStatus
   changedAt: string
-  changedBy: { id: string; displayName: string } | null
+  changedBy: { id: string; displayName: string; avatar?: AvatarRef } | null
   field: string
 }
 

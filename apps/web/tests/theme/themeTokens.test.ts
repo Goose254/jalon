@@ -96,15 +96,24 @@ describe('variables CSS', () => {
   it('exposent espacement, mouvement et dimensions', () => {
     const variables = toSharedVariables()
 
-    expect(variables['--jl-s1']).toBe('0.25rem')
-    expect(variables['--jl-s8']).toBe('4rem')
+    expect(variables['--jl-s1']).toBe('calc(0.25rem * var(--jl-space-scale, 1))')
+    expect(variables['--jl-s8']).toBe('calc(4rem * var(--jl-space-scale, 1))')
     expect(SPACING_SCALE).toHaveLength(8)
     expect(variables['--jl-ease']).toBe(MOTION['ease'])
     expect(variables['--jl-dur-fast']).toBe('150ms')
-    expect(variables['--jl-row-h']).toBe('3.75rem')
-    expect(variables['--jl-nav-w']).toBe('15.5rem')
-    expect(variables['--jl-fs-page']).toBe('2.375rem')
+    expect(variables['--jl-row-h']).toBe('calc(3.75rem * var(--jl-text-scale, 1))')
+    expect(variables['--jl-nav-w']).toBe('calc(15.5rem * var(--jl-text-scale, 1))')
+    expect(variables['--jl-fs-page']).toBe('calc(2.375rem * var(--jl-text-scale, 1))')
     expect(variables['--jl-radius']).toBe('0.625rem')
+  })
+
+  it('suivent la taille du texte pour les dimensions et la densité pour les marges de page', () => {
+    const variables = toSharedVariables()
+
+    expect(variables['--jl-page-pad']).toBe('calc(3rem * var(--jl-space-scale, 1))')
+    expect(variables['--jl-card-pad']).toBe('calc(1.75rem * var(--jl-space-scale, 1))')
+    expect(variables['--jl-field-h']).toBe('calc(2.875rem * var(--jl-text-scale, 1))')
+    expect(variables['--jl-marker-thickness']).toBe('0.1875rem')
   })
 
   it('convertit les pixels en rem', () => {

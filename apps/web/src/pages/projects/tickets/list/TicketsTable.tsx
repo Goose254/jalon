@@ -6,6 +6,7 @@ import { Link, useNavigate, type NavigateFunction } from 'react-router'
 // -- Imports internes --
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
+import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
@@ -119,6 +120,9 @@ export const TicketsTable = ({
       render: (issue: Issue): ReactElement => (
         <span className={classes['statusCell']}>
           <StatusPill status={issue.status} />
+          {issue.archivedAt !== null && (
+            <StatusBadge tone="outline">{t('archive.marker')}</StatusBadge>
+          )}
         </span>
       ),
     },

@@ -6,7 +6,7 @@ import { ATTACHMENTS_MAX } from './attachment.types.js'
 import type { AttachmentRecord, AttachmentView, NewAttachment } from './attachment.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
-import { USER_REF_SELECT } from '../identity/user-ref.js'
+import { USER_REF_SELECT, toUserRefOrNull } from '../identity/user-ref.js'
 
 const SELECT = {
   id: true,
@@ -26,7 +26,7 @@ const toView = (row: AttachmentRecord): AttachmentView => ({
   contentType: row.contentType,
   size: row.size,
   sha256: row.sha256,
-  uploader: row.uploader,
+  uploader: toUserRefOrNull(row.uploader),
   createdAt: row.createdAt,
 })
 

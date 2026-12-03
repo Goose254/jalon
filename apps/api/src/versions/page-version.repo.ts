@@ -5,7 +5,7 @@ import { Injectable } from '@nestjs/common'
 // -- Imports internes --
 import type { VersionDetail, VersionPerson, VersionSummary } from './page-version.types.js'
 import { PrismaService } from '../database/prisma.service.js'
-import { USER_REF_SELECT } from '../identity/user-ref.js'
+import { USER_REF_SELECT, toUserRef } from '../identity/user-ref.js'
 
 const SELECT = {
   id: true,
@@ -87,7 +87,7 @@ export class PageVersionRepo {
       where: { id: { in: ids } },
       select: USER_REF_SELECT,
     })
-    const byId = new Map<string, VersionPerson>(users.map((user) => [user.id, user]))
+    const byId = new Map<string, VersionPerson>(users.map((user) => [user.id, toUserRef(user)]))
 
     return rows.map((row) => ({
       id: row.id,

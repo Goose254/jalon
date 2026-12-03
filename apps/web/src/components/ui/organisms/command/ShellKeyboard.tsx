@@ -5,14 +5,13 @@ import { useMatch, useNavigate, type NavigateFunction } from 'react-router'
 // -- Imports internes --
 import { LazyCommandPalette } from '@/components/ui/organisms/command/LazyCommandPalette'
 import { ShortcutHelp } from '@/components/ui/organisms/command/ShortcutHelp'
-import {
-  readShortcutsEnabled,
-  writeShortcutsEnabled,
-} from '@/components/ui/organisms/command/shortcutPreference'
 import { createTicketPath } from '@/components/ui/organisms/command/usePaletteItems'
 import { useShortcuts, type ShortcutActions } from '@/components/ui/organisms/command/useShortcuts'
 import type { PaletteMode } from '@/components/ui/organisms/types/command.types'
+import { useDisplayPreferences } from '@/hooks/account/useDisplayPreferences'
 import { ROUTES } from '@/router/constants'
+import { useDisplayStore } from '@/store/useDisplayStore'
+import type { DisplayState } from '@/types/shell/display.types'
 
 /**
  * Les raccourcis clavier de la coque et ce qu'ils ouvrent : la palette de commandes (Ctrl ou Cmd + K, ou `c` hors d'un
@@ -23,7 +22,8 @@ export const ShellKeyboard = (): ReactElement => {
   const projectId: string | null = useMatch(`${ROUTES.project}/*`)?.params.projectId ?? null
   const [palette, setPalette] = useState<PaletteMode | null>(null)
   const [help, setHelp] = useState<boolean>(false)
-  const [enabled, setEnabled] = useState<boolean>(readShortcutsEnabled)
+  const enabled: boolean = useDisplayStore((state: DisplayState): boolean => state.shortcutsEnabled)
+  const preferences = useDisplayPreferences()
 
   const actions: ShortcutActions = useMemo(
     (): ShortcutActions => ({
@@ -52,10 +52,7 @@ export const ShellKeyboard = (): ReactElement => {
         opened={help}
         enabled={enabled}
         onClose={(): void => setHelp(false)}
-        onToggle={(next: boolean): void => {
-          setEnabled(next)
-          writeShortcutsEnabled(next)
-        }}
+        onToggle={preferences.setShortcutsEnabled}
       />
     </>
   )

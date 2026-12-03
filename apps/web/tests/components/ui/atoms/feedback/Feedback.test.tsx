@@ -23,8 +23,7 @@ describe('UserAvatar', () => {
   it('porte le nom de la couleur choisie dans la palette, jamais une valeur, et rien sans choix', () => {
     const chosen = renderWithProviders(
       <UserAvatar
-        name="Sophie Bernard"
-        color="ok"
+        person={{ displayName: 'Sophie Bernard', avatar: { kind: 'initials', color: 'ok' } }}
       />,
     )
     expect(chosen.container.querySelector('[data-avatar-color]')).toHaveAttribute(
@@ -32,21 +31,25 @@ describe('UserAvatar', () => {
       'ok',
     )
     chosen.unmount()
-    const none = renderWithProviders(<UserAvatar name="Sophie Bernard" />)
+    const none = renderWithProviders(<UserAvatar person={{ displayName: 'Sophie Bernard' }} />)
     expect(none.container.querySelector('[data-avatar-color]')).toBeNull()
     none.unmount()
     const application = renderWithProviders(
       <UserAvatar
-        name="Robot"
-        color="danger"
-        application
+        person={{
+          displayName: 'Robot',
+          kind: 'service_account',
+          avatar: { kind: 'initials', color: 'danger' },
+        }}
       />,
     )
     expect(application.container.querySelector('[data-avatar-color]')).toBeNull()
   })
 
   it("affiche les initiales, masquées aux lecteurs d'écran", () => {
-    const { container } = renderWithProviders(<UserAvatar name="Sophie Bernard" />)
+    const { container } = renderWithProviders(
+      <UserAvatar person={{ displayName: 'Sophie Bernard' }} />,
+    )
 
     const avatar = container.querySelector('.mantine-Avatar-root')
     expect(avatar?.textContent).toBe('SB')
@@ -56,7 +59,7 @@ describe('UserAvatar', () => {
   it('porte la grande taille', () => {
     const { container } = renderWithProviders(
       <UserAvatar
-        name="Sophie Bernard"
+        person={{ displayName: 'Sophie Bernard' }}
         size="lg"
       />,
     )

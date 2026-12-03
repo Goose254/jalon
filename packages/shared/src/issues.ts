@@ -36,6 +36,41 @@ export const parseIssueKey = (value: unknown): { projectKey: string; number: num
   return match === null ? null : { projectKey: match[1] as string, number: Number(match[2]) }
 }
 
+/** Valeurs de l'archivage automatique, en jours ; `null` ne l'active pas. */
+export const AUTO_ARCHIVE_DAYS = [7, 14, 30, 90] as const
+
+/** Jours que la colonne terminée du tableau montre quand le projet n'archive pas seul. */
+export const DONE_WINDOW_DEFAULT_DAYS = 14
+
+/** Ce que le filtre `archived` d'une liste de tickets retient : les actifs, les archivés seuls ou tous. */
+export const ISSUE_ARCHIVED_FILTERS = ['exclude', 'only', 'all'] as const
+
+export type IssueArchivedFilter = (typeof ISSUE_ARCHIVED_FILTERS)[number]
+
+/** Ce que la saisie `104`, `#104`, `BSN104`, `bsn 104` ou `BSN-104` désigne : un numéro, avec la clé du projet si elle est donnée. */
+export type TicketReference = { projectKey: string | null; number: number }
+
+const NUMBER_ONLY = /^#?([1-9][0-9]{0,8})$/
+const KEYED = /^([A-Za-z][A-Za-z0-9]*?)(?:[\s-]*#?\s*)([1-9][0-9]{0,8})$/
+
+/**
+ * La référence de ticket qu'une saisie désigne, ou `null` quand c'est du texte. Un numéro seul vaut dans tous les projets ;
+ * avec une clé (casse libre, séparée par un espace, un tiret, un dièse ou rien) il vaut dans le projet de cette clé.
+ */
+export const parseTicketReference = (value: string): TicketReference | null => {
+  const text = value.trim()
+  const bare = NUMBER_ONLY.exec(text)
+  if (bare !== null) {
+    return { projectKey: null, number: Number(bare[1]) }
+  }
+  const keyed = KEYED.exec(text)
+  if (keyed === null || !PROJECT_KEY_PATTERN.test((keyed[1] as string).toUpperCase())) {
+    return null
+  }
+
+  return { projectKey: (keyed[1] as string).toUpperCase(), number: Number(keyed[2]) }
+}
+
 /** Écrit la clé d'un ticket. */
 export const formatIssueKey = (projectKey: string, number: number): string =>
   `${projectKey}-${number}`
@@ -58,6 +93,8 @@ export const BULK_ACTIONS = [
   'version',
   'epic',
   'delete',
+  'archive',
+  'restore',
   'watch',
   'unwatch',
 ] as const

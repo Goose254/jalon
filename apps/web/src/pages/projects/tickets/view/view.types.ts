@@ -121,6 +121,8 @@ export type LinkItemProps = {
 /** Propriétés de l'ajout d'un lien */
 export type AddLinkFormProps = {
   mutations: RelatedMutations
+  /** Projet du ticket : un numéro seul saisi s'y résout d'abord */
+  projectId: string
 }
 
 /** Propriétés de la liste des envois en cours */
@@ -165,6 +167,8 @@ export type HistoryLine = {
   summary: string
   /** Avant et après d'un champ simple */
   detail?: string
+  /** Vrai quand le système a fait le changement : la ligne se lit sans auteur */
+  system?: boolean
 }
 
 /** Propriétés de l'éditeur sur place */

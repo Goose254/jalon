@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ShellKeyboard } from '@/components/ui/organisms/command/ShellKeyboard'
+import { useDisplayStore } from '@/store/useDisplayStore'
 import { mockApi } from '@tests/utils/mockApi'
 import { renderWithProviders } from '@tests/utils/renderWithProviders'
 
@@ -90,6 +91,7 @@ const renderShell = (route: string = '/accueil'): void => {
 afterEach(() => {
   vi.unstubAllGlobals()
   window.localStorage.clear()
+  useDisplayStore.setState({ shortcutsEnabled: true })
 })
 
 describe('palette de commandes', () => {

@@ -262,6 +262,10 @@
     "actions": {
       "create": "Créer un ticket",
       "theme": "Basculer le thème clair ou sombre",
+      "textLarger": "Agrandir le texte",
+      "textSmaller": "Réduire le texte",
+      "densityAirier": "Aérer l'affichage",
+      "densityTighter": "Resserrer l'affichage",
       "profile": "Ouvrir mon profil",
       "assignToMe": "Me l'assigner",
       "changeStatus": "Changer le statut"
@@ -269,6 +273,8 @@
     "keywords": {
       "create": "nouveau ticket creer ajouter",
       "theme": "sombre clair mode apparence",
+      "text": "texte police taille grand petit zoom",
+      "density": "densité espacement compact aéré marges",
       "profile": "compte moi",
       "assign": "assigner responsable",
       "status": "statut transition workflow"
@@ -279,7 +285,7 @@
     "close": "Fermer",
     "then": "puis",
     "toggle": "Activer les raccourcis d'une touche",
-    "toggleHint": "Gardé sur ce navigateur. Ctrl ou Cmd + K reste actif. Les raccourcis ne se déclenchent jamais pendant la saisie dans un champ.",
+    "toggleHint": "Gardé sur ce navigateur, et sur votre compte quand vous êtes connecté. Ctrl ou Cmd + K reste actif. Les raccourcis ne se déclenchent jamais pendant la saisie dans un champ.",
     "items": {
       "palette": "Ouvrir la palette de commandes",
       "search": "Aller à la recherche",

@@ -34,7 +34,13 @@ describe('webhooks : livraison, nouveaux essais et abandon', () => {
 
     return h.hook(body)
   }
-  const change = () => createIssue(h.context, h.world, h.world.member)
+  // Le changement est remis tout de suite, comme le fait le répartiteur dans l'application.
+  const change = async () => {
+    const created = await createIssue(h.context, h.world, h.world.member)
+    await h.dispatcher.drain()
+
+    return created
+  }
   const row = async (id: string) => (await h.rows(id))[0]
   const audit = (action: string) =>
     h.context.prisma.auditEvent.findMany({ where: { action, createdAt: { gte: since } } })
@@ -348,7 +354,9 @@ describe('webhooks : livraison, nouveaux essais et abandon', () => {
     it('un webhook en difficulté ne retient pas ceux des autres', async () => {
       const slow = await arrange({ name: 'lent' })
       const fast = await h.hook({ name: 'rapide', url: h.receiver.url('/rapide') })
-      h.receiver.respond((count) => (count === 1 ? { status: 500 } : {}))
+      h.receiver.respond((count) =>
+        h.receiver.requests[count - 1]?.path === '/rapide' ? {} : { status: 500 },
+      )
       await change()
 
       await h.worker.drain()

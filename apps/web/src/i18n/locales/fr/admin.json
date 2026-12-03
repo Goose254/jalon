@@ -480,6 +480,10 @@
         "move": {
           "label": "Déplacer des tickets vers un autre projet",
           "description": "Déplacer un ticket et ses sous-tâches dans un autre projet où l'on peut créer des tickets."
+        },
+        "archive": {
+          "label": "Archiver des tickets",
+          "description": "Archiver un ticket terminé, ou les tickets terminés depuis longtemps d'une colonne, et les désarchiver. Il faut aussi pouvoir modifier le ticket."
         }
       },
       "page": {

@@ -42,7 +42,9 @@ A project can tell other systems what happens in it. A project administrator reg
 | `issue.transitioned` | A ticket changes status, from the ticket, the board or an automation rule         |
 | `issue.commented`    | A comment is added to a ticket                                                    |
 | `issue.deleted`      | A ticket is deleted                                                               |
-| `version.released`   | A version is released                                                             |
+| `version.released`   | A version is released, from the version or by the GitLab release sync             |
+| `sprint.started`     | A sprint is started                                                               |
+| `sprint.completed`   | A sprint is completed                                                             |
 | `page.created`       | A page is created in the project's knowledge base                                 |
 | `page.updated`       | A page is renamed or its content is saved                                         |
 | `page.archived`      | A page is archived (only the page itself, not the sub-pages archived with it)     |
@@ -92,6 +94,7 @@ Every delivery is a JSON object with the same keys, in this order:
   | `issue.updated`                                        | The same, plus `changedFields`: the names of the fields that changed among `title`, `description`, `type`, `priority`, `assignee`, `parent`, `dueDate`, `startDate`, `points`, `sprint`, `fixVersion`, `labels`, `custom`, `project` (the ticket moved to another project: its key changed and `project.key` of the delivery is the destination). Old values are never sent |
   | `issue.commented`                                      | `issue` (`id`, `key`, `number`) and `commentId`. The comment text is never sent                                                                                                                                                                                                                                                                                             |
   | `version.released`                                     | `id`, `name`, `releasedAt` (a date, `YYYY-MM-DD`, or `null`)                                                                                                                                                                                                                                                                                                                |
+  | `sprint.started`, `sprint.completed`                   | `id`, `name`. The tickets of the sprint are never listed: read them with the API                                                                                                                                                                                                                                                                                            |
   | `page.created`, `page.updated`, `page.archived`        | `id`, `title`, `spaceKey`. The content is never sent                                                                                                                                                                                                                                                                                                                        |
   | `webhook.test`                                         | `webhookId`. Sent by the test route only; it is not an event you subscribe to                                                                                                                                                                                                                                                                                               |
 
@@ -160,20 +163,50 @@ After a secret rotation, deliveries are signed with the new secret at once. Duri
 ## Delivery, retries and idempotency
 
 - Answer with any `2xx` quickly (within 5 seconds); do the work afterwards. The response body is read up to 16 KiB and discarded; only the status and the duration are kept.
-- Delivery is **at least once**: use the delivery id (`Jalon-Delivery`) to ignore a delivery you already processed.
+- Delivery is **at least once**: use the delivery id (`Jalon-Delivery`) to ignore a delivery you already processed. See [What is guaranteed](#what-is-guaranteed).
 - Redirects are never followed. A `3xx` answer ends the delivery as abandoned (`redirect`).
-- Network errors, timeouts, `408`, `429` and `5xx` are retried, up to 8 attempts in all, waiting 1, 2, 4, 8, 16, 32 and 64 minutes (at most 2 hours) between them. A `Retry-After` header (seconds or an HTTP date) pushes the next attempt later, within a bound of one hour. After the last attempt the delivery is abandoned (`dead`).
+- Network errors, refused certificates (`tls`), timeouts, `408`, `429` and `5xx` are retried, up to 8 attempts in all, waiting 1, 2, 4, 8, 16, 32 and 64 minutes (at most 2 hours) between them. A `Retry-After` header (seconds or an HTTP date) pushes the next attempt later, within a bound of one hour. After the last attempt the delivery is abandoned (`dead`).
 - Any other `4xx` abandons the delivery at once. So does an address refused by the network policy (`address_refused`) or a host that left the allowlist (`destination_not_allowed`).
 - The deliveries of one webhook are sent one at a time, in order: a delivery waiting for its next attempt holds back the later ones of the same webhook. A failing receiver does not slow the others.
 - An abandoned delivery can be replayed from the deliveries list; it keeps its id.
 - A webhook is **disabled automatically** after 20 consecutive abandoned deliveries (`WEBHOOK_DISABLE_AFTER`). It then shows `enabled: false` and `disabledReason: "consecutive_failures"`, and the audit log records `webhook.disabled_auto`. A successful delivery resets the count. Re-enabling is manual (`PATCH` with `enabled: true`). Removing a host from the allowlist disables the webhooks that point at it, with the reason `destination_removed`. A disabled webhook receives nothing and nothing is queued for it.
 - Deliveries are kept 14 days after they finish, then deleted.
 
-An event is queued right after the change is written, not in the same database transaction. If the application stops in that short gap, that event is not delivered; deliveries already queued are never lost.
+## What is guaranteed
+
+A change and the event that describes it are written in **the same database transaction**: either both exist or neither does. A change that is rolled back sends nothing. The event waits in a table (`domain_event_outbox`) until a dispatcher inside the API hands it to the webhooks, which queues one delivery per matching webhook. The dispatcher runs right after the change is committed, polls every 2 seconds as a fallback, and on start-up takes up what a stopped process left behind. So an event is **not lost** when the application stops between the change and the queueing.
+
+- **Exactly one delivery per event and per webhook.** The delivery id (`Jalon-Delivery`, the `id` of the payload) is derived from the event and the webhook, and the database refuses a second delivery with the same id: handing the same event over twice, after a crash or a failed attempt, queues nothing more. The id stays the same across every retry and every replay.
+- **At least one HTTP request per delivery.** A request can reach you without Jalon learning of the answer (a timeout, a cut connection), and Jalon sends it again. Ignore a delivery id you already processed.
+- **Order.** The events of one project are handed over in the order they were written, and the deliveries of one webhook are sent in that order (see above). An event that keeps failing to be handed over (for example while the database is unreachable) holds back the later events of its project, which wait for its next attempt (the delay doubles from 5 seconds, up to 10 minutes). After 10 attempts it is set aside and the later events go on; `jalon doctor` counts the events set aside (see [`operations.md`](operations.md#the-doctor)).
+- **What is in the outbox.** The identifiers, keys and names of the payload, written when the change happens (so a payload shows the ticket as it was at that moment, even if it was changed again before the delivery). Never a content body, a secret or an email address. Rows handed over are deleted after 3 days.
+- **Rules checked late.** A page that is under a view restriction when the event is handed over produces nothing, and one restricted after its delivery was queued is skipped (`page_restricted`), as described above. `page.updated` is still coalesced.
+
+These changes do not write their event in their own transaction; they append it to the outbox just after they commit, so a stop in that gap loses that one event: a `page.updated` for a request that changes nothing, and `issue.updated` for archiving or restoring a ticket. After a stop, a coalesced `page.updated` can also be delivered twice once (the second one is the same page with its latest title).
 
 ## Addresses
 
 Jalon resolves the host when it connects and checks the address it actually connects to, not only the one configured, so a name that later points at a private address is refused. A new connection is opened for each delivery. In production, `https` is required and loopback, link-local, private and shared-address-space destinations are refused unless `OUTBOUND_ALLOW_PRIVATE_NETWORKS` is `true`. Outside production they are allowed. The full list of what Jalon calls out to is in [`security/outbound.md`](security/outbound.md).
+
+## TLS
+
+Over `https`, Jalon verifies the certificate of the receiver: the chain must lead to a certificate authority the API trusts, the certificate must be valid today, and its names (a DNS name or, for an address, an IP entry in `subjectAltName`) must include the host of the URL. A certificate that fails any of these is refused before anything is sent: the attempt fails with the error code `tls`, nothing is delivered, and the delivery is retried like a network error (and abandoned after the last attempt). The address check above runs first and is not weakened by a valid certificate: a name that resolves to a private address is refused (`address_refused`) before the handshake.
+
+**Trusting a private certificate authority.** Receivers behind a company or home-lab authority fail with `tls` until the API trusts that authority. Use the standard Node.js variable `NODE_EXTRA_CA_CERTS`: the path of a PEM file holding the authority's certificate (not its key), added to the built-in public authorities. Node reads it once, when the process starts, so restart the API after changing it. With the production stack:
+
+1. Put the PEM file on the server, for example `/opt/jalon/private-ca.pem`.
+2. Add it to `compose.local.yaml` next to `compose.yaml`:
+
+   ```yaml
+   services:
+     api:
+       volumes:
+         - ./private-ca.pem:/etc/jalon/private-ca.pem:ro
+   ```
+
+3. Set `NODE_EXTRA_CA_CERTS=/etc/jalon/private-ca.pem` in `.env` (documented in `env.example`) and run `jalon restart`.
+
+The setting applies to every outgoing HTTPS call of the API (webhooks, GitLab connections), not only webhooks. Certificate verification cannot be turned off.
 
 ## Audit
 

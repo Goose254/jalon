@@ -9,6 +9,7 @@ import type { SprintView } from './sprint.types.js'
 import { Prisma } from '../../database/generated/client.js'
 import { PrismaService } from '../../database/prisma.service.js'
 import { toDate } from '../../issues/issue-data.repo.js'
+import { OutboxWriter } from '../../outbox/outbox-writer.repo.js'
 import { lockProject } from '../../workflow/project-counter.repo.js'
 import { recordPlanning } from '../shared/planning-audit.repo.js'
 import { Refusal } from '../shared/refusal.js'
@@ -64,7 +65,10 @@ const takeSnapshot = async (
 /** Démarrage, clôture et suppression d'un sprint : chacun dans une transaction sous le verrou du projet. */
 @Injectable()
 export class SprintLifecycleRepo {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly outbox: OutboxWriter,
+  ) {}
 
   /** Démarre un sprint planifié s'il n'y en a pas déjà un d'actif, et prend la photo de départ. */
   async start(
@@ -74,7 +78,7 @@ export class SprintLifecycleRepo {
     body: StartSprintBody,
   ): Promise<SprintView> {
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      return await this.outbox.transaction(async (tx) => {
         await lockProject(tx, projectId)
         const sprint = await tx.sprint.findFirst({ where: { id, projectId } })
         if (sprint === null) {
@@ -109,6 +113,12 @@ export class SprintLifecycleRepo {
           issues: committed.issues,
           points: committed.points,
         })
+        await this.outbox.write(tx, {
+          name: 'sprint.started',
+          projectId,
+          actor: { kind: 'user', id: actorId },
+          sprint: { id, name: sprint.name },
+        })
 
         return (await loadSprintView(tx, projectId, id)) as SprintView
       })
@@ -128,7 +138,7 @@ export class SprintLifecycleRepo {
     id: string,
     body: CompleteSprintBody,
   ): Promise<SprintView> {
-    return this.prisma.$transaction(async (tx) => {
+    return this.outbox.transaction(async (tx) => {
       await lockProject(tx, projectId)
       const sprint = await tx.sprint.findFirst({ where: { id, projectId } })
       if (sprint === null) {
@@ -162,6 +172,12 @@ export class SprintLifecycleRepo {
         issues: closing.issues,
         carriedOver: closing.unfinished.length,
         moveTo: destination?.id ?? 'backlog',
+      })
+      await this.outbox.write(tx, {
+        name: 'sprint.completed',
+        projectId,
+        actor: { kind: 'user', id: actorId },
+        sprint: { id, name: sprint.name },
       })
 
       return (await loadSprintView(tx, projectId, id)) as SprintView

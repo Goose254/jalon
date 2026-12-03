@@ -66,6 +66,20 @@ export class IssueStatusRepo {
     return project?.wipLimitsBlocking ?? false
   }
 
+  /** Jours après lesquels un ticket terminé s'archive seul ; `null` pour jamais. */
+  async autoArchiveDays(projectId: string): Promise<number | null> {
+    const project = await this.prisma.project.findUnique({
+      where: { id: projectId },
+      select: { autoArchiveDays: true },
+    })
+
+    return project?.autoArchiveDays ?? null
+  }
+
+  async setAutoArchiveDays(projectId: string, days: number | null): Promise<void> {
+    await this.prisma.project.update({ where: { id: projectId }, data: { autoArchiveDays: days } })
+  }
+
   async setWipBlocking(projectId: string, blocking: boolean): Promise<void> {
     await this.prisma.project.update({
       where: { id: projectId },

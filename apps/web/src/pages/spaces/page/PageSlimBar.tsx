@@ -107,6 +107,8 @@ export const PageSlimBar = ({
           <>
             {t('page.meta.editedBy')}{' '}
             <ActorName
+              id={editor.id}
+              avatar={editor.avatar}
               name={editor.displayName}
               kind={editor.kind}
             />
@@ -138,6 +140,7 @@ export const PageSlimBar = ({
         {page.kind === 'page' && (
           <IconButton
             label={t('page.layout.fullWidth')}
+            hint={fullWidth ? t('page.layout.fullWidthOff') : t('page.layout.fullWidthOn')}
             pressed={fullWidth}
             onClick={(): void => useDocsLayoutStore.getState().toggleFullWidth()}
           >
@@ -145,7 +148,8 @@ export const PageSlimBar = ({
           </IconButton>
         )}
         <IconButton
-          label={focus ? t('page.layout.focusLeave') : t('page.layout.focus')}
+          label={t('page.layout.focus')}
+          hint={focus ? t('page.layout.focusLeave') : t('page.layout.focusEnter')}
           pressed={focus}
           onClick={(): void => useDocsLayoutStore.getState().setFocus(!focus)}
         >

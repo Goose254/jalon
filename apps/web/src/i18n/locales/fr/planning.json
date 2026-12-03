@@ -73,7 +73,9 @@
       "points_other": "{{count}} points",
       "beyond_one": "{{count}} ticket de plus n'est pas affiché.",
       "beyond_other": "{{count}} tickets de plus ne sont pas affichés.",
-      "seeList": "Voir dans la liste"
+      "seeList": "Voir dans la liste",
+      "older_one": "{{count}} ticket plus ancien",
+      "older_other": "{{count}} tickets plus anciens"
     },
     "cell": {
       "blocked": "Déplacement non autorisé",
@@ -132,6 +134,14 @@
     },
     "subtasks": {
       "cards": "Sous-tâches en cartes"
+    },
+    "archive": {
+      "action": "Archiver les tickets terminés",
+      "title": "Archiver les tickets terminés de « {{status}} »",
+      "text_one": "Ce ticket terminé depuis plus de {{days}} jours sera archivé : il quitte le tableau et la liste, reste trouvable par sa clé et dans la recherche, et compte encore dans les rapports. Vous pourrez le désarchiver.",
+      "text_other": "Ces {{count}} tickets terminés depuis plus de {{days}} jours seront archivés : ils quittent le tableau et la liste, restent trouvables par leur clé et dans la recherche, et comptent encore dans les rapports. Vous pourrez les désarchiver.",
+      "confirm_one": "Archiver le ticket",
+      "confirm_other": "Archiver les {{count}} tickets"
     }
   },
   "backlog": {

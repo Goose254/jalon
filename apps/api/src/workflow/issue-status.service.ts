@@ -63,6 +63,12 @@ export class IssueStatusService {
     await this.record(caller, 'wip_blocking', projectId, { projectId, blocking })
   }
 
+  /** Pose la durée d'archivage automatique des tickets terminés ; `null` n'archive jamais. */
+  async setAutoArchive(caller: AuthzCaller, projectId: string, days: number | null): Promise<void> {
+    await this.statuses.setAutoArchiveDays(projectId, days)
+    await this.record(caller, 'auto_archive', projectId, { projectId, days })
+  }
+
   /** Supprime le statut ; ses tickets passent à `moveTo` (obligatoire tant qu'il en contient). */
   async delete(
     caller: AuthzCaller,

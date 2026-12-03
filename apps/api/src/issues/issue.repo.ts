@@ -9,7 +9,7 @@ import type { IssueChangeView, IssueView, ListQuery } from './issue.types.js'
 import type { AuditCursor } from '../audit/audit.types.js'
 import { PrismaService } from '../database/prisma.service.js'
 import { loadDefinitions } from '../fields/field-definitions.repo.js'
-import { USER_REF_SELECT } from '../identity/user-ref.js'
+import { USER_REF_SELECT, toUserRefOrNull } from '../identity/user-ref.js'
 
 /** Lectures des tickets : toute requête est bornée par le projet. */
 @Injectable()
@@ -140,7 +140,7 @@ export class IssueRepo {
       field: row.field,
       before: (row.before ?? null) as IssueChangeView['before'],
       after: (row.after ?? null) as IssueChangeView['after'],
-      actor: row.actor,
+      actor: toUserRefOrNull(row.actor),
       createdAt: row.createdAt,
     }))
   }

@@ -8,6 +8,7 @@ import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { RecoveryCodeGrid } from '@/components/ui/molecules/security/RecoveryCodeGrid'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useAccountMutation } from '@/hooks/account/useAccountMutation'
+import { useReauth } from '@/hooks/account/useReauth'
 import { CurrentPasswordForm } from '@/pages/account/security/CurrentPasswordForm'
 import classes from '@/pages/account/security/Security.module.css'
 import type { RecoveryDialogProps } from '@/pages/account/security/types'
@@ -22,15 +23,16 @@ import type { NewRecoveryCodes } from '@/types/account/security.types'
 export const RecoveryDialog = ({ onClose }: RecoveryDialogProps): ReactElement => {
   const { t } = useTranslation('account')
   const failureText = useFailureText()
+  const reauth = useReauth()
   const [password, setPassword] = useState<string>('')
   const [issued, setIssued] = useState<NewRecoveryCodes | null>(null)
   const mutation = useAccountMutation(regenerateRecoveryCodes, { secret: true })
 
   const submit = (): void => {
-    if (password === '') {
+    if (!reauth.canSubmit(password)) {
       return
     }
-    mutation.mutate(password, {
+    mutation.mutate(reauth.proof(password), {
       onSuccess: (codes: NewRecoveryCodes): void => {
         setPassword('')
         setIssued(codes)

@@ -18,6 +18,7 @@ const issueHitSchema = z.object({
   titleMatches: z.array(range),
   status: z.object({ name: z.string(), category: z.enum(ISSUE_STATUS_CATEGORIES) }),
   excerpt: excerptSchema,
+  archived: z.boolean().default(false),
 })
 
 const pageHitSchema = z.object({

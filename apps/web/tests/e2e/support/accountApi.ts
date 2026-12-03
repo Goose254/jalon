@@ -14,6 +14,8 @@ export type AccountApiOptions = {
   emailChange?: 'available' | 'mail_unconfigured' | 'no_password'
   /** Statut de POST /account/email/confirm : 204 par défaut */
   confirmEmailStatus?: number
+  /** Le compte ne se connecte que par le fournisseur : pas de mot de passe ni de second facteur */
+  providerOnly?: boolean
 }
 
 /** Ce que l'API simulée a reçu et l'état qu'elle tient. */
@@ -39,6 +41,12 @@ export type AccountApi = {
   identityLinked: boolean
   /** Identifiants des assistants connectés encore actifs */
   assistants: string[]
+  /** Fin de validité de l'authentification récente de la session (ISO), ou null */
+  recentAuthUntil: string | null
+  /** Le compte a un mot de passe */
+  passwordSet: boolean
+  /** Octets de la dernière image d'avatar reçue, ou null */
+  avatarImage: Buffer | null
 }
 
 /** Les assistants connectés du compte, par identifiant. */
@@ -64,7 +72,16 @@ const ME = {
   isInstanceAdmin: false,
   instancePermissions: [],
   avatarColor: null,
-  preferences: { timeZone: null, dateFormat: null, theme: null, startPage: 'projects' },
+  avatar: { kind: 'initials' },
+  preferences: {
+    timeZone: null,
+    dateFormat: null,
+    theme: null,
+    startPage: 'projects',
+    fontScale: null,
+    density: null,
+    shortcutsEnabled: null,
+  },
 }
 
 const FIREFOX: string =
@@ -107,6 +124,15 @@ const PASSKEYS: Record<string, { name: string; createdAt: string; lastUsedAt: st
 /** Page où le fournisseur simulé renvoie après l'association. */
 const PAGE_RETURN: string = '/compte/securite?sso=lie'
 
+/** Page où le fournisseur simulé renvoie après une nouvelle authentification. */
+const PAGE_REAUTH: string = '/compte/securite?sso=confirme'
+
+/** PNG de 1 pixel : ce que la route des images d'avatar sert quand aucune image n'a été envoyée. */
+const PIXEL: Buffer = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+)
+
 const json = (route: Route, status: number, body: unknown = {}): Promise<void> =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
 
@@ -137,6 +163,7 @@ export const mockAccountApi = async (
       preferredName: null,
       jobTitle: 'Cheffe de projet',
       avatarColor: null,
+      avatar: { kind: 'initials' },
       memberSince: '2026-03-03T09:00:00.000Z',
       signIn: {
         password: true,
@@ -151,6 +178,9 @@ export const mockAccountApi = async (
     failPreferenceNext: false,
     identityLinked: options.sso === 'linked',
     assistants: ['a1-0000'],
+    recentAuthUntil: null,
+    passwordSet: options.providerOnly !== true,
+    avatarImage: null,
   }
   const method = options.signInMethod ?? 'local'
   // Les noms se renomment : chaque simulation part des siens.
@@ -162,7 +192,8 @@ export const mockAccountApi = async (
       const request = route.request()
       const path: string = new URL(request.url()).pathname.replace('/api', '')
       const key: string = `${request.method()} ${path}`
-      const body: string | null = request.postData()
+      const isJson: boolean = (request.headers()['content-type'] ?? '').includes('json')
+      const body: string | null = isJson ? request.postData() : null
       if (body !== null) {
         ;(state.sent[key] ??= []).push(JSON.parse(body))
       }
@@ -172,6 +203,7 @@ export const mockAccountApi = async (
           ...ME,
           displayName: state.profile['displayName'],
           avatarColor: state.profile['avatarColor'],
+          avatar: state.profile['avatar'],
           preferences: state.display,
         })
       }
@@ -180,6 +212,9 @@ export const mockAccountApi = async (
       }
       if (key === 'PATCH /account/profile') {
         Object.assign(state.profile, JSON.parse(body ?? '{}'))
+        state.profile['avatar'] = state.profile['avatarColor']
+          ? { kind: 'initials', color: state.profile['avatarColor'] }
+          : { kind: 'initials' }
         const preferred = (state.profile['preferredName'] as string | null) || null
         state.profile['preferredName'] = preferred
         state.profile['displayName'] =
@@ -211,10 +246,15 @@ export const mockAccountApi = async (
         return json(route, 200, {
           signInMethod: method,
           passwordPolicy: { minLength: 12, maxLength: 200 },
-          passwordSet: method === 'local',
-          totpEnrolled: method === 'local',
+          passwordSet: state.passwordSet,
+          totpEnrolled: options.providerOnly !== true && method === 'local',
           passkeyCount: state.passkeys.length,
-          recoveryCodesLeft: method === 'local' ? 7 : 0,
+          recoveryCodesLeft: options.providerOnly !== true && method === 'local' ? 7 : 0,
+          signInMethods: { password: state.passwordSet, provider: options.sso !== undefined },
+          recentAuthUntil:
+            state.recentAuthUntil !== null && new Date(state.recentAuthUntil) > new Date()
+              ? state.recentAuthUntil
+              : null,
         })
       }
       if (key === 'GET /auth/methods') {
@@ -236,6 +276,36 @@ export const mockAccountApi = async (
         state.identityLinked = true
 
         return json(route, 200, { url: `${new URL(request.url()).origin}${PAGE_RETURN}` })
+      }
+      if (key === 'POST /account/identity/reauth') {
+        // Le fournisseur est simulé : il renvoie aussitôt vers la page du compte, identité confirmée.
+        state.recentAuthUntil = new Date(Date.now() + 5 * 60_000).toISOString()
+
+        return json(route, 200, { url: `${new URL(request.url()).origin}${PAGE_REAUTH}` })
+      }
+      if (key === 'PUT /account/avatar') {
+        const { preset } = JSON.parse(request.postData() ?? '{}') as { preset: string }
+        state.profile['avatar'] = { kind: 'preset', preset }
+
+        return route.fulfill({ status: 204 })
+      }
+      if (key === 'PUT /account/avatar/image') {
+        state.avatarImage = request.postDataBuffer()
+        state.profile['avatar'] = { kind: 'image', version: 1 }
+
+        return route.fulfill({ status: 204 })
+      }
+      if (key === 'DELETE /account/avatar') {
+        state.profile['avatar'] = { kind: 'initials' }
+
+        return route.fulfill({ status: 204 })
+      }
+      if (key.startsWith('GET /avatars/')) {
+        return route.fulfill({
+          status: 200,
+          contentType: 'image/png',
+          body: state.avatarImage ?? PIXEL,
+        })
       }
       if (key === 'DELETE /account/identity') {
         const status: number = options.removeIdentityStatus ?? 204
@@ -290,6 +360,8 @@ export const mockAccountApi = async (
       }
       if (key === 'POST /account/password') {
         state.sessions = ['r1']
+        state.passwordSet = true
+        state.recentAuthUntil = null
 
         return route.fulfill({ status: 204 })
       }

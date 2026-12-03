@@ -92,6 +92,8 @@ Someone who can manage the project workflow (`project.workflow.manage`) defines 
 - A rule only moves a ticket when the workflow has a transition from its current status to the target. The roles allowed on that transition are ignored: the rule is the authorisation.
 - A ticket in a status of the done category is not moved, unless the rule is set to also move from done.
 - The history row has no author and names the GitLab merge request. Watchers get the usual "status changed" notification once.
+- A rule is never stopped by a column limit. When the project's limits are blocking (see the board's column limits) and the target column is full, the ticket moves anyway, so that a merge is not lost. The history row then carries `wipLimitExceeded: true` (the ticket page says that the column limit was exceeded by an automation) and the column shows its over-limit state on the board like any other.
+- A ticket that has been archived is read-only: a rule does not move it.
 - Events caused by the bot's own account never trigger rules. An event older than the state Jalon already has does not either.
 
 ## When events go wrong

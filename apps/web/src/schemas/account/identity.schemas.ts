@@ -22,6 +22,8 @@ const OUTCOMES: ReadonlyMap<string, IdentityOutcome> = new Map<string, IdentityO
   ['adresse', 'unverified'],
   ['indisponible', 'unavailable'],
   ['echec', 'failed'],
+  ['confirme', 'reauthenticated'],
+  ['confirmation-refusee', 'reauthFailed'],
 ])
 
 /** Lit GET /api/account/identity : l'identité rattachée, ou null. */

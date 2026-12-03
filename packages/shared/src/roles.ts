@@ -54,6 +54,7 @@ const PROJECT_LEAD_KEYS = [
   'issue.edit.any',
   'issue.assign',
   'issue.move',
+  'issue.archive',
   'sprint.manage',
   'project.versions.manage',
   'page.delete',

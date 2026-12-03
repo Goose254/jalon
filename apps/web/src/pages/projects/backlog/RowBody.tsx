@@ -39,10 +39,7 @@ const RowBodyView = ({ issue, projectId, pending }: RowBodyProps): ReactElement 
             aria-label={t('board.card.assignee', { name: issue.assignee.displayName })}
             title={issue.assignee.displayName}
           >
-            <UserAvatar
-              name={issue.assignee.displayName}
-              application={issue.assignee.kind === 'service_account'}
-            />
+            <UserAvatar person={issue.assignee} />
           </span>
         )}
       </Box>

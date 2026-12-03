@@ -252,7 +252,10 @@
     },
     "layout": {
       "fullWidth": "Texte en pleine largeur",
-      "focus": "Mode concentration (Échap pour quitter)",
+      "fullWidthOn": "Étendre le texte à toute la largeur",
+      "fullWidthOff": "Revenir à la colonne de lecture",
+      "focus": "Mode concentration",
+      "focusEnter": "Entrer en mode concentration (Échap pour quitter)",
       "focusLeave": "Quitter le mode concentration"
     }
   },
@@ -593,6 +596,8 @@
     "label": "Informations de la page",
     "title": "Détails",
     "toggle": "Panneau de la page",
+    "hintOpen": "Ouvrir le panneau de la page",
+    "hintClose": "Fermer le panneau de la page",
     "close": "Fermer le panneau"
   },
   "relations": {

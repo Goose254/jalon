@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 // -- Imports internes --
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useAccountMutation } from '@/hooks/account/useAccountMutation'
+import { useReauth } from '@/hooks/account/useReauth'
 import { CurrentPasswordForm } from '@/pages/account/security/CurrentPasswordForm'
 import type { DialogProps } from '@/pages/account/security/types'
 import { useFailureText } from '@/pages/account/security/useFailureText'
@@ -14,14 +15,15 @@ import { addPasskey } from '@/services/account/passkeys.service'
 export const PasskeyAddDialog = ({ onClose, onDone }: DialogProps): ReactElement => {
   const { t } = useTranslation('account')
   const failureText = useFailureText()
+  const reauth = useReauth()
   const [password, setPassword] = useState<string>('')
   const mutation = useAccountMutation(addPasskey, { secret: true })
 
   const submit = (): void => {
-    if (password === '' || mutation.isPending) {
+    if (!reauth.canSubmit(password) || mutation.isPending) {
       return
     }
-    mutation.mutate(password, { onSuccess: onDone })
+    mutation.mutate(reauth.proof(password), { onSuccess: onDone })
   }
 
   return (

@@ -6,8 +6,10 @@ import * as client from 'openid-client'
 // -- Imports internes --
 import { OidcExchangeError, TIMEOUT_NAMES, oauthCodeOf, reasonOf } from './oidc-errors.js'
 import {
+  OIDC_AUTH_TIME_SKEW_SECONDS,
   OIDC_CALLBACK_PATH,
   OIDC_METADATA_MS,
+  OIDC_REAUTH_MAX_AGE_SECONDS,
   OIDC_SCOPE,
   OIDC_TIMEOUT_SECONDS,
 } from './oidc.constants.js'
@@ -133,16 +135,22 @@ export class OidcProviderService {
       nonce: params.nonce,
       code_challenge: params.codeChallenge,
       code_challenge_method: 'S256',
+      // Avec `max_age`, le jeton d'identité doit porter `auth_time` (OpenID Connect Core, 3.1.2.1) : c'est ce que le retour contrôle.
+      ...(params.reauthenticate === true
+        ? { prompt: 'login', max_age: String(OIDC_REAUTH_MAX_AGE_SECONDS) }
+        : {}),
     })
   }
 
   /**
    * Échange le code du retour contre les jetons et en tire l'identité vérifiée : signature, émetteur,
-   * audience, échéance et nonce du jeton d'identité sont contrôlés par la bibliothèque.
+   * audience, échéance et nonce du jeton d'identité sont contrôlés par la bibliothèque. Avec `authenticatedAfter`
+   * (millisecondes), l'authentification de la personne chez le fournisseur doit dater d'après cet instant : un jeton
+   * sans `auth_time`, ou dont l'authentification est plus ancienne, est refusé.
    */
   async identify(
     query: URLSearchParams,
-    expected: { state: string; nonce: string; codeVerifier: string },
+    expected: { state: string; nonce: string; codeVerifier: string; authenticatedAfter?: number },
   ): Promise<OidcProfile> {
     let claims: client.IDToken | undefined
     try {
@@ -167,7 +175,24 @@ export class OidcProviderService {
       throw new OidcExchangeError('id_token_invalid')
     }
 
-    return this.profileOf(claims)
+    const profile = this.profileOf(claims)
+    if (expected.authenticatedAfter !== undefined) {
+      this.requireFreshAuthentication(profile.authTime, expected.authenticatedAfter)
+    }
+
+    return profile
+  }
+
+  /** L'instant d'authentification est présent, ne vient pas du futur et date d'après le départ. */
+  private requireFreshAuthentication(authTime: number | null, after: number): void {
+    const skewMs = OIDC_AUTH_TIME_SKEW_SECONDS * 1000
+    if (
+      authTime === null ||
+      authTime * 1000 < after - skewMs ||
+      authTime * 1000 > Date.now() + skewMs
+    ) {
+      throw new OidcExchangeError('reauth_stale')
+    }
   }
 
   /**
@@ -228,6 +253,10 @@ export class OidcProviderService {
       email,
       name: text(claims['name'], 200) || email.split('@')[0] || email,
       username: username || email.split('@')[0] || email,
+      authTime:
+        typeof claims['auth_time'] === 'number' && Number.isFinite(claims['auth_time'])
+          ? claims['auth_time']
+          : null,
     }
   }
 

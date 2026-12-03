@@ -64,8 +64,19 @@
   border-radius: var(--jl-s1) var(--jl-s1) var(--jl-s1) 0;
 }
 
-/* Mesure de lecture : le texte garde une largeur confortable au centre de la colonne, les tableaux gardent toute la largeur. */
-.content :global(.ProseMirror) > :not(table):not(:global(.tableWrapper)) {
+/* Colonne du texte : une seule boîte, centrée dans la surface ; tout ce qu'elle contient s'aligne à gauche sur ses bords. */
+.content :global(.ProseMirror) {
   max-width: var(--jl-measure, none);
   margin-inline: auto;
+  text-align: start;
+}
+
+/* Le cadre de la page ne porte pas d'anneau au clic : le clavier seul marque la zone d'écriture, d'un trait de bordure (`data-keyboard-focus`, posé par le focus venu d'une touche). */
+.fill .frame:focus-within {
+  border-color: var(--jl-border-strong);
+  outline: none;
+}
+
+.fill .frame[data-keyboard-focus] {
+  border-color: var(--jl-accent);
 }

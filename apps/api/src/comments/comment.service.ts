@@ -16,7 +16,7 @@ import { decodeCursor, encodeCursor } from '../audit/audit-cursor.js'
 import { AuditService } from '../audit/audit.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
-import { DomainEvents } from '../domain-events/domain-events.service.js'
+import { conflict } from '../authz/conflict.js'
 import { toIssueRef } from '../domain-events/issue-event-data.js'
 import { IssueRefsService } from '../issues/issue-refs.service.js'
 import { IssueRepo } from '../issues/issue.repo.js'
@@ -35,7 +35,6 @@ export class CommentService {
     private readonly authz: AuthzService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationService,
-    private readonly events: DomainEvents,
   ) {}
 
   /** Du plus ancien au plus récent ; `nextCursor` est celui du dernier commentaire servi quand il en reste. */
@@ -45,7 +44,7 @@ export class CommentService {
     cursor: string | undefined,
     limit: number,
   ): Promise<CommentPage> {
-    const issueId = await this.issueId(projectId, number)
+    const issueId = (await this.issue(projectId, number)).id
     const after = cursor === undefined ? undefined : decodeCursor(cursor)
     if (after === null) {
       throw new BadRequestException('Requête invalide.')
@@ -69,18 +68,24 @@ export class CommentService {
     number: number,
     body: Document,
   ): Promise<CommentView> {
-    const issue = await this.issue(projectId, number)
+    const issue = await this.writable(projectId, number)
     const mentioned = await this.mentions(projectId, body)
     const plan = await this.notifications.forComment(projectId, issue.id, caller.userId, mentioned)
-    const created = await this.comments.create(issue.id, caller.userId, body, mentioned, plan)
+    const created = await this.comments.create(
+      issue.id,
+      caller.userId,
+      body,
+      mentioned,
+      plan,
+      (comment) => ({
+        name: 'issue.commented',
+        projectId,
+        actor: { kind: 'user', id: caller.userId },
+        issue: toIssueRef(issue),
+        commentId: comment.id,
+      }),
+    )
     await this.notifications.deliver(plan, issue)
-    await this.events.emit({
-      name: 'issue.commented',
-      projectId,
-      actor: { kind: 'user', id: caller.userId },
-      issue: toIssueRef(issue),
-      commentId: created.id,
-    })
 
     return created
   }
@@ -93,7 +98,7 @@ export class CommentService {
     commentId: string,
     body: Document,
   ): Promise<CommentView> {
-    const issue = await this.issue(projectId, number)
+    const issue = await this.writable(projectId, number)
     const current = await this.require(issue.id, commentId)
     if (current.authorId !== caller.userId) {
       throw new ForbiddenException()
@@ -128,7 +133,7 @@ export class CommentService {
     number: number,
     commentId: string,
   ): Promise<void> {
-    const issueId = await this.issueId(projectId, number)
+    const issueId = (await this.writable(projectId, number)).id
     const current = await this.require(issueId, commentId)
     const own = current.authorId === caller.userId
     if (!own && !(await this.authz.can(caller, 'issue.comment.moderate', { projectId }))) {
@@ -177,7 +182,13 @@ export class CommentService {
     return issue
   }
 
-  private async issueId(projectId: string, number: number): Promise<string> {
-    return (await this.issue(projectId, number)).id
+  /** Le ticket quand il accepte une écriture : un ticket archivé n'en reçoit plus, commentaires compris. */
+  private async writable(projectId: string, number: number): Promise<IssueView> {
+    const issue = await this.issue(projectId, number)
+    if (issue.archivedAt !== null) {
+      throw conflict('issue_archived')
+    }
+
+    return issue
   }
 }

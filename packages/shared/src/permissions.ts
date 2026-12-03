@@ -15,6 +15,7 @@ export const PERMISSIONS = {
   'issue.transition': ['project'],
   'issue.assign': ['project'],
   'issue.delete': ['project'],
+  'issue.archive': ['project'],
   'issue.move': ['project'],
   'issue.comment': ['project'],
   'issue.comment.moderate': ['project'],

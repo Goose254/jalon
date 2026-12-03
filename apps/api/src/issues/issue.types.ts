@@ -64,6 +64,10 @@ export type IssueView = {
   watcherCount: number
   /** Vrai quand l'appelant observe le ticket. */
   watching: boolean
+  /** Date d'archivage ; `null` pour un ticket actif. Un ticket archivé ne change plus avant d'être restauré. */
+  archivedAt: Date | null
+  /** Qui l'a archivé ; `null` pour l'archivage automatique. */
+  archivedBy: UserRef | null
 }
 
 export type NewIssue = {
@@ -142,6 +146,7 @@ export type WriteRejection =
   | 'sprint_closed'
   | 'epic_in_sprint'
   | 'version_archived'
+  | 'issue_archived'
 
 export type CreateResult =
   { kind: 'created'; issue: IssueView } | { kind: 'rejected'; reason: WriteRejection }

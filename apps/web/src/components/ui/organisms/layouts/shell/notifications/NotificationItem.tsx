@@ -6,6 +6,7 @@ import { Link } from 'react-router'
 // -- Imports internes --
 import { GitlabMark } from '@/components/ui/atoms/brand/GitlabMark'
 import { ApplicationBadge } from '@/components/ui/atoms/feedback/ApplicationBadge'
+import { UserAvatar } from '@/components/ui/atoms/feedback/UserAvatar'
 import classes from '@/components/ui/organisms/layouts/shell/notifications/Notifications.module.css'
 import type { NotificationItemProps } from '@/components/ui/organisms/types/shell.types'
 import { ticketPath } from '@/router/constants'
@@ -31,6 +32,12 @@ export const NotificationItem = ({ notification, onOpen }: NotificationItemProps
           className={classes['dot']}
           aria-hidden="true"
         />
+        {actor !== null && (
+          <UserAvatar
+            person={actor}
+            size="sm"
+          />
+        )}
         <span className={classes['itemBody']}>
           <span
             className={classes['sentence']}

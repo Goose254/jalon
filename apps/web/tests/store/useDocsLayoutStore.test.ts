@@ -11,7 +11,7 @@ import {
 const reset = (userId: string): void => {
   window.localStorage.clear()
   window.sessionStorage.clear()
-  useDocsLayoutStore.setState({ focus: false, drawerOpen: false })
+  useDocsLayoutStore.setState({ focus: false, focusSnapshot: null, drawerOpen: false })
   useDocsLayoutStore.getState().load(userId)
 }
 
@@ -65,10 +65,74 @@ describe('useDocsLayoutStore', () => {
   it('garde le mode concentration pour la session seulement', () => {
     useDocsLayoutStore.getState().setFocus(true)
 
-    expect(window.sessionStorage.getItem('jalon.docs.focus')).toBe('1')
+    expect(window.sessionStorage.getItem('jalon.docs.focus')).toContain('panelOpen')
     expect(window.localStorage.getItem('jalon.docs.layout.u1')).toBeNull()
     useDocsLayoutStore.getState().setFocus(false)
     expect(window.sessionStorage.getItem('jalon.docs.focus')).toBe('0')
+  })
+
+  it("retient l'onglet du panneau latéral, ouvert ou non", () => {
+    useDocsLayoutStore.getState().openPanel('history')
+
+    expect(useDocsLayoutStore.getState()).toMatchObject({ panelOpen: true, panelTab: 'history' })
+    useDocsLayoutStore.getState().setPanelOpen(false)
+    expect(useDocsLayoutStore.getState().panelTab).toBe('history')
+    useDocsLayoutStore.getState().load('u1')
+    expect(useDocsLayoutStore.getState().panelTab).toBe('history')
+  })
+
+  it('garde les trois boutons de vue indépendants', () => {
+    const store = useDocsLayoutStore.getState()
+    store.toggleFullWidth()
+    expect(useDocsLayoutStore.getState()).toMatchObject({
+      fullWidth: true,
+      panelOpen: false,
+      focus: false,
+    })
+    store.setPanelOpen(true)
+    expect(useDocsLayoutStore.getState()).toMatchObject({ fullWidth: true, panelOpen: true })
+    store.setFocus(true)
+    store.toggleFullWidth()
+    expect(useDocsLayoutStore.getState().panelOpen).toBe(false)
+  })
+
+  it('ferme le panneau en mode concentration et restitue tout à la sortie', () => {
+    const store = useDocsLayoutStore.getState()
+    store.setPanelOpen(true)
+    store.toggleFullWidth()
+    store.toggleSidebar()
+
+    store.setFocus(true)
+    expect(useDocsLayoutStore.getState().panelOpen).toBe(false)
+    // Les réglages gardés sur le disque restent ceux d'avant l'entrée.
+    expect(JSON.parse(window.localStorage.getItem('jalon.docs.layout.u1') ?? '{}')).toMatchObject({
+      panelOpen: true,
+      fullWidth: true,
+      sidebarCollapsed: true,
+    })
+    // Ce qui change pendant le mode est annulé à la sortie.
+    useDocsLayoutStore.getState().toggleFullWidth()
+    useDocsLayoutStore.getState().setPanelOpen(true)
+    useDocsLayoutStore.getState().toggleSidebar()
+
+    useDocsLayoutStore.getState().setFocus(false)
+    expect(useDocsLayoutStore.getState()).toMatchObject({
+      focus: false,
+      panelOpen: true,
+      fullWidth: true,
+      sidebarCollapsed: true,
+    })
+  })
+
+  it("reprend le mode concentration d'une session rechargée, panneau fermé", () => {
+    useDocsLayoutStore.getState().setPanelOpen(true)
+    useDocsLayoutStore.getState().setFocus(true)
+
+    useDocsLayoutStore.setState({ panelOpen: true })
+    useDocsLayoutStore.getState().load('u1')
+    expect(useDocsLayoutStore.getState().panelOpen).toBe(false)
+    useDocsLayoutStore.getState().setFocus(false)
+    expect(useDocsLayoutStore.getState().panelOpen).toBe(true)
   })
 
   it("ne garde pas l'ouverture du tiroir", () => {

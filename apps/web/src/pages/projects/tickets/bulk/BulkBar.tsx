@@ -10,14 +10,24 @@ import { BulkDialog } from '@/pages/projects/tickets/bulk/BulkDialog'
 import type { BulkBarProps, BulkKind, BulkTarget } from '@/pages/projects/tickets/bulk/bulk.types'
 import { BULK_KINDS } from '@/pages/projects/tickets/bulk/bulk.utils'
 import { useBulkTarget } from '@/pages/projects/tickets/bulk/useBulkTarget'
+import type { IssueFilters } from '@/types/issues/issues.types'
 
 /** Actions que la personne peut tenter : le serveur décide pour chaque ticket, ceci n'évite que les boutons inutiles. */
-const offered = (kind: BulkKind, permissions: readonly string[], sprints: boolean): boolean =>
+const offered = (
+  kind: BulkKind,
+  permissions: readonly string[],
+  sprints: boolean,
+  archived: IssueFilters['archived'],
+): boolean =>
   kind === 'delete'
     ? permissions.includes('issue.delete')
     : kind === 'sprint'
       ? sprints && permissions.includes('sprint.manage')
-      : true
+      : kind === 'archive'
+        ? permissions.includes('issue.archive') && archived !== 'only'
+        : kind === 'restore'
+          ? permissions.includes('issue.archive') && archived !== undefined
+          : true
 
 /**
  * Barre d'une sélection de tickets : le nombre de tickets cochés, de quoi étendre la sélection (la page, tous les
@@ -64,7 +74,9 @@ export const BulkBar = ({ project, scope, state, onDone }: BulkBarProps): ReactE
             state.hasMore && !everything.everything
               ? everything.gathering
                 ? t('bulk.gathering')
-                : t('bulk.selectAll')
+                : state.total === undefined
+                  ? t('bulk.selectAll')
+                  : t('bulk.selectAllCount', { count: state.total })
               : undefined
           }
           onSelectAll={everything.selectEverything}
@@ -75,7 +87,7 @@ export const BulkBar = ({ project, scope, state, onDone }: BulkBarProps): ReactE
           }}
         >
           {BULK_KINDS.filter((candidate: BulkKind): boolean =>
-            offered(candidate, project.permissions, project.sprintsEnabled),
+            offered(candidate, project.permissions, project.sprintsEnabled, state.filters.archived),
           ).map((candidate: BulkKind): ReactElement =>
             candidate === 'delete' ? (
               <DangerButton

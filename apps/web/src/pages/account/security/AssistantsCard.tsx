@@ -45,7 +45,12 @@ export const AssistantsCard = (): ReactElement => {
       header: t('assistants.client'),
       render: (assistant: ConnectedAssistant): ReactElement => (
         <Box component="span">
-          {nameOf(assistant)}
+          <span
+            className={classes['clientName']}
+            title={nameOf(assistant)}
+          >
+            {nameOf(assistant)}
+          </span>
           <span className={classes['declared']}>{t('assistants.declared')}</span>
         </Box>
       ),
@@ -53,43 +58,40 @@ export const AssistantsCard = (): ReactElement => {
     {
       key: 'access',
       header: t('assistants.access'),
-      nowrap: true,
       render: (assistant: ConnectedAssistant): ReactElement => (
-        <StatusBadge tone={assistant.access === 'write' ? 'warn' : 'info'}>
-          {t(`assistants.accessValue.${assistant.access}`)}
-        </StatusBadge>
+        <Box className={classes['accessCell']}>
+          <StatusBadge tone={assistant.access === 'write' ? 'warn' : 'info'}>
+            {t(`assistants.accessValue.${assistant.access}`)}
+          </StatusBadge>
+          <span className={classes['declared']}>
+            {scopeLabel(assistant.limits, {
+              all: t('assistants.scopeAll'),
+              removed: t('assistants.scopeRemoved'),
+            })}
+          </span>
+        </Box>
       ),
     },
     {
-      key: 'scope',
-      header: t('assistants.scope'),
-      render: (assistant: ConnectedAssistant): string =>
-        scopeLabel(assistant.limits, {
-          all: t('assistants.scopeAll'),
-          removed: t('assistants.scopeRemoved'),
-        }),
-    },
-    {
-      key: 'used',
-      header: t('assistants.used'),
+      key: 'activity',
+      header: t('assistants.activity'),
       nowrap: true,
-      muted: true,
-      render: (assistant: ConnectedAssistant): string =>
-        assistant.lastUsedAt === null
-          ? t('assistants.never')
-          : formatRelative(assistant.lastUsedAt),
-    },
-    {
-      key: 'expires',
-      header: t('assistants.expires'),
-      nowrap: true,
-      muted: true,
-      render: (assistant: ConnectedAssistant): string => formatShortDate(assistant.expiresAt),
+      render: (assistant: ConnectedAssistant): ReactElement => (
+        <Box component="span">
+          {assistant.lastUsedAt === null
+            ? t('assistants.never')
+            : t('assistants.usedAgo', { when: formatRelative(assistant.lastUsedAt) })}
+          <span className={classes['declared']}>
+            {t('assistants.expiresOn', { date: formatShortDate(assistant.expiresAt) })}
+          </span>
+        </Box>
+      ),
     },
     {
       key: 'revoke',
       header: <span className="jl-sr-only">{t('assistants.revoke')}</span>,
       align: 'right',
+      nowrap: true,
       render: (assistant: ConnectedAssistant): ReactElement => (
         <DefaultButton
           size="sm"

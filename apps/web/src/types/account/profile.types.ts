@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { AvatarColor, DisplayPreferences } from '@jalon/shared'
+import type { AvatarColor, AvatarRef, DisplayPreferences } from '@jalon/shared'
 
 /** Ce que la page du profil propose pour l'adresse */
 export type EmailChangeAvailability = 'available' | 'mail_unconfigured' | 'no_password'
@@ -20,6 +20,8 @@ export type AccountProfile = {
   jobTitle: string | null
   /** Couleur de l'avatar, ou null : celle d'origine */
   avatarColor: AvatarColor | null
+  /** Avatar du compte : initiales, image intégrée ou image déposée */
+  avatar: AvatarRef
   /** Date de création du compte, au format ISO */
   memberSince: string
   /** Méthodes de connexion en place */

@@ -32,3 +32,42 @@ export type NamesDraft = {
 
 /** Clé de traduction du problème de chaque champ saisi, quand il y en a un */
 export type NamesProblems = Partial<Record<keyof NamesDraft, string>>
+
+/** Image choisie par la personne, décodée, en attente de cadrage */
+export type PickedImage = {
+  /** Adresse `data:` du fichier : la politique de sécurité du site n'autorise pas `blob:` pour les images */
+  url: string
+  /** Image décodée, d'où la partie cadrée est dessinée */
+  image: HTMLImageElement
+  /** Largeur d'origine, en pixels */
+  width: number
+  /** Hauteur d'origine, en pixels */
+  height: number
+}
+
+/** Propriétés de la boîte de cadrage de la photo */
+export type AvatarCropDialogProps = {
+  /** Image à cadrer */
+  picked: PickedImage
+  /** Appelé à la fermeture de la boîte, sans envoi */
+  onClose: () => void
+  /** Appelé quand l'image a été envoyée */
+  onDone: () => void
+}
+
+/** Section du choix d'avatar affichée */
+export type AvatarSection = 'initials' | 'preset' | 'image'
+
+/** Propriétés d'une section du choix d'avatar : le profil, et ce qu'elle annonce à la carte */
+export type AvatarPanelProps = ProfileCardProps & {
+  /** Appelé avec le texte du résultat d'un changement, ou null pour l'effacer */
+  onNotice: (notice: AvatarNotice | null) => void
+}
+
+/** Résultat d'un changement d'avatar, à annoncer */
+export type AvatarNotice = {
+  /** Réussite ou échec */
+  tone: 'ok' | 'danger'
+  /** Texte */
+  text: string
+}

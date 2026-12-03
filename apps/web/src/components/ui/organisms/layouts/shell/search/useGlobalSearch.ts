@@ -8,7 +8,7 @@ import { useDebouncedValue } from '@mantine/hooks'
 import type { SearchPanelProps } from '@/components/ui/organisms/types/shell.types'
 import { useSearchQuery } from '@/hooks/search/useSearchQuery'
 import { ROUTES, spacePagePath, ticketPath, ticketShortPath } from '@/router/constants'
-import { SEARCH_MIN_LENGTH } from '@/services/search/search.service'
+import { isSearchable } from '@/services/search/search.service'
 import type { SearchHit } from '@/types/search/search.types'
 import { isTypingTarget } from '@/utils/typing.utils'
 
@@ -49,8 +49,12 @@ export const useGlobalSearch = (
   const [active, setActive] = useState<number>(0)
   const [moved, setMoved] = useState<boolean>(false)
   const [debounced] = useDebouncedValue<string>(text, SEARCH_DELAY_MS)
-  const typed: boolean = text.trim().length >= SEARCH_MIN_LENGTH
-  const query = useSearchQuery(debounced, scoped && projectId !== null ? [projectId] : [])
+  const typed: boolean = isSearchable(text.trim())
+  const query = useSearchQuery(
+    debounced,
+    scoped && projectId !== null ? [projectId] : [],
+    projectId ?? undefined,
+  )
   const results: SearchHit[] = typed ? (query.data ?? []) : []
   const settled: boolean = debounced === text && !query.isFetching
 

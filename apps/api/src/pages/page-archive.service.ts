@@ -10,7 +10,6 @@ import { AttachmentStorage } from '../attachments/attachment-storage.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { conflict } from '../authz/conflict.js'
-import { DomainEvents } from '../domain-events/domain-events.service.js'
 
 /** Durée pendant laquelle une page archivée reste restaurable. */
 export const ARCHIVE_RETENTION_DAYS = 30
@@ -26,7 +25,6 @@ export class PageArchiveService {
     private readonly pages: PageService,
     private readonly authz: AuthzService,
     private readonly storage: AttachmentStorage,
-    private readonly events: DomainEvents,
   ) {}
 
   /**
@@ -41,7 +39,11 @@ export class PageArchiveService {
     actorId: string | null = null,
   ): Promise<{ archivedCount: number }> {
     await this.pages.requireWritable(pageId)
-    const result = await this.writes.archive(pageId, withChildren, callerId)
+    const result = await this.writes.archive(pageId, withChildren, callerId, {
+      name: 'page.archived',
+      pageId,
+      actor: actorId === null ? null : { kind: 'user', id: actorId },
+    })
     if (result.kind === 'not_found') {
       throw new NotFoundException()
     }
@@ -52,11 +54,6 @@ export class PageArchiveService {
       throw conflict('page_subtree_protected')
     }
     await this.authz.bumpVersion()
-    await this.events.emit({
-      name: 'page.archived',
-      pageId,
-      actor: actorId === null ? null : { kind: 'user', id: actorId },
-    })
 
     return { archivedCount: result.count }
   }

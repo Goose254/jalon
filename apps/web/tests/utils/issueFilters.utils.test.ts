@@ -151,3 +151,20 @@ describe('sous-tâches dans les filtres', () => {
     expect(hasFilters({ subtasks: true })).toBe(false)
   })
 })
+
+describe('filtres des tickets archivés et des tickets terminés depuis longtemps', () => {
+  it("lit archived (only ou all) et doneBefore, écarte le reste, et les réécrit dans l'adresse", () => {
+    expect(parse('archived=only&doneBefore=2026-11-19')).toEqual({
+      archived: 'only',
+      doneBefore: '2026-11-19',
+    })
+    expect(parse('archived=all')).toEqual({ archived: 'all' })
+    expect(parse('archived=exclude&doneBefore=hier')).toEqual({})
+    const written = writeFilters(new URLSearchParams('tab=x'), {
+      archived: 'only',
+      doneBefore: '2026-11-19',
+    })
+    expect(written.toString()).toBe('tab=x&archived=only&doneBefore=2026-11-19')
+    expect(hasFilters({ archived: 'all' })).toBe(true)
+  })
+})

@@ -23,12 +23,18 @@ export type BoardColumn = {
   wipCount: number
   /** Tickets de la colonne qui ne sont pas servis. */
   beyond: number
+  /** Tickets terminés plus anciens que la fenêtre, repliés hors de la colonne ; 0 hors d'une colonne terminée. */
+  older: number
 }
 
 export type BoardView = {
   sprintsEnabled: boolean
   /** Vrai quand une colonne pleine refuse l'entrée d'une carte. */
   wipLimitsBlocking: boolean
+  /** Jours pendant lesquels une colonne terminée montre ce qui vient d'y entrer. */
+  doneWindowDays: number
+  /** Date (UTC) avant laquelle un ticket terminé est replié : le filtre `doneBefore` de la liste la reprend. */
+  doneBefore: string
   /** Le sprint actif dont le tableau montre les tickets ; `null` sans sprints ou sans sprint actif. */
   sprint: SprintView | null
   columns: BoardColumn[]

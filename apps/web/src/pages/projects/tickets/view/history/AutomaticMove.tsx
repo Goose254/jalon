@@ -22,6 +22,7 @@ export const AutomaticMove = ({ source, status }: AutomaticMoveProps): ReactElem
         {t('history.automatic.before', { status })}
         <ExternalLink href={source.url}>{`!${source.iid} ${source.title}`}</ExternalLink>
         {t('history.automatic.after', { repository: source.repository })}
+        {source.wipLimitExceeded && ` ${t('history.automatic.limitExceeded')}`}
       </span>
     </span>
   )

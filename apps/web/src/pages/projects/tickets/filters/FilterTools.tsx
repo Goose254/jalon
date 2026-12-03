@@ -54,20 +54,24 @@ export const FilterTools = ({ scope }: ScopeProps): ReactElement => {
 
   return (
     <Box className={classes['tools']}>
-      <DefaultButton
-        ref={trigger}
-        leftSection={<Icon name="audit" />}
-        onClick={(): void => setOpened(true)}
-      >
-        {count === 0 ? t('list.filters.more') : t('list.filters.moreCount', { count })}
-      </DefaultButton>
+      <Box className="jl-field-row-end">
+        <DefaultButton
+          ref={trigger}
+          leftSection={<Icon name="audit" />}
+          onClick={(): void => setOpened(true)}
+        >
+          {count === 0 ? t('list.filters.more') : t('list.filters.moreCount', { count })}
+        </DefaultButton>
+      </Box>
       <SortControl scope={scope} />
-      <CheckField
-        label={t('list.subtasks.show')}
-        checked={scope.filters.filters.subtasks === true}
-        onChange={(checked: boolean): void => scope.filters.patch({ subtasks: checked })}
-      />
-      <Box className={classes['toolsEnd']}>
+      <Box className="jl-field-row-end">
+        <CheckField
+          label={t('list.subtasks.show')}
+          checked={scope.filters.filters.subtasks === true}
+          onChange={(checked: boolean): void => scope.filters.patch({ subtasks: checked })}
+        />
+      </Box>
+      <Box className={`jl-field-row-end ${classes['toolsEnd']}`}>
         {scope.projectId !== null && (
           <ExportMenu
             projectId={scope.projectId}

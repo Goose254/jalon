@@ -1,9 +1,16 @@
 /* ==== Nœuds propres aux pages : tableau, encadré, image, page citée ==== */
 
+/* Le tableau tient dans la colonne et défile dedans quand ses colonnes sont trop larges. */
 .page table {
-  width: 100%;
+  display: block;
+  max-width: 100%;
   margin: 0 0 var(--jl-s3);
-  overflow: hidden;
+  overflow-x: auto;
+}
+
+.page tbody {
+  display: table;
+  width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
 }
@@ -69,6 +76,7 @@
 }
 
 .page img {
+  display: block;
   max-width: 100%;
   height: auto;
   margin: 0 0 var(--jl-s3);

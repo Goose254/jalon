@@ -12,6 +12,7 @@ import { useProjectPeople } from '@/hooks/issues/useProjectPeople'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
 import { TicketError } from '@/pages/projects/tickets/shared/TicketError'
 import { issueAccess } from '@/pages/projects/tickets/shared/access.utils'
+import { ArchivedBanner } from '@/pages/projects/tickets/view/ArchivedBanner'
 import { CitedPagesSection } from '@/pages/projects/tickets/view/CitedPagesSection'
 import { DescriptionSection } from '@/pages/projects/tickets/view/DescriptionSection'
 import { EpicChildrenSection } from '@/pages/projects/tickets/view/EpicChildrenSection'
@@ -79,6 +80,7 @@ export const TicketView = ({ project, issue }: TicketViewProps): ReactElement =>
       >
         {editing.announcement}
       </span>
+      {issue.archivedAt !== null && <ArchivedBanner context={context} />}
       {editing.stale && <StaleBanner onDismiss={editing.dismissStale} />}
       {editing.error !== null && <TicketError error={editing.error} />}
       <TicketHeader context={context} />

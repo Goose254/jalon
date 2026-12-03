@@ -156,6 +156,14 @@ export const ProjectBoardTab = (): ReactElement => {
           pendingId={actions.pendingId}
           drag={dnd.drag}
           onMove={openMove}
+          done={{
+            windowDays: board.doneWindowDays,
+            doneBefore: board.doneBefore,
+            canArchive:
+              project.permissions.includes('issue.archive') &&
+              project.permissions.includes('issue.edit.any') &&
+              project.archivedAt === null,
+          }}
         />
         <DragOverlay dropAnimation={null}>
           {dnd.held === null ? null : (

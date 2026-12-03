@@ -28,7 +28,6 @@ import { CollabRepo } from './collab.repo.js'
 import type { LiveSocket } from './collab.types.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
-import { DomainEvents } from '../domain-events/domain-events.service.js'
 
 /** Octets d'un message reçu, copiés : Hocuspocus ne doit pas partager le tampon de la socket. */
 const bytesOf = (data: RawData): Uint8Array =>
@@ -50,15 +49,8 @@ export class CollabServer {
     access: CollabAccessService,
     private readonly connections: CollabConnections,
     private readonly revocation: CollabRevocationService,
-    events: DomainEvents,
   ) {
-    this.storage = new CollabStorageExtension(repo, (pageId, editorId) =>
-      events.emit({
-        name: 'page.updated',
-        pageId,
-        actor: editorId === null ? null : { kind: 'user', id: editorId },
-      }),
-    )
+    this.storage = new CollabStorageExtension(repo)
     this.versions = new CollabVersionExtension(versionRepo, config.PAGE_VERSION_IDLE_MS)
     this.hocuspocus = new Hocuspocus({
       quiet: true,
@@ -80,6 +72,7 @@ export class CollabServer {
           connections,
           instance: () => this.hocuspocus,
           displayName: (userId) => repo.displayName(userId),
+          avatar: (userId) => repo.avatar(userId),
           sequence: () => revocation.sequence,
           reevaluate: (live) => revocation.reevaluate(live),
         }),

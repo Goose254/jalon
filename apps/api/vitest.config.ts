@@ -20,7 +20,7 @@ export default defineConfig({
           name: 'api',
           environment: 'node',
           include: ['test/api/**/*.test.ts', 'test/authz/**/*.test.ts'],
-          globalSetup: ['test/support/global-setup.ts'],
+          globalSetup: ['test/support/global-setup.ts', 'test/support/tls-setup.ts'],
           setupFiles: ['test/support/env.ts'],
           // Les fichiers partagent une même base : ils s'exécutent l'un après l'autre.
           fileParallelism: false,

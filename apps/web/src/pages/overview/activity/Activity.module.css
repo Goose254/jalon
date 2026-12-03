@@ -10,7 +10,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--jl-s3);
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .list {

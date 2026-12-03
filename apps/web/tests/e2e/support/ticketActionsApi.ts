@@ -346,6 +346,8 @@ export const installActionScreens = async (
               found.assignee =
                 Object.values(PEOPLE).find((p) => p.id === body.action.assigneeId) ?? null
             }
+            if (body.action.kind === 'archive') found.archivedAt = '2026-12-03T09:00:00.000Z'
+            if (body.action.kind === 'restore') found.archivedAt = null
             if (body.action.kind === 'delete')
               tickets.issues = tickets.issues.filter((i) => i !== found)
             found.version += 1

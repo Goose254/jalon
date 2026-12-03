@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { ActorName } from '@/components/ui/atoms/feedback/ActorName'
 import { Card } from '@/components/ui/molecules/cards/Card'
 import classes from '@/pages/home/Home.module.css'
 import type { WatchedBlockProps } from '@/pages/home/home.types'
@@ -48,7 +49,13 @@ export const WatchedBlock = ({ total, issues, since }: WatchedBlockProps): React
                 <span className={classes['title']}>{issue.title}</span>
                 <span className={classes['meta']}>
                   <StatusPill status={issue.status} />
-                  {issue.changedBy !== null && <span>{issue.changedBy.displayName}</span>}
+                  {issue.changedBy !== null && (
+                    <ActorName
+                      id={issue.changedBy.id}
+                      avatar={issue.changedBy.avatar}
+                      name={issue.changedBy.displayName}
+                    />
+                  )}
                   <span>{formatRelative(issue.changedAt)}</span>
                 </span>
               </li>

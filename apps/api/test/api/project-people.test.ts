@@ -82,10 +82,10 @@ describe('projets : personnes désignables', () => {
 
     expect(response.status).toBe(200)
     expect(response.body.people).toEqual([
-      { id: direct.id, displayName: 'Direct' },
-      { id: viaGroup.id, displayName: 'Groupe' },
-      { id: both.id, displayName: 'Les deux' },
-      { id: owner.id, displayName: 'owner' },
+      { id: direct.id, displayName: 'Direct', avatar: { kind: 'initials' } },
+      { id: viaGroup.id, displayName: 'Groupe', avatar: { kind: 'initials' } },
+      { id: both.id, displayName: 'Les deux', avatar: { kind: 'initials' } },
+      { id: owner.id, displayName: 'owner', avatar: { kind: 'initials' } },
     ])
     expect(response.text).not.toContain(SUFFIX)
   })

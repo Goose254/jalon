@@ -72,6 +72,10 @@ export const ProjectBacklogTab = (): ReactElement => {
     (group: BacklogGroup): PlanningIssue[] => group.issues,
   )
   const selection = useRowSelection(rows.map((issue: PlanningIssue): string => issue.id))
+  const results: number = groups.reduce(
+    (sum: number, group: BacklogGroup): number => sum + group.total,
+    0,
+  )
   const access: BacklogAccess = {
     canRank: project.permissions.includes('issue.edit.any'),
     canPlan: project.permissions.includes('sprint.manage'),
@@ -167,7 +171,13 @@ export const ProjectBacklogTab = (): ReactElement => {
       <BulkBar
         project={project}
         scope={{ workflow: workflow.data ?? null, people }}
-        state={{ selection, issues: rows, filters: {}, hasMore: false }}
+        state={{
+          selection,
+          issues: rows,
+          filters: { backlog: 'all' },
+          hasMore: results > rows.length,
+          total: results,
+        }}
         onDone={(): void => void invalidatePlanning(client, project.id)}
       />
       {actions.notice !== null && (

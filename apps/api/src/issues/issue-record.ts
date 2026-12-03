@@ -6,7 +6,8 @@ import type { IssuePriority, IssueStatusCategory } from '@jalon/shared'
 import type { IssueView, JsonObject } from './issue.types.js'
 import { resolveCustom } from '../fields/custom-values.js'
 import type { CustomFieldView } from '../fields/fields.types.js'
-import { USER_REF_SELECT } from '../identity/user-ref.js'
+import { USER_REF_SELECT, toUserRefOrNull } from '../identity/user-ref.js'
+import type { UserRefRow } from '../identity/user-ref.js'
 
 /** Sélection Prisma d'un ticket avec tout ce que `IssueView` résout : projet, type, statut, personnes, parent, étiquettes. */
 export const ISSUE_SELECT = {
@@ -22,8 +23,10 @@ export const ISSUE_SELECT = {
   points: true,
   custom: true,
   version: true,
+  archivedAt: true,
   createdAt: true,
   updatedAt: true,
+  archivedBy: { select: USER_REF_SELECT },
   project: { select: { key: true } },
   type: {
     select: { id: true, name: true, icon: true, color: true, isEpic: true, isSubtask: true },
@@ -65,13 +68,15 @@ type IssueRow = {
   points: { toNumber: () => number } | null
   custom: unknown
   version: number
+  archivedAt: Date | null
   createdAt: Date
   updatedAt: Date
+  archivedBy: UserRefRow | null
   project: { key: string }
   type: IssueView['type']
   status: { id: string; name: string; category: IssueStatusCategory }
-  reporter: IssueView['reporter']
-  assignee: IssueView['assignee']
+  reporter: UserRefRow | null
+  assignee: UserRefRow | null
   parent: { id: string; number: number; title: string } | null
   sprint: IssueView['sprint']
   fixVersion: IssueView['fixVersion']
@@ -105,8 +110,8 @@ export const toIssueView = (row: IssueRow, fields: readonly CustomFieldView[]): 
   priority: row.priority,
   title: row.title,
   description: (row.description as JsonObject | null) ?? null,
-  reporter: row.reporter,
-  assignee: row.assignee,
+  reporter: toUserRefOrNull(row.reporter),
+  assignee: toUserRefOrNull(row.assignee),
   parent:
     row.parent === null
       ? null
@@ -133,4 +138,6 @@ export const toIssueView = (row: IssueRow, fields: readonly CustomFieldView[]): 
   watcherCount: row._count.watchers,
   // Le ticket ne connaît pas l'appelant : le service qui le sert pose `watching`.
   watching: false,
+  archivedAt: row.archivedAt,
+  archivedBy: toUserRefOrNull(row.archivedBy),
 })

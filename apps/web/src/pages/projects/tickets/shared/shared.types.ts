@@ -61,6 +61,11 @@ export type TicketErrorKey =
   | 'move_subtask'
   | 'version_state'
   | 'bulk_too_large'
+  | 'issue_archived'
+  | 'not_done'
+  | 'has_open_subtasks'
+  | 'subtask_follows_parent'
+  | 'not_archived'
   | 'tooLarge'
   | 'invalid'
   | 'generic'
@@ -92,6 +97,10 @@ export type IssueAccess = {
   attach: boolean
   /** Retirer la pièce jointe de n'importe qui */
   removeAnyAttachment: boolean
+  /** Archiver ce ticket terminé */
+  archive: boolean
+  /** Restaurer ce ticket archivé */
+  restore: boolean
 }
 
 /** Saisie d'un champ personnalisé : un texte, ou la liste des options cochées d'un choix multiple */

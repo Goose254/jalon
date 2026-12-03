@@ -1,5 +1,7 @@
 import { type Locator, type Page } from '@playwright/test'
 
+import { snap } from '@tests/e2e/support/evidence'
+import { installReportsApi } from '@tests/e2e/support/overviewApi'
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { expect, test } from '@tests/e2e/support/test'
 import { installPlanningScreens, PLANNER_PERMISSIONS } from '@tests/e2e/support/ticketsApi'
@@ -38,14 +40,12 @@ test.describe('onglets du projet à 1280 px', () => {
     await page.goto(`${BASE}/tickets`)
 
     const list = page.getByRole('tablist')
-    await expect(page.getByRole('tab')).toHaveCount(9)
+    await expect(page.getByRole('tab')).toHaveCount(7)
     for (const name of [
       'Tickets',
       'Tableau',
       'Backlog',
-      'Versions',
-      'Epics',
-      'Feuille de route',
+      'Planification',
       'Documents',
       'Aperçu',
       'Paramètres',
@@ -69,7 +69,7 @@ test.describe('onglets du projet à 1280 px', () => {
     expect(await markerGap(page)).toBeLessThan(2)
 
     const start = (await marker(page).boundingBox())!
-    await page.getByRole('tab', { name: 'Versions' }).click()
+    await page.getByRole('tab', { name: 'Planification' }).click()
     // Pendant la transition, le repère n'est ni à son point de départ ni à son arrivée.
     const frames: number[] = []
     for (let step = 0; step < 6; step += 1) {
@@ -90,8 +90,11 @@ test.describe('onglets du projet à 1280 px', () => {
     await installPlanningScreens(page, ALL_KEYS)
     await page.goto(`${BASE}/tickets`)
 
-    await page.getByRole('tab', { name: 'Epics' }).click()
-    await expect(page.getByRole('tab', { name: 'Epics' })).toHaveAttribute('aria-selected', 'true')
+    await page.getByRole('tab', { name: 'Planification' }).click()
+    await expect(page.getByRole('tab', { name: 'Planification' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     await expect(marker(page)).toHaveCSS('transition-duration', '0s')
     expect(await markerGap(page)).toBeLessThan(2)
   })
@@ -101,12 +104,48 @@ test.describe('onglets du projet à 1280 px', () => {
     await page.goto(`${BASE}/tickets`)
 
     await page.getByRole('tab', { name: 'Tickets' }).focus()
-    for (let step = 0; step < 8; step += 1) {
+    for (let step = 0; step < 6; step += 1) {
       await page.keyboard.press('ArrowRight')
     }
     await expect(page.getByRole('tab', { name: 'Paramètres' })).toBeFocused()
     await expect(page).toHaveURL(/\/parametres\/(general|membres)/)
     expect(await overflow(page.getByRole('tablist'))).toBeLessThanOrEqual(0)
+  })
+})
+
+test.describe('onglets du projet avec les rapports, à 1280 px', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('Aperçu et Paramètres restent visibles : aucun onglet dans « Plus »', async ({ page }) => {
+    await installPlanningScreens(page, ALL_KEYS)
+    await installReportsApi(page)
+    await page.goto(`${BASE}/tickets`)
+
+    await expect(page.getByRole('tab', { name: 'Rapports' })).toBeVisible()
+    await expect(page.getByRole('tab')).toHaveCount(8)
+    await expect(page.getByRole('tab', { name: 'Aperçu' })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Paramètres' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Plus', exact: true })).toHaveCount(0)
+    await snap(page, 'item5-tabs-1280')
+  })
+
+  test('les adresses des versions, des epics et de la feuille de route restent valables', async ({
+    page,
+  }) => {
+    await installPlanningScreens(page, ALL_KEYS)
+    for (const [path, name] of [
+      ['versions', 'Versions'],
+      ['epics', 'Epics'],
+      ['feuille-de-route', 'Feuille de route'],
+    ]) {
+      await page.goto(`${BASE}/${path}`)
+
+      await expect(page.getByRole('tab', { name: 'Planification' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      )
+      await expect(page.getByRole('radio', { name })).toBeChecked()
+    }
   })
 })
 
@@ -191,15 +230,20 @@ test.describe('zone des paramètres', () => {
   test('retour et avance du navigateur suivent les onglets', async ({ page }) => {
     await installPlanningScreens(page, ALL_KEYS)
     await page.goto(`${BASE}/tickets`)
-    await page.getByRole('tab', { name: 'Versions' }).click()
-    await page.getByRole('tab', { name: 'Epics' }).click()
+    await page.getByRole('tab', { name: 'Planification' }).click()
+    await page
+      .getByRole('radiogroup', { name: 'Sections de la planification' })
+      .getByText('Epics')
+      .click()
+    await expect(page).toHaveURL(/\/epics$/)
 
     await page.goBack()
-    await expect(page.getByRole('tab', { name: 'Versions' })).toHaveAttribute(
+    await expect(page).toHaveURL(/\/versions$/)
+    await expect(page.getByRole('tab', { name: 'Planification' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
     await page.goForward()
-    await expect(page.getByRole('tab', { name: 'Epics' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page).toHaveURL(/\/epics$/)
   })
 })

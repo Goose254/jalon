@@ -1,7 +1,6 @@
 // -- Imports bibliothèques --
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
@@ -14,10 +13,12 @@ import { HistorySection } from '@/pages/spaces/page/history/HistorySection'
 import type { PageSectionsProps } from '@/pages/spaces/page/page.types'
 import { ReferencesSection } from '@/pages/spaces/page/references/ReferencesSection'
 import { usePagePeople } from '@/pages/spaces/page/usePagePeople'
+import { useDocsLayoutStore } from '@/store/useDocsLayoutStore'
+import type { DocsLayoutState } from '@/types/shell/docsLayout.types'
 
 const SECTIONS: readonly string[] = ['comments', 'attachments', 'history', 'references']
 
-/** Commentaires, pièces jointes, historique et références : un onglet chacun, l'onglet courant dans l'adresse. */
+/** Commentaires, pièces jointes, historique et références : un onglet chacun, le dernier ouvert est retenu. */
 export const PageSections = ({
   space,
   page,
@@ -25,10 +26,9 @@ export const PageSections = ({
   onRestored,
 }: PageSectionsProps): ReactElement => {
   const { t } = useTranslation('spaces')
-  const [search, setSearch] = useSearchParams()
   const people = usePagePeople(space)
-  const requested: string = search.get('tab') ?? ''
-  const active: string = SECTIONS.includes(requested) ? requested : 'comments'
+  const remembered: string = useDocsLayoutStore((state: DocsLayoutState): string => state.panelTab)
+  const active: string = SECTIONS.includes(remembered) ? remembered : 'comments'
   const shared = { page, access, people, projectId: space.projectId }
 
   const items: CounterTabItem[] = [
@@ -61,17 +61,7 @@ export const PageSections = ({
       <CounterTabs
         items={items}
         value={active}
-        onChange={(value: string): void =>
-          setSearch(
-            (current: URLSearchParams): URLSearchParams => {
-              const next: URLSearchParams = new URLSearchParams(current)
-              next.set('tab', value)
-
-              return next
-            },
-            { replace: true },
-          )
-        }
+        onChange={(value: string): void => useDocsLayoutStore.getState().setPanelTab(value)}
       />
     </Box>
   )

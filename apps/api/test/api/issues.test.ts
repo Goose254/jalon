@@ -169,6 +169,7 @@ describe('tickets : création, lecture, modification, suppression', () => {
         id: world.member.id,
         displayName: 'member',
         kind: 'person',
+        avatar: { kind: 'initials' },
       })
     })
   })
@@ -677,6 +678,7 @@ describe('tickets : création, lecture, modification, suppression', () => {
         id: world.lead.id,
         displayName: 'Renommée',
         kind: 'person',
+        avatar: { kind: 'initials' },
       })
       expect(
         (await send(context, world.member, 'get', issuePath(1, '/history?cursor=zz'))).status,

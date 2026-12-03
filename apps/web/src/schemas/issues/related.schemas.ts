@@ -4,12 +4,14 @@ import { ISSUE_STATUS_CATEGORIES } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
+import { avatarSchema } from '@/schemas/shared/avatar.schemas'
 import type { Attachment, Comment, CommentPage, IssueLink } from '@/types/issues/related.types'
 
 const userRef = z.object({
   id: z.string(),
   displayName: z.string(),
   kind: z.enum(['person', 'service_account']).optional(),
+  avatar: avatarSchema.optional(),
 })
 
 const commentSchema = z.object({

@@ -284,6 +284,7 @@
     "tested": "Livraison d'essai de {{name}} mise en file : son résultat apparaît dans les livraisons.",
     "groups": {
       "issues": "Tickets",
+      "sprints": "Sprints",
       "versions": "Versions",
       "pages": "Pages"
     },
@@ -308,6 +309,16 @@
         "deleted": {
           "label": "Ticket supprimé",
           "description": "Un ticket est supprimé."
+        }
+      },
+      "sprint": {
+        "started": {
+          "label": "Sprint démarré",
+          "description": "Un sprint démarre."
+        },
+        "completed": {
+          "label": "Sprint terminé",
+          "description": "Un sprint est terminé."
         }
       },
       "version": {

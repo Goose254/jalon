@@ -279,6 +279,7 @@ describe('co-édition : convergence, lecture seule, présence, stockage', () => 
       userId: world.owner.id,
       name: expect.stringContaining('owner'),
       color: expect.stringMatching(/^#[0-9a-f]{6}$/),
+      avatar: { kind: 'initials' },
     })
     bob.awareness.setLocalState({
       user: { userId: world.editor.id, name: 'Bob', color: '#111111' },
@@ -290,6 +291,7 @@ describe('co-édition : convergence, lecture seule, présence, stockage', () => 
         userId: world.editor.id,
         name: expect.stringContaining('editor'),
         color: expect.any(String),
+        avatar: { kind: 'initials' },
       },
     })
   })

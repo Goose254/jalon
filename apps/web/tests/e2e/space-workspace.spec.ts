@@ -41,7 +41,7 @@ test.describe("l'espace : l'arbre et la page", () => {
     await expect(path.getByRole('link', { name: 'Guide interne' })).toBeVisible()
     await expect(path.getByRole('link', { name: 'Accueil' })).toBeVisible()
     await expect(path.getByRole('link', { name: 'Démarrage' })).toBeVisible()
-    await expect(page.getByText(/Dernière modification par Ada Admin/)).toBeVisible()
+    await expect(page.getByText(/Dernière modification par/)).toContainText('Ada Admin')
     await expect(page.getByRole('navigation', { name: "Fil d'Ariane" })).toContainText(
       'Installation',
     )
@@ -256,7 +256,7 @@ test.describe("l'espace : l'arbre et la page", () => {
     await installSpacesApi(page)
     await page.goto(`/projets/${PROJECT_IDS.alpha}/documents`)
 
-    const roadmap = await page.getByRole('tab', { name: 'Feuille de route' }).boundingBox()
+    const roadmap = await page.getByRole('tab', { name: 'Planification' }).boundingBox()
     const documents = await page.getByRole('tab', { name: 'Documents' }).boundingBox()
     const overview = await page.getByRole('tab', { name: 'Aperçu' }).boundingBox()
     expect(roadmap!.x).toBeLessThan(documents!.x)

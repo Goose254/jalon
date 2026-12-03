@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 
 // -- Imports internes --
 import { ApplicationBadge } from '@/components/ui/atoms/feedback/ApplicationBadge'
+import { UserAvatar } from '@/components/ui/atoms/feedback/UserAvatar'
 import classes from '@/components/ui/organisms/layouts/shell/notifications/Notifications.module.css'
 import type { PageNotificationItemProps } from '@/components/ui/organisms/types/shell.types'
 import { spacePagePath } from '@/router/constants'
@@ -30,6 +31,12 @@ export const PageNotificationItem = ({
           className={classes['dot']}
           aria-hidden="true"
         />
+        {actor !== null && (
+          <UserAvatar
+            person={actor}
+            size="sm"
+          />
+        )}
         <span className={classes['itemBody']}>
           <span className={classes['sentence']}>
             {t('shell.notifications.pageMentioned', {

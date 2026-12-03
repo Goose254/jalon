@@ -126,6 +126,9 @@ export class LinkService {
     if (!mayEdit(await this.authz.keysAt(caller, { projectId }), caller.userId, issue)) {
       throw new ForbiddenException()
     }
+    if (issue.archivedAt !== null) {
+      throw conflict('issue_archived')
+    }
   }
 
   /** Le ticket visé : introuvable ou illisible, il n'existe pas pour l'appelant. */

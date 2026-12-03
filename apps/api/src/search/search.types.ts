@@ -18,6 +18,8 @@ export type IssueSearchHit = {
   status: { name: string; category: IssueStatusCategory }
   /** Extrait de la description ou des commentaires ; `null` quand seul le titre correspond. */
   excerpt: Excerpt | null
+  /** Vrai pour un ticket archivé : il reste trouvable, marqué comme tel. */
+  archived: boolean
 }
 
 /** Une page trouvée : jamais une page que l'appelant ne lit pas. */
@@ -52,6 +54,7 @@ export type SearchRow = {
   statusCategory: IssueStatusCategory
   titleMarked: string
   bodyMarked: string
+  archived: boolean
   /** Pertinence, pour classer ensemble des tickets et des pages ; infinie pour un ticket désigné par sa clé, qui passe en tête. */
   rank: number
 }

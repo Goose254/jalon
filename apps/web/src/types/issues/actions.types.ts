@@ -104,6 +104,8 @@ export type BulkActionInput =
   | { kind: 'version'; versionId: string | null }
   | { kind: 'epic'; epicId: string | null }
   | { kind: 'delete' }
+  | { kind: 'archive' }
+  | { kind: 'restore' }
   | { kind: 'watch' }
   | { kind: 'unwatch' }
 
@@ -128,6 +130,12 @@ export type BulkOutcome = {
 export type BulkResult = {
   results: BulkOutcome[]
   summary: { done: number; skipped: number; failed: number }
+}
+
+/** Archivage des tickets terminés depuis longtemps : une colonne (ou toutes) et, au besoin, un nombre de jours */
+export type ArchiveDoneInput = {
+  statusId?: string
+  days?: number
 }
 
 /** Demande d'export de la liste : les filtres posés et le format */

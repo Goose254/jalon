@@ -7,11 +7,12 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import classes from '@/pages/projects/board/Board.module.css'
+import { OlderDone } from '@/pages/projects/board/OlderDone'
 import type { ColumnHeaderProps } from '@/pages/projects/board/board.types'
 import { PROJECT_TABS, projectPath } from '@/router/constants'
 
 /** En-tête d'une colonne : son nom, le nombre de tickets et leurs points, et ce que le tableau ne montre pas. */
-export const ColumnHeader = ({ projectId, column }: ColumnHeaderProps): ReactElement => {
+export const ColumnHeader = ({ projectId, column, done }: ColumnHeaderProps): ReactElement => {
   const { t } = useTranslation('planning')
   const limit: number | null = column.status.wipLimit
   // Le texte porte le sens (la couleur n'est qu'un appui) : « limite atteinte », « limite dépassée ».
@@ -64,6 +65,13 @@ export const ColumnHeader = ({ projectId, column }: ColumnHeaderProps): ReactEle
             {t('board.column.seeList')}
           </Link>
         </span>
+      )}
+      {column.older > 0 && (
+        <OlderDone
+          projectId={projectId}
+          column={column}
+          {...done}
+        />
       )}
     </Box>
   )

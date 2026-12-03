@@ -22,7 +22,16 @@ type Scan = { cards: CardSpacing[]; unit: number; small: number }
 /** Mesure, dans chaque carte qui porte un tableau en bord à bord, l'espace qui l'entoure. */
 const scan = (page: Page): Promise<Scan> =>
   page.evaluate((): Scan => {
-    const root = getComputedStyle(document.documentElement)
+    // Les espacements sont des `calc` de la densité : on les lit en pixels sur une sonde.
+    const pixelsOf = (variable: string): number => {
+      const probe = document.createElement('i')
+      probe.style.cssText = `position:absolute;visibility:hidden;width:var(${variable})`
+      document.body.append(probe)
+      const width = probe.getBoundingClientRect().width
+      probe.remove()
+
+      return width
+    }
     const textBox = (node: Element): DOMRect => {
       const range = document.createRange()
       range.selectNodeContents(node)
@@ -56,8 +65,8 @@ const scan = (page: Page): Promise<Scan> =>
 
     return {
       cards,
-      unit: parseFloat(root.getPropertyValue('--jl-s5')) * 16,
-      small: parseFloat(root.getPropertyValue('--jl-s4')) * 16,
+      unit: pixelsOf('--jl-s5'),
+      small: pixelsOf('--jl-s4'),
     }
   })
 

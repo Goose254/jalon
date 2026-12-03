@@ -21,8 +21,8 @@ export class SearchController {
     @CurrentPrincipal() principal: Principal,
     @Query() query: unknown,
   ): Promise<{ results: SearchHit[] }> {
-    const { q, project, kind } = parseBody(searchQuery, query)
+    const { q, project, kind, context } = parseBody(searchQuery, query)
 
-    return { results: await this.search.search(principal, q, project, kind) }
+    return { results: await this.search.search(principal, q, project, kind, context) }
   }
 }

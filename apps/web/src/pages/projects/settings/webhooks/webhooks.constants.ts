@@ -8,12 +8,13 @@ import type { EventGroup, EventGroupId } from '@/pages/projects/settings/webhook
 const GROUP_OF_PREFIX: Readonly<Record<string, EventGroupId>> = {
   issue: 'issues',
   version: 'versions',
+  sprint: 'sprints',
   page: 'pages',
 }
 
-const GROUP_ORDER: readonly EventGroupId[] = ['issues', 'versions', 'pages']
+const GROUP_ORDER: readonly EventGroupId[] = ['issues', 'sprints', 'versions', 'pages']
 
-/** Événements du catalogue partagé, regroupés en tickets, versions et pages ; un événement d'une famille inconnue est ignoré. */
+/** Événements du catalogue partagé, regroupés en tickets, sprints, versions et pages ; un événement d'une famille inconnue est ignoré. */
 export const EVENT_GROUPS: readonly EventGroup[] = GROUP_ORDER.map(
   (id: EventGroupId): EventGroup => ({
     id,

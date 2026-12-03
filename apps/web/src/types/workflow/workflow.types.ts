@@ -43,6 +43,8 @@ export type Workflow = {
   transitions: Transition[]
   /** Vrai quand une colonne pleine refuse l'entrée d'une carte ; faux, la limite ne fait que la signaler */
   wipLimitsBlocking: boolean
+  /** Jours après lesquels un ticket terminé s'archive seul ; nul quand le projet n'archive pas seul */
+  autoArchiveDays: number | null
 }
 
 /** Corps de création d'un statut */

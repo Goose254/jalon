@@ -85,7 +85,16 @@ describe('routes /api/auth', () => {
         isInstanceAdmin: true,
         signInMethod: 'local',
         avatarColor: null,
-        preferences: { timeZone: null, dateFormat: null, theme: null, startPage: 'home' },
+        avatar: { kind: 'initials' },
+        preferences: {
+          timeZone: null,
+          dateFormat: null,
+          theme: null,
+          startPage: 'home',
+          fontScale: null,
+          density: null,
+          shortcutsEnabled: null,
+        },
         instancePermissions: [
           'instance.audit.read',
           'instance.groups.manage',

@@ -58,6 +58,9 @@ export class AttachmentService {
     request: Request,
   ): Promise<AttachmentView> {
     const issue = await this.issue(projectId, number)
+    if (issue.archivedAt !== null) {
+      throw conflict('issue_archived')
+    }
     if (issue.attachmentCount >= ATTACHMENTS_MAX) {
       throw conflict('attachment_limit')
     }
@@ -109,6 +112,9 @@ export class AttachmentService {
    */
   async remove(caller: AuthzCaller, projectId: string, number: number, id: string): Promise<void> {
     const issue = await this.issue(projectId, number)
+    if (issue.archivedAt !== null) {
+      throw conflict('issue_archived')
+    }
     const record = await this.require(issue, id)
     const keys = await this.authz.keysAt(caller, { projectId })
     const own = record.uploaderId === caller.userId

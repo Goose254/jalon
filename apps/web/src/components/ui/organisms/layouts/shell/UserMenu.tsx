@@ -22,12 +22,7 @@ const asMenuItemRadio = (node: HTMLElement | null): void => {
  * Menu de la personne connectée : identité, profil, sécurité, choix du thème, déconnexion. Le choix du thème
  * (clair, sombre, système) est mémorisé par le thème Mantine sur ce navigateur et enregistré sur le compte.
  */
-export const UserMenu = ({
-  name,
-  email,
-  avatarColor = null,
-  onSignOut,
-}: UserMenuProps): ReactElement => {
+export const UserMenu = ({ name, email, id, avatar, onSignOut }: UserMenuProps): ReactElement => {
   const { t } = useTranslation()
   const { colorScheme, setColorScheme } = useMantineColorScheme()
   const saveTheme = useUpdateDisplayPreferences()
@@ -56,12 +51,10 @@ export const UserMenu = ({
           component="button"
           type="button"
           className={classes['userButton']}
+          aria-label={name}
         >
-          <UserAvatar
-            name={name}
-            color={avatarColor}
-          />
-          {name}
+          <UserAvatar person={{ id, displayName: name, avatar }} />
+          <span className={classes['userName']}>{name}</span>
           <Icon name="chevD" />
         </Box>
       </Menu.Target>

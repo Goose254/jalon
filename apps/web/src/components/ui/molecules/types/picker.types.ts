@@ -1,7 +1,8 @@
 // -- Imports bibliothèques --
-import type { AvatarColor, PageIcon, PageIconColor, PageKind } from '@jalon/shared'
+import type { AvatarColor, AvatarPreset, PageIcon, PageIconColor, PageKind } from '@jalon/shared'
 
 // -- Imports internes --
+import type { AvatarPerson } from '@/components/ui/atoms/types/avatar.types'
 import type { DirectoryGroup, DirectoryUser } from '@/types/directory/directory.types'
 
 /** Ligne proposée par un sélecteur */
@@ -12,6 +13,8 @@ export type PickerItem = {
   primary: string
   /** Texte secondaire (adresse, effectif) */
   secondary?: string
+  /** Le compte, pour son avatar ; absent (un groupe), les initiales du texte principal */
+  person?: AvatarPerson
 }
 
 /** Textes d'un sélecteur */
@@ -127,6 +130,28 @@ export type AvatarColorPickerProps = {
   value: AvatarColor | null
   /** Appelé au choix d'une couleur */
   onChange: (color: AvatarColor) => void
+  /** Détermine si le choix est figé */
+  disabled?: boolean
+}
+
+/** Une image intégrée proposée */
+export type AvatarPresetOption = {
+  /** Nom de l'image dans la liste fermée */
+  value: AvatarPreset
+  /** Libellé lu par les lecteurs d'écran */
+  label: string
+}
+
+/** Propriétés du choix de l'image intégrée */
+export type AvatarPresetPickerProps = {
+  /** Titre du groupe de choix */
+  legend: string
+  /** Images proposées, dans l'ordre */
+  options: readonly AvatarPresetOption[]
+  /** Image courante, ou null : aucune */
+  value: AvatarPreset | null
+  /** Appelé au choix d'une image */
+  onChange: (preset: AvatarPreset) => void
   /** Détermine si le choix est figé */
   disabled?: boolean
 }

@@ -6,6 +6,7 @@ import { z } from 'zod'
 // -- Imports internes --
 import { AccountSecurityService } from './account-security.service.js'
 import type { SecuritySummary } from './account-security.service.js'
+import { passwordOf, withReauth } from './reauth.schemas.js'
 import { originOf, parseBody } from '../auth/request-context.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
@@ -14,11 +15,11 @@ import { CurrentPrincipal } from '../security/principal.js'
 import type { Principal } from '../security/principal.js'
 import { Authenticated } from '../security/route-markers.js'
 
-const currentBody = z.object({ currentPassword: z.string().max(1000) })
-const passwordBody = currentBody.extend({ newPassword: z.string().max(1000) })
-const confirmBody = currentBody.extend({ code: z.string().max(32) })
+const currentBody = withReauth({})
+const passwordBody = withReauth({ newPassword: z.string().max(1000) })
+const confirmBody = withReauth({ code: z.string().max(32) })
 
-/** Identifiants du compte connecté : mot de passe, authentificateur, codes de secours. */
+/** Identifiants du compte connecté : mot de passe, authentificateur, codes de secours. Chaque changement prouve une authentification récente (voir `withReauth`). */
 @Controller('account')
 export class AccountSecurityController {
   constructor(
@@ -40,11 +41,11 @@ export class AccountSecurityController {
     @Body() body: unknown,
     @Req() request: Request,
   ): Promise<void> {
-    const { currentPassword, newPassword } = parseBody(passwordBody, body)
+    const parsed = parseBody(passwordBody, body)
     await this.security.changePassword(
       principal,
-      currentPassword,
-      newPassword,
+      passwordOf(parsed),
+      parsed.newPassword,
       originOf(request, this.config).ip,
     )
   }
@@ -57,9 +58,11 @@ export class AccountSecurityController {
     @Body() body: unknown,
     @Req() request: Request,
   ): Promise<TotpEnrollment> {
-    const { currentPassword } = parseBody(currentBody, body)
-
-    return this.security.startTotp(principal, currentPassword, originOf(request, this.config).ip)
+    return this.security.startTotp(
+      principal,
+      passwordOf(parseBody(currentBody, body)),
+      originOf(request, this.config).ip,
+    )
   }
 
   @Authenticated()
@@ -70,11 +73,11 @@ export class AccountSecurityController {
     @Body() body: unknown,
     @Req() request: Request,
   ): Promise<void> {
-    const { currentPassword, code } = parseBody(confirmBody, body)
+    const parsed = parseBody(confirmBody, body)
     await this.security.confirmTotp(
       principal,
-      currentPassword,
-      code,
+      passwordOf(parsed),
+      parsed.code,
       originOf(request, this.config).ip,
     )
   }
@@ -87,8 +90,11 @@ export class AccountSecurityController {
     @Body() body: unknown,
     @Req() request: Request,
   ): Promise<void> {
-    const { currentPassword } = parseBody(currentBody, body)
-    await this.security.removeTotp(principal, currentPassword, originOf(request, this.config).ip)
+    await this.security.removeTotp(
+      principal,
+      passwordOf(parseBody(currentBody, body)),
+      originOf(request, this.config).ip,
+    )
   }
 
   @Authenticated()
@@ -99,12 +105,10 @@ export class AccountSecurityController {
     @Body() body: unknown,
     @Req() request: Request,
   ): Promise<{ recoveryCodes: string[] }> {
-    const { currentPassword } = parseBody(currentBody, body)
-
     return {
       recoveryCodes: await this.security.regenerateRecoveryCodes(
         principal,
-        currentPassword,
+        passwordOf(parseBody(currentBody, body)),
         originOf(request, this.config).ip,
       ),
     }

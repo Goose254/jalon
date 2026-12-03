@@ -51,15 +51,20 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
   const restore = useRestorePage()
   const [restoreCount, setRestoreCount] = useState<number>(0)
   const [search, setSearch] = useSearchParams()
-  const stored: boolean = useDocsLayoutStore((state: DocsLayoutState): boolean => state.panelOpen)
+  const panelOpen: boolean = useDocsLayoutStore(
+    (state: DocsLayoutState): boolean => state.panelOpen,
+  )
   const fullWidth: boolean = useDocsLayoutStore(
     (state: DocsLayoutState): boolean => state.fullWidth,
   )
-  // Une adresse qui nomme un onglet (`?tab=`) ouvre le panneau sur lui.
-  const panelOpen: boolean = stored || search.has('tab')
-  const closePanel = (): void => {
-    useDocsLayoutStore.getState().setPanelOpen(false)
-    if (search.has('tab')) {
+  const closePanel = (): void => useDocsLayoutStore.getState().setPanelOpen(false)
+  const requestedTab: string | null = search.get('tab')
+
+  // Une adresse qui nomme un onglet (`?tab=`) ouvre le panneau sur lui, puis l'adresse s'en détache : le panneau
+  // retient son onglet et son ouverture lui-même.
+  useEffect((): void => {
+    if (requestedTab !== null) {
+      useDocsLayoutStore.getState().openPanel(requestedTab)
       setSearch(
         (current: URLSearchParams): URLSearchParams => {
           const next: URLSearchParams = new URLSearchParams(current)
@@ -70,7 +75,7 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
         { replace: true },
       )
     }
-  }
+  }, [requestedTab, setSearch])
   const pages: PageRefOption[] = useMemo(
     (): PageRefOption[] =>
       [...tree.byId.values()].map((node: PageNode): PageRefOption => ({
@@ -127,6 +132,7 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
         panelToggle={
           <IconButton
             label={t('panel.toggle')}
+            hint={panelOpen ? t('panel.hintClose') : t('panel.hintOpen')}
             pressed={panelOpen}
             onClick={(): void =>
               panelOpen ? closePanel() : useDocsLayoutStore.getState().setPanelOpen(true)

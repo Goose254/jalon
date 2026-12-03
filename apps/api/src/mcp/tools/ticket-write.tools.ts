@@ -18,9 +18,12 @@ import {
 import { createFields, resolveReferences, updateFields } from './ticket-fields.js'
 import { commentView, ticketView } from './views.js'
 import { toComment } from '../../api-v1/tickets/comment.dto.js'
+import { toLink } from '../../api-v1/tickets/link.dto.js'
 import { toTicket } from '../../api-v1/tickets/ticket.dto.js'
 import { commentBody } from '../../comments/comment.schemas.js'
 import { createIssueBody, transitionBody, updateIssueBody } from '../../issues/issue.schemas.js'
+import { createLinkBody } from '../../links/link.schemas.js'
+import { LINK_TYPES } from '../../links/link.types.js'
 import { InputProblem, judge } from '../mcp-errors.js'
 import { ticketUrl } from '../mcp-result.js'
 
@@ -184,4 +187,37 @@ const addComment = defineTool({
   },
 })
 
-export const ticketWriteTools = [createTicket, updateTicket, transitionTicket, addComment]
+const linkTickets = defineTool({
+  name: 'jalon_link_tickets',
+  title: 'Link two tickets',
+  description:
+    'Links `ticket` (the source) to `target` with a type: `blocks` (ticket blocks target), `relates`, `duplicates` (ticket duplicates target) or `clones`. The service account must be able to edit `ticket` and read `target`; a link that already exists is refused. The links of a ticket are listed by jalon_get_ticket.',
+  input: z.strictObject({
+    ticket: ticketKey,
+    target: ticketKey.describe('Key of the other ticket, for example `PROJ-13`.'),
+    type: z.enum(LINK_TYPES),
+  }),
+  annotations: CREATES,
+  run: async (context, args) => {
+    const { principal, kit } = context
+    const { projectId, number } = await kit.ticket(principal, args.ticket, 'project.read')
+    const body = judge(createLinkBody, { type: args.type, targetKey: args.target })
+    const link = toLink(await kit.links.create(principal, projectId, number, body))
+
+    return {
+      text: line(
+        `Linked ${args.ticket} (${link.relation}) ${link.ticket?.key ?? args.target}.`,
+        ticketUrl(kit.origin, args.ticket),
+      ),
+      data: { ...link, source: args.ticket },
+    }
+  },
+})
+
+export const ticketWriteTools = [
+  createTicket,
+  updateTicket,
+  transitionTicket,
+  addComment,
+  linkTickets,
+]

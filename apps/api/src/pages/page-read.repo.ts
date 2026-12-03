@@ -17,7 +17,7 @@ import type {
 } from './page.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
-import { USER_REF_SELECT } from '../identity/user-ref.js'
+import { USER_REF_SELECT, avatarOf, toUserRefOrNull } from '../identity/user-ref.js'
 
 /** Au plus ce nombre de pages dans l'arbre d'un espace. */
 export const TREE_LIMIT = 2000
@@ -113,6 +113,8 @@ export class PageReadRepo {
 
     return {
       ...rest,
+      author: toUserRefOrNull(rest.author),
+      lastEditor: toUserRefOrNull(rest.lastEditor),
       icon: knownIcon(icon),
       iconColor: knownIconColor(iconColor),
       content: contentJson,
@@ -246,6 +248,10 @@ export class PageReadRepo {
         editorId: string | null
         editorName: string | null
         editorKind: 'person' | 'service_account' | null
+        editorAvatarKind: string | null
+        editorAvatarColor: string | null
+        editorAvatarPreset: string | null
+        editorAvatarVersion: number | null
       })[]
     >`
       SELECT c."id", c."parent_id" AS "parentId", c."title", c."kind", c."icon",
@@ -254,7 +260,9 @@ export class PageReadRepo {
         COALESCE(cardinality(c."edit_restrictors"), 0) > 0 AS "editRestricted",
         EXISTS (SELECT 1 FROM "page" k WHERE k."parent_id" = c."id" AND k."archived_at" IS NULL
           AND ${visibleTo('k', userId)}) AS "hasChildren",
-        u."id" AS "editorId", u."display_name" AS "editorName", u."kind" AS "editorKind"
+        u."id" AS "editorId", u."display_name" AS "editorName", u."kind" AS "editorKind",
+        u."avatar_kind"::text AS "editorAvatarKind", u."avatar_color" AS "editorAvatarColor",
+        u."avatar_preset" AS "editorAvatarPreset", u."avatar_version" AS "editorAvatarVersion"
       FROM "page" c LEFT JOIN "user" u ON u."id" = c."last_editor_id"
       WHERE c."space_id" = ${spaceId}::uuid AND ${parent} AND c."archived_at" IS NULL AND ${visibleTo('c', userId)}
       ORDER BY ${listingOrderBy(order)} LIMIT ${limit + 1}`
@@ -271,6 +279,15 @@ export class PageReadRepo {
                 id: row.editorId,
                 displayName: row.editorName ?? '',
                 kind: row.editorKind ?? 'person',
+                avatar:
+                  row.editorKind === 'service_account'
+                    ? { kind: 'initials' }
+                    : avatarOf({
+                        avatarKind: row.editorAvatarKind ?? 'initials',
+                        avatarColor: row.editorAvatarColor,
+                        avatarPreset: row.editorAvatarPreset,
+                        avatarVersion: row.editorAvatarVersion ?? 0,
+                      }),
               },
       })),
       truncated: rows.length > limit,

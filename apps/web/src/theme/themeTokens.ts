@@ -10,6 +10,16 @@ export const CSS_PREFIX: string = '--jl-'
 /** Convertit une taille en pixels en rem (base 16 px). */
 export const toRem = (pixels: number): string => `${pixels / 16}rem`
 
+/** Multiplicateur de la taille du texte, posé sur la racine par la préférence d'affichage (1 sans choix). */
+export const TEXT_SCALE_VARIABLE: string = `${CSS_PREFIX}text-scale`
+
+/** Multiplicateur de la densité (espacements), posé sur la racine par la préférence d'affichage (1 sans choix). */
+export const SPACE_SCALE_VARIABLE: string = `${CSS_PREFIX}space-scale`
+
+/** Taille en pixels, en rem, multipliée par une variable de la racine. */
+const scaled = (pixels: number, variable: string): string =>
+  `calc(${toRem(pixels)} * var(${variable}, 1))`
+
 // -- Couleurs --
 
 /** Nom de la palette marine (couleur de travail, action principale). */
@@ -194,6 +204,10 @@ export const SIZES: Record<string, number> = {
   'btn-px-sm': 16,
   'field-h': 46,
   'field-h-sm': 40,
+  'field-icon-w': 42,
+  'field-min-w': 168,
+  'tile-min-w': 160,
+  'column-min-w': 240,
   'code-h': 58,
   'row-h': 60,
   'row-h-audit': 56,
@@ -215,7 +229,15 @@ export const SIZES: Record<string, number> = {
   'badge-h': 24,
   'form-max': 420,
   'card-pad': 28,
+  'chart-h': 272,
+  'chart-w': 896,
 }
+
+/** Dimensions qui ne suivent ni la taille du texte ni la densité : les filets. */
+const FIXED_SIZES: readonly string[] = ['marker-thickness']
+
+/** Dimensions qui sont des marges : elles suivent la densité. */
+const SPACING_SIZES: readonly string[] = ['page-pad', 'page-pad-bottom', 'card-pad']
 
 // -- Mouvement --
 export const MOTION: Record<string, string> = {
@@ -251,14 +273,23 @@ export const toSharedVariables = (): CssVariables => {
     [`${CSS_PREFIX}radius-xl`]: toRem(RADII['xl'] ?? 18),
   }
   SPACING_SCALE.forEach((pixels: number, index: number): void => {
-    variables[`${CSS_PREFIX}s${index + 1}`] = toRem(pixels)
+    variables[`${CSS_PREFIX}s${index + 1}`] = scaled(pixels, SPACE_SCALE_VARIABLE)
   })
   Object.entries(FONT_SIZES).forEach(([name, pixels]: [string, number]): void => {
-    variables[`${CSS_PREFIX}fs-${name}`] = toRem(pixels)
+    variables[`${CSS_PREFIX}fs-${name}`] = scaled(pixels, TEXT_SCALE_VARIABLE)
   })
+  // Les dimensions des composants portent du texte : elles suivent la taille du texte ; les marges de page suivent
+  // la densité, et les filets ne changent pas.
   Object.entries(SIZES).forEach(([name, pixels]: [string, number]): void => {
-    variables[`${CSS_PREFIX}${name}`] = toRem(pixels)
+    variables[`${CSS_PREFIX}${name}`] = FIXED_SIZES.includes(name)
+      ? toRem(pixels)
+      : SPACING_SIZES.includes(name)
+        ? scaled(pixels, SPACE_SCALE_VARIABLE)
+        : scaled(pixels, TEXT_SCALE_VARIABLE)
   })
+  variables[`${CSS_PREFIX}label-lh`] = '1.4'
+  variables[`${CSS_PREFIX}field-label-h`] =
+    `calc(var(${CSS_PREFIX}fs-small) * var(${CSS_PREFIX}label-lh) + var(${CSS_PREFIX}s2))`
   Object.entries(MOTION).forEach(([name, value]: [string, string]): void => {
     variables[`${CSS_PREFIX}${name}`] = value
   })

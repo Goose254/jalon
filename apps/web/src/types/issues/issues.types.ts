@@ -1,6 +1,12 @@
 // -- Imports bibliothèques --
 import type { Document } from '@jalon/editor'
-import type { IssuePriority, IssueStatusCategory, SprintState, VersionState } from '@jalon/shared'
+import type {
+  AvatarRef,
+  IssuePriority,
+  IssueStatusCategory,
+  SprintState,
+  VersionState,
+} from '@jalon/shared'
 
 // -- Imports internes --
 import type { ActorKind } from '@/types/shared/actor.types'
@@ -10,6 +16,8 @@ export type UserRef = {
   id: string
   displayName: string
   kind?: ActorKind
+  /** Avatar du compte ; absent, les initiales */
+  avatar?: AvatarRef
 }
 
 /** Type d'un ticket tel qu'un ticket le porte */
@@ -104,6 +112,10 @@ export type Issue = {
   linkCount: number
   watcherCount: number
   watching: boolean
+  /** Date d'archivage ; nulle pour un ticket actif. Un ticket archivé est en lecture seule */
+  archivedAt: string | null
+  /** Qui l'a archivé ; nul pour l'archivage automatique */
+  archivedBy: UserRef | null
 }
 
 /** Page de la liste des tickets */
@@ -153,6 +165,12 @@ export type IssueFilters = {
   /** Vrai : tickets estimés ; faux : tickets sans estimation */
   hasPoints?: boolean
   watching?: boolean
+  /** Tickets archivés : `only` les seuls, `all` avec les autres ; absent, les tickets actifs */
+  archived?: 'only' | 'all'
+  /** Groupe du backlog (identifiant de sprint, `backlog` ou `all`) : les tickets que le backlog y range ; jamais dans l'adresse */
+  backlog?: string
+  /** Terminés avant cette date (`AAAA-MM-JJ`) : ce que la colonne terminée du tableau replie */
+  doneBefore?: string
   q?: string
   sort?: IssueSort
   order?: SortOrder

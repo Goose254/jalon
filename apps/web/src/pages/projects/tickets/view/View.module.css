@@ -422,7 +422,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--jl-s3);
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 /* ==== Historique ==== */
@@ -565,7 +565,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--jl-s3);
-  align-items: flex-end;
+  align-items: flex-start;
   margin-top: var(--jl-s4);
 }
 

@@ -6,6 +6,7 @@ import { MaintenancePurgeRepo } from './maintenance-purge.repo.js'
 import type { MaintenanceJob } from './maintenance.types.js'
 import { IDEMPOTENCY_TTL_MS } from '../api-v1/core/idempotency.service.js'
 import { AttachmentStorage } from '../attachments/attachment-storage.js'
+import { IssueAutoArchiveService } from '../issues/issue-auto-archive.service.js'
 import { NotificationDigestService } from '../notifications/notification-digest.service.js'
 import { READ_RETENTION_DAYS } from '../notifications/notification.service.js'
 import { IDLE_CLIENT_TTL_MS, UNUSED_CLIENT_TTL_MS } from '../oauth/oauth.constants.js'
@@ -14,6 +15,8 @@ import { ARCHIVE_RETENTION_DAYS } from '../pages/page-archive.service.js'
 const HOUR_MS = 60 * 60 * 1000
 const HALF_HOUR_MS = HOUR_MS / 2
 const DAY_MS = 24 * HOUR_MS
+/** Les lignes remises de l'outbox des changements se gardent ce temps, pour qu'on puisse encore les consulter. */
+const OUTBOX_RETENTION_DAYS = 3
 /** Lignes supprimées par transaction. */
 const BATCH_SIZE = 500
 /** Lots par passage : un passage reste borné, le suivant reprend là où celui-ci s'arrête. */
@@ -46,8 +49,14 @@ export class MaintenanceTasks {
     private readonly purge: MaintenancePurgeRepo,
     private readonly storage: AttachmentStorage,
     private readonly digests: NotificationDigestService,
+    private readonly autoArchive: IssueAutoArchiveService,
   ) {
     this.jobs = [
+      {
+        name: 'issues.auto-archive',
+        everyMs: DAY_MS,
+        run: (now) => this.autoArchive.run(now),
+      },
       {
         name: 'pages.purge-archived',
         everyMs: DAY_MS,
@@ -69,6 +78,17 @@ export class MaintenanceTasks {
         name: 'notifications.send-digests',
         everyMs: HALF_HOUR_MS,
         run: (now) => this.digests.sendDue(now),
+      },
+      {
+        name: 'outbox.prune-processed',
+        everyMs: HOUR_MS,
+        run: (now) =>
+          drain(() =>
+            this.purge.deleteProcessedOutbox(
+              new Date(now.getTime() - OUTBOX_RETENTION_DAYS * DAY_MS),
+              BATCH_SIZE,
+            ),
+          ),
       },
       {
         name: 'account.purge-email-changes',

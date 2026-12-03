@@ -1,12 +1,15 @@
 // -- Imports bibliothèques --
 import { parsePageDocument } from '@jalon/editor'
 import type { PageDocument } from '@jalon/editor'
+import type { AvatarRef } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { INLINE_TYPES } from '../attachments/download.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT, toUserRef } from '../identity/user-ref.js'
+import { OutboxWriter } from '../outbox/outbox-writer.repo.js'
 import { syncPageReferences } from '../references/reference-index.repo.js'
 import { indexPageBody } from '../search/search-index.repo.js'
 
@@ -34,7 +37,10 @@ export type ContentSnapshot = {
 /** Lectures et écritures de la co-édition sur les tables `page` et `page_ydoc`. */
 @Injectable()
 export class CollabRepo {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly outbox: OutboxWriter,
+  ) {}
 
   /** L'état de la page, ou `null` quand elle n'existe pas. */
   async liveState(pageId: string): Promise<PageLiveState | null> {
@@ -74,14 +80,14 @@ export class CollabRepo {
   }
 
   /**
-   * Enregistre l'état et son contenu dérivé en une transaction. Quand le contenu ne se dérive pas en un document
-   * valide, le dernier JSON valide reste et la page est signalée. Renvoie `false` quand la page n'existe plus.
+   * Enregistre l'état et son contenu dérivé en une transaction, avec l'événement `page.updated` quand le contenu est
+   * valide. Quand le contenu ne se dérive pas en un document valide, le dernier JSON valide reste et la page est signalée. Renvoie `false` quand la page n'existe plus.
    */
   async store(pageId: string, snapshot: ContentSnapshot, attempt = 1): Promise<boolean> {
     const valid = snapshot.json !== null
     const buffer = Buffer.from(snapshot.state)
     try {
-      await this.prisma.$transaction(async (tx) => {
+      await this.outbox.transaction(async (tx) => {
         await tx.pageYdoc.upsert({
           where: { pageId },
           create: { pageId, state: buffer },
@@ -106,6 +112,11 @@ export class CollabRepo {
           if (parsed.ok) {
             await syncPageReferences(tx, pageId, parsed.document as PageDocument)
           }
+          await this.outbox.write(tx, {
+            name: 'page.updated',
+            pageId,
+            actor: snapshot.editorId === null ? null : { kind: 'user', id: snapshot.editorId },
+          })
         }
       })
 
@@ -140,6 +151,16 @@ export class CollabRepo {
     })
 
     return new Set(rows.map((row) => row.id))
+  }
+
+  /** L'avatar d'un compte ; les initiales quand il n'existe plus. */
+  async avatar(userId: string): Promise<AvatarRef> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: USER_REF_SELECT,
+    })
+
+    return user === null ? { kind: 'initials' } : toUserRef(user).avatar
   }
 
   /** Le nom d'affichage d'un compte, ou `null`. */

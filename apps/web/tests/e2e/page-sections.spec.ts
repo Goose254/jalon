@@ -185,8 +185,8 @@ test.describe('historique', () => {
     await expect(versions.first()).toContainText('Version 2')
     await expect(versions.first()).toContainText('Relue')
     await expect(versions.first()).toContainText('Enregistrée à la demande')
-    await expect(versions.first()).toContainText('Par Ada Admin')
-    await expect(versions.first()).toContainText('avec Sam Durand')
+    await expect(versions.first()).toContainText(/Par\s*(AA)?\s*Ada Admin/)
+    await expect(versions.first()).toContainText(/avec\s*(SD)?\s*Sam Durand/)
     await expect(versions.nth(1)).toContainText("Enregistrée après une période d'inactivité")
   })
 

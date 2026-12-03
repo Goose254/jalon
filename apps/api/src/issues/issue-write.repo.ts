@@ -1,5 +1,4 @@
 // -- Imports bibliothèques --
-import { formatIssueKey } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -26,11 +25,12 @@ import type {
   WriteResult,
 } from './issue.types.js'
 import { Prisma } from '../database/generated/client.js'
-import { PrismaService } from '../database/prisma.service.js'
 import type { StoredCustom } from '../fields/fields.types.js'
 import { insertNotifications } from '../notifications/notification.repo.js'
 import { EMPTY_PLAN } from '../notifications/notification.types.js'
 import type { NotificationPlan } from '../notifications/notification.types.js'
+import { OutboxWriter } from '../outbox/outbox-writer.repo.js'
+import type { IssueEventBuilder } from '../outbox/outbox.types.js'
 import { nextRank } from '../planning/rank/rank.repo.js'
 import { indexDescription, indexTitle } from '../search/search-index.repo.js'
 import { addWatchers } from '../watchers/watcher.repo.js'
@@ -43,16 +43,17 @@ import { wipBlocks } from '../workflow/wip-limit.repo.js'
  */
 @Injectable()
 export class IssueWriteRepo {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly outbox: OutboxWriter) {}
 
   /** Crée le ticket sous le numéro suivant du projet, dans le premier statut de la catégorie à faire. */
   async create(
     projectId: string,
     input: NewIssue,
     notifications: NotificationPlan = EMPTY_PLAN,
+    event?: IssueEventBuilder,
   ): Promise<CreateResult> {
     try {
-      return await this.prisma.$transaction(async (tx): Promise<CreateResult> => {
+      return await this.outbox.transaction(async (tx): Promise<CreateResult> => {
         const number = await nextIssueNumber(tx, projectId)
         const type = await assertType(tx, projectId, input.typeId)
         const placement = await inheritedPlacement(tx, projectId, type.isSubtask, input)
@@ -126,7 +127,12 @@ export class IssueWriteRepo {
         await indexDescription(tx, projectId, created.id, input.title, input.description)
         await insertNotifications(tx, created.id, input.reporterId, notifications)
 
-        return { kind: 'created', issue: await readIssue(tx, created.id) }
+        const issue = await readIssue(tx, created.id)
+        if (event !== undefined) {
+          await this.outbox.write(tx, event(issue))
+        }
+
+        return { kind: 'created', issue }
       })
     } catch (error) {
       if (error instanceof RejectedError) {
@@ -151,11 +157,12 @@ export class IssueWriteRepo {
       rows: ChangeRow[]
       actorId: string
       notifications?: NotificationPlan
+      event?: IssueEventBuilder
     },
   ): Promise<WriteResult> {
-    const { fields, labels, custom, rows, actorId, notifications = EMPTY_PLAN } = change
+    const { fields, labels, custom, rows, actorId, notifications = EMPTY_PLAN, event } = change
     try {
-      return await this.prisma.$transaction(async (tx): Promise<WriteResult> => {
+      return await this.outbox.transaction(async (tx): Promise<WriteResult> => {
         if (
           fields.parentId !== undefined ||
           fields.typeId !== undefined ||
@@ -218,6 +225,9 @@ export class IssueWriteRepo {
           await indexDescription(tx, projectId, id, issue.title, fields.description)
         }
         await insertNotifications(tx, id, actorId, notifications)
+        if (event !== undefined) {
+          await this.outbox.write(tx, event(issue))
+        }
 
         return { kind: 'done', issue }
       })
@@ -242,14 +252,18 @@ export class IssueWriteRepo {
       /** Ce qui a causé le déplacement quand ce n'est pas une personne (la demande de fusion GitLab, par exemple). */
       source?: JsonObject
       notifications?: NotificationPlan
+      event?: IssueEventBuilder
     },
   ): Promise<WriteResult | { kind: 'status_gone' }> {
     try {
-      return await this.prisma.$transaction(async (tx): Promise<WriteResult> => {
-        // Une règle d'automatisation n'est pas limitée : seule une personne qui déplace un ticket l'est.
-        if (move.actorId !== null && (await wipBlocks(tx, projectId, id, move.to.id))) {
+      return await this.outbox.transaction(async (tx): Promise<WriteResult> => {
+        // Une règle d'automatisation n'est pas limitée, pour qu'une fusion ne soit pas perdue : seule une personne
+        // qui déplace un ticket l'est. Le dépassement qu'elle cause est écrit dans l'historique.
+        const full = await wipBlocks(tx, projectId, id, move.to.id)
+        if (move.actorId !== null && full) {
           return { kind: 'rejected', reason: 'wip_limit_reached' }
         }
+        const exceeded = move.actorId === null && full
         const claimed = await claimIssue(tx, projectId, id, version, { statusId: move.to.id })
         if (claimed !== 'claimed') {
           return { kind: claimed }
@@ -258,14 +272,25 @@ export class IssueWriteRepo {
           data: toChangeData(id, move.actorId, {
             field: 'status',
             before: move.from,
-            after: move.source === undefined ? move.to : { ...move.to, source: move.source },
+            after: {
+              ...move.to,
+              ...(move.source === undefined ? {} : { source: move.source }),
+              ...(exceeded ? { wipLimitExceeded: true } : {}),
+            },
           }),
         })
         await insertNotifications(tx, id, move.actorId, move.notifications ?? EMPTY_PLAN)
+        const issue = await readIssue(tx, id)
+        if (move.event !== undefined) {
+          await this.outbox.write(tx, move.event(issue))
+        }
 
-        return { kind: 'done', issue: await readIssue(tx, id) }
+        return { kind: 'done', issue }
       })
     } catch (error) {
+      if (error instanceof RejectedError) {
+        return { kind: 'rejected', reason: error.reason }
+      }
       // Le statut de destination a été supprimé entre la lecture et l'écriture.
       if (
         typeof error === 'object' &&
@@ -277,54 +302,5 @@ export class IssueWriteRepo {
       }
       throw error
     }
-  }
-
-  /**
-   * Supprime le ticket ; ses enfants perdent leur parent, avec une ligne d'historique chacun. Rend les clés de
-   * stockage de ses pièces jointes, à effacer par l'appelant une fois la transaction validée, ou `null` quand le
-   * ticket n'existe pas, ou `'has_subtasks'` quand il a des sous-tâches, que la suppression ne laisse jamais sans parent.
-   */
-  async remove(
-    projectId: string,
-    id: string,
-    actorId: string,
-  ): Promise<string[] | null | 'has_subtasks'> {
-    return this.prisma.$transaction(async (tx) => {
-      await lockProject(tx, projectId)
-      const issue = await tx.issue.findFirst({
-        where: { id, projectId },
-        select: {
-          number: true,
-          project: { select: { key: true } },
-          children: { select: { id: true, type: { select: { isSubtask: true } } } },
-        },
-      })
-      if (issue === null) {
-        return null
-      }
-      if (issue.children.some((child) => child.type.isSubtask)) {
-        return 'has_subtasks'
-      }
-      const files = await tx.issueAttachment.findMany({
-        where: { issueId: id },
-        select: { storageKey: true },
-      })
-      const children = issue.children.map((child) => child.id)
-      if (children.length > 0) {
-        const before = { id, name: formatIssueKey(issue.project.key, issue.number) }
-        await tx.issue.updateMany({
-          where: { id: { in: children } },
-          data: { parentId: null, version: { increment: 1 } },
-        })
-        await tx.issueChange.createMany({
-          data: children.map((childId) =>
-            toChangeData(childId, actorId, { field: 'parent', before, after: null }),
-          ),
-        })
-      }
-      await tx.issue.delete({ where: { id } })
-
-      return files.map((file) => file.storageKey)
-    })
   }
 }

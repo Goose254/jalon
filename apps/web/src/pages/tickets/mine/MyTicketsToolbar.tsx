@@ -42,11 +42,15 @@ export const MyTicketsToolbar = ({ scope }: { scope: FilterScope }): ReactElemen
             }
           />
         </Box>
-        <CheckField
-          label={t('list.filters.showDone')}
-          checked={filters.category?.includes('done') ?? false}
-          onChange={(checked: boolean): void => patch({ category: checked ? ALL_CATEGORIES : [] })}
-        />
+        <Box className="jl-field-row-end">
+          <CheckField
+            label={t('list.filters.showDone')}
+            checked={filters.category?.includes('done') ?? false}
+            onChange={(checked: boolean): void =>
+              patch({ category: checked ? ALL_CATEGORIES : [] })
+            }
+          />
+        </Box>
       </Box>
       <FilterTools scope={scope} />
       <ActiveFilters

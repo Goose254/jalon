@@ -15,6 +15,8 @@ export const BULK_KINDS: readonly BulkKind[] = [
   'epic',
   'watch',
   'unwatch',
+  'archive',
+  'restore',
   'delete',
 ]
 
@@ -60,6 +62,8 @@ export const buildAction = (kind: BulkKind, form: BulkForm): BulkActionInput | n
     case 'epic':
       return { kind, epicId: choice }
     case 'delete':
+    case 'archive':
+    case 'restore':
     case 'watch':
     case 'unwatch':
       return { kind }

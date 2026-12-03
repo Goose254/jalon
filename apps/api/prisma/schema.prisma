@@ -126,17 +126,27 @@ model User {
   jobTitle          String?     @map("job_title")
   /// Nom d'une couleur de la palette du thème (liste fermée dans `@jalon/shared`) ; nul : la couleur d'origine.
   avatarColor       String?     @map("avatar_color")
+  /// Sorte d'avatar : initiales, image intégrée (`avatarPreset`) ou image déposée (`UserAvatarImage`).
+  avatarKind        AvatarKind  @default(initials) @map("avatar_kind")
+  avatarPreset      String?     @map("avatar_preset")
+  /// Change à chaque modification de l'avatar : clé de cache de l'adresse de l'image.
+  avatarVersion     Int         @default(0) @map("avatar_version")
   /// Préférences d'affichage ; nul : le réglage de l'instance.
   timeZone          String?     @map("time_zone")
   dateFormat        String?     @map("date_format")
   /// Nul : la personne n'a rien choisi, le navigateur garde son thème local.
   theme             String?
   startPage         String      @default("home") @map("start_page")
+  /// Taille du texte, densité et raccourcis clavier ; nuls : le choix local du navigateur.
+  fontScale         String?     @map("font_scale")
+  density           String?
+  shortcutsEnabled  Boolean?    @map("shortcuts_enabled")
   /// Un seul courriel quotidien au lieu des courriels immédiats ; `digestSentAt` borne l'envoi à un par jour.
   digestEnabled     Boolean     @default(false) @map("digest_enabled")
   digestSentAt      DateTime?   @map("digest_sent_at") @db.Timestamptz(3)
 
   passwordCredential    PasswordCredential?
+  avatarImage           UserAvatarImage?
   totpCredential        TotpCredential?
   recoveryCodes         RecoveryCode[]
   webauthnCredentials   WebauthnCredential[]
@@ -148,6 +158,7 @@ model User {
   projectsLed           Project[]
   bindingsGranted       RoleBinding[]
   issuesReported        Issue[]                  @relation("IssueReporter")
+  issuesArchived        Issue[]                  @relation("IssueArchivedBy")
   issuesAssigned        Issue[]                  @relation("IssueAssignee")
   issueChanges          IssueChange[]
   issueComments         IssueComment[]
@@ -386,6 +397,8 @@ model Project {
   sprintsEnabled    Boolean   @default(false) @map("sprints_enabled")
   /// Vrai quand la limite d'en-cours d'une colonne refuse un déplacement ; faux, elle ne fait que le signaler.
   wipLimitsBlocking Boolean   @default(false) @map("wip_limits_blocking")
+  /// Jours après lesquels un ticket terminé est archivé seul ; nul pour ne jamais archiver. 30 pour un projet neuf.
+  autoArchiveDays   Int?      @default(30) @map("auto_archive_days")
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -547,10 +560,15 @@ model Issue {
   custom       Json          @default("{}")
   /// Compteur d'écritures : une écriture qui porte une version périmée est refusée.
   version      Int           @default(1)
+  /// Date d'archivage d'un ticket terminé ; nulle tant qu'il est actif. Un ticket archivé ne change plus.
+  archivedAt   DateTime?     @map("archived_at") @db.Timestamptz(3)
+  /// Qui a archivé le ticket ; nul pour l'archivage automatique ou quand le compte a disparu.
+  archivedById String?       @map("archived_by") @db.Uuid
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   project         Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  archivedBy      User?                 @relation("IssueArchivedBy", fields: [archivedById], references: [id], onDelete: SetNull)
   type            IssueType             @relation(fields: [typeId], references: [id], onDelete: NoAction)
   status          IssueStatus           @relation(fields: [statusId], references: [id], onDelete: NoAction)
   reporter        User?                 @relation("IssueReporter", fields: [reporterId], references: [id], onDelete: SetNull)
@@ -587,6 +605,8 @@ model Issue {
   @@index([projectId, statusId, rank])
   @@index([projectId, sprintId, rank])
   @@index([fixVersionId])
+  @@index([projectId, archivedAt])
+  @@index([number])
   @@map("issue")
 }
 
@@ -1503,6 +1523,30 @@ model WebhookDelivery {
   @@map("webhook_delivery")
 }
 
+/// Un changement à remettre aux écouteurs, écrit dans la transaction qui le produit. `seq` fixe l'ordre de remise ;
+/// `payload` ne porte que des identifiants et des noms. Une ligne remise a `processed_at`, une ligne qui échoue
+/// trop souvent est mise de côté (`parked_at`) avec un code court dans `last_error`. Aucune clé étrangère : la ligne
+/// survit au projet et au compte qu'elle nomme jusqu'à son élagage.
+model DomainEventOutbox {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  seq           BigInt    @unique @default(autoincrement())
+  name          String
+  projectId     String?   @map("project_id") @db.Uuid
+  actorId       String?   @map("actor_id") @db.Uuid
+  payload       Json
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  attempts      Int       @default(0)
+  lastError     String?   @map("last_error")
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  claimedAt     DateTime? @map("claimed_at") @db.Timestamptz(3)
+  processedAt   DateTime? @map("processed_at") @db.Timestamptz(3)
+  parkedAt      DateTime? @map("parked_at") @db.Timestamptz(3)
+
+  @@index([projectId, seq])
+  @@index([processedAt])
+  @@map("domain_event_outbox")
+}
+
 /// Un compte de service : un compte (`user.kind = 'service_account'`, qui porte le nom, l'état et les clés étrangères
 /// des auteurs) et ce qui lui est propre. Il n'a ni mot de passe, ni session, ni groupe ; ses accords sont des
 /// `role_binding` de type `service_account` sur des projets ou des espaces.
@@ -1761,4 +1805,26 @@ model HomeVisit {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("home_visit")
+}
+
+enum AvatarKind {
+  initials
+  preset
+  image
+
+  @@map("avatar_kind")
+}
+
+/// L'image déposée par une personne : une seule par compte, rangée par le stockage sous une clé générée.
+model UserAvatarImage {
+  userId      String   @id @map("user_id") @db.Uuid
+  storageKey  String   @unique @map("storage_key")
+  contentType String   @map("content_type")
+  size        Int
+  sha256      String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_avatar_image")
 }

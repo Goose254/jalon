@@ -62,3 +62,22 @@ a:hover {
   white-space: nowrap;
   border: 0;
 }
+
+/* ==== Rangées de champs ==== */
+
+/* Une rangée de champs alignés sur leur contrôle : une aide ou une erreur sous un champ ne déplace ni ses voisins ni les boutons de fin de rangée. */
+.jl-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3) var(--jl-s4);
+  align-items: flex-start;
+}
+
+/* Bouton, case ou menu en fin de rangée : centré sur la hauteur des contrôles, sous la ligne des étiquettes. */
+.jl-field-row-end {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  min-height: var(--jl-field-h);
+  margin-top: var(--jl-field-label-h);
+}

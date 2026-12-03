@@ -26,6 +26,8 @@ export const UsersTable = ({ users, filtered, onOpen }: UsersTableProps): ReactE
       header: t('users.table.user'),
       render: (user: AdminUser): ReactElement => (
         <PersonCell
+          id={user.id}
+          avatar={user.avatar}
           name={user.displayName}
           email={user.email}
           isAdmin={user.isInstanceAdmin}

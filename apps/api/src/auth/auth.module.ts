@@ -12,6 +12,7 @@ import { LoginService } from './login.service.js'
 import { OidcAdmissionService } from './oidc-admission.service.js'
 import { OidcLinkService } from './oidc-link.service.js'
 import { OidcLoginService } from './oidc-login.service.js'
+import { OidcReauthService } from './oidc-reauth.service.js'
 import { OidcController } from './oidc.controller.js'
 import { SessionOpenerService } from './session-opener.service.js'
 import { OidcModule } from '../oidc/oidc.module.js'
@@ -32,6 +33,7 @@ import { OidcModule } from '../oidc/oidc.module.js'
     LoginService,
     OidcAdmissionService,
     OidcLinkService,
+    OidcReauthService,
     OidcLoginService,
   ],
   exports: [AuthThrottleService, OidcLoginService],

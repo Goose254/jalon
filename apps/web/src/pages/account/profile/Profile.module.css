@@ -75,3 +75,15 @@
   color: var(--jl-muted);
   border-top: 1px solid var(--jl-border);
 }
+
+.avatarPanel {
+  display: grid;
+  gap: var(--jl-s3);
+}
+
+.avatarActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+}

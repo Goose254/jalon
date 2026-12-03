@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { AvatarColor } from '@jalon/shared'
+import type { AvatarColor, AvatarRef } from '@jalon/shared'
 
 export type UserStatus = 'invited' | 'active' | 'deactivated'
 
@@ -35,6 +35,7 @@ export type UserListItem = UserRecord & {
   lastName: string
   jobTitle: string | null
   avatarColor: AvatarColor | null
+  avatar: AvatarRef
   createdAt: Date
   lastSignInAt: Date | null
   signInProviders: SignInProvider[]

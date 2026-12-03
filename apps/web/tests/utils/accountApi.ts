@@ -19,6 +19,8 @@ export const GITLAB_SUMMARY: FakeRoute = {
     totpEnrolled: false,
     passkeyCount: 0,
     recoveryCodesLeft: 0,
+    signInMethods: { password: false, provider: true },
+    recentAuthUntil: null,
   },
 }
 
@@ -95,6 +97,7 @@ export const PROFILE: FakeRoute = {
     preferredName: null,
     jobTitle: 'Cheffe de projet',
     avatarColor: null,
+    avatar: { kind: 'initials' },
     memberSince: '2026-03-03T09:00:00.000Z',
     signIn: {
       password: true,

@@ -26,6 +26,8 @@ export const GroupMembersTable = ({
       header: t('groupPanel.members.person'),
       render: (member: GroupMember): ReactElement => (
         <PersonCell
+          id={member.id}
+          avatar={member.avatar}
           name={member.displayName}
           email={member.email}
         />

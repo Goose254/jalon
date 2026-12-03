@@ -88,9 +88,17 @@
 }
 
 .option {
-  display: grid;
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
   padding: var(--jl-s2) var(--jl-s3);
   border-radius: var(--jl-radius);
+}
+
+.optionText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
 }
 
 .option[data-combobox-selected],

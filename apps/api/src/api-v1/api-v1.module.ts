@@ -13,6 +13,7 @@ import { CollabModule } from '../collab/collab.module.js'
 import { CommentsModule } from '../comments/comments.module.js'
 import { FieldsModule } from '../fields/fields.module.js'
 import { IssuesModule } from '../issues/issues.module.js'
+import { LinksModule } from '../links/links.module.js'
 import { PageCommentsModule } from '../page-comments/page-comments.module.js'
 import { PageExportModule } from '../page-export/page-export.module.js'
 import { PagesModule } from '../pages/pages.module.js'
@@ -27,6 +28,7 @@ import { SpacesModule } from '../spaces/spaces.module.js'
     DiscoveryModule,
     ProjectsModule,
     IssuesModule,
+    LinksModule,
     CommentsModule,
     AttachmentsModule,
     PlanningModule,

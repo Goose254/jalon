@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { IssueStatusCategory, RecentKind } from '@jalon/shared'
+import type { AvatarRef, IssueStatusCategory, RecentKind } from '@jalon/shared'
 
 // -- Imports internes --
 import type { NotificationView } from '../notifications/notification.types.js'
@@ -28,7 +28,7 @@ export type HomeWatched = HomeProject & {
   title: string
   status: HomeStatus
   changedAt: string
-  changedBy: { id: string; displayName: string } | null
+  changedBy: { id: string; displayName: string; avatar: AvatarRef } | null
   field: string
 }
 

@@ -19,6 +19,7 @@ export const BoardGrid = ({
   pendingId,
   drag,
   onMove,
+  done,
 }: BoardGridProps): ReactElement => {
   const { t } = useTranslation('planning')
   const style: CSSProperties = { '--board-cols': columns.length } as CSSProperties
@@ -40,6 +41,7 @@ export const BoardGrid = ({
               key={column.status.id}
               projectId={projectId}
               column={column}
+              done={done}
             />
           ))}
         </Box>

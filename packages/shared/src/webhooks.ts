@@ -11,6 +11,8 @@ export const WEBHOOK_EVENTS = [
   'issue.commented',
   'issue.deleted',
   'version.released',
+  'sprint.started',
+  'sprint.completed',
   'page.created',
   'page.updated',
   'page.archived',

@@ -81,6 +81,11 @@ export const deleteType = async (projectId: string, id: string): Promise<void> =
   await apiClient.delete<void>(itemPath(projectId, 'types', id))
 }
 
+/** Durée d'archivage automatique des tickets terminés, en jours ; nulle pour ne jamais archiver. */
+export const setAutoArchive = async (projectId: string, days: number | null): Promise<void> => {
+  await apiClient.put<void>(`${workflowPath(projectId)}/auto-archive`, { days })
+}
+
 /** Règle des limites d'en-cours : refuser le déplacement dans une colonne pleine (vrai), ou le signaler seulement. */
 export const setWipBlocking = async (projectId: string, blocking: boolean): Promise<void> => {
   await apiClient.put<void>(`${workflowPath(projectId)}/wip-blocking`, { blocking })

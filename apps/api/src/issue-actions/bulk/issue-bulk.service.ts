@@ -18,6 +18,7 @@ import { AuthzService } from '../../authz/authz.service.js'
 import type { AuthzCaller } from '../../authz/authz.service.js'
 import { conflictWith } from '../../authz/conflict.js'
 import { CustomValuesService } from '../../fields/custom-values.service.js'
+import { IssueArchiveService } from '../../issues/issue-archive.service.js'
 import { customAsQuery } from '../../issues/issue-filter.js'
 import { IssueSubtaskService } from '../../issues/issue-subtask.service.js'
 import { IssueTransitionService } from '../../issues/issue-transition.service.js'
@@ -83,6 +84,7 @@ export class IssueBulkService {
     private readonly authz: AuthzService,
     private readonly values: CustomValuesService,
     private readonly audit: AuditService,
+    private readonly archives: IssueArchiveService,
   ) {}
 
   async run(caller: AuthzCaller, projectId: string, body: BulkBody): Promise<BulkResult> {
@@ -223,6 +225,23 @@ export class IssueBulkService {
         await this.issueService.delete(caller, projectId, issue.number)
 
         return null
+      case 'archive':
+      case 'restore': {
+        const archiving = action.kind === 'archive'
+        if (!context.keys.has('issue.archive')) {
+          return 'forbidden'
+        }
+        if (archiving === (issue.archivedAt !== null)) {
+          return 'unchanged'
+        }
+        if (archiving) {
+          await this.archives.archive(caller, projectId, issue.number, version)
+        } else {
+          await this.archives.restore(caller, projectId, issue.number, version)
+        }
+
+        return null
+      }
       case 'watch':
         if (issue.watching) {
           return 'unchanged'

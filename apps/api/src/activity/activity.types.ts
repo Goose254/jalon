@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { ActivityKind } from '@jalon/shared'
+import type { ActivityKind, AvatarRef } from '@jalon/shared'
 
 /** Un événement du flux : ce qui s'est passé, quand, par qui, et sur quoi. */
 export type ActivityEvent = {
@@ -7,7 +7,7 @@ export type ActivityEvent = {
   id: string
   kind: ActivityKind
   at: string
-  actor: { id: string; displayName: string } | null
+  actor: { id: string; displayName: string; avatar: AvatarRef } | null
   project: { id: string; key: string; name: string }
   issue: { key: string; number: number; title: string } | null
   page: { id: string; title: string; spaceKey: string } | null

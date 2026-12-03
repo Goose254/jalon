@@ -1,7 +1,10 @@
 // -- Imports bibliothèques --
+import type { AvatarRef } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
+import { avatarOf } from './user-ref.js'
+import type { AvatarColumns } from './user-ref.js'
 import type {
   AccountIdentity,
   StatusCounts,
@@ -29,6 +32,9 @@ const LIST_SELECTION = {
   lastName: true,
   jobTitle: true,
   avatarColor: true,
+  avatarKind: true,
+  avatarPreset: true,
+  avatarVersion: true,
   createdAt: true,
   lastSignInAt: true,
   passwordCredential: { select: { userId: true } },
@@ -45,15 +51,24 @@ type ListRow = {
   passwordCredential: { userId: string } | null
   externalIdentities: { provider: 'gitlab' }[]
   invitations: UserListItem['openLink'][]
-  avatarColor: string | null
-} & Omit<UserListItem, 'signInProviders' | 'openLink' | 'isInstanceAdmin' | 'avatarColor'>
+} & AvatarColumns &
+  Omit<UserListItem, 'signInProviders' | 'openLink' | 'isInstanceAdmin' | 'avatarColor' | 'avatar'>
 
 const toListItem = (
-  { passwordCredential, externalIdentities, invitations, ...user }: ListRow,
+  {
+    passwordCredential,
+    externalIdentities,
+    invitations,
+    avatarKind,
+    avatarPreset,
+    avatarVersion,
+    ...user
+  }: ListRow,
   admins: ReadonlySet<string>,
 ): UserListItem => ({
   ...user,
   avatarColor: user.avatarColor as UserListItem['avatarColor'],
+  avatar: avatarOf({ avatarKind, avatarColor: user.avatarColor, avatarPreset, avatarVersion }),
   isInstanceAdmin: admins.has(user.id),
   signInProviders: [
     ...(passwordCredential === null ? [] : (['local'] as const)),
@@ -185,11 +200,13 @@ export class UserRepo {
   }
 
   /** Comptes actifs dont le nom ou l'adresse contient le texte, au plus `limit`, par nom : identité minimale seulement. */
-  searchActive(
+  async searchActive(
     text: string,
     limit: number,
-  ): Promise<{ id: string; displayName: string; email: string; jobTitle: string | null }[]> {
-    return this.prisma.user.findMany({
+  ): Promise<
+    { id: string; displayName: string; email: string; jobTitle: string | null; avatar: AvatarRef }[]
+  > {
+    const rows = await this.prisma.user.findMany({
       where: {
         ...PERSON,
         status: 'active',
@@ -200,8 +217,22 @@ export class UserRepo {
       },
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
       take: limit,
-      select: { id: true, displayName: true, email: true, jobTitle: true },
+      select: {
+        id: true,
+        displayName: true,
+        email: true,
+        jobTitle: true,
+        avatarKind: true,
+        avatarColor: true,
+        avatarPreset: true,
+        avatarVersion: true,
+      },
     })
+
+    return rows.map(({ avatarKind, avatarColor, avatarPreset, avatarVersion, ...person }) => ({
+      ...person,
+      avatar: avatarOf({ avatarKind, avatarColor, avatarPreset, avatarVersion }),
+    }))
   }
 
   /**

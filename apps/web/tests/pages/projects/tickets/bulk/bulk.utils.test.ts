@@ -9,6 +9,13 @@ describe('noms d étiquettes', () => {
   })
 })
 
+describe('archivage en lot', () => {
+  it('archive et restaure sans saisie', () => {
+    expect(buildAction('archive', EMPTY_FORM)).toEqual({ kind: 'archive' })
+    expect(buildAction('restore', EMPTY_FORM)).toEqual({ kind: 'restore' })
+  })
+})
+
 describe('corps d une action en lot', () => {
   it('exige un choix pour le statut et la priorité, pas pour le responsable, le sprint ou la version', () => {
     expect(buildAction('status', EMPTY_FORM)).toBeNull()

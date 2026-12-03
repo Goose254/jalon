@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { ISSUE_PRIORITIES } from '@jalon/shared'
+import { ISSUE_ARCHIVED_FILTERS, ISSUE_PRIORITIES } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -28,13 +28,21 @@ export const ticketListQuery = z
       .datetime({ offset: true })
       .optional()
       .describe('Only tickets updated at or after this instant.'),
+    archived: z
+      .enum(ISSUE_ARCHIVED_FILTERS)
+      .optional()
+      .describe(
+        'Archived tickets: `exclude` (default) leaves them out, `only` lists only them, `all` mixes both.',
+      ),
     q: z
       .string()
       .trim()
       .min(1)
       .max(200)
       .optional()
-      .describe('Text in the title or the description.'),
+      .describe(
+        'Text in the title, or a ticket number (`104`, `#104`, `PROJ-104`, `proj 104`) which also matches the key the ticket had before a move.',
+      ),
     ...pagingShape,
   })
   .strict()
@@ -53,6 +61,7 @@ export const toInternalQuery = (
   ...(query.label === undefined ? {} : { label: query.label }),
   ...(query.updatedSince === undefined ? {} : { updatedAfter: query.updatedSince }),
   ...(query.q === undefined ? {} : { q: query.q }),
+  ...(query.archived === undefined ? {} : { archived: query.archived }),
   ...(projectIds === undefined ? {} : { project: projectIds }),
   // Les sous-tâches sont des tickets : la liste publique les sert toutes, avec leur parent.
   subtasks: true,

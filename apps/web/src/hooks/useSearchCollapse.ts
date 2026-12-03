@@ -7,16 +7,15 @@ import type { SearchCollapseOptions } from '@/hooks/types'
 /** Marge, en pixels, dont le fil doit tenir en deçà de la place libre pour que le champ se déplie de nouveau. */
 const EXPAND_MARGIN: number = 24
 
-/** Longueur CSS (`px` ou `rem`) convertie en pixels ; 0 si elle n'est pas lisible. */
-const toPixels = (value: string): number => {
-  const amount: number = parseFloat(value)
-  if (Number.isNaN(amount)) {
-    return 0
-  }
+/** Valeur en pixels d'une variable CSS de longueur, même exprimée en `calc` : mesurée sur une sonde posée dans la barre. */
+const variablePixels = (bar: HTMLElement, name: string): number => {
+  const probe: HTMLElement = document.createElement('span')
+  probe.style.cssText = `position:absolute;visibility:hidden;width:var(${name});height:0`
+  bar.append(probe)
+  const width: number = probe.getBoundingClientRect().width
+  probe.remove()
 
-  return value.trim().endsWith('rem')
-    ? amount * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)
-    : amount
+  return width
 }
 
 /** Largeur du fil d'Ariane entier : chaque entrée à son contenu, au plus à sa largeur maximale, et les espaces. */
@@ -42,11 +41,14 @@ const roomWithSearch = (bar: HTMLElement): number => {
   const gap: number = parseFloat(style.columnGap) || 0
   const inner: number =
     bar.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0)
-  const children: HTMLElement[] = Array.from(bar.children) as HTMLElement[]
+  // Un enfant masqué (le bouton du tiroir de navigation au-delà du point de repli) ne compte pas : il n'a ni largeur ni écart.
+  const children: HTMLElement[] = (Array.from(bar.children) as HTMLElement[]).filter(
+    (child: HTMLElement): boolean => getComputedStyle(child).display !== 'none',
+  )
   const fixed: number = children
     .filter((child: HTMLElement): boolean => child.dataset['topbar'] === undefined)
     .reduce((sum: number, child: HTMLElement): number => sum + child.offsetWidth, 0)
-  const field: number = toPixels(style.getPropertyValue('--jl-search-w'))
+  const field: number = variablePixels(bar, '--jl-search-w')
 
   return inner - fixed - field - gap * Math.max(children.length - 1, 0)
 }

@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { AvatarColor, DisplayPreferences } from '@jalon/shared'
+import type { AvatarColor, AvatarRef, DisplayPreferences } from '@jalon/shared'
 
 /** Ce qu'une personne a renseigné sur elle-même ; l'adresse et le nom d'affichage en font partie. */
 export type UserProfile = {
@@ -12,6 +12,8 @@ export type UserProfile = {
   preferredName: string | null
   jobTitle: string | null
   avatarColor: AvatarColor | null
+  /** L'avatar tel que toutes les vues le citent : initiales, image intégrée ou image déposée. */
+  avatar: AvatarRef
   createdAt: Date
 }
 

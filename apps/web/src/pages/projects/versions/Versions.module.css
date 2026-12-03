@@ -7,7 +7,7 @@
 
 .pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(var(--jl-field-min-w), 1fr));
   gap: var(--jl-s4);
 }
 

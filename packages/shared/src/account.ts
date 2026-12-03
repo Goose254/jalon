@@ -18,6 +18,16 @@ export const THEME_PREFERENCES = ['light', 'dark', 'auto'] as const
 
 export type ThemePreference = (typeof THEME_PREFERENCES)[number]
 
+/** Taille du texte de l'interface : petit, normal, grand, très grand. */
+export const FONT_SCALES = ['small', 'normal', 'large', 'xlarge'] as const
+
+export type FontScale = (typeof FONT_SCALES)[number]
+
+/** Densité des espacements de l'interface : compacte, normale, aérée. */
+export const DENSITIES = ['compact', 'normal', 'airy'] as const
+
+export type Density = (typeof DENSITIES)[number]
+
 /** Page affichée après la connexion. */
 export const START_PAGES = ['home', 'projects', 'my_tickets', 'last_project'] as const
 
@@ -88,16 +98,21 @@ export const composeDisplayName = (
 export const avatarColorSchema = z.enum(AVATAR_COLORS)
 export const themeSchema = z.enum(THEME_PREFERENCES)
 export const startPageSchema = z.enum(START_PAGES)
+export const fontScaleSchema = z.enum(FONT_SCALES)
+export const densitySchema = z.enum(DENSITIES)
 export const dateFormatSchema = z.enum(DATE_FORMATS)
 export const timeZoneSchema = z.string().trim().min(1).max(64).refine(isTimeZone)
 
 /**
- * Préférences d'affichage d'une personne ; `null` reprend le réglage de l'instance, et pour le thème, le choix
- * local du navigateur.
+ * Préférences d'affichage d'une personne ; `null` reprend le réglage de l'instance, et pour le thème, la taille du
+ * texte, la densité et les raccourcis clavier, le choix local du navigateur.
  */
 export type DisplayPreferences = {
   timeZone: string | null
   dateFormat: (typeof DATE_FORMATS)[number] | null
   theme: ThemePreference | null
   startPage: StartPage
+  fontScale: FontScale | null
+  density: Density | null
+  shortcutsEnabled: boolean | null
 }

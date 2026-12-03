@@ -82,10 +82,12 @@ describe('sécurité du compte connecté', () => {
       passkeyCount: 1,
       recoveryCodesLeft: 10,
       passwordPolicy: { minLength: 12, maxLength: 200 },
+      signInMethods: { password: true, provider: false },
+      recentAuthUntil: null,
     })
   })
 
-  it('un compte GitLab : méthode gitlab, pas de mot de passe, et toutes les modifications répondent 409', async () => {
+  it('un compte GitLab sans mot de passe : méthode gitlab, et un mot de passe donné ne mène à rien (409)', async () => {
     const session = await ssoSession()
 
     const summary = await call(context, 'get', '/api/account/security', session)

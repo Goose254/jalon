@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { PageIcon, PageIconColor, PageKind } from '@jalon/shared'
+import type { AvatarRef, PageIcon, PageIconColor, PageKind } from '@jalon/shared'
 import type { Editor } from '@tiptap/core'
 import type { Awareness } from 'y-protocols/awareness'
 import type { Doc } from 'yjs'
@@ -23,6 +23,8 @@ export type CollabUser = {
   userId: string
   name: string
   color: string
+  /** Avatar de la personne, tel que le serveur l'annonce ; absent, ses initiales */
+  avatar?: AvatarRef
 }
 
 /** Ouverture d'une connexion de co-édition : le document partagé et le fournisseur qui le synchronise */

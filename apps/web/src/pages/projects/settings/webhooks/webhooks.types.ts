@@ -10,8 +10,8 @@ export type WebhooksSectionProps = {
   project: Project
 }
 
-/** Groupe d'événements du formulaire : tickets, versions ou pages */
-export type EventGroupId = 'issues' | 'versions' | 'pages'
+/** Groupe d'événements du formulaire : tickets, sprints, versions ou pages */
+export type EventGroupId = 'issues' | 'sprints' | 'versions' | 'pages'
 
 /** Un groupe d'événements et ses membres, dans l'ordre du catalogue */
 export type EventGroup = {

@@ -11,7 +11,6 @@ import { AuditService } from '../../audit/audit.service.js'
 import { AuthzService } from '../../authz/authz.service.js'
 import type { AuthzCaller } from '../../authz/authz.service.js'
 import { conflict, conflictWith } from '../../authz/conflict.js'
-import { DomainEvents } from '../../domain-events/domain-events.service.js'
 import { toIssueEventData } from '../../domain-events/issue-event-data.js'
 import { IssueViewerService } from '../../issues/issue-viewer.service.js'
 import { IssueRepo } from '../../issues/issue.repo.js'
@@ -34,7 +33,6 @@ export class IssueMoveService {
     private readonly writes: IssueMoveRepo,
     private readonly authz: AuthzService,
     private readonly notifications: NotificationService,
-    private readonly events: DomainEvents,
     private readonly audit: AuditService,
     private readonly viewer: IssueViewerService,
   ) {}
@@ -90,6 +88,14 @@ export class IssueMoveService {
       statusNames: new Map(target.statuses.map((status) => [status.id, status.name])),
       typeNames: new Map(target.types.map((type) => [type.id, type.name])),
       notification,
+      events: (moved) =>
+        moved.map((issue, index) => ({
+          name: 'issue.updated',
+          projectId: target.project.id,
+          actor: { kind: 'user', id: caller.userId },
+          issue: toIssueEventData(issue),
+          changedFields: index === 0 ? ['project', 'type', 'status'] : ['project'],
+        })),
     })
     switch (result.kind) {
       case 'moved':
@@ -102,15 +108,6 @@ export class IssueMoveService {
         throw conflict('sprint_closed')
       case 'version_state':
         throw conflict('version_state')
-    }
-    for (const [index, moved] of result.issues.entries()) {
-      await this.events.emit({
-        name: 'issue.updated',
-        projectId: target.project.id,
-        actor: { kind: 'user', id: caller.userId },
-        issue: toIssueEventData(moved),
-        changedFields: index === 0 ? ['project', 'type', 'status'] : ['project'],
-      })
     }
     await this.audit.record({
       actorId: caller.userId,
@@ -141,6 +138,9 @@ export class IssueMoveService {
     const source = await this.issues.findByNumber(projectId, number)
     if (source === null) {
       throw new NotFoundException()
+    }
+    if (source.archivedAt !== null) {
+      throw conflict('issue_archived')
     }
     if (source.type.isSubtask) {
       throw conflict('move_subtask')

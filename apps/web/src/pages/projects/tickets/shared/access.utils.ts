@@ -16,16 +16,21 @@ export const issueAccess = (
 ): IssueAccess => {
   const has = (key: PermissionKey): boolean => permissions.includes(key)
   const involved: boolean = issue.reporter?.id === userId || issue.assignee?.id === userId
-  const edit: boolean = has('issue.edit.any') || (has('issue.edit.own') && involved)
+  const mayEdit: boolean = has('issue.edit.any') || (has('issue.edit.own') && involved)
+  const archived: boolean = issue.archivedAt !== null
+  // Un ticket archivé ne change plus avant d'être restauré : seule la suppression et la restauration restent.
+  const edit: boolean = mayEdit && !archived
 
   return {
     edit,
-    assign: has('issue.assign') || edit,
-    transition: has('issue.transition'),
+    assign: (has('issue.assign') || mayEdit) && !archived,
+    transition: has('issue.transition') && !archived,
     delete: has('issue.delete'),
-    comment: has('issue.comment'),
-    moderate: has('issue.comment.moderate'),
-    attach: has('issue.attach'),
-    removeAnyAttachment: has('issue.edit.any'),
+    comment: has('issue.comment') && !archived,
+    moderate: has('issue.comment.moderate') && !archived,
+    attach: has('issue.attach') && !archived,
+    removeAnyAttachment: has('issue.edit.any') && !archived,
+    archive: has('issue.archive') && mayEdit && !archived && issue.status.category === 'done',
+    restore: has('issue.archive') && mayEdit && archived,
   }
 }

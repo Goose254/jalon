@@ -28,10 +28,26 @@
   color: var(--jl-muted);
 }
 
+/* Nom déclaré par l'application : sur une ligne, coupé d'une ellipse quand il est très long. */
+.clientName {
+  display: block;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .declared {
   display: block;
   font-size: var(--jl-fs-small);
   color: var(--jl-muted);
+}
+
+/* Accès et portée d'un assistant : le badge, puis la portée en dessous. */
+.accessCell {
+  display: grid;
+  gap: var(--jl-s1);
+  justify-items: start;
 }
 
 .status {
@@ -44,10 +60,11 @@
   margin: 0 var(--jl-card-pad) var(--jl-s5);
 }
 
-/* Appareil d'une session : icône, nom et pastille de la session actuelle. */
+/* Appareil d'une session : icône, nom et pastille de la session actuelle, qui passe dessous quand la place manque. */
 .device {
   display: inline-flex;
-  gap: var(--jl-s2);
+  flex-wrap: wrap;
+  gap: var(--jl-s1) var(--jl-s2);
   align-items: center;
 }
 
@@ -56,7 +73,7 @@
 }
 
 .deviceBadge {
-  margin-left: var(--jl-s2);
+  display: inline-flex;
 }
 
 /* Boîte de dialogue : texte, champ, puis codes ou clé. */
@@ -121,4 +138,15 @@
 .switchStatus {
   min-height: 1.5rem;
   margin-top: var(--jl-s4);
+}
+
+.alternative {
+  display: grid;
+  gap: var(--jl-s2);
+  justify-items: start;
+}
+
+.methods {
+  display: grid;
+  gap: var(--jl-s3);
 }

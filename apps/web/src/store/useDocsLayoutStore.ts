@@ -2,7 +2,11 @@
 import { create, type StoreApi, type UseBoundStore } from 'zustand'
 
 // -- Imports internes --
-import type { DocsLayoutPrefs, DocsLayoutState } from '@/types/shell/docsLayout.types'
+import type {
+  DocsFocusSnapshot,
+  DocsLayoutPrefs,
+  DocsLayoutState,
+} from '@/types/shell/docsLayout.types'
 
 /** Largeur de départ, minimale et maximale du panneau de navigation des documents, en pixels. */
 export const SIDEBAR_WIDTH_DEFAULT: number = 300
@@ -10,6 +14,9 @@ export const SIDEBAR_WIDTH_MIN: number = 220
 export const SIDEBAR_WIDTH_MAX: number = 480
 
 const FOCUS_KEY: string = 'jalon.docs.focus'
+
+/** Onglet du panneau latéral à l'ouverture. */
+export const PANEL_TAB_DEFAULT: string = 'comments'
 const prefsKey = (userId: string): string => `jalon.docs.layout.${userId}`
 
 const DEFAULTS: DocsLayoutPrefs = {
@@ -17,6 +24,7 @@ const DEFAULTS: DocsLayoutPrefs = {
   sidebarCollapsed: false,
   panelOpen: false,
   fullWidth: false,
+  panelTab: PANEL_TAB_DEFAULT,
 }
 
 /** Ramène une largeur dans les bornes du panneau. */
@@ -38,18 +46,22 @@ const readPrefs = (userId: string): DocsLayoutPrefs => {
       sidebarCollapsed: parsed.sidebarCollapsed === true,
       panelOpen: parsed.panelOpen === true,
       fullWidth: parsed.fullWidth === true,
+      panelTab: typeof parsed.panelTab === 'string' ? parsed.panelTab : DEFAULTS.panelTab,
     }
   } catch {
     return DEFAULTS
   }
 }
 
+/** Réglages à garder : en mode concentration, ceux d'avant l'entrée, pour qu'un navigateur fermé ne les perde pas. */
 const writePrefs = (state: DocsLayoutState): void => {
+  const shown: DocsFocusSnapshot = state.focusSnapshot ?? state
   const prefs: DocsLayoutPrefs = {
     sidebarWidth: state.sidebarWidth,
-    sidebarCollapsed: state.sidebarCollapsed,
-    panelOpen: state.panelOpen,
-    fullWidth: state.fullWidth,
+    sidebarCollapsed: shown.sidebarCollapsed,
+    panelOpen: shown.panelOpen,
+    fullWidth: shown.fullWidth,
+    panelTab: state.panelTab,
   }
   try {
     window.localStorage.setItem(prefsKey(state.userId), JSON.stringify(prefs))
@@ -58,17 +70,27 @@ const writePrefs = (state: DocsLayoutState): void => {
   }
 }
 
-const readFocus = (): boolean => {
+const readFocus = (): DocsFocusSnapshot | null => {
   try {
-    return window.sessionStorage.getItem(FOCUS_KEY) === '1'
+    const raw: string | null = window.sessionStorage.getItem(FOCUS_KEY)
+    if (raw === null || raw === '0') {
+      return null
+    }
+    const parsed: Partial<DocsFocusSnapshot> = raw === '1' ? {} : JSON.parse(raw)
+
+    return {
+      panelOpen: parsed.panelOpen === true,
+      fullWidth: parsed.fullWidth === true,
+      sidebarCollapsed: parsed.sidebarCollapsed === true,
+    }
   } catch {
-    return false
+    return null
   }
 }
 
-const writeFocus = (focus: boolean): void => {
+const writeFocus = (snapshot: DocsFocusSnapshot | null): void => {
   try {
-    window.sessionStorage.setItem(FOCUS_KEY, focus ? '1' : '0')
+    window.sessionStorage.setItem(FOCUS_KEY, snapshot === null ? '0' : JSON.stringify(snapshot))
   } catch {
     // Le mode concentration ne se souvient alors pas de la session.
   }
@@ -87,32 +109,47 @@ export const useDocsLayoutStore: UseBoundStore<StoreApi<DocsLayoutState>> =
 
         return next
       })
+    const initialFocus: DocsFocusSnapshot | null = readFocus()
 
     return {
       ...DEFAULTS,
       userId: '',
-      focus: readFocus(),
+      focus: initialFocus !== null,
+      focusSnapshot: initialFocus,
       drawerOpen: false,
-      load: (userId: string): void => set({ ...readPrefs(userId), userId }),
+      load: (userId: string): void =>
+        set((current: DocsLayoutState): Partial<DocsLayoutState> => ({
+          ...readPrefs(userId),
+          userId,
+          ...(current.focusSnapshot === null ? {} : { panelOpen: false }),
+        })),
       setSidebarWidth: (width: number): void => update({ sidebarWidth: clampSidebarWidth(width) }),
       toggleSidebar: (): void =>
-        set((current: DocsLayoutState): DocsLayoutState => {
-          const next: DocsLayoutState = { ...current, sidebarCollapsed: !current.sidebarCollapsed }
-          writePrefs(next)
-
-          return next
-        }),
+        update({ sidebarCollapsed: !useDocsLayoutStore.getState().sidebarCollapsed }),
       setPanelOpen: (open: boolean): void => update({ panelOpen: open }),
-      toggleFullWidth: (): void =>
-        set((current: DocsLayoutState): DocsLayoutState => {
-          const next: DocsLayoutState = { ...current, fullWidth: !current.fullWidth }
-          writePrefs(next)
-
-          return next
-        }),
+      openPanel: (tab: string): void => update({ panelOpen: true, panelTab: tab }),
+      setPanelTab: (tab: string): void => update({ panelTab: tab }),
+      toggleFullWidth: (): void => update({ fullWidth: !useDocsLayoutStore.getState().fullWidth }),
       setFocus: (focus: boolean): void => {
-        writeFocus(focus)
-        set({ focus })
+        const current: DocsLayoutState = useDocsLayoutStore.getState()
+        if (focus === current.focus) {
+          return
+        }
+        if (focus) {
+          // Le mode concentration ne montre que le document : le panneau se ferme, le reste est gardé pour la sortie.
+          const snapshot: DocsFocusSnapshot = {
+            panelOpen: current.panelOpen,
+            fullWidth: current.fullWidth,
+            sidebarCollapsed: current.sidebarCollapsed,
+          }
+          writeFocus(snapshot)
+          set({ focus: true, focusSnapshot: snapshot, panelOpen: false })
+
+          return
+        }
+        const saved: DocsFocusSnapshot | null = current.focusSnapshot
+        writeFocus(null)
+        update({ focus: false, focusSnapshot: null, ...(saved ?? {}) })
       },
       setDrawerOpen: (open: boolean): void => set({ drawerOpen: open }),
     }

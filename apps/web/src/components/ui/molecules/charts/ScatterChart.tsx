@@ -5,16 +5,15 @@ import type { ReactElement } from 'react'
 import { ChartFrame } from '@/components/ui/molecules/charts/ChartFrame'
 import classes from '@/components/ui/molecules/charts/Charts.module.css'
 import {
-  chartGeometry,
   formatNumber,
   linearScale,
   axisOf,
   timeTicks,
 } from '@/components/ui/molecules/charts/chart.utils'
 import { useChartCursor, type ChartCursor } from '@/components/ui/molecules/charts/useChartCursor'
+import { useChartGeometry } from '@/components/ui/molecules/charts/useChartGeometry'
 import type {
   AxisTick,
-  ChartGeometry,
   ChartReference,
   ChartTableRow,
   ChartTip,
@@ -37,7 +36,7 @@ export const ScatterChart = ({
   xLabel,
   yLabel,
 }: ScatterChartProps): ReactElement => {
-  const geometry: ChartGeometry = chartGeometry()
+  const { canvasRef, geometry } = useChartGeometry()
   const { plotWidth, plotHeight } = geometry
   const ordered: ScatterPoint[] = [...points].sort(
     (a: ScatterPoint, b: ScatterPoint): number => a.x - b.x || a.key.localeCompare(b.key),
@@ -83,6 +82,7 @@ export const ScatterChart = ({
       title={title}
       description={description}
       geometry={geometry}
+      canvasRef={canvasRef}
       xTicks={timeTicks(min, max).map((value: number): AxisTick => ({
         position: x(value),
         label: formatX(value),

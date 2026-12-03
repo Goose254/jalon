@@ -2,6 +2,7 @@
 import { z } from 'zod'
 
 // -- Imports internes --
+import { avatarSchema } from '@/schemas/shared/avatar.schemas'
 import type { DirectoryGroup, DirectoryUser } from '@/types/directory/directory.types'
 
 const usersSchema = z.object({
@@ -11,6 +12,7 @@ const usersSchema = z.object({
       displayName: z.string(),
       email: z.string(),
       jobTitle: z.string().nullable().optional(),
+      avatar: avatarSchema.optional(),
     }),
   ),
 })

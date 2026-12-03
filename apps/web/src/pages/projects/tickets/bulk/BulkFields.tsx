@@ -114,6 +114,10 @@ export const BulkFields = ({
       )
     case 'delete':
       return <p>{t('bulk.deleteText')}</p>
+    case 'archive':
+      return <p>{t('bulk.archiveText')}</p>
+    case 'restore':
+      return <p>{t('bulk.restoreText')}</p>
     case 'watch':
       return <p>{t('bulk.watchText')}</p>
     case 'unwatch':

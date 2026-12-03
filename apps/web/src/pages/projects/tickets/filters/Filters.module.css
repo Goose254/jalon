@@ -4,7 +4,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--jl-s4);
-  align-items: flex-end;
+  align-items: flex-start;
   margin-bottom: var(--jl-s4);
 }
 
@@ -12,12 +12,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--jl-s3);
+  align-items: flex-start;
 }
 
 .toolsEnd {
-  display: flex;
-  gap: var(--jl-s3);
-  align-items: center;
   margin-left: auto;
 }
 

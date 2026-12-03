@@ -16,6 +16,8 @@ export type BulkKind =
   | 'epic'
   | 'watch'
   | 'unwatch'
+  | 'archive'
+  | 'restore'
   | 'delete'
 
 /** Les tickets visés : leurs identifiants et les versions lues, que l'écriture refuse si elles ont changé */
@@ -35,6 +37,8 @@ export type BulkSelectionState = {
   filters: IssueFilters
   /** Vrai quand la liste a d'autres pages que celles affichées */
   hasMore: boolean
+  /** Nombre de résultats du filtre, quand la liste le connaît : la barre l'annonce (« les N résultats ») */
+  total?: number
 }
 
 /** Ce que le crochet de la cible rend à la barre */

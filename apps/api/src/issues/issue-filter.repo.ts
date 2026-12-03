@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import { parseTicketReference } from '@jalon/shared'
+
 // -- Imports internes --
 import type { IssueFilter } from './issue-filter.js'
 import type { Prisma } from '../database/generated/client.js'
@@ -43,6 +46,52 @@ const subtaskWhere = (filter: IssueFilter): Prisma.IssueWhereInput[] => {
   }
 
   return where
+}
+
+/**
+ * Les tickets d'un groupe du backlog (`all` : de tous les groupes) : ni epic, ni sous-tâche d'un parent, ni terminé, dans
+ * le sprint ou hors des sprints ouverts.
+ */
+const backlogWhere = (group: string): Prisma.IssueWhereInput[] => [
+  { type: { isEpic: false }, status: { category: { not: 'done' } } },
+  { OR: [{ type: { isSubtask: false } }, { parentId: null }] },
+  ...(group === 'all'
+    ? []
+    : [
+        group === 'backlog'
+          ? { OR: [{ sprintId: null }, { sprint: { state: 'closed' as const } }] }
+          : { sprintId: group, sprint: { state: { not: 'closed' as const } } },
+      ]),
+]
+
+/** Les tickets terminés avant `cutoff` hors du sprint actif : leur dernier changement de statut (ou leur création) est plus ancien. */
+const doneBeforeWhere = (cutoff: Date): Prisma.IssueWhereInput[] => [
+  { status: { category: 'done' }, createdAt: { lt: cutoff } },
+  { OR: [{ sprintId: null }, { sprint: { state: { not: 'active' } } }] },
+  { changes: { none: { field: 'status', createdAt: { gte: cutoff } } } },
+]
+
+/**
+ * Le texte cherché : le titre le contient, ou la saisie désigne le ticket par son numéro (`104`, `#104`, `BSN-104`),
+ * sous sa clé actuelle ou sous celle qu'il portait avant un déplacement.
+ */
+export const textWhere = (q: string): Prisma.IssueWhereInput => {
+  const title: Prisma.IssueWhereInput = { title: { contains: q, mode: 'insensitive' } }
+  const reference = parseTicketReference(q)
+  if (reference === null) {
+    return title
+  }
+  const project = reference.projectKey === null ? {} : { project: { key: reference.projectKey } }
+  const oldProject =
+    reference.projectKey === null ? {} : { oldProject: { key: reference.projectKey } }
+
+  return {
+    OR: [
+      title,
+      { number: reference.number, ...project },
+      { redirects: { some: { oldNumber: reference.number, ...oldProject } } },
+    ],
+  }
 }
 
 /** Conditions Prisma d'un filtre de liste pour l'appelant `userId` : toutes doivent tenir. */
@@ -103,8 +152,19 @@ export const filterWhere = (
   if (filter.hasPoints !== undefined) {
     where.push({ points: filter.hasPoints ? { not: null } : null })
   }
+  if (filter.backlog !== undefined) {
+    where.push(...backlogWhere(filter.backlog))
+  }
+  if (filter.doneBefore !== undefined) {
+    where.push(...doneBeforeWhere(startOfDay(filter.doneBefore)))
+  }
   if (filter.q !== undefined) {
-    where.push({ title: { contains: filter.q, mode: 'insensitive' } })
+    where.push(textWhere(filter.q))
+  }
+  if (filter.archived === 'only') {
+    where.push({ archivedAt: { not: null } })
+  } else if (filter.archived !== 'all') {
+    where.push({ archivedAt: null })
   }
   where.push(...subtaskWhere(filter))
 

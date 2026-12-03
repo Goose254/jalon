@@ -2,6 +2,8 @@
 import {
   AVATAR_COLORS,
   DATE_FORMATS,
+  DENSITIES,
+  FONT_SCALES,
   START_PAGES,
   THEME_PREFERENCES,
   firstNameSchema,
@@ -12,6 +14,7 @@ import {
 import { z } from 'zod'
 
 // -- Imports internes --
+import { avatarSchema } from '@/schemas/shared/avatar.schemas'
 import type { AccountPreferences, AccountProfile } from '@/types/account/profile.types'
 
 const profileSchema = z.object({
@@ -22,6 +25,7 @@ const profileSchema = z.object({
   preferredName: z.string().nullable(),
   jobTitle: z.string().nullable(),
   avatarColor: z.enum(AVATAR_COLORS).nullable(),
+  avatar: avatarSchema.default({ kind: 'initials' }),
   memberSince: z.string(),
   signIn: z.object({
     password: z.boolean(),
@@ -38,6 +42,9 @@ const preferencesSchema = z.object({
   dateFormat: z.enum(DATE_FORMATS).nullable(),
   theme: z.enum(THEME_PREFERENCES).nullable(),
   startPage: z.enum(START_PAGES),
+  fontScale: z.enum(FONT_SCALES).nullable().default(null),
+  density: z.enum(DENSITIES).nullable().default(null),
+  shortcutsEnabled: z.boolean().nullable().default(null),
 })
 
 /** Lit GET et PATCH /api/account/profile. */

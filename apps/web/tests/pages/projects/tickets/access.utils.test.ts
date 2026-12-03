@@ -8,6 +8,8 @@ import { issue, PEOPLE } from '@tests/e2e/support/ticketsData'
 const ticket = (over: object = {}): Issue =>
   issue('p', 'ABC-1', 1, 'Titre', over) as unknown as Issue
 
+const done = { status: { id: 's', name: 'Terminé', category: 'done' as const } }
+
 describe('issueAccess', () => {
   it('donne tout à qui détient issue.edit.any', () => {
     const access = issueAccess(['issue.edit.any'], ticket(), 'autre')
@@ -53,6 +55,46 @@ describe('issueAccess', () => {
       moderate: true,
       attach: true,
       edit: false,
+    })
+  })
+
+  it("n'offre d'archiver qu'un ticket terminé, à qui détient issue.archive et peut le modifier", () => {
+    const keys: PermissionKey[] = ['issue.archive', 'issue.edit.any']
+
+    expect(issueAccess(keys, ticket(done), 'autre')).toMatchObject({
+      archive: true,
+      restore: false,
+    })
+    expect(issueAccess(keys, ticket(), 'autre').archive).toBe(false)
+    expect(issueAccess(['issue.edit.any'], ticket(done), 'autre').archive).toBe(false)
+    expect(issueAccess(['issue.archive'], ticket(done), 'autre').archive).toBe(false)
+  })
+
+  it('un ticket archivé est en lecture seule : plus de modification, de commentaire ni de pièce jointe, mais une restauration', () => {
+    const keys: PermissionKey[] = [
+      'issue.archive',
+      'issue.edit.any',
+      'issue.transition',
+      'issue.comment',
+      'issue.attach',
+      'issue.assign',
+    ]
+
+    const access = issueAccess(
+      keys,
+      ticket({ ...done, archivedAt: '2026-11-20T10:00:00.000Z' }),
+      'autre',
+    )
+
+    expect(access).toMatchObject({
+      edit: false,
+      assign: false,
+      transition: false,
+      comment: false,
+      attach: false,
+      removeAnyAttachment: false,
+      archive: false,
+      restore: true,
     })
   })
 })

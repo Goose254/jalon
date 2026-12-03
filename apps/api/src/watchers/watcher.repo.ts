@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common'
 import type { WatcherView } from './watcher.types.js'
 import type { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT, toUserRef } from '../identity/user-ref.js'
 
 /**
  * Ajoute des observateurs au ticket dans la transaction en cours ; ceux qui le sont déjà, les valeurs nulles et les
@@ -38,11 +39,15 @@ export class WatcherRepo {
   async list(issueId: string): Promise<WatcherView[]> {
     const rows = await this.prisma.issueWatcher.findMany({
       where: { issueId },
-      select: { user: { select: { id: true, displayName: true } } },
+      select: { user: { select: USER_REF_SELECT } },
       orderBy: [{ createdAt: 'asc' }, { userId: 'asc' }],
     })
 
-    return rows.map((row) => row.user)
+    return rows.map(({ user }) => {
+      const { id, displayName, avatar } = toUserRef(user)
+
+      return { id, displayName, avatar }
+    })
   }
 
   async add(issueId: string, userId: string): Promise<void> {

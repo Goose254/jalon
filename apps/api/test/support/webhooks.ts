@@ -20,6 +20,7 @@ import { configureApp } from '../../src/app.setup.js'
 import { PrismaService } from '../../src/database/prisma.service.js'
 import { InvitationService } from '../../src/identity/invitation.service.js'
 import { MAIL_TRANSPORT } from '../../src/mail/mail.types.js'
+import { OutboxDispatcher } from '../../src/outbox/outbox-dispatcher.service.js'
 import { ValkeyService } from '../../src/valkey/valkey.service.js'
 import { DeliveryWorker } from '../../src/webhooks/delivery-worker.service.js'
 import { WEBHOOK_TUNING } from '../../src/webhooks/webhook-settings.js'
@@ -33,15 +34,24 @@ const ALL_EVENTS = [
   'issue.commented',
   'issue.deleted',
   'version.released',
+  'sprint.started',
+  'sprint.completed',
   'page.created',
   'page.updated',
   'page.archived',
 ]
 
+/** Le worker des livraisons, précédé de la remise des changements de l'outbox : les tests n'ont pas de boucle. */
+export type DrivenWorker = Pick<DeliveryWorker, 'drain' | 'runOnce' | 'maintain'>
+
 export type WebhookHarness = {
   context: AccountsContext
   receiver: Receiver
-  worker: DeliveryWorker
+  /** Remet les changements en attente, puis envoie les livraisons prêtes. */
+  worker: DrivenWorker
+  /** Le worker seul, sans la remise de l'outbox. */
+  rawWorker: DeliveryWorker
+  dispatcher: OutboxDispatcher
   /** Réglages d'envoi modifiables par un test ; `clean` les remet à leur valeur de départ. */
   tuning: WebhookTuning
   readonly world: TicketWorld
@@ -50,7 +60,7 @@ export type WebhookHarness = {
   allow: (host?: string) => Promise<void>
   /** Crée un webhook du projet par l'API ; rend son identifiant et son secret. */
   hook: (body?: Record<string, unknown>) => Promise<{ id: string; secret: string }>
-  /** Les livraisons d'un webhook, de la plus ancienne à la plus récente. */
+  /** Les livraisons d'un webhook, de la plus ancienne à la plus récente, une fois les changements remis. */
   rows: (webhookId: string) => Promise<DeliveryRow[]>
   /** Un projet de plus avec son administrateur. */
   otherProject: (key: string) => Promise<TicketWorld>
@@ -94,6 +104,7 @@ export const startWebhookHarness = async (key: string): Promise<WebhookHarness> 
   const others = new Map<string, string>()
   const purge = async (): Promise<void> => {
     await context.prisma.webhookDestination.deleteMany({})
+    await context.prisma.domainEventOutbox.deleteMany({})
     await purgeTickets(context, SUFFIX, [key, ...others.values()])
     others.clear()
   }
@@ -134,10 +145,28 @@ export const startWebhookHarness = async (key: string): Promise<WebhookHarness> 
     return created.body as { id: string; secret: string }
   }
 
+  const rawWorker = app.get(DeliveryWorker)
+  const dispatcher = app.get(OutboxDispatcher)
+  const worker: DrivenWorker = {
+    drain: async (max, now) => {
+      await dispatcher.drain()
+
+      return rawWorker.drain(max, now)
+    },
+    runOnce: async (now) => {
+      await dispatcher.drain()
+
+      return rawWorker.runOnce(now)
+    },
+    maintain: (now, force) => rawWorker.maintain(now, force),
+  }
+
   return {
     context,
     receiver,
-    worker: app.get(DeliveryWorker),
+    worker,
+    rawWorker,
+    dispatcher,
     tuning,
     get world() {
       return world
@@ -147,11 +176,14 @@ export const startWebhookHarness = async (key: string): Promise<WebhookHarness> 
     },
     allow,
     hook,
-    rows: (webhookId) =>
-      context.prisma.webhookDelivery.findMany({
+    rows: async (webhookId) => {
+      await dispatcher.drain()
+
+      return context.prisma.webhookDelivery.findMany({
         where: { webhookId },
         orderBy: [{ scheduledAt: 'asc' }, { id: 'asc' }],
-      }),
+      })
+    },
     otherProject: async (otherKey) => {
       others.set(otherKey, otherKey)
 

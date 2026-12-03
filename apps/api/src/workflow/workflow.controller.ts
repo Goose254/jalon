@@ -3,7 +3,7 @@ import { Body, Controller, Get, HttpCode, Param, Put } from '@nestjs/common'
 
 // -- Imports internes --
 import { IssueStatusService } from './issue-status.service.js'
-import { wipBlockingBody } from './workflow.schemas.js'
+import { autoArchiveBody, wipBlockingBody } from './workflow.schemas.js'
 import { WorkflowService } from './workflow.service.js'
 import type { WorkflowView } from './workflow.types.js'
 import { parseBody } from '../auth/request-context.js'
@@ -40,5 +40,16 @@ export class WorkflowController {
       projectId,
       parseBody(wipBlockingBody, body).blocking,
     )
+  }
+
+  @RequirePermission('project.workflow.manage', PROJECT)
+  @Put('auto-archive')
+  @HttpCode(204)
+  setAutoArchive(
+    @CurrentPrincipal() principal: Principal,
+    @Param('projectId') projectId: string,
+    @Body() body: unknown,
+  ): Promise<void> {
+    return this.statuses.setAutoArchive(principal, projectId, parseBody(autoArchiveBody, body).days)
   }
 }

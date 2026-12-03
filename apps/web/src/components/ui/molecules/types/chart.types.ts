@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode, RefObject } from 'react'
 
 /** Une série de valeurs alignée sur les catégories d'un graphique ; `null` : pas de valeur ce jour-là. */
 export type ChartSeries = {
@@ -37,6 +37,8 @@ export type ChartGeometry = {
   /** Largeur et hauteur de la zone de tracé */
   plotWidth: number
   plotHeight: number
+  /** Rapport de la hauteur du dessin à sa hauteur de référence : suit la taille du texte */
+  scale: number
 }
 
 /** Élément de légende : une teinte par série, reprise sur les tracés. */
@@ -67,6 +69,8 @@ export type ChartFrameProps = {
   /** Phrase qui dit ce que le graphique montre */
   description: string
   geometry: ChartGeometry
+  /** Référence posée sur la boîte du dessin, dont la taille fixe la géométrie */
+  canvasRef: RefObject<HTMLDivElement | null>
   xTicks: readonly AxisTick[]
   yTicks: readonly AxisTick[]
   xLabel: string

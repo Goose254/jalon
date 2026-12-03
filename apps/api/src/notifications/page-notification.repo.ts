@@ -6,6 +6,7 @@ import type { PageNotificationView, PageRecipient } from './page-notification.ty
 import type { AuditCursor } from '../audit/audit.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { avatarOf } from '../identity/user-ref.js'
 import type { UserRef } from '../identity/user-ref.js'
 import { readablePage } from '../pages/page-sql.repo.js'
 import type { ReadableScope } from '../pages/page-sql.repo.js'
@@ -47,6 +48,10 @@ type Row = {
   actor_id: string | null
   actor_name: string | null
   actor_kind: UserRef['kind'] | null
+  actor_avatar_kind: string | null
+  actor_avatar_color: string | null
+  actor_avatar_preset: string | null
+  actor_avatar_version: number | null
 }
 
 /** Mentions de page d'un compte ; chaque lecture applique la lisibilité de la page à l'instant de la requête. */
@@ -67,7 +72,9 @@ export class PageNotificationRepo {
         : Prisma.sql`AND (n."created_at", n."id") < (${options.after.createdAt}, ${options.after.id}::uuid)`
     const rows = await this.prisma.$queryRaw<Row[]>`
       SELECT n."id", n."created_at", n."read_at", p."id" AS page_id, p."title", s."id" AS space_id,
-        s."key" AS space_key, u."id" AS actor_id, u."display_name" AS actor_name, u."kind"::text AS actor_kind
+        s."key" AS space_key, u."id" AS actor_id, u."display_name" AS actor_name, u."kind"::text AS actor_kind,
+        u."avatar_kind"::text AS actor_avatar_kind, u."avatar_color" AS actor_avatar_color,
+        u."avatar_preset" AS actor_avatar_preset, u."avatar_version" AS actor_avatar_version
       FROM "page_notification" n
       JOIN "page" p ON p."id" = n."page_id"
       JOIN "space" s ON s."id" = p."space_id"
@@ -89,6 +96,15 @@ export class PageNotificationRepo {
                 id: row.actor_id,
                 displayName: row.actor_name ?? '',
                 kind: row.actor_kind ?? 'person',
+                avatar:
+                  row.actor_kind === 'service_account'
+                    ? { kind: 'initials' }
+                    : avatarOf({
+                        avatarKind: row.actor_avatar_kind ?? 'initials',
+                        avatarColor: row.actor_avatar_color,
+                        avatarPreset: row.actor_avatar_preset,
+                        avatarVersion: row.actor_avatar_version ?? 0,
+                      }),
               },
         createdAt: row.created_at,
         read: row.read_at !== null,

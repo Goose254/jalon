@@ -34,7 +34,13 @@ describe('webhooks : liste autorisée et adresses au moment de l envoi', () => {
     await h.clean()
   })
 
-  const change = () => createIssue(h.context, h.world, h.world.member)
+  // Le changement est remis tout de suite, comme le fait le répartiteur dans l'application.
+  const change = async () => {
+    const created = await createIssue(h.context, h.world, h.world.member)
+    await h.dispatcher.drain()
+
+    return created
+  }
   const row = async (id: string) => (await h.rows(id))[0]
   const port = (): string => h.receiver.host.split(':')[1] ?? ''
 

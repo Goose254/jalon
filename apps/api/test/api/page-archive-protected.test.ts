@@ -4,6 +4,7 @@ import { PageWriteRepo } from '../../src/pages/page-write.repo.js'
 import { createAccountsApp } from '../support/accounts.js'
 import type { AccountsContext } from '../support/accounts.js'
 import { joinSpace, newPage, newSpace, purgeSpaces, restrict, user } from '../support/documents.js'
+import { testOutbox } from '../support/outbox.js'
 import { person, purgePeople, send, withInstanceRole } from '../support/people.js'
 import type { Person } from '../support/people.js'
 import { countingClient } from '../support/query-count.js'
@@ -200,7 +201,7 @@ describe("archivage d'un sous-arbre qui garde des pages protégées", () => {
       await page(`Visible ${i}`, large)
     }
     const { client, count } = countingClient(context)
-    const writes = new PageWriteRepo(client)
+    const writes = new PageWriteRepo(client, testOutbox(client))
 
     expect(await writes.archive(small, true, member.id)).toEqual({ kind: 'protected' })
     const one = count()

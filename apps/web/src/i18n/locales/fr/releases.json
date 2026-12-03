@@ -2,7 +2,9 @@
   "tabs": {
     "versions": "Versions",
     "epics": "Epics",
-    "roadmap": "Feuille de route"
+    "roadmap": "Feuille de route",
+    "planning": "Planification",
+    "planningSections": "Sections de la planification"
   },
   "common": {
     "loading": "Chargement",

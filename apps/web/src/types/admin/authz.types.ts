@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { AvatarRef } from '@jalon/shared'
+
 /** Portée d'un rôle : l'instance entière, un projet ou un espace documentaire */
 export type RoleScope = 'instance' | 'project' | 'space'
 
@@ -51,6 +54,8 @@ export type GroupMember = {
   displayName: string
   email: string
   status: 'invited' | 'active' | 'deactivated'
+  /** Avatar du compte */
+  avatar?: AvatarRef
 }
 
 /** Rôle porté par un accord, sans ses clés */
@@ -86,6 +91,8 @@ export type AccessBinding = {
   principalId: string
   name: string
   email: string | null
+  /** Avatar d'un compte ; nul pour un groupe */
+  avatar?: AvatarRef | null
   active: boolean
   memberCount: number | null
   role: BindingRole

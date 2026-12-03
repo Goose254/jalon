@@ -6,16 +6,15 @@ import { ChartFrame } from '@/components/ui/molecules/charts/ChartFrame'
 import classes from '@/components/ui/molecules/charts/Charts.module.css'
 import {
   categoryTicks,
-  chartGeometry,
   formatNumber,
   legendOf,
   linearScale,
   axisOf,
 } from '@/components/ui/molecules/charts/chart.utils'
 import { useChartCursor, type ChartCursor } from '@/components/ui/molecules/charts/useChartCursor'
+import { useChartGeometry } from '@/components/ui/molecules/charts/useChartGeometry'
 import type {
   AxisTick,
-  ChartGeometry,
   ChartMarker,
   ChartSeries,
   ChartTableRow,
@@ -61,7 +60,7 @@ export const LineChart = ({
   yLabel,
   formatValue = formatNumber,
 }: LineChartProps): ReactElement => {
-  const geometry: ChartGeometry = chartGeometry()
+  const { canvasRef, geometry } = useChartGeometry()
   const { plotWidth, plotHeight } = geometry
   const cursor: ChartCursor = useChartCursor(categories.length, plotWidth)
   const axis = axisOf(
@@ -101,6 +100,7 @@ export const LineChart = ({
       title={title}
       description={description}
       geometry={geometry}
+      canvasRef={canvasRef}
       xTicks={categoryTicks(categories, formatCategory, x)}
       yTicks={yTicks}
       xLabel={xLabel}

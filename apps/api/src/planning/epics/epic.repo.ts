@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common'
 // -- Imports internes --
 import type { EpicPage, EpicProgress, EpicView } from './epic.types.js'
 import { PrismaService } from '../../database/prisma.service.js'
+import { USER_REF_SELECT, toUserRef } from '../../identity/user-ref.js'
 import { dateOnly } from '../../issues/issue-record.js'
 
 /** Epics servis au plus par lecture ; le reste est compté. */
@@ -48,7 +49,7 @@ export class EpicRepo {
           startDate: true,
           dueDate: true,
           status: { select: { id: true, name: true, category: true } },
-          assignee: { select: { id: true, displayName: true } },
+          assignee: { select: USER_REF_SELECT },
         },
         orderBy: [{ rank: 'asc' }, { number: 'asc' }],
         take: EPICS_MAX,
@@ -94,7 +95,14 @@ export class EpicRepo {
       number: row.number,
       title: row.title,
       status: row.status,
-      assignee: row.assignee,
+      assignee:
+        row.assignee === null
+          ? null
+          : {
+              id: row.assignee.id,
+              displayName: row.assignee.displayName,
+              avatar: toUserRef(row.assignee).avatar,
+            },
       startDate: row.startDate === null ? null : dateOnly(row.startDate),
       dueDate: row.dueDate === null ? null : dateOnly(row.dueDate),
       progress: byEpic.get(row.id) ?? NO_PROGRESS,

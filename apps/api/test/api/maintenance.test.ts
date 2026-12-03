@@ -297,7 +297,7 @@ describe('maintenance planifiée', () => {
     expect(lines[0]).toContain('api.prune-idempotency : terminée')
     lines.length = 0
     expect(await maintenanceRun(moduleRef, parseMaintenanceArgs([]), print)).toBe(0)
-    expect(lines).toHaveLength(6)
+    expect(lines).toHaveLength(runner.jobNames.length)
     lines.length = 0
     expect(await maintenanceRun(moduleRef, parseMaintenanceArgs(['inconnue']), print)).toBe(2)
     expect(lines[0]).toContain('Tâche inconnue')

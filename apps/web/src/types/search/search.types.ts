@@ -18,6 +18,8 @@ export type IssueSearchHit = {
   status: { name: string; category: IssueStatusCategory }
   /** Extrait en texte brut de la description ou des commentaires ; nul quand seul le titre correspond */
   excerpt: { text: string; matches: MatchRange[] } | null
+  /** Vrai pour un ticket archivé : il reste trouvable, marqué comme tel */
+  archived: boolean
 }
 
 /** Page trouvée : une page d'un espace lisible */

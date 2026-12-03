@@ -22,6 +22,7 @@ import {
   type GlobalSearch as GlobalSearchState,
 } from '@/components/ui/organisms/layouts/shell/search/useGlobalSearch'
 import type { GlobalSearchProps } from '@/components/ui/organisms/types/shell.types'
+import { isSearchable } from '@/services/search/search.service'
 
 /**
  * Champ de recherche de la barre du haut : un combobox dont la liste de résultats est un listbox à descendant
@@ -43,7 +44,7 @@ export const GlobalSearch = ({ collapsed = false }: GlobalSearchProps): ReactEle
     }
   }, [collapsed])
   const search: GlobalSearchState = useGlobalSearch(inputRef, summon)
-  const expanded: boolean = search.open && search.text.trim().length >= 2
+  const expanded: boolean = search.open && isSearchable(search.text.trim())
   const overlay: boolean = collapsed && opened
 
   useEffect((): void => {

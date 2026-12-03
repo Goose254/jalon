@@ -1,10 +1,12 @@
 // -- Imports bibliothèques --
+import type { AvatarRef } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { PrismaService } from '../database/prisma.service.js'
+import { avatarOf } from '../identity/user-ref.js'
 
-export type PersonRow = { id: string; displayName: string }
+export type PersonRow = { id: string; displayName: string; avatar: AvatarRef }
 
 /** Comptes qui ont, ou peuvent avoir, un accord sur un projet. */
 @Injectable()
@@ -26,7 +28,7 @@ export class ProjectPeopleRepo {
       return []
     }
 
-    return this.prisma.user.findMany({
+    const rows = await this.prisma.user.findMany({
       where: {
         status: 'active',
         kind: 'person',
@@ -35,7 +37,20 @@ export class ProjectPeopleRepo {
           { groupMemberships: { some: { groupId: { in: groupIds } } } },
         ],
       },
-      select: { id: true, displayName: true },
+      select: {
+        id: true,
+        displayName: true,
+        avatarKind: true,
+        avatarColor: true,
+        avatarPreset: true,
+        avatarVersion: true,
+      },
     })
+
+    return rows.map(({ id, displayName, ...columns }) => ({
+      id,
+      displayName,
+      avatar: avatarOf(columns),
+    }))
   }
 }

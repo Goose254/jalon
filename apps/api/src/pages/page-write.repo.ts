@@ -8,6 +8,8 @@ import { editableBy, lockSpaceTree, visibleTo } from './page-sql.repo.js'
 import type { NewPage, PagePatch, PagePlacement } from './page.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import type { DomainEvent } from '../domain-events/domain-event.types.js'
+import { OutboxWriter } from '../outbox/outbox-writer.repo.js'
 import { indexPageTitle } from '../search/search-index.repo.js'
 
 /** Résultat d'une création : la page, ou la raison pour laquelle le parent ou le repère ne convient pas. */
@@ -28,11 +30,19 @@ export type RestoreResult =
 /** Écritures sur les pages qui ne touchent ni leur place dans l'arbre ni leurs restrictions. */
 @Injectable()
 export class PageWriteRepo {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly outbox: OutboxWriter,
+  ) {}
 
   /** Crée la page, vide, parmi les sœurs de son parent ; elle hérite des restrictions de son parent. */
-  create(spaceId: string, input: NewPage, placement: PagePlacement): Promise<CreateResult> {
-    return this.prisma.$transaction(async (tx): Promise<CreateResult> => {
+  create(
+    spaceId: string,
+    input: NewPage,
+    placement: PagePlacement,
+    event?: (pageId: string) => DomainEvent,
+  ): Promise<CreateResult> {
+    return this.outbox.transaction(async (tx): Promise<CreateResult> => {
       await lockSpaceTree(tx, spaceId)
       const parent =
         input.parentId === null
@@ -78,20 +88,31 @@ export class PageWriteRepo {
         select: { id: true },
       })
       await indexPageTitle(tx, page.id, input.title)
+      if (event !== undefined) {
+        await this.outbox.write(tx, event(page.id))
+      }
 
       return { kind: 'created', id: page.id }
     })
   }
 
   /** Change le titre, l'icône ou la couleur ; renvoie `false` quand la page n'existe plus ou est archivée. */
-  async update(id: string, patch: PagePatch, editorId: string): Promise<boolean> {
-    return this.prisma.$transaction(async (tx) => {
+  async update(
+    id: string,
+    patch: PagePatch,
+    editorId: string,
+    event?: DomainEvent,
+  ): Promise<boolean> {
+    return this.outbox.transaction(async (tx) => {
       const result = await tx.page.updateMany({
         where: { id, archivedAt: null },
         data: { ...patch, lastEditorId: editorId },
       })
       if (result.count > 0 && patch.title !== undefined) {
         await indexPageTitle(tx, id, patch.title)
+      }
+      if (result.count > 0 && event !== undefined) {
+        await this.outbox.write(tx, event)
       }
 
       return result.count > 0
@@ -136,8 +157,13 @@ export class PageWriteRepo {
    * une page qui a des sous-pages vivantes est refusée. Un sous-arbre qui garde une page que l'appelant ne lit pas,
    * ou sur laquelle une restriction d'édition lui retire `page.delete`, est refusé en bloc.
    */
-  archive(id: string, withChildren: boolean, callerId: string): Promise<ArchiveResult> {
-    return this.prisma.$transaction(async (tx): Promise<ArchiveResult> => {
+  archive(
+    id: string,
+    withChildren: boolean,
+    callerId: string,
+    event?: DomainEvent,
+  ): Promise<ArchiveResult> {
+    return this.outbox.transaction(async (tx): Promise<ArchiveResult> => {
       const page = await tx.page.findUnique({
         where: { id },
         select: { spaceId: true, archivedAt: true },
@@ -175,6 +201,9 @@ export class PageWriteRepo {
           SELECT c."id" FROM "page" c JOIN sub ON c."parent_id" = sub."id" WHERE c."archived_at" IS NULL
         )
         UPDATE "page" SET "archived_at" = CURRENT_TIMESTAMP WHERE "id" IN (SELECT "id" FROM sub)`
+      if (event !== undefined) {
+        await this.outbox.write(tx, event)
+      }
 
       return { kind: 'archived', count }
     })

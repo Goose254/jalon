@@ -15,6 +15,7 @@ This key does not make its holder an instance administrator. Without holding eve
 - issue a reset link for an account that is not an instance administrator, and revoke its sessions;
 - list accounts and read their sign-in methods and sessions;
 - correct the first name, last name, job title and email address of an account that is not an instance administrator (see below);
+- remove a person's profile picture (`DELETE /api/admin/users/:id/avatar`, recorded as `user.avatar.removed`); an administrator never sets one;
 - list the AI assistants a person has connected to their account (name declared by the application, read-only or read and write, projects and spaces, last use) and revoke any of them.
 
 Revoking all sessions of an account also revokes its connected assistants. So does deactivating it, and so does issuing a reset link (and using it). A revocation takes effect on the assistant's next request, and is recorded in the audit log (`oauth.connection.revoke`, with who revoked and why).

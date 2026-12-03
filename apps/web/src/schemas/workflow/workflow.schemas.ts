@@ -38,6 +38,7 @@ const workflowSchema = z.object({
   statuses: z.array(statusSchema),
   transitions: z.array(transitionSchema),
   wipLimitsBlocking: z.boolean().default(false),
+  autoArchiveDays: z.number().nullable().default(null),
 })
 
 /** Longueur maximale d'un nom de statut, de transition ou de type, la même que côté serveur. */

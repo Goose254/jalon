@@ -1,9 +1,11 @@
 // -- Imports bibliothèques --
+import type { AvatarRef } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { AuthzRepo, LAST_HOLDER } from './authz.repo.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { USER_REF_SELECT, toUserRef } from '../identity/user-ref.js'
 
 export type GroupRecord = { id: string; name: string; memberCount: number }
 
@@ -12,6 +14,7 @@ export type GroupMemberRecord = {
   displayName: string
   email: string
   status: 'invited' | 'active' | 'deactivated'
+  avatar: AvatarRef
 }
 
 export type GroupChange = 'changed' | 'not_found' | 'name_taken' | 'last_holder'
@@ -65,10 +68,18 @@ export class GroupRepo {
   async members(groupId: string): Promise<GroupMemberRecord[]> {
     const rows = await this.prisma.groupMember.findMany({
       where: { groupId },
-      select: { user: { select: { id: true, displayName: true, email: true, status: true } } },
+      select: { user: { select: { ...USER_REF_SELECT, email: true, status: true } } },
     })
 
-    return rows.map((row) => row.user).sort((a, b) => a.displayName.localeCompare(b.displayName))
+    return rows
+      .map(({ user }) => ({
+        id: user.id,
+        displayName: user.displayName,
+        email: user.email,
+        status: user.status,
+        avatar: toUserRef(user).avatar,
+      }))
+      .sort((a, b) => a.displayName.localeCompare(b.displayName))
   }
 
   /** `null` quand le nom est déjà pris. */

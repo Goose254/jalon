@@ -22,6 +22,8 @@ const securitySummarySchema = z.object({
   passkeyCount: z.number(),
   recoveryCodesLeft: z.number(),
   passwordPolicy: z.object({ minLength: z.number(), maxLength: z.number() }).optional(),
+  signInMethods: z.object({ password: z.boolean(), provider: z.boolean() }).optional(),
+  recentAuthUntil: z.string().nullable().optional(),
 })
 
 const totpSecretSchema = z.object({ secret: z.string(), otpauthUri: z.string() })
@@ -48,9 +50,9 @@ export const parsePasswordReason = (payload: unknown): PasswordChangeReason | nu
   return parsed.success ? parsed.data.reason : null
 }
 
-/** Formulaire du changement de mot de passe : les deux champs sont saisis, le nouveau a la longueur requise. */
+/** Formulaire du changement de mot de passe : le nouveau a la longueur requise, et le mot de passe actuel est saisi quand c'est lui qui prouve la présence. */
 export const passwordFormSchema = z.object({
-  currentPassword: z.string().min(1, 'currentRequired'),
+  currentPassword: z.string().min(1, 'currentRequired').optional(),
   newPassword: z.string().min(PASSWORD_MIN_LENGTH, 'tooShort'),
 })
 

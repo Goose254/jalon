@@ -2,6 +2,7 @@ import type { Response } from 'supertest'
 
 import type { AccountsContext } from './accounts.js'
 import { grantSpaceRole } from './authz.js'
+import { testOutbox } from './outbox.js'
 import { send } from './people.js'
 import type { Person } from './people.js'
 import { AuthzService } from '../../src/authz/authz.service.js'
@@ -39,7 +40,7 @@ export const newPage = async (
   parentId: string | null,
   author: Person,
 ): Promise<string> => {
-  const result = await new PageWriteRepo(context.prisma).create(
+  const result = await new PageWriteRepo(context.prisma, testOutbox(context.prisma)).create(
     spaceId,
     { title, parentId, authorId: author.id },
     { at: 'bottom' },

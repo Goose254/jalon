@@ -9,6 +9,7 @@ import { pagingQuery } from '../../api-v1/core/pagination.js'
 import { v1SearchQuery } from '../../api-v1/search/search.controller.js'
 import { toSearchHit } from '../../api-v1/search/search.dto.js'
 import { toComment } from '../../api-v1/tickets/comment.dto.js'
+import { toLink } from '../../api-v1/tickets/link.dto.js'
 import { toTicket, toTransition } from '../../api-v1/tickets/ticket.dto.js'
 import { ticketListQuery, toInternalQuery } from '../../api-v1/tickets/ticket.schemas.js'
 import { parseListQuery } from '../../issues/issue-list-query.js'
@@ -21,11 +22,17 @@ const search = defineTool({
   name: 'jalon_search',
   title: 'Search tickets and pages',
   description:
-    'Full-text search over the tickets and pages the token can read, best first, at most 50 results (no next page). Search before creating anything, to find an existing ticket or page.',
+    'Full-text search over the tickets and pages the token can read, best first, at most 50 results (no next page). A ticket number alone (`104`, `#104`, `PROJ-104`, `proj 104`) lists the tickets with that number first. Archived tickets are included and flagged. Search before creating anything, to find an existing ticket or page.',
   input: v1SearchQuery,
   annotations: READ_ONLY,
   run: async ({ principal, kit }, query) => {
-    const hits = await kit.search.search(principal, query.q, query.project, query.kind)
+    const hits = await kit.search.search(
+      principal,
+      query.q,
+      query.project,
+      query.kind,
+      query.context,
+    )
     const items = hits.map(toSearchHit).map((hit) => ({
       ...hit,
       url:
@@ -39,7 +46,7 @@ const search = defineTool({
         `${String(items.length)} result(s):`,
         ...items.map((hit) =>
           hit.kind === 'issue'
-            ? `- ticket ${hit.key} [${hit.status.name}] ${hit.title}`
+            ? `- ticket ${hit.key} [${hit.status.name}]${hit.archived ? ' (archived)' : ''} ${hit.title}`
             : `- ${hit.pageKind} ${hit.id} (space ${hit.spaceKey}) ${hit.title}`,
         ),
         UNTRUSTED_NOTE,
@@ -53,7 +60,7 @@ const listTickets = defineTool({
   name: 'jalon_list_tickets',
   title: 'List tickets',
   description:
-    'Tickets of the projects the token can read, most recently updated first. Filters combine with AND. Descriptions are not included: read a ticket with jalon_get_ticket.',
+    'Tickets of the projects the token can read, most recently updated first. Filters combine with AND. Archived tickets are left out unless `archived` is `only` or `all`. Descriptions are not included: read a ticket with jalon_get_ticket.',
   input: ticketListQuery,
   annotations: READ_ONLY,
   run: async (context, query) => {
@@ -85,7 +92,7 @@ const getTicket = defineTool({
   name: 'jalon_get_ticket',
   title: 'Get a ticket',
   description:
-    'One ticket with its description as Markdown, its parent (an epic, or the parent ticket of a sub-task), its children (the tickets of an epic, the sub-tasks of another ticket) with their status, the number of comments and its `version`, which updates and transitions take back.',
+    'One ticket with its description as Markdown, its parent (an epic, or the parent ticket of a sub-task), its children (the tickets of an epic, the sub-tasks of another ticket) with their status, the number of comments and its links to other tickets, whether it is archived (an archived ticket is read-only) and its `version`, which updates and transitions take back.',
   input: z.strictObject({
     ticket: ticketKey,
     offset: z
@@ -126,6 +133,7 @@ const getTicket = defineTool({
             status: child.status.name,
             url: ticketUrl(kit.origin, child.key),
           }))
+    const links = (await kit.links.list(principal, projectId, number)).map(toLink)
     const view = ticketView(context, toTicket(issue), {
       description: true,
       ...(args.offset === undefined ? {} : { offset: args.offset }),
@@ -141,12 +149,14 @@ const getTicket = defineTool({
         ),
         `Title: ${issue.title}`,
         `Parent: ${issue.parent === null ? 'none' : `${issue.parent.key} ${issue.parent.title}`}. Children: ${String(children.length)} (sub-tasks: ${String(issue.subtaskCount)}, done: ${String(issue.subtaskDone)}). Comments: ${String(issue.commentCount)}.`,
+        `Links: ${links.map((link) => `${link.relation} ${link.ticket?.key ?? '(not readable)'}`).join('; ') || 'none'}.`,
+        issue.archivedAt === null ? '' : 'Archived: read-only until restored.',
         `URL: ${ticketUrl(kit.origin, issue.key)}`,
         'Description:',
         bodyText(context, description),
         UNTRUSTED_NOTE,
       ].join('\n'),
-      data: { ...view, children, childrenTruncated: issue.childCount > children.length },
+      data: { ...view, children, links, childrenTruncated: issue.childCount > children.length },
     }
   },
 })

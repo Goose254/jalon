@@ -7,6 +7,7 @@ import { SessionService } from '../../src/session/session.service.js'
 import { SpaceRepo } from '../../src/spaces/space.repo.js'
 import type { AccountsContext } from '../support/accounts.js'
 import { grantRole, grantSpaceRole } from '../support/authz.js'
+import { testOutbox } from '../support/outbox.js'
 
 /** Les profils que la matrice enchaîne, de l'anonyme à l'administrateur de l'instance. */
 export const PERSONAS = [
@@ -148,7 +149,7 @@ export const seedWorld = async (context: AccountsContext): Promise<World> => {
   const type = await prisma.issueType.findFirstOrThrow({
     where: { projectId: projectA.id, isEpic: false },
   })
-  const created = await new IssueWriteRepo(prisma).create(projectA.id, {
+  const created = await new IssueWriteRepo(testOutbox(prisma)).create(projectA.id, {
     typeId: type.id,
     title: 'Ticket de la matrice',
     description: null,
@@ -173,7 +174,7 @@ export const seedWorld = async (context: AccountsContext): Promise<World> => {
   }
   await grantSpaceRole(prisma, as('spaceViewer'), 'space-viewer', space.id)
   await grantSpaceRole(prisma, as('spaceMember'), 'space-member', space.id)
-  const pages = new PageWriteRepo(prisma)
+  const pages = new PageWriteRepo(prisma, testOutbox(prisma))
   const pageIds: string[] = []
   for (const title of ['Page de la matrice', 'Page archivée par la matrice']) {
     const page = await pages.create(

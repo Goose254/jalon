@@ -44,12 +44,14 @@ export const QuickCreate = (): ReactElement | null => {
           setChosen(event.currentTarget.value)
         }
       />
-      <PrimaryButton
-        size="sm"
-        onClick={(): void => void navigate(createTicketPath(selected))}
-      >
-        {t('home.create.action')}
-      </PrimaryButton>
+      <Box className="jl-field-row-end">
+        <PrimaryButton
+          size="sm"
+          onClick={(): void => void navigate(createTicketPath(selected))}
+        >
+          {t('home.create.action')}
+        </PrimaryButton>
+      </Box>
     </Box>
   )
 }

@@ -33,6 +33,8 @@ export const VersionRow = ({
       <>
         {t('history.by')}{' '}
         <ActorName
+          id={version.author.id}
+          avatar={version.author.avatar}
           name={version.author.displayName}
           kind={version.author.kind}
         />
@@ -45,6 +47,8 @@ export const VersionRow = ({
           <Fragment key={person.id}>
             {index > 0 && ', '}
             <ActorName
+              id={person.id}
+              avatar={person.avatar}
               name={person.displayName}
               kind={person.kind}
             />

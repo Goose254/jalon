@@ -8,18 +8,13 @@
   "errors": {
     "wrongPassword": "Mot de passe actuel incorrect.",
     "throttled": "Trop de tentatives, réessayez plus tard.",
-    "unknown": "Une erreur est survenue. Veuillez réessayer."
+    "unknown": "Une erreur est survenue. Veuillez réessayer.",
+    "reauthRequired": "Votre confirmation d'identité a expiré. Confirmez-la de nouveau, puis réessayez."
   },
   "currentPassword": {
     "label": "Mot de passe actuel",
     "required": "Saisissez votre mot de passe actuel.",
     "continue": "Continuer"
-  },
-  "external": {
-    "title": "Compte protégé par GitLab",
-    "description": "Vous vous connectez à Jalon avec votre compte GitLab.",
-    "label": "Authentification gérée par GitLab",
-    "sublabel": "Mot de passe, seconde vérification et codes de récupération : il n'y a rien à gérer ici."
   },
   "password": {
     "title": "Mot de passe",
@@ -44,7 +39,9 @@
       "confirm": "Confirmer le nouveau mot de passe",
       "mismatch": "Les deux mots de passe ne sont pas identiques.",
       "effects": "En enregistrant, vos autres sessions seront fermées et vos assistants connectés déconnectés."
-    }
+    },
+    "descriptionNone": "Ce compte n'a pas de mot de passe. Définissez-en un pour vous connecter avec votre adresse e-mail, avec un second facteur.",
+    "set": "Définir un mot de passe"
   },
   "identity": {
     "title": "Connexion par {{label}}",
@@ -64,7 +61,7 @@
     },
     "unlinkDialog": {
       "title": "Dissocier mon compte de {{label}} ?",
-      "lead": "Vous ne pourrez plus vous connecter à Jalon avec {{label}}. Saisissez votre mot de passe actuel pour confirmer.",
+      "lead": "Vous ne pourrez plus vous connecter à Jalon avec {{label}}. Confirmez votre identité pour continuer.",
       "confirm": "Dissocier",
       "lastMethod": "Dissocier ne laisserait aucun moyen de se connecter : il faut garder un mot de passe et une seconde vérification.",
       "done": "Votre compte n'est plus associé à {{label}}."
@@ -74,7 +71,9 @@
       "taken": "Ce compte {{label}} est déjà associé à un autre compte Jalon. Utilisez-en un autre.",
       "unverified": "{{label}} n'a pas confirmé l'adresse e-mail de ce compte. Confirmez-la chez {{label}}, puis réessayez.",
       "unavailable": "{{label}} n'a pas répondu comme prévu. Réessayez ; si cela persiste, prévenez un administrateur.",
-      "failed": "L'association n'a pas pu aboutir. Réessayez depuis cette page, sans changer de session entre-temps."
+      "failed": "L'association n'a pas pu aboutir. Réessayez depuis cette page, sans changer de session entre-temps.",
+      "reauthenticated": "Votre identité est confirmée par {{label}}. Vous pouvez modifier un identifiant.",
+      "reauthFailed": "La confirmation de votre identité n'a pas abouti. Utilisez le compte {{label}} associé à ce compte, puis réessayez."
     }
   },
   "totp": {
@@ -92,7 +91,7 @@
     "replaceDialog": {
       "title": "Remplacer l'application d'authentification",
       "setupTitle": "Configurer l'application d'authentification",
-      "passwordLead": "Pour votre sécurité, confirmez votre mot de passe. L'application actuelle reste valable jusqu'à la confirmation du nouveau code.",
+      "passwordLead": "Pour votre sécurité, confirmez votre identité. L'application actuelle reste valable jusqu'à la confirmation du nouveau code.",
       "scanLead": "Scannez ce code avec votre application, puis saisissez le code à six chiffres affiché.",
       "qr": "Code QR à scanner avec votre application d'authentification",
       "manual": "Impossible de scanner ? Saisissez cette clé :",
@@ -106,7 +105,7 @@
     },
     "removeDialog": {
       "title": "Retirer l'application d'authentification ?",
-      "lead": "Votre compte ne demandera plus de code à six chiffres. Confirmez votre mot de passe pour continuer.",
+      "lead": "Votre compte ne demandera plus de code à six chiffres pour se connecter avec un mot de passe. Confirmez votre identité pour continuer.",
       "confirm": "Retirer",
       "lastFactor": "C'est votre seule seconde vérification : elle ne peut pas être retirée.",
       "done": "Application d'authentification retirée."
@@ -130,12 +129,12 @@
     "addDone": "Clé d'accès ajoutée.",
     "addDialog": {
       "title": "Ajouter une clé d'accès",
-      "lead": "Confirmez votre mot de passe, puis suivez l'invite de votre navigateur pour enregistrer la clé.",
+      "lead": "Confirmez votre identité, puis suivez l'invite de votre navigateur pour enregistrer la clé.",
       "confirm": "Continuer"
     },
     "removeDialog": {
       "title": "Supprimer cette clé d'accès ?",
-      "lead": "La clé « {{name}} » ne pourra plus servir à vous connecter. Confirmez votre mot de passe pour continuer.",
+      "lead": "La clé « {{name}} » ne pourra plus servir à vous connecter. Confirmez votre identité pour continuer.",
       "confirm": "Supprimer",
       "lastFactor": "C'est votre seule seconde vérification : elle ne peut pas être supprimée.",
       "done": "Clé d'accès supprimée."
@@ -159,7 +158,7 @@
     "regenerate": "Régénérer les codes",
     "dialog": {
       "title": "Régénérer les codes de récupération",
-      "lead": "Confirmez votre mot de passe pour générer dix nouveaux codes.",
+      "lead": "Confirmez votre identité pour générer dix nouveaux codes.",
       "oldStop": "Les anciens codes cesseront de fonctionner dès la confirmation.",
       "confirm": "Régénérer",
       "newTitle": "Nouveaux codes de récupération",
@@ -237,17 +236,17 @@
     "client": "Application",
     "declared": "(nom déclaré par l'application)",
     "unnamed": "Application sans nom",
-    "access": "Accès",
+    "access": "Accès et portée",
     "accessValue": {
       "read": "Lecture seule",
       "write": "Lecture et écriture"
     },
-    "scope": "Portée",
     "scopeAll": "Tous vos projets et espaces",
     "scopeRemoved": "élément supprimé",
-    "used": "Dernière utilisation",
-    "never": "jamais",
-    "expires": "Fin de l'accès",
+    "activity": "Activité",
+    "usedAgo": "Utilisé {{when}}",
+    "never": "Jamais utilisé",
+    "expiresOn": "Accès jusqu'au {{date}}",
     "revoke": "Révoquer",
     "revokeLabel": "Révoquer l'accès de {{name}}",
     "empty": "Aucun assistant n'est connecté à votre compte.",
@@ -295,7 +294,7 @@
     },
     "avatar": {
       "title": "Avatar",
-      "description": "Vos initiales sur la couleur de votre choix, partout où votre nom apparaît.",
+      "description": "Vos initiales sur une couleur, une image de l'application ou votre propre photo, partout où votre nom apparaît.",
       "legend": "Couleur de l'avatar",
       "saved": "Couleur enregistrée.",
       "failed": "La couleur n'a pas pu être enregistrée. Veuillez réessayer.",
@@ -306,6 +305,58 @@
         "warn": "Ambre",
         "danger": "Rouge",
         "neutral": "Gris"
+      },
+      "kindLabel": "Sorte d'avatar",
+      "kinds": {
+        "initials": "Initiales",
+        "preset": "Images",
+        "image": "Ma photo"
+      },
+      "presetLegend": "Image de l'application",
+      "presetSaved": "Image enregistrée.",
+      "presets": {
+        "orbit": "Orbite",
+        "prism": "Prisme",
+        "wave": "Vague",
+        "peak": "Sommet",
+        "leaf": "Feuille",
+        "spark": "Étincelle",
+        "bloom": "Fleur",
+        "tide": "Marée",
+        "arch": "Arche",
+        "dune": "Dune",
+        "ember": "Braise",
+        "grove": "Bosquet",
+        "haze": "Brume",
+        "kite": "Cerf-volant",
+        "mosaic": "Mosaïque",
+        "pebble": "Galet"
+      },
+      "photo": {
+        "help": "PNG, JPEG ou WebP, 2 Mo au plus. Votre navigateur recadre l'image en carré, la réduit à 256 pixels et la ré-encode : ce ré-encodage retire les informations cachées de la photo d'origine (lieu, appareil, date). Les personnes de l'instance voient cette image à côté de votre nom.",
+        "choose": "Choisir une photo",
+        "remove": "Retirer ma photo",
+        "removed": "Photo retirée : vos initiales sont de retour.",
+        "saved": "Photo enregistrée.",
+        "cropTitle": "Cadrer ma photo",
+        "cropLabel": "Cadrage de la photo",
+        "cropHint": "Faites glisser l'image ou utilisez les flèches du clavier pour la déplacer. Le disque montre ce qui sera visible.",
+        "zoom": "Zoom",
+        "use": "Utiliser cette photo",
+        "errors": {
+          "type": "Ce fichier n'est pas une image PNG, JPEG ou WebP.",
+          "size": "Ce fichier dépasse 2 Mo.",
+          "unreadable": "Ce fichier n'a pas pu être lu comme une image.",
+          "tooLarge": "L'image envoyée est trop volumineuse.",
+          "unsupported_type": "Seules les images PNG, JPEG et WebP sont acceptées.",
+          "malformed": "Cette image est abîmée ou incomplète.",
+          "animated": "Les images animées ne sont pas acceptées.",
+          "metadata": "Cette image contient des informations cachées que Jalon refuse. Cadrez-la de nouveau depuis cette page pour les retirer.",
+          "trailing_data": "Ce fichier contient autre chose qu'une image.",
+          "dimensions": "Les dimensions de l'image sont refusées.",
+          "not_square": "L'image doit être carrée.",
+          "unknown": "L'image n'a pas pu être enregistrée. Veuillez réessayer."
+        }
       }
     },
     "email": {
@@ -390,6 +441,28 @@
         "last_project": "Le dernier projet ouvert"
       }
     },
+    "scale": {
+      "title": "Taille du texte et densité",
+      "description": "Agrandissez ou resserrez l'interface. Le choix vaut tout de suite et vous suit d'un navigateur à l'autre.",
+      "size": "Taille du texte",
+      "sizes": {
+        "small": "Petit",
+        "normal": "Normal",
+        "large": "Grand",
+        "xlarge": "Très grand"
+      },
+      "density": "Densité",
+      "densities": {
+        "compact": "Compacte",
+        "normal": "Normale",
+        "airy": "Aérée"
+      },
+      "preview": "Aperçu",
+      "sampleTitle": "Un titre de section",
+      "sampleText": "Voici un paragraphe d'exemple : il suit la taille du texte et la densité choisies.",
+      "samplePrimary": "Action principale",
+      "sampleSecondary": "Action secondaire"
+    },
     "language": {
       "title": "Langue",
       "label": "Langue de l'interface",
@@ -398,5 +471,27 @@
     },
     "saved": "Préférences enregistrées.",
     "failed": "Les préférences n'ont pas pu être enregistrées. Veuillez réessayer."
+  },
+  "reauth": {
+    "recent": "Votre identité est confirmée : aucun mot de passe n'est demandé pour cette modification.",
+    "recentUntil": "Identité confirmée jusqu'au {{time}}. Elle sert à une seule modification.",
+    "or": "Ou confirmez votre identité auprès de votre fournisseur de connexion unique, puis recommencez.",
+    "noPassword": "Ce compte n'a pas de mot de passe : confirmez votre identité auprès de votre fournisseur de connexion unique, puis recommencez.",
+    "provider": "Confirmer avec {{label}}",
+    "explain": "Pour modifier un identifiant, saisissez votre mot de passe ou confirmez votre identité auprès de {{label}}, qui vous redemande alors de vous authentifier. La confirmation vaut cinq minutes et une seule modification."
+  },
+  "signIn": {
+    "title": "Connexion",
+    "description": "Les façons de se connecter à Jalon avec ce compte.",
+    "provider": "Vous pouvez vous connecter avec {{label}}",
+    "providerHint": "{{label}} reconnaît votre identité : Jalon ne demande alors ni mot de passe ni second facteur.",
+    "password": "Vous pouvez vous connecter avec votre mot de passe et un second facteur",
+    "passwordHint": "Mot de passe, puis application d'authentification, clé d'accès ou code de secours.",
+    "noPassword": "Aucun mot de passe défini",
+    "noPasswordHint": "Définissez-en un plus bas pour pouvoir vous connecter autrement.",
+    "on": "Actif",
+    "off": "Inactif",
+    "secondFactorRule": "Un second facteur défini dans Jalon protège la connexion par mot de passe. La connexion avec {{label}} s'appuie sur la protection de {{label}} : son mot de passe et son second facteur.",
+    "secondFactorRuleLocal": "Un second facteur est demandé à chaque connexion par mot de passe : application d'authentification, clé d'accès ou code de secours."
   }
 }
