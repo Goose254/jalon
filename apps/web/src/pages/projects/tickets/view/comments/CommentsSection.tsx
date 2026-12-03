@@ -5,6 +5,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useCommentsQuery } from '@/hooks/issues/useIssueQueries'
 import { useRelatedMutations } from '@/hooks/issues/useRelatedMutations'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
@@ -33,12 +34,10 @@ export const CommentsSection = ({ context }: TicketSectionProps): ReactElement =
   }
   if (query.data === undefined) {
     return (
-      <p
-        className={classes['empty']}
-        role="status"
-      >
-        {t('comments.loading')}
-      </p>
+      <LoadingState
+        variant="section"
+        label={t('comments.loading')}
+      />
     )
   }
   const comments: Comment[] = query.data.pages.flatMap(

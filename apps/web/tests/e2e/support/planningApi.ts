@@ -11,6 +11,7 @@ import {
   TYPE_IDS,
   WORKFLOW,
   type MockIssue,
+  type MockPerson,
 } from '@tests/e2e/support/ticketsData'
 
 type SprintState = 'planned' | 'active' | 'closed'
@@ -85,6 +86,12 @@ const refuse = (route: Route, status: number, reason?: string, extra: object = {
 
 const ref = (sprint: MockSprint) => ({ id: sprint.id, name: sprint.name, state: sprint.state })
 
+/** Responsable dont l'avatar est une image intégrée : les cartes et les lignes doivent la montrer. */
+export const PRESET_ASSIGNEE: MockPerson = {
+  ...PEOPLE.sam,
+  avatar: { kind: 'preset', preset: 'orbit' },
+}
+
 /** Tickets de départ : trois à faire, deux en cours, un terminé. */
 export const seedPlanningIssues = (): MockIssue[] => {
   const make = (number: number, title: string, over: Partial<MockIssue> = {}): MockIssue =>
@@ -99,7 +106,7 @@ export const seedPlanningIssues = (): MockIssue[] => {
     }),
     make(2, 'Page de connexion', {
       points: 5,
-      assignee: PEOPLE.sam,
+      assignee: PRESET_ASSIGNEE,
       parent: EPIC,
       labels: ['ux'],
     }),
@@ -113,7 +120,7 @@ export const seedPlanningIssues = (): MockIssue[] => {
     make(5, 'Recette des écrans', {
       status: statusRef(STATUS_IDS.doing),
       points: 1,
-      assignee: PEOPLE.sam,
+      assignee: PRESET_ASSIGNEE,
     }),
     make(6, 'Mise en production', { status: statusRef(STATUS_IDS.done), points: 8 }),
   ]

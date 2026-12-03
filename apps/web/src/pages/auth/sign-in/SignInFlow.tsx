@@ -2,7 +2,7 @@
 import { useState, type ReactElement } from 'react'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { AuthLayout } from '@/components/ui/organisms/layouts/AuthLayout'
 import { useAuthMethods } from '@/pages/auth/hooks/useAuthMethods'
 import { useCompleteSignIn } from '@/pages/auth/hooks/useCompleteSignIn'
@@ -34,7 +34,7 @@ export const SignInFlow = (): ReactElement => {
   const copy: SignInCopy = useSignInCopy(view)
 
   if (methods.isPending) {
-    return <PageLoader />
+    return <LoadingState variant="screen" />
   }
 
   const backToCredentials = (): void => {

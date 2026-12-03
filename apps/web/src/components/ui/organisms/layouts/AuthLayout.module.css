@@ -114,6 +114,12 @@
 
   .formPanel {
     justify-content: flex-start;
-    padding: var(--jl-s6) var(--jl-s5) var(--jl-s8);
+    padding: var(--jl-s6) var(--jl-s5) var(--jl-s6);
+  }
+
+  /* La mention du bas suit le formulaire au lieu de se poser sur lui. */
+  .footer {
+    position: static;
+    margin-top: var(--jl-s6);
   }
 }

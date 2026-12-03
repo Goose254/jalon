@@ -9,15 +9,8 @@ import {
 import { z } from 'zod'
 
 // -- Imports internes --
-import { avatarSchema } from '@/schemas/shared/avatar.schemas'
+import { userRefSchema } from '@/schemas/shared/userRef.schemas'
 import type { HistoryPage, Issue, IssuePage, Transition } from '@/types/issues/issues.types'
-
-const userRef = z.object({
-  id: z.string(),
-  displayName: z.string(),
-  kind: z.enum(['person', 'service_account']).optional(),
-  avatar: avatarSchema.optional(),
-})
 
 export const statusRef = z.object({
   id: z.string(),
@@ -47,8 +40,8 @@ export const issueSchema = z.object({
   priority: z.enum(ISSUE_PRIORITIES),
   title: z.string(),
   description: documentSchema.nullable(),
-  reporter: userRef.nullable(),
-  assignee: userRef.nullable(),
+  reporter: userRefSchema.nullable(),
+  assignee: userRefSchema.nullable(),
   parent: z
     .object({ id: z.string(), key: z.string(), number: z.number(), title: z.string() })
     .nullable(),
@@ -74,7 +67,7 @@ export const issueSchema = z.object({
   watcherCount: z.number(),
   watching: z.boolean(),
   archivedAt: z.string().nullable().default(null),
-  archivedBy: userRef.nullable().default(null),
+  archivedBy: userRefSchema.nullable().default(null),
 })
 
 const historyChange = z.object({
@@ -82,7 +75,7 @@ const historyChange = z.object({
   field: z.string(),
   before: z.unknown(),
   after: z.unknown(),
-  actor: userRef.nullable(),
+  actor: userRefSchema.nullable(),
   createdAt: z.string(),
 })
 

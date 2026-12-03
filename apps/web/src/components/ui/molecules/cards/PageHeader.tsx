@@ -19,7 +19,7 @@ export const PageHeader = ({
       component="header"
       className={classes['pageHead']}
     >
-      <Box>
+      <Box className={classes['pageHeadMain']}>
         {eyebrow && <Box className={classes['pageEyebrow']}>{eyebrow}</Box>}
         <h1 className={classes['pageTitle']}>{title}</h1>
         <BandedRule />

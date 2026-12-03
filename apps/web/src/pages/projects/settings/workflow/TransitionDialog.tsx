@@ -9,6 +9,7 @@ import { CheckField } from '@/components/ui/atoms/fields/CheckField'
 import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useTransitionMutations } from '@/hooks/workflow/useWorkflowMutations'
 import { DefinitionError } from '@/pages/projects/settings/shared/DefinitionError'
@@ -167,7 +168,10 @@ export const TransitionDialog = ({
             <InlineAlert tone="warn">{t('workflow.transitions.dialog.rolesFailed')}</InlineAlert>
           )}
           {roles === null && !rolesFailed && (
-            <p className={classes['groupHint']}>{t('workflow.transitions.dialog.rolesLoading')}</p>
+            <LoadingState
+              variant="inline"
+              label={t('workflow.transitions.dialog.rolesLoading')}
+            />
           )}
           {roles !== null &&
             !rolesFailed &&

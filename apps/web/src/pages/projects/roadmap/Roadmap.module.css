@@ -16,7 +16,7 @@
   margin-bottom: var(--jl-s6);
 }
 
-@media (width <= 64rem) {
+@media (width <= 72rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }

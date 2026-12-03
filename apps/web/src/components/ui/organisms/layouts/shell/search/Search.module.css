@@ -28,8 +28,11 @@
   transform: translateY(-50%);
 }
 
-/* Fenêtre étroite : le champ déplié recouvre la barre sur toute la largeur utile, sans compter une navigation absente. */
-@media (width <= 56rem) {
+/*
+ * Navigation en tiroir : le champ déplié recouvre la barre sur toute la largeur utile, sans compter une navigation
+ * absente. Même requête que le tiroir de `Shell.module.css`.
+ */
+@media (width <= 56rem), (pointer: coarse) and (width <= 72rem) {
   .search[data-collapsed] .field {
     position: fixed;
     top: calc(var(--jl-topbar-h) / 2);
@@ -73,7 +76,7 @@
   border: 1px solid var(--jl-border);
   border-radius: 14px;
   box-shadow: var(--jl-shadow);
-  animation: jl-drop-in var(--jl-dur-fast) var(--jl-ease);
+  animation: global(jl-drop-in) var(--jl-dur-fast) var(--jl-ease);
 }
 
 .scope {

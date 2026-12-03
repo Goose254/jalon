@@ -11,7 +11,7 @@ import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { Card } from '@/components/ui/molecules/cards/Card'
 import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useVersionsQuery } from '@/hooks/releases/useReleaseQueries'
 import { useProjectContext } from '@/pages/projects/project/useProjectContext'
 import { VersionProgress } from '@/pages/projects/releases/shared/VersionProgress'
@@ -49,7 +49,7 @@ export const VersionPage = (): ReactElement => {
     )
   }
   if (versions.data === undefined) {
-    return <PageLoader />
+    return <LoadingState variant="page" />
   }
   const version: Version | undefined = versions.data.find(
     (candidate: Version): boolean => candidate.id === versionId,

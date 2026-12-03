@@ -88,6 +88,29 @@ describe('la référence de compte : pages, versions, commentaires de page, noti
     expect(home.body.watched.issues[0].changedBy.avatar).toEqual({ kind: 'preset', preset: 'peak' })
   })
 
+  it("porte l'avatar du responsable sur le tableau, le backlog, la liste des tickets et les epics", async () => {
+    const world = await seedTicketWorld(context, SUFFIX, PROJECT)
+    await call(context, 'put', '/api/account/avatar', world.member.cookie).send({ preset: 'kite' })
+    const epic = await createIssue(context, world, world.lead, {
+      title: 'Epic',
+      typeId: world.types.Epic,
+      assigneeId: world.member.id,
+    })
+    await createIssue(context, world, world.lead, { assigneeId: world.member.id })
+    const preset = { kind: 'preset', preset: 'kite' }
+
+    const board = await send(context, world.member, 'get', `${world.base}/board`)
+    const backlog = await send(context, world.member, 'get', `${world.base}/backlog`)
+    const list = await send(context, world.member, 'get', `${world.base}/issues`)
+    const epics = await send(context, world.member, 'get', `${world.base}/epics`)
+
+    expect(epic.status).toBe(201)
+    expect(board.body.columns[0].issues[0].assignee.avatar).toEqual(preset)
+    expect(backlog.body.groups[0].issues[0].assignee.avatar).toEqual(preset)
+    expect(list.body.issues[0].assignee.avatar).toEqual(preset)
+    expect(epics.body.epics[0].assignee.avatar).toEqual(preset)
+  })
+
   it("ne donne aucune adresse d'image ni aucun avatar à l'API publique et aux événements", async () => {
     const world = await seedTicketWorld(context, SUFFIX, PROJECT)
     await withPicture(world.member)

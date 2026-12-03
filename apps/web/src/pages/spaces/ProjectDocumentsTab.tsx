@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { useParams } from 'react-router'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useSpacesQuery } from '@/hooks/spaces/useSpaceQueries'
 import { useProjectContext } from '@/pages/projects/project/useProjectContext'
 import { SpaceWorkspace } from '@/pages/spaces/SpaceWorkspace'
@@ -27,7 +27,7 @@ export const ProjectDocumentsTab = (): ReactElement => {
     )
   }
   if (query.data === undefined) {
-    return <PageLoader />
+    return <LoadingState variant="page" />
   }
   const space: SpaceView | undefined = query.data.find(
     (candidate: SpaceView): boolean => candidate.projectId === project.id,

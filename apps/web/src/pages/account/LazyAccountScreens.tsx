@@ -2,7 +2,7 @@
 import { lazy, Suspense, type ComponentType, type ReactElement } from 'react'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import type { LoadedScreen as Loaded } from '@/pages/account/types'
 
 // L'espace « Mon compte » est rarement ouvert : un fichier à part pour la zone, un pour chaque page.
@@ -38,35 +38,35 @@ const PreferencesPage = lazy((): Promise<Loaded> =>
 
 /** Zone « Mon compte » : navigation des sections et page courante, chargées à la demande. */
 export const LazyAccountArea = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <AccountArea />
   </Suspense>
 )
 
 /** Page « Profil », chargée à la demande. */
 export const LazyProfilePage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <ProfilePage />
   </Suspense>
 )
 
 /** Page de sécurité du compte, chargée à la demande. */
 export const LazyAccountSecurityPage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <AccountSecurityPage />
   </Suspense>
 )
 
 /** Page des notifications du compte, chargée à la demande. */
 export const LazyNotificationsPage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <NotificationsPage />
   </Suspense>
 )
 
 /** Page des préférences du compte, chargée à la demande. */
 export const LazyPreferencesPage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <PreferencesPage />
   </Suspense>
 )

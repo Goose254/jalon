@@ -4,7 +4,7 @@ import { Navigate, Outlet } from 'react-router'
 import type { UseQueryResult } from '@tanstack/react-query'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { isUnauthorized, useSession } from '@/hooks/useSession'
 import { ROUTES } from '@/router/constants'
 import { SessionFailure } from '@/router/guards/SessionFailure'
@@ -23,7 +23,7 @@ export const RequireSession = (): ReactElement => {
     )
   }
   if (session.isPending) {
-    return <PageLoader />
+    return <LoadingState variant="screen" />
   }
   if (session.isError) {
     return <SessionFailure onRetry={(): void => void session.refetch()} />

@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { Navigate, useParams } from 'react-router'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useIssueQuery } from '@/hooks/issues/useIssueQueries'
 import { useRecordView } from '@/hooks/overview/useRecordView'
 import { useProjectContext } from '@/pages/projects/project/useProjectContext'
@@ -39,7 +39,7 @@ export const TicketPage = (): ReactElement => {
     )
   }
   if (query.data === undefined) {
-    return <PageLoader />
+    return <LoadingState variant="page" />
   }
 
   // Un ticket déplacé : son ancienne adresse le sert encore, depuis son projet actuel ; l'écran suit.

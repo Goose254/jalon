@@ -16,6 +16,8 @@ export type ActionMenuProps = {
   label: string
   /** Actions, dans l'ordre */
   items: readonly ActionMenuItem[]
+  /** `sm` : bouton d'icône compact, sans cadre, de la hauteur d'une ligne de texte (lignes d'arbre, de liste) */
+  size?: 'sm' | 'md'
 }
 
 /** Choix d'un menu de sélection */

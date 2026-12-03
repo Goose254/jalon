@@ -7,6 +7,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { SegmentedFilter } from '@/components/ui/molecules/navigation/SegmentedFilter'
 import type { SegmentedFilterOption } from '@/components/ui/molecules/types/navigation.types'
 import { usePageCommentMutations } from '@/hooks/spaces/usePageMutations'
@@ -40,12 +41,10 @@ export const CommentsSection = ({ page, access, people }: CommentsSectionProps):
   }
   if (query.data === undefined) {
     return (
-      <p
-        className={classes['note']}
-        role="status"
-      >
-        {t('comments.loading')}
-      </p>
+      <LoadingState
+        variant="section"
+        label={t('comments.loading')}
+      />
     )
   }
   const all: PageComment[] = query.data.pages.flatMap(

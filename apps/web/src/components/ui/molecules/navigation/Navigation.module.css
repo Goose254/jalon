@@ -92,7 +92,11 @@
 
 /* ==== Filtre segmenté ==== */
 
+/* Plus large que sa place, le filtre défile en lui-même au lieu de pousser la page. */
 .segRoot {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   gap: 2px;
   padding: 3px;
   background: var(--jl-surface);
@@ -131,6 +135,19 @@
   margin-left: 6px;
   font-weight: 500;
   color: var(--jl-faint);
+}
+
+@media (width <= 40rem) {
+  .segControl {
+    flex: 0 0 auto;
+  }
+}
+
+@media (pointer: coarse) {
+  .segLabel {
+    height: 2.75rem;
+    line-height: 2.75rem;
+  }
 }
 
 /* ==== Onglets ==== */
@@ -239,7 +256,7 @@
 
 .tabPanel {
   padding-top: var(--jl-s5);
-  animation: jl-fade var(--jl-dur) var(--jl-ease);
+  animation: global(jl-fade) var(--jl-dur) var(--jl-ease);
 }
 
 /* Menu « Plus » des onglets. */
@@ -250,7 +267,7 @@
   border: 1px solid var(--jl-border);
   border-radius: 14px;
   box-shadow: var(--jl-shadow);
-  animation: jl-drop-in var(--jl-dur-fast) var(--jl-ease);
+  animation: global(jl-drop-in) var(--jl-dur-fast) var(--jl-ease);
 }
 
 .overflowItem {
@@ -335,6 +352,42 @@
     transform var(--jl-dur) var(--jl-ease),
     height var(--jl-dur) var(--jl-ease),
     opacity var(--jl-dur-fast) var(--jl-ease);
+}
+
+/*
+ * Fenêtre étroite : la navigation passe au-dessus de la section, en une bande qui défile ; le repère se pose sous
+ * l'entrée active au lieu de la border à gauche.
+ */
+@media (width <= 56rem) {
+  .subNav {
+    display: flex;
+    gap: var(--jl-s1);
+    padding-bottom: var(--jl-s1);
+    border-bottom: 1px solid var(--jl-border);
+  }
+
+  .subNavItem {
+    flex: none;
+    padding: 0 var(--jl-s3);
+    white-space: nowrap;
+  }
+
+  .subNavMarker {
+    width: var(--jl-marker-w, 0);
+    height: var(--jl-marker-thickness);
+    border-radius: 2px 2px 0 0;
+    transform: translate(
+      var(--jl-marker-x, 0),
+      calc(var(--jl-marker-y, 0px) + var(--jl-marker-h, 0px) - var(--jl-marker-thickness))
+    );
+  }
+
+  .subNav[data-marker-motion] > .subNavMarker {
+    transition:
+      transform var(--jl-dur) var(--jl-ease),
+      width var(--jl-dur) var(--jl-ease),
+      opacity var(--jl-dur-fast) var(--jl-ease);
+  }
 }
 
 /* ==== Champ de copie ==== */

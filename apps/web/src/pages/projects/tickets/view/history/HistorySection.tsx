@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { ActorName } from '@/components/ui/atoms/feedback/ActorName'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useHistoryQuery } from '@/hooks/issues/useIssueQueries'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
 import classes from '@/pages/projects/tickets/view/View.module.css'
@@ -44,12 +45,10 @@ export const HistorySection = ({ context }: TicketSectionProps): ReactElement =>
   }
   if (query.data === undefined) {
     return (
-      <p
-        className={classes['empty']}
-        role="status"
-      >
-        {t('history.loading')}
-      </p>
+      <LoadingState
+        variant="section"
+        label={t('history.loading')}
+      />
     )
   }
   const changes: HistoryChange[] = query.data.pages.flatMap(

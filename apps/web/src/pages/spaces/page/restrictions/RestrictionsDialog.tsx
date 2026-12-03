@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useRestrictionsQuery } from '@/hooks/spaces/usePageQueries'
 import { useSpaceMembersQuery } from '@/hooks/spaces/useSpaceQueries'
@@ -46,12 +47,10 @@ export const RestrictionsDialog = ({
           />
         )}
         {restrictions.isPending && (
-          <p
-            className={classes['note']}
-            role="status"
-          >
-            {t('restrictions.loading')}
-          </p>
+          <LoadingState
+            variant="section"
+            label={t('restrictions.loading')}
+          />
         )}
         {restrictions.data !== undefined && (
           <>

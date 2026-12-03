@@ -2,10 +2,12 @@
 
 /*
  * Cadre : bordure fine, rayon de 16 px, coins coupés. Il contient aussi les textes réservés aux lecteurs d'écran, placés
- * en absolu : sans cela ils échappent au défilement du cadre et élargissent la page.
+ * en absolu : sans cela ils échappent au défilement du cadre et élargissent la page. Sa largeur ne vient que de son
+ * parent (`container-type`) : un tableau large défile dans le cadre au lieu d'élargir la grille ou la colonne qui le porte.
  */
 .wrap {
   position: relative;
+  container-type: inline-size;
   overflow-x: auto;
   background: var(--jl-raised);
   border: 1px solid var(--jl-border);
@@ -120,6 +122,31 @@
 
 .audit.tight {
   --cell-px: 0.625rem;
+}
+
+/* Téléphone : les cellules ne se coupent plus, le tableau défile dans son cadre, la première colonne reste. */
+@media (width <= 40rem) {
+  .th,
+  .td {
+    white-space: nowrap;
+  }
+
+  .td[data-grow] {
+    min-width: 12rem;
+  }
+
+  .row > :first-child,
+  .th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--jl-raised);
+    box-shadow: inset -1px 0 0 var(--jl-border);
+  }
+
+  .th:first-child {
+    background: var(--jl-surface);
+  }
 }
 
 /* Ligne cliquable : survol sur toute la ligne, focus visible au clavier. */

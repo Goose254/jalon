@@ -4,13 +4,8 @@ import { z } from 'zod'
 
 // -- Imports internes --
 import { statusRef } from '@/schemas/issues/issues.schemas'
+import { userRefSchema } from '@/schemas/shared/userRef.schemas'
 import type { PlanningIssue } from '@/types/planning/planning.types'
-
-const userRef = z.object({
-  id: z.string(),
-  displayName: z.string(),
-  kind: z.enum(['person', 'service_account']).optional(),
-})
 
 export const sprintRef = z.object({
   id: z.string(),
@@ -35,7 +30,7 @@ export const planningIssueSchema = z.object({
   status: statusRef,
   priority: z.enum(ISSUE_PRIORITIES),
   title: z.string(),
-  assignee: userRef.nullable(),
+  assignee: userRefSchema.nullable(),
   parent: z
     .object({ id: z.string(), key: z.string(), number: z.number(), title: z.string() })
     .nullable(),

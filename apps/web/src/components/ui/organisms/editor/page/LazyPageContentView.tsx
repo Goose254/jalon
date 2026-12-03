@@ -3,6 +3,7 @@ import { lazy, Suspense, type ComponentType, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import type { PageContentViewProps } from '@/components/ui/organisms/types/pageEditor.types'
 
 const PageContentView = lazy(
@@ -15,7 +16,14 @@ export const LazyPageContentView = (props: PageContentViewProps): ReactElement =
   const { t } = useTranslation()
 
   return (
-    <Suspense fallback={<p role="status">{t('ui.loading')}</p>}>
+    <Suspense
+      fallback={
+        <LoadingState
+          variant="section"
+          label={t('ui.loading')}
+        />
+      }
+    >
       <PageContentView {...props} />
     </Suspense>
   )

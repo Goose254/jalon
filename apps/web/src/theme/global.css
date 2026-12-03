@@ -76,8 +76,54 @@ a:hover {
 /* Bouton, case ou menu en fin de rangée : centré sur la hauteur des contrôles, sous la ligne des étiquettes. */
 .jl-field-row-end {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--jl-s3);
   align-items: center;
   min-height: var(--jl-field-h);
   margin-top: var(--jl-field-label-h);
+}
+
+/* Téléphone : les champs d'une rangée passent l'un sous l'autre, sur toute la largeur. */
+@media (width <= 40rem) {
+  .jl-field-row > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .jl-field-row-end {
+    margin-top: 0;
+  }
+}
+
+/* ==== Bandes qui défilent ==== */
+
+/*
+ * Bande qui défile à l'horizontale dans son propre cadre : une ombre apparaît au bord où il reste du contenu caché.
+ * Les deux caches suivent le contenu (`local`), les deux ombres restent aux bords (`scroll`).
+ */
+.jl-scroll-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  background:
+    linear-gradient(to right, var(--jl-bg) 50%, transparent) left / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--jl-bg) 50%, transparent) right / 1.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--jl-border-strong), transparent) left / 0.625rem
+      100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--jl-border-strong), transparent) right /
+      0.625rem 100% no-repeat scroll;
+}
+
+/* ==== Cibles tactiles ==== */
+
+/*
+ * Pointeur grossier : boutons, champs et entrées de navigation gardent au moins 44 px de haut. Le sélecteur passe
+ * devant les variables posées sur `:root` par le thème.
+ */
+@media (pointer: coarse) {
+  html:root {
+    --jl-btn-h-sm: max(2.75rem, calc(2.25rem * var(--jl-text-scale, 1)));
+    --jl-field-h-sm: max(2.75rem, calc(2.5rem * var(--jl-text-scale, 1)));
+    --jl-nav-item-h: max(2.75rem, calc(2.625rem * var(--jl-text-scale, 1)));
+  }
 }

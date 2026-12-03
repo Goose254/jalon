@@ -5,7 +5,7 @@ import { Navigate, useParams } from 'react-router'
 import { parseIssueKey } from '@jalon/shared'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useIssueByKeyQuery } from '@/hooks/issues/useIssueQueries'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
 import { TicketNotFound } from '@/pages/projects/tickets/shared/TicketNotFound'
@@ -35,10 +35,10 @@ export const ShortLinkPage = (): ReactElement => {
   }
   if (query.data === undefined) {
     return (
-      <>
-        <PageLoader />
-        <span className="jl-sr-only">{t('shortLink.loading')}</span>
-      </>
+      <LoadingState
+        variant="page"
+        label={t('shortLink.loading')}
+      />
     )
   }
 

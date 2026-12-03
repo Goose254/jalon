@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useAttachmentsQuery } from '@/hooks/issues/useIssueQueries'
 import { useRelatedMutations } from '@/hooks/issues/useRelatedMutations'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
@@ -95,12 +96,10 @@ export const AttachmentsSection = ({ context }: TicketSectionProps): ReactElemen
         />
       )}
       {query.data === undefined ? (
-        <p
-          className={classes['empty']}
-          role="status"
-        >
-          {t('attachments.loading')}
-        </p>
+        <LoadingState
+          variant="section"
+          label={t('attachments.loading')}
+        />
       ) : attachments.length === 0 ? (
         <p className={classes['empty']}>{t('attachments.none')}</p>
       ) : (

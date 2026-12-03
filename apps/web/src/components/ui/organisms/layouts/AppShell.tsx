@@ -28,9 +28,9 @@ const RAIL_WIDTH: number = 44
 
 /**
  * Coque de l'application connectée : navigation latérale, barre du haut, zone principale qui remplit la hauteur.
- * La personne vient de la session ; le groupe « Administration » suit les permissions d'instance. Dans un espace
- * documentaire (`sidebarSection` donnée), la navigation porte l'arbre des pages, se redimensionne et se replie ;
- * le mode concentration masque la navigation et la barre du haut.
+ * La personne vient de la session ; le groupe « Administration » suit les permissions d'instance. La navigation a la
+ * même largeur partout, réglée par la personne ; dans un espace documentaire (`sidebarSection` donnée), elle porte en
+ * plus l'arbre des pages, et le mode concentration masque la navigation et la barre du haut.
  */
 export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
   const { t } = useTranslation()
@@ -85,6 +85,22 @@ export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
     wasOpen.current = drawerOpen
   }, [drawerOpen])
 
+  // Échap ferme le tiroir ouvert, où que soit le focus, sauf quand une fenêtre ou un menu a déjà pris la touche.
+  useEffect((): (() => void) | undefined => {
+    if (!drawerOpen) {
+      return undefined
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        event.preventDefault()
+        useDocsLayoutStore.getState().setDrawerOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+
+    return (): void => window.removeEventListener('keydown', onKeyDown)
+  }, [drawerOpen])
+
   // Échap quitte le mode concentration, sauf quand une fenêtre ou un menu a déjà pris la touche.
   useEffect((): (() => void) | undefined => {
     if (!focus) {
@@ -106,14 +122,10 @@ export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
       data-docs={docs ? '' : undefined}
       data-focus={focus ? '' : undefined}
       data-drawer={drawerOpen ? '' : undefined}
-      style={
-        docs
-          ? {
-              // La largeur choisie suit la taille du texte : les libellés de l'arbre gardent leur place.
-              ['--jl-nav-w' as string]: `calc(${collapsed ? RAIL_WIDTH : width}px * var(--jl-text-scale, 1))`,
-            }
-          : undefined
-      }
+      style={{
+        // La largeur choisie vaut pour tous les écrans et suit la taille du texte : les libellés gardent leur place.
+        ['--jl-nav-w' as string]: `calc(${collapsed ? RAIL_WIDTH : width}px * var(--jl-text-scale, 1))`,
+      }}
     >
       <a
         href={`#${MAIN_ID}`}

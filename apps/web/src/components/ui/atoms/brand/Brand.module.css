@@ -71,6 +71,31 @@
   transform: rotate(14deg);
 }
 
+/* Logotype de chargement : le point du j saute et fait un demi-tour, en boucle. */
+.hop .initial::after {
+  animation: hop 1.5s var(--jl-ease) infinite;
+}
+
+@keyframes hop {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0) rotate(14deg);
+  }
+
+  25% {
+    transform: translateY(-0.26em) rotate(104deg);
+  }
+
+  42% {
+    transform: translateY(0) rotate(194deg);
+  }
+
+  48% {
+    transform: translateY(-0.03em) rotate(194deg);
+  }
+}
+
 /* Marque et logotype côte à côte. */
 .lockup {
   display: inline-flex;

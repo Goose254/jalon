@@ -13,7 +13,10 @@ import { PriorityMark } from '@/pages/projects/tickets/shared/PriorityMark'
 import { TypeIcon } from '@/pages/projects/tickets/shared/TypeIcon'
 import { ticketPath } from '@/router/constants'
 
-/** Contenu d'une ligne : clé, titre, type, priorité, points et responsable. Mémorisé : un glisser ne le redessine pas. */
+/**
+ * Contenu d'une ligne : clé, titre, type, priorité, points et responsable. Les points et le responsable gardent leur
+ * place quand ils manquent : les colonnes s'alignent d'une ligne à l'autre. Mémorisé : un glisser ne le redessine pas.
+ */
 const RowBodyView = ({ issue, projectId, pending }: RowBodyProps): ReactElement => {
   const { t } = useTranslation('planning')
 
@@ -31,8 +34,10 @@ const RowBodyView = ({ issue, projectId, pending }: RowBodyProps): ReactElement 
       <Box className={classes['rowMeta']}>
         <TypeIcon type={issue.type} />
         <PriorityMark priority={issue.priority} />
-        <PointsBadge points={issue.points} />
-        {issue.assignee !== null && (
+        <span className={classes['pointsSlot']}>
+          <PointsBadge points={issue.points} />
+        </span>
+        {issue.assignee !== null ? (
           <span
             className={classes['avatar']}
             role="img"
@@ -41,6 +46,8 @@ const RowBodyView = ({ issue, projectId, pending }: RowBodyProps): ReactElement 
           >
             <UserAvatar person={issue.assignee} />
           </span>
+        ) : (
+          <span className={classes['avatar']} />
         )}
       </Box>
       {pending && <span className="jl-sr-only">{t('board.card.pending')}</span>}

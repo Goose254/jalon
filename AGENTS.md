@@ -81,8 +81,9 @@ Les migrations Prisma se créent avec `pnpm --filter @jalon/api db:migrate` (bas
   Mantine brut : un besoin absent s'ajoute comme primitive, avec son type, son module CSS et son test. Les écrans publics
   vivent dans `AuthLayout`, les écrans connectés dans `AppShell` (routes privées sous `RequireSession`, administration
   sous `RequireAdmin`).
-- Mouvement : classes utilitaires `jl-*` de `theme/motion.css` (constantes dans `theme/motion.ts`), rien ne boucle, tout
-  est coupé sous `prefers-reduced-motion`. Polices variables auto-hébergées (`theme/fonts.css`, paquets fontsource) : la
+- Mouvement : classes utilitaires `jl-*` de `theme/motion.css` (constantes dans `theme/motion.ts`), tout est coupé sous
+  `prefers-reduced-motion`. Rien ne boucle, sauf les chargeurs de la marque (`LoadingState`), qui n'apparaissent
+  qu'après un court délai quand ils remplacent un contenu et restent immobiles sous mouvement réduit. Polices variables auto-hébergées (`theme/fonts.css`, paquets fontsource) : la
   CSP impose `font-src 'self'`, aucune police ni ressource externe.
 - Organisation : pages dans `pages/<espace>/`, composants génériques dans `components/ui/{atoms,molecules,organisms}/`,
   API en miroir `services/<espace>/<nom>.service.ts` / `types/<espace>/` / `schemas/<espace>/`.

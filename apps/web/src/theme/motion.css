@@ -1,5 +1,7 @@
 /* ==== Mouvement ====
-   Durées de 150 à 420 ms, une seule courbe, opacité et petits déplacements seulement. Rien ne boucle. */
+   Durées de 150 à 420 ms, une seule courbe, opacité et petits déplacements seulement. Rien ne boucle, sauf les
+   chargeurs de la marque, qui n'apparaissent qu'après un court délai quand ils remplacent un contenu et restent
+   immobiles sous mouvement réduit. */
 
 /* ==== Images clés ==== */
 

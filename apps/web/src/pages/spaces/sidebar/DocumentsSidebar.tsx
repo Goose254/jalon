@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { usePageQuery } from '@/hooks/spaces/usePageQueries'
 import { useSpacesQuery } from '@/hooks/spaces/useSpaceQueries'
 import { frameOf } from '@/pages/spaces/sidebar/spaceFrame.utils'
@@ -22,14 +23,12 @@ export const DocumentsSidebar = ({ route }: { route: DocumentsRoute }): ReactEle
   const page = usePageQuery(route.pageId ?? '')
 
   if (space === undefined) {
-    return (
-      <p
-        role="status"
-        aria-live="polite"
-      >
-        {spaces.isPending ? t('tree.loading') : ''}
-      </p>
-    )
+    return spaces.isPending ? (
+      <LoadingState
+        variant="inline"
+        label={t('tree.loading')}
+      />
+    ) : null
   }
   const frame = frameOf(space)
 

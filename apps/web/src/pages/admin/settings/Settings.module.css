@@ -31,7 +31,7 @@
   gap: var(--jl-s4);
 }
 
-@media (width <= 30rem) {
+@media (width <= 40rem) {
   .row {
     grid-template-columns: 1fr;
   }

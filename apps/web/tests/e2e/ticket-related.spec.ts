@@ -258,7 +258,7 @@ test.describe('liens', () => {
     await expect(page.getByText('Aucun lien.')).toBeVisible()
     await page.getByLabel('Relation').selectOption({ label: 'Bloque' })
     await page.getByLabel('Clé du ticket').fill('alp-3')
-    await page.getByRole('button', { name: 'Lier' }).click()
+    await page.getByRole('button', { name: 'Lier', exact: true }).click()
 
     const row = page.getByRole('listitem').filter({ hasText: 'Mettre à jour la documentation' })
     await expect(row).toContainText('Bloque')
@@ -269,11 +269,11 @@ test.describe('liens', () => {
     })
 
     await page.getByLabel('Clé du ticket').fill('ALP-3')
-    await page.getByRole('button', { name: 'Lier' }).click()
+    await page.getByRole('button', { name: 'Lier', exact: true }).click()
     await expect(page.getByRole('alert')).toContainText('déjà liés')
 
     await page.getByLabel('Clé du ticket').fill('pas une clé')
-    await page.getByRole('button', { name: 'Lier' }).click()
+    await page.getByRole('button', { name: 'Lier', exact: true }).click()
     await expect(page.getByText("La clé d'un ticket ressemble à ABC-12.")).toBeVisible()
 
     await row.getByRole('button', { name: 'Retirer' }).click()
@@ -309,7 +309,7 @@ test.describe('liens', () => {
     await page.goto(`${BASE}/2?tab=links`)
 
     await page.getByLabel('Clé du ticket').fill('ALP-4')
-    await page.getByRole('button', { name: 'Lier' }).click()
+    await page.getByRole('button', { name: 'Lier', exact: true }).click()
     await expect(page.getByRole('alert')).toContainText("n'existe plus ou n'est plus accessible")
   })
 })

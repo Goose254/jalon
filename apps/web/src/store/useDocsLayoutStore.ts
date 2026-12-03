@@ -2,14 +2,15 @@
 import { create, type StoreApi, type UseBoundStore } from 'zustand'
 
 // -- Imports internes --
+import { SIZES } from '@/theme/themeTokens'
 import type {
   DocsFocusSnapshot,
   DocsLayoutPrefs,
   DocsLayoutState,
 } from '@/types/shell/docsLayout.types'
 
-/** Largeur de départ, minimale et maximale du panneau de navigation des documents, en pixels. */
-export const SIDEBAR_WIDTH_DEFAULT: number = 300
+/** Largeur de départ, minimale et maximale du panneau de navigation, en pixels : celle du thème au départ. */
+export const SIDEBAR_WIDTH_DEFAULT: number = SIZES['nav-w'] ?? 248
 export const SIDEBAR_WIDTH_MIN: number = 220
 export const SIDEBAR_WIDTH_MAX: number = 480
 

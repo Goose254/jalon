@@ -7,6 +7,7 @@ import { Box } from '@mantine/core'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { CardBody } from '@/components/ui/molecules/cards/CardBody'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import classes from '@/pages/account/security/Security.module.css'
 import type { CardStateProps } from '@/pages/account/security/types'
 
@@ -17,12 +18,10 @@ export const CardState = ({ failed, onRetry }: CardStateProps): ReactElement => 
   if (!failed) {
     return (
       <CardBody>
-        <p
-          className={classes['note']}
-          role="status"
-        >
-          {t('state.loading')}
-        </p>
+        <LoadingState
+          variant="section"
+          label={t('state.loading')}
+        />
       </CardBody>
     )
   }

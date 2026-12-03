@@ -7,6 +7,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { PageIcon } from '@/components/ui/atoms/icons/PageIcon'
 import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useMentionedInQuery, useReferencesQuery } from '@/hooks/spaces/usePageQueries'
 import classes from '@/pages/spaces/page/Page.module.css'
 import type { PageSectionProps } from '@/pages/spaces/page/page.types'
@@ -81,12 +82,10 @@ export const ReferencesSection = (props: PageSectionProps): ReactElement => {
       <section>
         <SectionTitle level={3}>{t('references.mentionedIn')}</SectionTitle>
         {mentioned.data === undefined ? (
-          <p
-            className={classes['note']}
-            role="status"
-          >
-            {t('references.loading')}
-          </p>
+          <LoadingState
+            variant="section"
+            label={t('references.loading')}
+          />
         ) : (
           <ReferenceList
             items={mentioned.data}
@@ -98,12 +97,10 @@ export const ReferencesSection = (props: PageSectionProps): ReactElement => {
       <section>
         <SectionTitle level={3}>{t('references.cites')}</SectionTitle>
         {references.data === undefined ? (
-          <p
-            className={classes['note']}
-            role="status"
-          >
-            {t('references.loading')}
-          </p>
+          <LoadingState
+            variant="section"
+            label={t('references.loading')}
+          />
         ) : (
           <ReferenceList
             items={references.data}

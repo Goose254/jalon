@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useLinksQuery } from '@/hooks/issues/useIssueQueries'
 import { useRelatedMutations } from '@/hooks/issues/useRelatedMutations'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
@@ -30,12 +31,10 @@ export const LinksSection = ({ context }: TicketSectionProps): ReactElement => {
   }
   if (query.data === undefined) {
     return (
-      <p
-        className={classes['empty']}
-        role="status"
-      >
-        {t('links.loading')}
-      </p>
+      <LoadingState
+        variant="section"
+        label={t('links.loading')}
+      />
     )
   }
 

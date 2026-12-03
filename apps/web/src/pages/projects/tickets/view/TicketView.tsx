@@ -6,7 +6,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { Icon } from '@/components/ui/atoms/icons/Icon'
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useFieldsQuery, useWorkflowQuery } from '@/hooks/issues/useProjectDefinitions'
 import { useProjectPeople } from '@/hooks/issues/useProjectPeople'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
@@ -52,7 +52,7 @@ export const TicketView = ({ project, issue }: TicketViewProps): ReactElement =>
     )
   }
   if (workflow.data === undefined || fields.data === undefined) {
-    return <PageLoader />
+    return <LoadingState variant="page" />
   }
 
   const context = {

@@ -1,0 +1,218 @@
+/* ==== Chargeurs de la marque ====
+   Les seuls mouvements qui bouclent. Sous mouvement réduit, la règle globale de motion.css coupe toute animation :
+   chaque chargeur garde alors son image de repos, la marque immobile. */
+
+.pole {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.body,
+.bands,
+.ground {
+  transform-box: view-box;
+}
+
+/* ==== Plant : le piquet tombe, mord le sol, oscille, se pose, puis se lève ==== */
+
+.plant .body {
+  transform-origin: 16px 31.3px;
+  animation: plant-body 2.4s var(--jl-ease) infinite;
+}
+
+.plant .ground {
+  transform-origin: 16px 31px;
+  animation: plant-ground 2.4s var(--jl-ease) infinite;
+}
+
+@keyframes plant-body {
+  0% {
+    opacity: 0;
+    transform: translateY(-13px) rotate(-11deg);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translateY(0) rotate(-11deg);
+  }
+
+  28% {
+    transform: translateY(0) rotate(6deg);
+  }
+
+  38% {
+    transform: translateY(0) rotate(-3deg);
+  }
+
+  48%,
+  84% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-5px) rotate(0);
+  }
+}
+
+@keyframes plant-ground {
+  0%,
+  16% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  30%,
+  84% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* ==== Gauge : les bandes s'allument du pied à la pointe, comme une mire qu'on lit ==== */
+
+.gauge .band {
+  animation: gauge 1.8s var(--jl-ease) infinite;
+}
+
+.gauge .band:nth-child(3) {
+  animation-delay: 0.18s;
+}
+
+.gauge .band:nth-child(2) {
+  animation-delay: 0.36s;
+}
+
+.gauge .band:nth-child(1) {
+  animation-delay: 0.54s;
+}
+
+@keyframes gauge {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+
+  22%,
+  62% {
+    opacity: 1;
+  }
+}
+
+/* ==== Run : les bandes descendent le piquet sans fin ==== */
+
+.run .bands {
+  animation: run 0.95s linear infinite;
+}
+
+@keyframes run {
+  from {
+    transform: translateY(-14px);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* ==== Path : trois piquets plantés l'un après l'autre, du plus proche au plus lointain ==== */
+
+.path {
+  display: block;
+  flex: none;
+  overflow: visible;
+  max-width: 100%;
+  height: auto;
+}
+
+.trail {
+  fill: none;
+  stroke: var(--mark-ground);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.stake {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: stake 2.6s var(--jl-ease) infinite;
+}
+
+.stake:nth-of-type(2) {
+  animation-delay: 0.3s;
+}
+
+.stake:nth-of-type(3) {
+  animation-delay: 0.6s;
+}
+
+@keyframes stake {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scaleY(0.6);
+  }
+
+  14% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1.06);
+  }
+
+  22%,
+  70% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+
+  88%,
+  100% {
+    opacity: 0;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+/* ==== Wordmark : le point du j saute et tourne, la règle rayée glisse sous le nom ==== */
+
+.word {
+  display: grid;
+  gap: var(--jl-s3);
+  justify-items: center;
+  visibility: hidden;
+}
+
+/* Le logotype ne se montre qu'une fois sa police prête. */
+.word[data-font-ready] {
+  visibility: visible;
+}
+
+.slide {
+  display: block;
+  width: 7.5rem;
+  height: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--jl-accent) 0 1.25rem,
+    var(--jl-ink) 1.25rem 2.5rem
+  );
+  background-size: 2.5rem 100%;
+  border-radius: 3px;
+  animation: slide 1.5s linear infinite;
+}
+
+@keyframes slide {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 2.5rem 0;
+  }
+}

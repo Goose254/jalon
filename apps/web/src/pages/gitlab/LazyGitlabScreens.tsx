@@ -2,7 +2,7 @@
 import { lazy, Suspense, type ComponentType, type ReactElement } from 'react'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { loadIntegrationsNamespace } from '@/i18n'
 
 // Les écrans du lien GitLab ne servent qu'aux administrateurs : un fichier à part, chargé à la première ouverture.
@@ -28,14 +28,14 @@ const GitlabTab = lazy((): Promise<{ default: ComponentType }> =>
 
 /** Page des intégrations de l'instance, chargée à la demande. */
 export const LazyAdminIntegrationsPage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <IntegrationsPage />
   </Suspense>
 )
 
 /** Section GitLab des paramètres d'un projet, chargée à la demande. */
 export const LazyProjectGitlabTab = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <GitlabTab />
   </Suspense>
 )

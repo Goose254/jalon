@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useActivityQuery } from '@/hooks/overview/useActivityQuery'
 import classes from '@/pages/overview/activity/Activity.module.css'
 import { ActivityFilters } from '@/pages/overview/activity/ActivityFilters'
@@ -40,12 +41,10 @@ export const ActivityFeed = ({ projectId, people = [] }: ActivityFeedProps): Rea
       />
       {query.isError && <InlineAlert tone="danger">{t('activity.failed')}</InlineAlert>}
       {query.isPending && (
-        <p
-          className={classes['note']}
-          role="status"
-        >
-          {t('activity.loading')}
-        </p>
+        <LoadingState
+          variant="section"
+          label={t('activity.loading')}
+        />
       )}
       {query.data !== undefined && events.length === 0 && (
         <p className={classes['note']}>{filtered ? t('activity.noMatch') : t('activity.empty')}</p>

@@ -12,7 +12,7 @@ describe('LogoMark', () => {
     expect(svg).toHaveAttribute('viewBox', '0 0 32 32')
     expect(svg?.querySelectorAll('rect')).toHaveLength(4)
     expect(svg?.querySelector('polygon')).toHaveAttribute('points', POLE_POINTS)
-    expect(svg?.querySelector('g')).toHaveAttribute('transform', 'rotate(11 16 31.3)')
+    expect(svg?.querySelector('g[transform]')).toHaveAttribute('transform', 'rotate(11 16 31.3)')
     expect(svg?.querySelector('path')).toHaveAttribute('d', 'M7 31 H25')
   })
 

@@ -3,7 +3,7 @@ import { useState, type ReactElement } from 'react'
 import { Navigate } from 'react-router'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { isUnauthorized, useSession } from '@/hooks/useSession'
 import { ConsentFailure } from '@/pages/assistants/consent/ConsentFailure'
 import { ConsentForm } from '@/pages/assistants/consent/ConsentForm'
@@ -40,7 +40,7 @@ export const ConsentScreen = ({ requestId }: ConsentScreenProps): ReactElement =
     return <ConsentFailure reason={failureOf(request.error ?? session.error)} />
   }
   if (request.isPending || session.isPending) {
-    return <PageLoader />
+    return <LoadingState variant="screen" />
   }
 
   return (

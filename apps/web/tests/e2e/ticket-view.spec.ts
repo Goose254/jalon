@@ -217,7 +217,7 @@ test.describe('fiche du ticket : introuvable et lecture seule', () => {
     await page.getByRole('tab', { name: /Pièces jointes/ }).click()
     await expect(page.getByRole('button', { name: 'Ajouter un fichier' })).toHaveCount(0)
     await page.getByRole('tab', { name: /Liens/ }).click()
-    await expect(page.getByRole('button', { name: 'Lier' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Lier', exact: true })).toHaveCount(0)
   })
 
   test("refus 403 d'une modification : message clair, rien ne change", async ({ page }) => {

@@ -178,12 +178,12 @@
     inset 0 0 0 1px var(--jl-border);
 }
 
+/* Le jalon occupe la même part de la hauteur que dans la navigation : il reste centré à toute taille et densité. */
 .row[data-current]::before {
   position: absolute;
-  top: 8px;
+  inset-block: 24%;
   left: 3px;
   width: 5px;
-  height: 20px;
   content: '';
   background: linear-gradient(
     180deg,
@@ -194,7 +194,7 @@
   );
   border-radius: 3px;
   transform: rotate(8deg);
-  animation: jl-fade var(--jl-dur) var(--jl-ease) backwards;
+  animation: global(jl-fade) var(--jl-dur) var(--jl-ease) backwards;
 }
 
 .row[data-dragging] {
@@ -319,8 +319,12 @@
   height: 0.85rem;
 }
 
+/* Bouton d'actions centré, en retrait du bord droit ; le titre s'arrête avant lui. */
 .menu {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  margin-right: var(--jl-s1);
   opacity: 0;
 }
 
@@ -350,4 +354,31 @@
   .menu {
     opacity: 1;
   }
+}
+
+/* ==== Mesures de la navigation ==== */
+
+/* L'arbre est une section de la navigation : ses lignes ont la hauteur, le rayon et le texte de ses entrées. */
+.body {
+  padding-inline: 0;
+}
+
+.row,
+.resultLink {
+  min-height: var(--jl-nav-item-h);
+  border-radius: 10px;
+}
+
+.title,
+.resultLink {
+  font-size: var(--jl-fs-body);
+}
+
+/* Les boutons de création passent l'un sous l'autre plutôt que de couper leur libellé. */
+.actions {
+  flex-wrap: wrap;
+}
+
+.actions > * {
+  flex: 1 1 auto;
 }

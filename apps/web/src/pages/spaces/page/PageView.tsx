@@ -3,7 +3,7 @@ import { useEffect, type ReactElement } from 'react'
 import { Navigate } from 'react-router'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useRecordView } from '@/hooks/overview/useRecordView'
 import { usePageQuery } from '@/hooks/spaces/usePageQueries'
 import { recordRecentPage } from '@/hooks/spaces/useRecentPages'
@@ -51,7 +51,7 @@ export const PageView = ({ space, pageId, pagePath, rootPath }: PageViewProps): 
     )
   }
   if (query.data === undefined) {
-    return <PageLoader />
+    return <LoadingState variant="page" />
   }
   // Une page lue qui n'appartient plus à l'espace de l'adresse (déplacée vers un autre) s'ouvre dans son espace.
   if (query.data.spaceId !== space.id) {

@@ -32,6 +32,13 @@ export const PEOPLE = {
   lea: { id: '20000000-0000-4000-8000-0000000000a1', displayName: 'Léa Bernard' },
 }
 
+/** Référence de compte servie par les maquettes ; sans `avatar`, les initiales. */
+export type MockPerson = {
+  id: string
+  displayName: string
+  avatar?: { kind: string; color?: string; preset?: string; version?: number }
+}
+
 export type MockDoc = { type: 'doc'; content: unknown[] }
 
 export const paragraph = (text: string): MockDoc => ({
@@ -49,8 +56,8 @@ export type MockIssue = {
   priority: string
   title: string
   description: MockDoc | null
-  reporter: { id: string; displayName: string } | null
-  assignee: { id: string; displayName: string } | null
+  reporter: MockPerson | null
+  assignee: MockPerson | null
   parent: { id: string; key: string; number: number; title: string } | null
   dueDate: string | null
   startDate: string | null
@@ -70,7 +77,7 @@ export type MockIssue = {
   watcherCount: number
   watching: boolean
   archivedAt: string | null
-  archivedBy: { id: string; displayName: string } | null
+  archivedBy: MockPerson | null
 }
 
 export const WORKFLOW = {

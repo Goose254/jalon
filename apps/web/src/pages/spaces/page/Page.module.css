@@ -110,6 +110,22 @@
   }
 }
 
+/* Téléphone : le chemin, le titre et les outils prennent chacun leur ligne s'il le faut. */
+@media (width <= 40rem) {
+  .slimBar {
+    flex-wrap: wrap;
+    row-gap: var(--jl-s1);
+  }
+
+  .slimPath {
+    flex: 1 1 100%;
+  }
+
+  .slimTools {
+    flex-wrap: wrap;
+  }
+}
+
 .slimTools {
   display: flex;
   flex: none;
@@ -153,7 +169,7 @@
   background: var(--jl-surface);
   border: 1px solid var(--jl-border);
   border-radius: var(--jl-radius);
-  animation: jl-fade var(--jl-dur) var(--jl-ease);
+  animation: global(jl-fade) var(--jl-dur) var(--jl-ease);
 }
 
 .sidePanelHead {
@@ -180,7 +196,7 @@
 }
 
 /* Zone étroite : le panneau recouvre la colonne au lieu de la rétrécir ; la place se mesure sur la zone, pas sur la fenêtre. */
-@container (width < 76rem) {
+@container (width < 72rem) {
   .sidePanel {
     position: absolute;
     top: 0;
@@ -189,6 +205,16 @@
     z-index: 10;
     margin: 0;
     box-shadow: var(--jl-shadow);
+  }
+}
+
+/* Téléphone : le panneau occupe toute la zone de la page, comme une feuille. */
+@container (width < 40rem) {
+  .sidePanel {
+    left: 0;
+    width: auto;
+    border: 0;
+    border-radius: 0;
   }
 }
 

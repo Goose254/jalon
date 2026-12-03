@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { NotificationItem } from '@/components/ui/organisms/layouts/shell/notifications/NotificationItem'
 import classes from '@/components/ui/organisms/layouts/shell/notifications/Notifications.module.css'
 import { PageNotificationItem } from '@/components/ui/organisms/layouts/shell/notifications/PageNotificationItem'
@@ -108,12 +109,10 @@ export const NotificationPanel = ({
         </Box>
       )}
       {query.isPending && (
-        <p
-          className={classes['empty']}
-          role="status"
-        >
-          {t('shell.notifications.loading')}
-        </p>
+        <LoadingState
+          variant="section"
+          label={t('shell.notifications.loading')}
+        />
       )}
       {query.isSuccess && merged.length === 0 && (
         <p className={classes['empty']}>{t('shell.notifications.empty')}</p>

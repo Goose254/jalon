@@ -4,19 +4,13 @@ import { ISSUE_STATUS_CATEGORIES } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
-import { avatarSchema } from '@/schemas/shared/avatar.schemas'
+import { userRefSchema } from '@/schemas/shared/userRef.schemas'
+import type { UserRef } from '@/types/issues/issues.types'
 import type { Attachment, Comment, CommentPage, IssueLink } from '@/types/issues/related.types'
-
-const userRef = z.object({
-  id: z.string(),
-  displayName: z.string(),
-  kind: z.enum(['person', 'service_account']).optional(),
-  avatar: avatarSchema.optional(),
-})
 
 const commentSchema = z.object({
   id: z.string(),
-  author: userRef.nullable(),
+  author: userRefSchema.nullable(),
   body: documentSchema,
   createdAt: z.string(),
   editedAt: z.string().nullable(),
@@ -28,7 +22,7 @@ const attachmentSchema = z.object({
   contentType: z.string(),
   size: z.number(),
   sha256: z.string(),
-  uploader: userRef.nullable(),
+  uploader: userRefSchema.nullable(),
   createdAt: z.string(),
 })
 
@@ -86,5 +80,5 @@ export const parseLinks = (payload: unknown): IssueLink[] =>
   z.object({ links: z.array(linkSchema) }).parse(payload).links
 
 /** Lit GET /watchers. */
-export const parseWatchers = (payload: unknown): { id: string; displayName: string }[] =>
-  z.object({ watchers: z.array(userRef) }).parse(payload).watchers
+export const parseWatchers = (payload: unknown): UserRef[] =>
+  z.object({ watchers: z.array(userRefSchema) }).parse(payload).watchers

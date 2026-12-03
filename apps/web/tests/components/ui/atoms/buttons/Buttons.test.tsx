@@ -70,4 +70,39 @@ describe('boutons', () => {
       screen.getByRole('button', { name: 'Plein' }).className,
     )
   })
+
+  it.each([
+    ['PrimaryButton', PrimaryButton, 'markMono'],
+    ['SecondaryButton', SecondaryButton, 'markColor'],
+    ['DefaultButton', DefaultButton, 'markColor'],
+    ['DangerButton', DangerButton, 'markMono'],
+  ])(
+    '%s en chargement montre le piquet qui défile et reste désactivé',
+    (_name, Component, tone) => {
+      renderWithProviders(<Component loading>Enregistrer</Component>)
+
+      const button = screen.getByRole('button', { name: 'Enregistrer' })
+      const pole = button.querySelector('[data-loader="run"]')
+      expect(button).toBeDisabled()
+      expect(button).toHaveAttribute('data-loading')
+      expect(pole).not.toBeNull()
+      expect(pole?.getAttribute('class')).toContain(tone)
+    },
+  )
+
+  it('donne au piquet de chargement la taille du bouton', () => {
+    renderWithProviders(
+      <PrimaryButton
+        size="sm"
+        loading
+      >
+        Petit
+      </PrimaryButton>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Petit' }).querySelector('svg')).toHaveAttribute(
+      'width',
+      '16',
+    )
+  })
 })

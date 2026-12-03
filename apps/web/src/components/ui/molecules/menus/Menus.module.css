@@ -26,6 +26,32 @@
   stroke-width: 3;
 }
 
+/* Petit : un bouton d'icône sans cadre, à la hauteur d'une pastille, qui suit la taille du texte. */
+.trigger[data-size='sm'] {
+  width: var(--jl-badge-h);
+  height: var(--jl-badge-h);
+  padding: 0;
+  color: var(--jl-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--jl-s1);
+}
+
+.trigger[data-size='sm']:hover,
+.trigger[data-size='sm'][aria-expanded='true'] {
+  color: var(--jl-text);
+  background: var(--jl-border);
+}
+
+.trigger[data-size='sm']:focus-visible {
+  outline: 2px solid var(--jl-accent);
+}
+
+.trigger[data-size='sm'] svg {
+  width: 1rem;
+  height: 1rem;
+}
+
 .dropdown {
   min-width: 12rem;
   padding: var(--jl-s2);
@@ -33,7 +59,7 @@
   border: 1px solid var(--jl-border);
   border-radius: 14px;
   box-shadow: var(--jl-shadow);
-  animation: jl-drop-in var(--jl-dur-fast) var(--jl-ease);
+  animation: global(jl-drop-in) var(--jl-dur-fast) var(--jl-ease);
 }
 
 .item {

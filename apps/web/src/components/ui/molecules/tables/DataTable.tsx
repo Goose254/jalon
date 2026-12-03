@@ -13,7 +13,8 @@ import { MOTION_CLASS } from '@/theme/motion'
 /**
  * Tableau de données : en-tête sur la surface, lignes de 60 px, ligne cliquable et état vide. Une colonne qui porte
  * `hideBelow` disparaît quand le cadre du tableau (et non la fenêtre) est plus étroit ; dès qu'une colonne manque,
- * les marges des cellules se resserrent d'un cran. Le défilement horizontal reste le dernier recours.
+ * les marges des cellules se resserrent d'un cran. Sur un téléphone, les cellules ne se coupent plus, le tableau
+ * défile dans son cadre et sa première colonne reste en place.
  */
 export const DataTable = <Row,>({
   columns,

@@ -1,6 +1,6 @@
 /** Réglages de la mise en page des documents que la personne garde d'une visite à l'autre */
 export type DocsLayoutPrefs = {
-  /** Largeur du panneau de navigation des documents, en pixels */
+  /** Largeur du panneau de navigation, la même sur tous les écrans, en pixels */
   sidebarWidth: number
   /** Détermine si le panneau de navigation est replié en liseré */
   sidebarCollapsed: boolean

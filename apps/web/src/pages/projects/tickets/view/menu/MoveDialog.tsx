@@ -6,6 +6,7 @@ import { useNavigate, type NavigateFunction } from 'react-router'
 // -- Imports internes --
 import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useMoveIssue, useMovePreview } from '@/hooks/issues/useIssueActions'
 import { useProjectsQuery } from '@/hooks/projects/useProjectQueries'
@@ -101,7 +102,12 @@ export const MoveDialog = ({ context, opened, onClose }: TicketDialogProps): Rea
           setForm({ ...EMPTY, targetProjectId: event.currentTarget.value })
         }
       />
-      {choice !== null && preview.isPending && <p>{t('move.loading')}</p>}
+      {choice !== null && preview.isPending && (
+        <LoadingState
+          variant="inline"
+          label={t('move.loading')}
+        />
+      )}
       {preview.isError && <TicketError error={preview.error} />}
       {plan !== undefined && (
         <MoveMapping

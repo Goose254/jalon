@@ -5,7 +5,7 @@ import type { InstanceInfo } from '@jalon/shared'
 import type { UseQueryResult } from '@tanstack/react-query'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useInstance } from '@/hooks/useInstance'
 import { NotConfiguredPage } from '@/pages/setup/NotConfiguredPage'
 import { ROUTES } from '@/router/constants'
@@ -24,7 +24,7 @@ export const RequireInstance = (): ReactElement => {
   const { pathname } = useLocation()
 
   if (instance.isPending) {
-    return <PageLoader />
+    return <LoadingState variant="screen" />
   }
   // Un état illisible (serveur muet) n'est pas « non installée » : l'écran suivant, la session, dit lui-même l'échec.
   if (instance.isError) {

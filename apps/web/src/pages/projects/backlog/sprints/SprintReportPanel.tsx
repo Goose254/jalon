@@ -5,6 +5,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
 import { SidePanel } from '@/components/ui/organisms/overlays/SidePanel'
@@ -87,7 +88,10 @@ export const SprintReportPanel = ({
         )}
         {query.isError && <PlanningError error={query.error} />}
         {query.isPending && sprint !== null && (
-          <p className={classes['hint']}>{t('sprints.report.loading')}</p>
+          <LoadingState
+            variant="section"
+            label={t('sprints.report.loading')}
+          />
         )}
         {report !== undefined && (
           <>

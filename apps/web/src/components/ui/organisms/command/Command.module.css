@@ -3,7 +3,7 @@
 .overlay {
   background: var(--jl-scrim);
   backdrop-filter: none;
-  animation: jl-fade var(--jl-dur-fast) var(--jl-ease);
+  animation: global(jl-fade) var(--jl-dur-fast) var(--jl-ease);
 }
 
 .dialog {
@@ -18,7 +18,7 @@
   border-radius: var(--jl-radius-lg);
   box-shadow: var(--jl-shadow);
   transform: translateX(-50%);
-  animation: jl-pop var(--jl-dur) var(--jl-ease);
+  animation: global(jl-pop) var(--jl-dur) var(--jl-ease);
 }
 
 .body {

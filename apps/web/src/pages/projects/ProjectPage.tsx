@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { Outlet, useMatch, useParams } from 'react-router'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useProjectQuery } from '@/hooks/projects/useProjectQueries'
 import { ProjectHeader } from '@/pages/projects/project/ProjectHeader'
 import { ProjectNotFound } from '@/pages/projects/project/ProjectNotFound'
@@ -38,7 +38,7 @@ export const ProjectPage = (): ReactElement => {
     )
   }
   if (project === undefined) {
-    return <PageLoader />
+    return <LoadingState variant="page" />
   }
 
   if (onTicket) {

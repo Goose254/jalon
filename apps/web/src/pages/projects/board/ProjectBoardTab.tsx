@@ -8,7 +8,7 @@ import { Box } from '@mantine/core'
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { CheckField } from '@/components/ui/atoms/fields/CheckField'
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useEpicsQuery } from '@/hooks/issues/useEpicsQuery'
 import { useWorkflowQuery } from '@/hooks/issues/useProjectDefinitions'
 import { useProjectPeople } from '@/hooks/issues/useProjectPeople'
@@ -87,7 +87,7 @@ export const ProjectBoardTab = (): ReactElement => {
     )
   }
   if (board === undefined) {
-    return <PageLoader />
+    return <LoadingState variant="page" />
   }
 
   return (

@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import classes from '@/pages/projects/reports/Reports.module.css'
 import type { ReportStateProps } from '@/pages/projects/reports/reports.types'
 
@@ -29,12 +30,10 @@ export const ReportState = ({
   }
   if (loading) {
     return (
-      <Box
-        className={classes['state']}
-        role="status"
-      >
-        {t('reports.loading')}
-      </Box>
+      <LoadingState
+        variant="section"
+        label={t('reports.loading')}
+      />
     )
   }
 

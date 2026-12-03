@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { Outlet, useParams } from 'react-router'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useSpaceByKey, type SpaceByKey } from '@/hooks/spaces/useSpaceQueries'
 import { SpaceFailure } from '@/pages/spaces/shared/SpaceFailure'
 import { SpaceNotFound } from '@/pages/spaces/shared/SpaceNotFound'
@@ -29,7 +29,7 @@ export const SpacePage = (): ReactElement => {
     )
   }
   if (lookup.isPending) {
-    return <PageLoader />
+    return <LoadingState variant="page" />
   }
   if (lookup.space === undefined) {
     return <SpaceNotFound />

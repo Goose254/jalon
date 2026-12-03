@@ -1,10 +1,50 @@
-/* ==== Chargement pleine page ==== */
+/* ==== État de chargement ==== */
 
-/* La marque n'apparaît qu'après un court délai : un chargement rapide ne laisse rien voir. */
-.loader {
+/* Le chargement n'apparaît qu'après un court délai : une réponse rapide ne laisse rien voir. */
+.state {
   display: grid;
-  place-items: center;
+  gap: var(--jl-s3);
+  place-content: center;
+  justify-items: center;
+  color: var(--jl-muted);
+  text-align: center;
+  animation: appear var(--jl-dur) var(--jl-ease) 300ms backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* À côté d'une ligne de texte : piquet à la taille du texte. */
+.inline {
+  display: inline-flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-size: var(--jl-fs-small);
+}
+
+/* Section ou carte. */
+.section {
+  padding-block: var(--jl-s5);
+  font-size: var(--jl-fs-small);
+}
+
+/* Page de l'application, dans la zone de contenu. */
+.page {
+  min-height: 50dvh;
+}
+
+/* Écran entier, avant que l'application ne s'affiche. */
+.screen {
   min-height: 100dvh;
   background: var(--jl-bg);
-  animation: jl-fade var(--jl-dur) var(--jl-ease) 300ms backwards;
+}
+
+/* Longue attente qu'on regarde : le chemin et une phrase qui dit ce qui se passe. */
+.long {
+  gap: var(--jl-s4);
+  padding-block: var(--jl-s6);
+  font-size: var(--jl-fs-body);
 }

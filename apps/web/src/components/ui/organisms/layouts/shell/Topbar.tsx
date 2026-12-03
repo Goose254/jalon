@@ -14,13 +14,12 @@ import { GlobalSearch } from '@/components/ui/organisms/layouts/shell/search/Glo
 import type { BreadcrumbItem } from '@/components/ui/organisms/types/layout.types'
 import type { TopbarProps } from '@/components/ui/organisms/types/shell.types'
 import { useSearchCollapse } from '@/hooks/useSearchCollapse'
-
-/** Largeur de fenêtre sous laquelle la recherche reste un bouton : le champ déplié n'a plus de place à côté du reste. */
-const PHONE_QUERY: string = '(max-width: 36rem)'
+import { PHONE_QUERY } from '@/theme/breakpoints'
 
 /**
  * Barre du haut : recherche globale, fil d'Ariane, cloche des notifications, menu de la personne connectée.
- * Quand le fil d'Ariane entier ne tient pas à côté du champ de recherche, celui-ci se replie en bouton.
+ * Quand le fil d'Ariane entier ne tient pas à côté du champ de recherche, et toujours sur un téléphone, celui-ci se
+ * replie en bouton.
  */
 export const Topbar = ({
   crumbs,

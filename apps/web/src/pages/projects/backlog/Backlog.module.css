@@ -223,15 +223,23 @@
   color: var(--jl-text);
 }
 
+/*
+ * Type, priorité, points et responsable en colonnes de largeur fixe : la priorité la plus longue tient dans la sienne,
+ * et une case vide garde la place des points ou de l'avatar absents.
+ */
 .rowMeta {
-  display: flex;
+  display: grid;
   flex: none;
+  grid-template-columns: auto 7em 3em var(--jl-avatar-h);
   gap: var(--jl-s3);
   align-items: center;
+  font-size: var(--jl-fs-small);
 }
 
+.pointsSlot,
 .avatar {
   display: inline-flex;
+  align-items: center;
 }
 
 .rowActions {
@@ -380,4 +388,37 @@
   display: block;
   font-weight: 500;
   color: var(--jl-muted);
+}
+
+/* ==== Liste étroite ==== */
+
+/*
+ * La largeur se mesure sur la liste : faute de place, la clé et les actions gardent la première ligne, le titre prend
+ * la deuxième en entier, le type, la priorité, les points et le responsable la troisième.
+ */
+.list {
+  container-type: inline-size;
+}
+
+@container (width < 56rem) {
+  .row {
+    flex-wrap: wrap;
+    row-gap: var(--jl-s1);
+  }
+
+  .rowTitle {
+    flex: 1 1 100%;
+    order: 1;
+    padding-inline-start: var(--jl-s2);
+    white-space: normal;
+  }
+
+  .rowMeta {
+    order: 2;
+    padding-inline-start: var(--jl-s2);
+  }
+
+  .rowActions {
+    margin-inline-start: auto;
+  }
 }

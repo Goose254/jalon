@@ -3,7 +3,7 @@ import { ISSUE_STATUS_CATEGORIES } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
-import { avatarSchema } from '@/schemas/shared/avatar.schemas'
+import { userRefSchema } from '@/schemas/shared/userRef.schemas'
 import type { Home, HomeRecent } from '@/types/overview/home.types'
 
 const status = z.object({
@@ -13,9 +13,7 @@ const status = z.object({
 })
 
 const project = { projectId: z.string(), projectKey: z.string(), projectName: z.string() }
-const actor = z
-  .object({ id: z.string(), displayName: z.string(), avatar: avatarSchema.optional() })
-  .nullable()
+const actor = userRefSchema.nullable()
 
 const recent = z.discriminatedUnion('kind', [
   z.object({

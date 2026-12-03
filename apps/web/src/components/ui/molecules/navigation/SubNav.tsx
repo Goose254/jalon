@@ -10,7 +10,8 @@ import { useSlidingMarker } from '@/hooks/useSlidingMarker'
 
 /**
  * Navigation verticale d'une zone (réglages d'un projet) : une entrée par adresse, `aria-current` sur l'entrée
- * active, et un repère unique qui glisse de l'une à l'autre.
+ * active, et un repère unique qui glisse de l'une à l'autre. En fenêtre étroite, elle devient une bande horizontale
+ * qui défile au-dessus de la section.
  */
 export const SubNav = ({ label, items }: SubNavProps): ReactElement => {
   const { pathname } = useLocation()
@@ -27,7 +28,7 @@ export const SubNav = ({ label, items }: SubNavProps): ReactElement => {
       ref={nav}
       component="nav"
       aria-label={label}
-      className={classes['subNav']}
+      className={`${classes['subNav']} jl-scroll-x`}
     >
       {items.map((item: SubNavItem): ReactElement => (
         <NavLink

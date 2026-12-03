@@ -4,7 +4,7 @@ import { PAGE_ICON_COLORS, PAGE_ICONS, PAGE_KINDS } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
-import { avatarSchema } from '@/schemas/shared/avatar.schemas'
+import { userRefSchema } from '@/schemas/shared/userRef.schemas'
 import type {
   AdminSpace,
   ArchivedPage,
@@ -26,13 +26,6 @@ import type {
   VersionPage,
   VersionSummary,
 } from '@/types/spaces/spaces.types'
-
-const personRef = z.object({
-  id: z.string(),
-  displayName: z.string(),
-  kind: z.enum(['person', 'service_account']).optional(),
-  avatar: avatarSchema.optional(),
-})
 
 const spaceSchema = z.object({
   id: z.string(),
@@ -82,8 +75,8 @@ const pageSchema = z.object({
   rank: z.string(),
   content: z.unknown(),
   contentFlagged: z.boolean(),
-  author: personRef.nullable(),
-  lastEditor: personRef.nullable(),
+  author: userRefSchema.nullable(),
+  lastEditor: userRefSchema.nullable(),
   archivedAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -110,8 +103,8 @@ const versionSchema = z.object({
   sequence: z.number(),
   label: z.string().nullable(),
   origin: z.enum(['close', 'idle', 'manual', 'restore']),
-  author: personRef.nullable(),
-  contributors: z.array(personRef),
+  author: userRefSchema.nullable(),
+  contributors: z.array(userRefSchema),
   createdAt: z.string(),
 })
 
@@ -207,7 +200,7 @@ export const parsePageNotificationPage = (payload: unknown): PageNotificationPag
             spaceId: z.string(),
             spaceKey: z.string(),
           }),
-          actor: personRef.nullable(),
+          actor: userRefSchema.nullable(),
           createdAt: z.string(),
           read: z.boolean(),
         }),
@@ -256,13 +249,13 @@ export const parseCollabTicket = (payload: unknown): CollabTicketResponse =>
 
 const commentSchema = z.object({
   id: z.string(),
-  author: personRef.nullable(),
+  author: userRefSchema.nullable(),
   body: documentSchema,
   createdAt: z.string(),
   editedAt: z.string().nullable(),
   resolved: z.boolean(),
   resolvedAt: z.string().nullable(),
-  resolvedBy: personRef.nullable(),
+  resolvedBy: userRefSchema.nullable(),
 })
 
 /** Lit un commentaire de page. */
@@ -283,7 +276,7 @@ export const parsePageListing = (payload: unknown): PageListing =>
         nodeSchema.extend({
           hasChildren: z.boolean(),
           updatedAt: z.string(),
-          lastEditor: personRef.nullable(),
+          lastEditor: userRefSchema.nullable(),
         }),
       ),
       truncated: z.boolean(),

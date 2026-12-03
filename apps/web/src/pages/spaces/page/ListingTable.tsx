@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
 import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import { PageIcon } from '@/components/ui/atoms/icons/PageIcon'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
 import { useListingQuery } from '@/hooks/spaces/usePageQueries'
@@ -36,12 +37,10 @@ export const ListingTable = ({ space, folderId, pagePath }: ListingTableProps): 
   }
   if (listing.data === undefined) {
     return (
-      <p
-        className={classes['note']}
-        role="status"
-      >
-        {t('folder.loading')}
-      </p>
+      <LoadingState
+        variant="section"
+        label={t('folder.loading')}
+      />
     )
   }
 

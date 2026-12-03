@@ -149,9 +149,22 @@
   min-width: 0;
 }
 
-@media (width <= 60rem) {
+/* Fenêtre étroite : une seule colonne, les champs juste après la description, avant le reste de la fiche. */
+@media (width <= 56rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main {
+    display: contents;
+  }
+
+  .main > :not(:first-child) {
+    order: 2;
+  }
+
+  .layout > :not(.main) {
+    order: 1;
   }
 }
 

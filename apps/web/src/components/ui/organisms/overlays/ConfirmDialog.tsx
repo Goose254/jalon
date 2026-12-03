@@ -14,7 +14,8 @@ import type { ConfirmDialogProps } from '@/components/ui/organisms/types/overlay
 /**
  * Boîte de dialogue de confirmation : focus piégé, Échap et clic sur le fond annulent. Entrée dans un champ à une
  * ligne confirme quand la confirmation est possible (pas en cours, pas inactive) ; jamais dans un champ multiligne ni
- * dans un sélecteur ouvert. Le ton `danger` la déclare comme alertdialog et place le focus sur Annuler.
+ * dans un sélecteur ouvert. Le ton `danger` la déclare comme alertdialog et place le focus sur Annuler. Sur un
+ * téléphone, elle devient une feuille plein écran.
  */
 export const ConfirmDialog = ({
   opened,
@@ -61,6 +62,7 @@ export const ConfirmDialog = ({
       transitionProps={{ duration: 0 }}
       classNames={{
         overlay: classes['overlay'],
+        inner: classes['inner'],
         content: wide ? `${classes['dialog']} ${classes['dialogWide']}` : classes['dialog'],
         header: classes['dialogHeader'],
         title: classes['dialogTitle'],

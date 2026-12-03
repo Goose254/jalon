@@ -96,6 +96,29 @@
   gap: var(--jl-s3);
 }
 
+/* Téléphone : une colonne occupe presque l'écran, la suivante dépasse au bord, le défilement s'arrête sur chacune. */
+@media (width <= 40rem) {
+  .scroller {
+    scroll-snap-type: x mandatory;
+  }
+
+  .table {
+    width: max-content;
+    min-width: 0;
+  }
+
+  .grid {
+    grid-template-columns: repeat(
+      var(--board-cols),
+      calc(100vw - 2 * var(--jl-page-pad) - var(--jl-s6))
+    );
+  }
+
+  .columnHead {
+    scroll-snap-align: start;
+  }
+}
+
 .lane {
   display: grid;
   gap: var(--jl-s2);
@@ -425,12 +448,10 @@
   min-width: 0;
 }
 
-.cardFoot > :last-child {
-  margin-left: auto;
-}
-
+/* Le responsable seul va à droite : sans lui, la priorité et les points restent à leur place. */
 .avatar {
   display: inline-flex;
+  margin-left: auto;
 }
 
 /* ==== Fenêtre « Déplacer » ==== */

@@ -8,7 +8,10 @@ import { Icon } from '@/components/ui/atoms/icons/Icon'
 import classes from '@/components/ui/organisms/overlays/Overlays.module.css'
 import type { SidePanelProps } from '@/components/ui/organisms/types/overlay.types'
 
-/** Panneau latéral qui glisse depuis la droite : focus piégé, Échap et clic sur le fond le ferment. */
+/**
+ * Panneau latéral qui glisse depuis la droite : focus piégé, Échap et clic sur le fond le ferment. Sur un téléphone, il
+ * occupe tout l'écran.
+ */
 export const SidePanel = ({
   opened,
   onClose,

@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useVersionMutations } from '@/hooks/spaces/usePageMutations'
 import { useVersionsQuery } from '@/hooks/spaces/usePageQueries'
 import classes from '@/pages/spaces/page/Page.module.css'
@@ -38,12 +39,10 @@ export const HistorySection = ({ page, access, onRestored }: HistorySectionProps
   }
   if (query.data === undefined) {
     return (
-      <p
-        className={classes['note']}
-        role="status"
-      >
-        {t('history.loading')}
-      </p>
+      <LoadingState
+        variant="section"
+        label={t('history.loading')}
+      />
     )
   }
   const versions: VersionSummary[] = query.data.pages.flatMap(

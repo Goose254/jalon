@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import classes from '@/pages/spaces/tree/Tree.module.css'
 import { TreeRow } from '@/pages/spaces/tree/TreeRow'
 import type { TreeBranchProps } from '@/pages/spaces/tree/tree.types'
@@ -22,11 +23,11 @@ export const TreeBranch = ({ parentId, depth }: TreeBranchProps): ReactElement =
       role={depth === 0 ? undefined : 'group'}
     >
       {children.isPending && (
-        <li
-          className={classes['hint']}
-          role="status"
-        >
-          {t('tree.loading')}
+        <li className={classes['hint']}>
+          <LoadingState
+            variant="inline"
+            label={t('tree.loading')}
+          />
         </li>
       )}
       {children.isError && <li className={classes['hint']}>{t('tree.childrenFailed')}</li>}

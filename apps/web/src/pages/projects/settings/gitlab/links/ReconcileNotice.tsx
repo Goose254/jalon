@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 // -- Imports internes --
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { GitlabError } from '@/pages/gitlab/shared/GitlabError'
 import type { ReconcileNoticeProps } from '@/pages/projects/settings/gitlab/links/links.types'
 
@@ -17,7 +18,10 @@ export const ReconcileNotice = ({
 
   if (pending !== null) {
     return (
-      <InlineAlert tone="info">{t('links.reconcile.pending', { repository: pending })}</InlineAlert>
+      <LoadingState
+        variant="long"
+        label={t('links.reconcile.pending', { repository: pending })}
+      />
     )
   }
   if (error !== null) {

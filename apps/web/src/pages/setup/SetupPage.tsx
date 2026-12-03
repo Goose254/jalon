@@ -8,7 +8,7 @@ import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-q
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { StepLine } from '@/components/ui/molecules/navigation/StepLine'
 import type { StepLineItem } from '@/components/ui/molecules/types/navigation.types'
 import { AuthLayout } from '@/components/ui/organisms/layouts/AuthLayout'
@@ -129,7 +129,15 @@ export const SetupPage = (): ReactElement => {
         </DefaultButton>
       </AuthLayout>
     ) : (
-      <PageLoader />
+      <AuthLayout
+        title={t('setup.welcome.title')}
+        headline={t('setup.side.headline')}
+      >
+        <LoadingState
+          variant="long"
+          label={t('setup.welcome.checking')}
+        />
+      </AuthLayout>
     )
   }
 

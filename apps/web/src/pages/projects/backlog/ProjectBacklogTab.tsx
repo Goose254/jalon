@@ -10,7 +10,7 @@ import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useFieldsQuery, useWorkflowQuery } from '@/hooks/issues/useProjectDefinitions'
 import { useProjectPeople } from '@/hooks/issues/useProjectPeople'
 import { invalidatePlanning } from '@/hooks/planning/invalidate'
@@ -139,7 +139,7 @@ export const ProjectBacklogTab = (): ReactElement => {
     )
   }
   if (backlog === undefined) {
-    return <PageLoader />
+    return <LoadingState variant="page" />
   }
   const readOnly: boolean = !access.canRank && !(sprintsEnabled && access.canPlan)
 

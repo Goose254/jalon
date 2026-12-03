@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
 import { useIssuesQuery } from '@/hooks/issues/useIssueQueries'
@@ -101,7 +102,10 @@ export const EpicChildrenSection = ({ context }: TicketSectionProps): ReactEleme
       {query.isError ? (
         <p className={classes['empty']}>{t('epicChildren.failed')}</p>
       ) : query.data === undefined ? (
-        <p className={classes['empty']}>{t('epicChildren.loading')}</p>
+        <LoadingState
+          variant="section"
+          label={t('epicChildren.loading')}
+        />
       ) : children.length === 0 ? (
         <p className={classes['empty']}>{t('epicChildren.none')}</p>
       ) : (

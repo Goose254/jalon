@@ -81,6 +81,22 @@ export type MarkerPathGeometry = {
 export type MarkShapesProps = {
   /** Identifiant unique du masque de découpe */
   clipId: string
+  /** Bandes du piquet ; les bandes de la marque par défaut */
+  bands?: readonly PoleBand[]
+  /** Classes posées sur les parties du dessin, pour les animer */
+  parts?: MarkPartClasses
+}
+
+/** Classes des parties du piquet : corps incliné, groupe de bandes, chaque bande, trait de sol */
+export type MarkPartClasses = {
+  /** Corps incliné du piquet, avec ses bandes */
+  body?: string
+  /** Groupe des bandes, à l'intérieur de la découpe */
+  bands?: string
+  /** Chaque bande */
+  band?: string
+  /** Trait de sol */
+  ground?: string
 }
 
 /** Bande du piquet */

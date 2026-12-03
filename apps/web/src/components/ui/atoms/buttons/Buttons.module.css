@@ -39,8 +39,34 @@
   opacity: 0.5;
 }
 
+/* En chargement, le bouton reste désactivé mais garde sa pleine opacité : le piquet qui défile doit se lire. */
+.root[data-loading] {
+  cursor: progress;
+  opacity: 1;
+}
+
 .label {
   gap: var(--jl-s2);
+}
+
+/* Téléphone : un libellé plus long que la largeur passe à la ligne au lieu de pousser la page. */
+@media (width <= 40rem) {
+  .root {
+    max-width: 100%;
+    height: auto;
+    min-height: var(--jl-btn-h);
+  }
+
+  .root[data-size='sm'] {
+    height: auto;
+    min-height: var(--jl-btn-h-sm);
+  }
+
+  .label {
+    padding-block: var(--jl-s1);
+    white-space: normal;
+    text-align: center;
+  }
 }
 
 /* Défaut : fond relevé, bordure marquée. */

@@ -7,6 +7,7 @@ import { Box } from '@mantine/core'
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { usePageAttachmentsQuery } from '@/hooks/spaces/usePageQueries'
 import classes from '@/pages/spaces/page/Page.module.css'
 import { AttachmentItem } from '@/pages/spaces/page/attachments/AttachmentItem'
@@ -119,12 +120,10 @@ export const AttachmentsSection = ({ page, access }: PageSectionProps): ReactEle
         </ul>
       )}
       {query.data === undefined ? (
-        <p
-          className={classes['note']}
-          role="status"
-        >
-          {t('attachments.loading')}
-        </p>
+        <LoadingState
+          variant="section"
+          label={t('attachments.loading')}
+        />
       ) : attachments.length === 0 ? (
         <p className={classes['note']}>{t('attachments.none')}</p>
       ) : (

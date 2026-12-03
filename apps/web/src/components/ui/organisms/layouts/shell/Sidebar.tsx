@@ -1,6 +1,7 @@
 // -- Imports bibliothèques --
-import { useState, type KeyboardEvent, type ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
 import { Box, FocusTrap } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 
@@ -22,25 +23,28 @@ import {
   SIDEBAR_WIDTH_MIN,
   useDocsLayoutStore,
 } from '@/store/useDocsLayoutStore'
+import { DRAWER_QUERY } from '@/theme/breakpoints'
 import type { DocsLayoutState } from '@/types/shell/docsLayout.types'
 
-/** Largeur de fenêtre sous laquelle la navigation devient un tiroir. */
-const NARROW_QUERY: string = '(max-width: 56rem)'
+/** Début des adresses de l'administration. */
+const ADMIN_PREFIX: string = '/administration/'
 
 /**
- * Navigation latérale : « Espace de travail » en haut, « Administration » épinglée en bas. Chaque entrée
- * d'administration suit sa permission d'instance ; le groupe n'existe que si une entrée au moins est visible.
- * Le fond et le jalon de l'entrée active appartiennent à chaque entrée (voir `NavItem`) : rien ne traverse la liste.
- * Avec une `section` (l'arbre des pages d'un espace), les entrées se resserrent, l'administration se replie en une
- * ligne qui se déplie à la demande, la section remplit la hauteur restante, et le panneau se redimensionne, se replie
- * en liseré. En fenêtre étroite, la navigation de tout écran devient un tiroir.
+ * Navigation latérale, la même sur tous les écrans : marque, « Espace de travail », section propre au contexte (l'arbre
+ * des pages dans les documents) qui prend la hauteur restante, « Administration » repliable en bas. Chaque entrée
+ * d'administration suit sa permission d'instance ; le groupe n'existe que si une entrée au moins est visible, et il
+ * est déplié d'office hors des documents. Le fond et le jalon de l'entrée active appartiennent à chaque entrée (voir
+ * `NavItem`). Le panneau se redimensionne et se replie en liseré ; sur un téléphone, une fenêtre étroite ou un écran
+ * tactile moyen, il devient un tiroir fermé par défaut.
  */
 export const Sidebar = ({ section }: SidebarProps): ReactElement => {
   const { t } = useTranslation()
+  const { pathname } = useLocation()
   const { hasInstancePermission } = usePermissions()
   const docs: boolean = section !== undefined && section !== null
-  const narrow: boolean = useMediaQuery(NARROW_QUERY) === true
-  const [adminOpen, setAdminOpen] = useState<boolean>(false)
+  const narrow: boolean =
+    useMediaQuery(DRAWER_QUERY, undefined, { getInitialValueInEffect: false }) === true
+  const [adminChoice, setAdminChoice] = useState<{ when: boolean; open: boolean } | null>(null)
   const width: number = useDocsLayoutStore((state: DocsLayoutState): number => state.sidebarWidth)
   const collapsed: boolean = useDocsLayoutStore(
     (state: DocsLayoutState): boolean => state.sidebarCollapsed,
@@ -52,6 +56,12 @@ export const Sidebar = ({ section }: SidebarProps): ReactElement => {
     (entry: NavEntry): boolean =>
       entry.permission === undefined || hasInstancePermission(entry.permission),
   )
+
+  // L'arbre des pages veut la hauteur : l'administration est repliée d'office dans les documents, dépliée ailleurs et
+  // sur l'une de ses pages. Le choix de la personne vaut tant que ce réglage d'office ne change pas.
+  const adminDefault: boolean = !docs || pathname.startsWith(ADMIN_PREFIX)
+  const adminOpen: boolean =
+    adminChoice !== null && adminChoice.when === adminDefault ? adminChoice.open : adminDefault
 
   const renderEntries = (entries: readonly NavEntry[]): ReactElement[] =>
     entries.map((entry: NavEntry): ReactElement => (
@@ -65,13 +75,12 @@ export const Sidebar = ({ section }: SidebarProps): ReactElement => {
 
   const store = useDocsLayoutStore.getState
 
-  if (docs && collapsed && !narrow) {
+  if (collapsed && !narrow) {
     return (
       <Box
         component="nav"
         aria-label={t('shell.nav.label')}
         className={classes['nav']}
-        data-docs=""
         data-rail=""
       >
         <button
@@ -95,64 +104,48 @@ export const Sidebar = ({ section }: SidebarProps): ReactElement => {
       data-docs={docs ? '' : undefined}
       data-open={drawerOpen ? '' : undefined}
       inert={narrow && !drawerOpen}
-      onKeyDown={(event: KeyboardEvent<HTMLElement>): void => {
-        if (event.key === 'Escape' && narrow && drawerOpen) {
-          event.stopPropagation()
-          store().setDrawerOpen(false)
-        }
-      }}
     >
       <Box className={classes['brandRow']}>
         <Logo
           markSize={30}
           wordSize={26}
         />
-        {(docs || narrow) && (
-          <button
-            type="button"
-            className={classes['railToggle']}
-            aria-label={narrow ? t('ui.close') : t('shell.nav.collapse')}
-            title={narrow ? t('ui.close') : t('shell.nav.collapse')}
-            onClick={(): void => {
-              if (narrow) {
-                store().setDrawerOpen(false)
-              } else {
-                store().toggleSidebar()
-              }
-            }}
-          >
-            <Icon name={narrow ? 'x' : 'chevR'} />
-          </button>
-        )}
+        <button
+          type="button"
+          className={classes['railToggle']}
+          aria-label={narrow ? t('ui.close') : t('shell.nav.collapse')}
+          title={narrow ? t('ui.close') : t('shell.nav.collapse')}
+          onClick={(): void => {
+            if (narrow) {
+              store().setDrawerOpen(false)
+            } else {
+              store().toggleSidebar()
+            }
+          }}
+        >
+          <Icon name={narrow ? 'x' : 'chevR'} />
+        </button>
       </Box>
       <Box className={classes['group']}>
         <Box className={classes['groupLabel']}>{t('shell.nav.workspace')}</Box>
         {renderEntries(WORKSPACE_NAV)}
       </Box>
-      {docs ? (
-        <Box className={classes['docsSection']}>{section}</Box>
-      ) : (
-        <Box className={classes['pushDown']} />
-      )}
+      <Box className={docs ? classes['docsSection'] : classes['pushDown']}>{section}</Box>
       {adminEntries.length > 0 && (
         <Box className={classes['group']}>
-          {docs ? (
-            <button
-              type="button"
-              className={classes['groupToggle']}
-              aria-expanded={adminOpen}
-              onClick={(): void => setAdminOpen((open: boolean): boolean => !open)}
-            >
-              {t('shell.nav.administration')}
-              <Icon name={adminOpen ? 'chevD' : 'chevU'} />
-            </button>
-          ) : (
-            <Box className={classes['groupLabel']}>{t('shell.nav.administration')}</Box>
-          )}
-          {(!docs || adminOpen) && renderEntries(adminEntries)}
+          <button
+            type="button"
+            className={classes['groupToggle']}
+            aria-expanded={adminOpen}
+            onClick={(): void => setAdminChoice({ when: adminDefault, open: !adminOpen })}
+          >
+            {t('shell.nav.administration')}
+            <Icon name={adminOpen ? 'chevD' : 'chevU'} />
+          </button>
+          {adminOpen && renderEntries(adminEntries)}
         </Box>
       )}
-      {docs && !narrow && (
+      {!narrow && (
         <ResizeHandle
           value={width}
           min={SIDEBAR_WIDTH_MIN}

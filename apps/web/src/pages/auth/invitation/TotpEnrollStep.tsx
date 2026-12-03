@@ -1,7 +1,7 @@
 // -- Imports bibliothèques --
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box, Group, Stack, Text } from '@mantine/core'
+import { Group, Stack, Text } from '@mantine/core'
 import { useMutation, type UseMutationResult } from '@tanstack/react-query'
 
 // -- Imports internes --
@@ -9,6 +9,7 @@ import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { CodeField } from '@/components/ui/atoms/fields/CodeField'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { QrCode } from '@/components/ui/molecules/security/QrCode'
 import { SecretKeyBox } from '@/components/ui/molecules/security/SecretKeyBox'
 import { useTotpEnrollment, type TotpEnrollmentState } from '@/pages/auth/hooks/useTotpEnrollment'
@@ -109,9 +110,10 @@ export const TotpEnrollStep = ({ onEnrolled, onExpired }: EnrollStepProps): Reac
           </>
         ) : (
           !started.failed && (
-            <Box role="status">
-              <span className="jl-sr-only">{t('invitation.totp.loading')}</span>
-            </Box>
+            <LoadingState
+              variant="section"
+              label={t('invitation.totp.loading')}
+            />
           )
         )}
       </Group>

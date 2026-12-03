@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
 import { useIssuesQuery } from '@/hooks/issues/useIssueQueries'
@@ -105,7 +106,10 @@ export const SubtasksSection = ({ context }: TicketSectionProps): ReactElement |
       {query.isError ? (
         <p className={classes['empty']}>{t('subtasks.failed')}</p>
       ) : query.data === undefined ? (
-        <p className={classes['empty']}>{t('subtasks.loading')}</p>
+        <LoadingState
+          variant="section"
+          label={t('subtasks.loading')}
+        />
       ) : children.length === 0 ? (
         <p className={classes['empty']}>{t('subtasks.none')}</p>
       ) : (

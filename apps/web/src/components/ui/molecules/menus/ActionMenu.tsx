@@ -6,8 +6,11 @@ import { Box, Menu } from '@mantine/core'
 import classes from '@/components/ui/molecules/menus/Menus.module.css'
 import type { ActionMenuItem, ActionMenuProps } from '@/components/ui/molecules/types/menu.types'
 
-/** Menu d'actions déclenché par un bouton à trois points : une liste d'actions, dont une peut être destructive. */
-export const ActionMenu = ({ label, items }: ActionMenuProps): ReactElement => {
+/**
+ * Menu d'actions déclenché par un bouton à trois points : une liste d'actions, dont une peut être destructive. En petit,
+ * le bouton tient dans une ligne de texte sans la grandir.
+ */
+export const ActionMenu = ({ label, items, size = 'md' }: ActionMenuProps): ReactElement => {
   return (
     <Menu
       position="bottom-end"
@@ -20,6 +23,7 @@ export const ActionMenu = ({ label, items }: ActionMenuProps): ReactElement => {
           component="button"
           type="button"
           className={classes['trigger']}
+          data-size={size}
           aria-label={label}
         >
           <svg

@@ -16,7 +16,16 @@
   padding: var(--jl-s5) var(--jl-card-pad) 1.25rem;
 }
 
-/* L'action garde sa largeur : c'est le texte du titre qui se replie. */
+/* L'action garde sa largeur : c'est le texte du titre qui se replie, et faute de place l'action passe dessous. */
+.head {
+  flex-wrap: wrap;
+}
+
+.head > :first-child {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
 .head > :not(:first-child) {
   flex: none;
 }
@@ -55,6 +64,15 @@
   min-width: 0;
 }
 
+/* L'action passe sous le libellé quand ils ne tiennent pas côte à côte. */
+.row {
+  flex-wrap: wrap;
+}
+
+.rowLabel {
+  flex: 1 1 14rem;
+}
+
 .rowIcon {
   color: var(--jl-muted);
 }
@@ -66,8 +84,10 @@
 
 /* ==== En-tête de page ==== */
 
+/* Faute de place pour le titre, les actions passent dessous. */
 .pageHead {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--jl-s5);
   align-items: flex-start;
   justify-content: space-between;
@@ -85,8 +105,14 @@
   color: var(--jl-muted);
 }
 
+.pageHeadMain {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
 .pageTitle {
   margin: 0;
+  overflow-wrap: break-word;
   font-size: var(--jl-fs-page);
   font-weight: 700;
   line-height: 1.1;
@@ -101,6 +127,7 @@
 
 .pageActions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--jl-s3);
   align-items: center;
 }

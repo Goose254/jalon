@@ -11,6 +11,7 @@ import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useFavouritesQuery } from '@/hooks/spaces/usePageQueries'
 import { useRecentPages } from '@/hooks/spaces/useRecentPages'
 import { dropCollision } from '@/pages/projects/planning/dropCollision'
@@ -160,12 +161,10 @@ export const PageTreePane = ({
     )
   } else if (data.isPending) {
     body = (
-      <p
-        className={classes['hint']}
-        role="status"
-      >
-        {t('tree.loading')}
-      </p>
+      <LoadingState
+        variant="section"
+        label={t('tree.loading')}
+      />
     )
   } else if (filtering) {
     body = (

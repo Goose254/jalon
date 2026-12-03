@@ -58,8 +58,8 @@ describe('SetupPage', () => {
     })
     renderWithProviders(<SetupPage />, '/installation')
 
-    expect(await screen.findByRole('heading', { name: 'Bienvenue' })).toBeInTheDocument()
-    expect(screen.getByText('Adresse du site')).toBeInTheDocument()
+    expect(await screen.findByText('Adresse du site')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Bienvenue' })).toBeInTheDocument()
     expect(screen.getByText('Heure du serveur')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Commencer' })).toBeEnabled()
     const headers = (fetchMock.mock.calls as [string, RequestInit][]).find(([url]) =>

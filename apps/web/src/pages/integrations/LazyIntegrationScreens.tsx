@@ -8,7 +8,7 @@ import {
 } from 'react'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { loadIntegrationsNamespace } from '@/i18n'
 
 /** Écran chargé à la demande avec les textes des intégrations, que l'écran lit dès son premier rendu. */
@@ -43,21 +43,21 @@ const WebhooksTab = lazyScreen(
 
 /** Liste des comptes de service, chargée à la demande. */
 export const LazyAdminServiceAccountsPage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <ServiceAccountsPage />
   </Suspense>
 )
 
 /** Détail d'un compte de service, chargé à la demande. */
 export const LazyServiceAccountDetailPage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <ServiceAccountPage />
   </Suspense>
 )
 
 /** Section des webhooks des paramètres d'un projet, chargée à la demande. */
 export const LazyProjectWebhooksTab = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <WebhooksTab />
   </Suspense>
 )

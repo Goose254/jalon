@@ -156,6 +156,7 @@ export const TreeRow = ({ page, depth, siblings }: TreeRowProps): ReactElement =
             <ActionMenu
               label={t('tree.row.actions', { title: page.title })}
               items={actions}
+              size="sm"
             />
           </span>
         )}

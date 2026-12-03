@@ -3,7 +3,7 @@
 .overlay {
   background: var(--jl-scrim);
   backdrop-filter: none;
-  animation: jl-fade var(--jl-dur) var(--jl-ease);
+  animation: global(jl-fade) var(--jl-dur) var(--jl-ease);
 }
 
 /* ==== Panneau latéral ==== */
@@ -16,7 +16,7 @@
   background: var(--jl-bg);
   border-left: 1px solid var(--jl-border);
   box-shadow: var(--jl-shadow);
-  animation: jl-slide-in var(--jl-dur) var(--jl-ease);
+  animation: global(jl-slide-in) var(--jl-dur) var(--jl-ease);
 }
 
 .panelHeader {
@@ -76,7 +76,7 @@
   border: 1px solid var(--jl-border);
   border-radius: var(--jl-radius-xl);
   box-shadow: var(--jl-shadow);
-  animation: jl-pop var(--jl-dur) var(--jl-ease);
+  animation: global(jl-pop) var(--jl-dur) var(--jl-ease);
 }
 
 /* Boîte large : plus de place pour les formulaires. */
@@ -120,4 +120,58 @@
   gap: var(--jl-s3);
   justify-content: flex-end;
   padding: var(--jl-s5) var(--jl-s6) 1.75rem;
+}
+
+/* ==== Téléphone ==== */
+
+/* Panneaux et boîtes deviennent des feuilles plein écran ; les boutons du pied occupent la largeur. */
+@media (width <= 40rem) {
+  .panel {
+    flex-basis: 100%;
+    border-left: 0;
+  }
+
+  .panelHeader {
+    padding: var(--jl-s4);
+  }
+
+  .panelBody {
+    padding: var(--jl-s4) var(--jl-s4) var(--jl-s6);
+  }
+
+  .inner {
+    padding: 0;
+  }
+
+  .dialog,
+  .dialogWide {
+    flex-basis: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .dialog .dialogBody {
+    flex: 1;
+  }
+
+  .dialogHeader {
+    padding: var(--jl-s5) var(--jl-s4) 0;
+  }
+
+  .dialogBody {
+    align-content: start;
+    padding: var(--jl-s4) var(--jl-s4) var(--jl-s2);
+  }
+
+  .dialogFooter {
+    flex-wrap: wrap-reverse;
+    padding: var(--jl-s4);
+  }
+
+  .dialogFooter > * {
+    flex: 1 1 auto;
+  }
 }

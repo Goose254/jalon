@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useRestorePage } from '@/hooks/spaces/usePageMutations'
 import { useArchivedPagesQuery } from '@/hooks/spaces/usePageQueries'
@@ -40,12 +41,10 @@ export const ArchivedPagesDialog = ({
       <Box className={classes['dialogBody']}>
         {query.isError && <InlineAlert tone="danger">{t('tree.archived.failed')}</InlineAlert>}
         {query.isPending && (
-          <p
-            className={classes['note']}
-            role="status"
-          >
-            {t('tree.loading')}
-          </p>
+          <LoadingState
+            variant="section"
+            label={t('tree.loading')}
+          />
         )}
         {query.isSuccess && pages.length === 0 && (
           <p className={classes['note']}>{t('tree.archived.none')}</p>

@@ -7,7 +7,7 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { AuthLayout } from '@/components/ui/organisms/layouts/AuthLayout'
 import { useAuthMethods } from '@/pages/auth/hooks/useAuthMethods'
 import { DeadLinkPage } from '@/pages/auth/invitation/DeadLinkPage'
@@ -34,7 +34,7 @@ export const InvitationPage = (): ReactElement => {
     return <DeadLinkPage />
   }
   if (invitation.isPending || methods.isPending) {
-    return <PageLoader />
+    return <LoadingState variant="screen" />
   }
   if (invitation.isError) {
     return (

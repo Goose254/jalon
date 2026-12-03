@@ -131,7 +131,7 @@
   min-width: 0;
 }
 
-@media (width <= 48rem) {
+@media (width <= 56rem) {
   .settingsLayout {
     grid-template-columns: minmax(0, 1fr);
   }

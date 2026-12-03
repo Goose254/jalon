@@ -6,6 +6,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { LazyPageContentView } from '@/components/ui/organisms/editor/page/LazyPageContentView'
 import { SidePanel } from '@/components/ui/organisms/overlays/SidePanel'
 import { useVersionQuery } from '@/hooks/spaces/usePageQueries'
@@ -36,12 +37,10 @@ export const VersionPreview = ({
         )}
         {query.isError && <InlineAlert tone="danger">{t('history.previewFailed')}</InlineAlert>}
         {query.isPending && version !== null && (
-          <p
-            className={classes['note']}
-            role="status"
-          >
-            {t('history.previewLoading')}
-          </p>
+          <LoadingState
+            variant="section"
+            label={t('history.previewLoading')}
+          />
         )}
         {query.data !== undefined && (
           <LazyPageContentView

@@ -8,7 +8,7 @@ import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { Card } from '@/components/ui/molecules/cards/Card'
 import { PageHeader } from '@/components/ui/molecules/cards/PageHeader'
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useHomeQuery } from '@/hooks/overview/useHomeQueries'
 import { AssignedBlock } from '@/pages/home/AssignedBlock'
 import classes from '@/pages/home/Home.module.css'
@@ -45,7 +45,7 @@ export const HomePage = (): ReactElement => {
           </SecondaryButton>
         </Box>
       )}
-      {home === undefined && !query.isError && <PageLoader />}
+      {home === undefined && !query.isError && <LoadingState variant="page" />}
       {home !== undefined && (
         <Box className={classes['grid']}>
           <Box className={classes['column']}>

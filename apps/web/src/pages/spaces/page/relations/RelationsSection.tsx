@@ -9,6 +9,7 @@ import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
 import { PageIcon } from '@/components/ui/atoms/icons/PageIcon'
 import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useAddRelation, useRemoveRelation } from '@/hooks/spaces/usePageMutations'
 import { useRelationsQuery } from '@/hooks/spaces/usePageQueries'
 import classes from '@/pages/spaces/page/Page.module.css'
@@ -58,12 +59,10 @@ export const RelationsSection = ({ page, access }: PageSectionProps): ReactEleme
     <section className={classes['relations']}>
       <SectionTitle level={3}>{t('relations.title')}</SectionTitle>
       {relations.data === undefined ? (
-        <p
-          className={classes['note']}
-          role="status"
-        >
-          {t('references.loading')}
-        </p>
+        <LoadingState
+          variant="section"
+          label={t('references.loading')}
+        />
       ) : relations.data.length === 0 ? (
         <p className={classes['note']}>{t('relations.none')}</p>
       ) : (

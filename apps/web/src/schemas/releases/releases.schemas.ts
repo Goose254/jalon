@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 // -- Imports internes --
 import { issueSchema, statusRef } from '@/schemas/issues/issues.schemas'
+import { userRefSchema } from '@/schemas/shared/userRef.schemas'
 import type { Issue } from '@/types/issues/issues.types'
 import type {
   EpicPage,
@@ -13,12 +14,6 @@ import type {
   VersionIssuePage,
   VersionSummary,
 } from '@/types/releases/releases.types'
-
-const userRef = z.object({
-  id: z.string(),
-  displayName: z.string(),
-  kind: z.enum(['person', 'service_account']).optional(),
-})
 
 const totals = z.object({
   issues: z.number(),
@@ -57,7 +52,7 @@ const epicSchema = z.object({
     name: z.string(),
     category: z.enum(ISSUE_STATUS_CATEGORIES),
   }),
-  assignee: userRef.nullable(),
+  assignee: userRefSchema.nullable(),
   startDate: z.string().nullable(),
   dueDate: z.string().nullable(),
   progress: z.object({

@@ -34,15 +34,19 @@ afterEach(() => {
 })
 
 describe('AppShell dans les documents', () => {
-  it("sans section, la navigation reste celle de l'application : pas de repli ni de poignée", async () => {
+  it('sans section, la navigation a le même cadre : repli, poignée, administration dépliée', async () => {
     await renderDocs()
 
     const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
-    expect(within(nav).queryByRole('separator')).not.toBeInTheDocument()
     expect(
-      within(nav).queryByRole('button', { name: 'Replier la navigation' }),
-    ).not.toBeInTheDocument()
-    expect(within(nav).getByText('Administration').tagName).not.toBe('BUTTON')
+      within(nav).getByRole('separator', { name: 'Largeur de la navigation' }),
+    ).toBeInTheDocument()
+    expect(within(nav).getByRole('button', { name: 'Replier la navigation' })).toBeInTheDocument()
+    expect(within(nav).getByRole('button', { name: /Administration/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    expect(within(nav).getByRole('link', { name: 'Utilisateurs' })).toBeInTheDocument()
   })
 
   it("avec une section, elle prend la hauteur sous les entrées, l'administration se replie en une ligne", async () => {

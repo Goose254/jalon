@@ -46,7 +46,7 @@
   border: 1px solid var(--jl-border);
   border-radius: 14px;
   box-shadow: var(--jl-shadow);
-  animation: jl-drop-in var(--jl-dur-fast) var(--jl-ease);
+  animation: global(jl-drop-in) var(--jl-dur-fast) var(--jl-ease);
 }
 
 .panel {

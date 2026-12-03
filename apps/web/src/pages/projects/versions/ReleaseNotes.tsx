@@ -8,6 +8,7 @@ import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { Card } from '@/components/ui/molecules/cards/Card'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useVersionSummaryQuery } from '@/hooks/releases/useReleaseQueries'
 import projectClasses from '@/pages/projects/shared/Projects.module.css'
 import { NotesGroup } from '@/pages/projects/versions/NotesGroup'
@@ -67,7 +68,10 @@ export const ReleaseNotes = ({ projectId, versionId }: ReleaseNotesProps): React
         {summary.isError ? (
           <InlineAlert tone="danger">{t('errors.loadText')}</InlineAlert>
         ) : summary.data === undefined ? (
-          <p className={classes['note']}>{t('common.loading')}</p>
+          <LoadingState
+            variant="section"
+            label={t('common.loading')}
+          />
         ) : groups.length === 0 ? (
           <p className={classes['note']}>{t('versions.notes.empty')}</p>
         ) : (

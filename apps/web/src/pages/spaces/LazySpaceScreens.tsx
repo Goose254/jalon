@@ -8,7 +8,7 @@ import {
 } from 'react'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { loadSpacesNamespace } from '@/i18n'
 
 /** Écran chargé à la demande avec les textes des documents, que l'écran lit dès son premier rendu. */
@@ -77,70 +77,70 @@ const DocumentsTab = lazyScreen(
 
 /** Racine et pages d'un espace, chargées à la demande. */
 export const LazySpaceRoute = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <SpaceRoute />
   </Suspense>
 )
 
 /** Onglet « Documents » d'un projet, chargé à la demande. */
 export const LazyProjectDocumentsTab = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <DocumentsTab />
   </Suspense>
 )
 
 /** Liste des espaces, chargée à la demande. */
 export const LazySpacesPage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <SpacesPage />
   </Suspense>
 )
 
 /** Page d'un espace (résolution par la clé), chargée à la demande. */
 export const LazySpacePage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <SpacePage />
   </Suspense>
 )
 
 /** Zone des paramètres d'un espace, chargée à la demande. */
 export const LazySpaceSettingsArea = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <SettingsArea />
   </Suspense>
 )
 
 /** Adresse nue des paramètres d'un espace, chargée à la demande. */
 export const LazySpaceSettingsIndex = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <SettingsIndex />
   </Suspense>
 )
 
 /** Réglages généraux d'un espace, chargés à la demande. */
 export const LazySpaceGeneralTab = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <GeneralTab />
   </Suspense>
 )
 
 /** Membres d'un espace, chargés à la demande. */
 export const LazySpaceMembersTab = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <MembersTab />
   </Suspense>
 )
 
 /** Espaces de l'instance (administration), chargés à la demande. */
 export const LazyAdminSpacesPage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <AdminSpaces />
   </Suspense>
 )
 
 /** Pages restreintes sans lecteur (administration), chargées à la demande. */
 export const LazyAdminPageOrphansPage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <AdminOrphans />
   </Suspense>
 )

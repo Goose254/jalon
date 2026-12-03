@@ -31,6 +31,9 @@ const hold = async (page: Page, from: Locator, to: Locator, fraction: number): P
 }
 
 test.describe("documents : glisser-déposer de l'arbre au pointeur", () => {
+  // Les lignes de l'arbre ont la hauteur des entrées de la navigation : la fenêtre montre tout l'arbre d'essai.
+  test.use({ viewport: { width: 1280, height: 900 } })
+
   test('un clic, même avec un léger tremblement, ouvre la page au lieu de la glisser', async ({
     page,
   }) => {

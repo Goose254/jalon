@@ -2,7 +2,7 @@
 import { lazy, Suspense, type ComponentType, type ReactElement } from 'react'
 
 // -- Imports internes --
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 
 // L'accueil porte plusieurs blocs et le flux d'activité : un fichier à part, chargé à la première visite.
 const Home = lazy((): Promise<{ default: ComponentType }> =>
@@ -15,7 +15,7 @@ const Home = lazy((): Promise<{ default: ComponentType }> =>
 
 /** Page d'accueil, chargée à la demande. */
 export const LazyHomePage = (): ReactElement => (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<LoadingState variant="page" />}>
     <Home />
   </Suspense>
 )

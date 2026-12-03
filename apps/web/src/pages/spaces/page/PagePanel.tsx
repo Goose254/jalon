@@ -8,7 +8,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 // -- Imports internes --
 import { IconButton } from '@/components/ui/atoms/buttons/IconButton'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
-import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { LazyPageContentView } from '@/components/ui/organisms/editor/page/LazyPageContentView'
 import { LazyPageEditor } from '@/components/ui/organisms/editor/page/LazyPageEditor'
 import type { PageRefOption } from '@/components/ui/organisms/types/pageEditor.types'
@@ -95,7 +95,7 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
   }, [lost, client])
 
   if (lost && detail.isFetching) {
-    return <PageLoader />
+    return <LoadingState variant="page" />
   }
   if (lost) {
     return (

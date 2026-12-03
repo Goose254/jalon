@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { useTargetStatusesQuery } from '@/hooks/planning/usePlanningQueries'
 import classes from '@/pages/projects/board/Board.module.css'
@@ -38,7 +39,10 @@ export const MoveDialog = ({
     >
       {targets.isError && <InlineAlert tone="danger">{t('board.move.failed')}</InlineAlert>}
       {targets.isPending && issue !== null && (
-        <p className={classes['moveHint']}>{t('board.move.loading')}</p>
+        <LoadingState
+          variant="inline"
+          label={t('board.move.loading')}
+        />
       )}
       {issue !== null && targets.data !== undefined && (
         <>

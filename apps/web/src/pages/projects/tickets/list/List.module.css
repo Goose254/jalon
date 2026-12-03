@@ -9,10 +9,11 @@
   margin-bottom: var(--jl-s5);
 }
 
+/* Les champs gardent au moins la largeur d'un champ : faute de place, les boutons de fin passent dessous. */
 .filters {
   display: grid;
   max-width: 56rem;
-  flex: 1;
+  flex: 1 1 var(--jl-form-max);
   grid-template-columns: repeat(auto-fit, minmax(var(--jl-field-min-w), 1fr));
   gap: var(--jl-s3);
   align-items: start;

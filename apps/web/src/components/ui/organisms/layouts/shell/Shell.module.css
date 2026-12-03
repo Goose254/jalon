@@ -45,23 +45,15 @@
   gap: var(--jl-s1);
 }
 
-.groupLabel {
+/* Titre de groupe : le même partout, qu'il soit un libellé ou le bouton d'un groupe repliable. */
+.groupLabel,
+.groupToggle {
   padding: var(--jl-s5) var(--jl-s3) 0.625rem;
   font-size: var(--jl-fs-label);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--jl-faint);
-}
-
-/* Rayon de 10 px, 34 px de haut : les entrées se resserrent quand l'arbre des pages occupe la navigation. */
-.nav[data-docs] .navItem {
-  height: 2.125rem;
-}
-
-.nav[data-docs] .groupLabel {
-  padding-top: var(--jl-s3);
-  padding-bottom: var(--jl-s2);
 }
 
 /* Section de l'espace : elle prend la hauteur restante et défile en elle-même. */
@@ -74,18 +66,12 @@
   border-top: 1px solid var(--jl-border);
 }
 
-/* Ligne de groupe repliable : le titre de groupe devient un bouton qui déplie ses entrées. */
+/* Groupe repliable : son titre devient un bouton qui déplie ses entrées. */
 .groupToggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--jl-s2) var(--jl-s3);
   font-family: var(--jl-font-text);
-  font-size: var(--jl-fs-label);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--jl-faint);
   cursor: pointer;
   background: transparent;
   border: 0;
@@ -94,7 +80,6 @@
 
 .groupToggle:hover {
   color: var(--jl-text);
-  background: var(--jl-hover);
 }
 
 /* Bouton de repli du panneau, à droite de la marque, et liseré qui le remplace une fois replié. */
@@ -186,14 +171,16 @@
   transition-duration: var(--jl-dur);
 }
 
-/* Jalon rayé : il sort par la gauche, rogné par le bord de la navigation, et la nouvelle entrée le voit entrer. */
+/*
+ * Jalon rayé : il sort par la gauche, rogné par le bord de la navigation, et la nouvelle entrée le voit entrer. Sa
+ * hauteur est une part de celle de l'entrée : il reste centré quelles que soient la taille du texte et la densité.
+ */
 .navMarker {
   position: absolute;
-  top: 9px;
+  inset-block: 24%;
   left: -10px;
   z-index: 1;
   width: 5px;
-  height: 22px;
   pointer-events: none;
   visibility: hidden;
   background: linear-gradient(
@@ -243,8 +230,8 @@
   display: none;
   flex: none;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--jl-btn-h);
+  height: var(--jl-btn-h);
   color: var(--jl-text);
   cursor: pointer;
   background: transparent;
@@ -256,8 +243,11 @@
   display: none;
 }
 
-/* En fenêtre étroite, la navigation devient un tiroir par-dessus la page : un seul pour tous les écrans. */
-@media (width <= 56rem) {
+/*
+ * En fenêtre étroite, et sur un écran tactile jusqu'à l'écran moyen, la navigation devient un tiroir par-dessus la
+ * page, fermé par défaut : un seul pour tous les écrans, documents compris. Même requête que `DRAWER_QUERY`.
+ */
+@media (width <= 56rem), (pointer: coarse) and (width <= 72rem) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -305,6 +295,11 @@
     display: inline-grid;
   }
 
+  /* Tiroir ouvert : la page dessous ne défile plus. */
+  .shell[data-drawer] .main {
+    overflow: hidden;
+  }
+
   .shell[data-drawer] .scrim {
     position: fixed;
     inset: 0;
@@ -313,7 +308,7 @@
     cursor: default;
     background: var(--jl-scrim);
     border: 0;
-    animation: jl-fade var(--jl-dur) var(--jl-ease);
+    animation: global(jl-fade) var(--jl-dur) var(--jl-ease);
   }
 }
 
@@ -403,14 +398,35 @@
   background: var(--jl-hover);
 }
 
-/* Téléphone : le menu de la personne ne garde que son avatar. */
-@media (width <= 36rem) {
-  .userName {
+/*
+ * Téléphone : le menu de la personne ne garde que son avatar, le fil d'Ariane que le niveau courant, coupé d'une
+ * ellipse s'il le faut.
+ */
+@media (width <= 40rem) {
+  .shell .topbar {
+    gap: var(--jl-s2);
+  }
+
+  .userName,
+  .userButton > svg {
     display: none;
   }
 
   .userButton {
     padding: 0 0.375rem;
+  }
+
+  .crumb:not(:last-child) {
+    display: none;
+  }
+
+  .crumb:last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .crumb + .crumb::before {
+    content: none;
   }
 }
 
@@ -423,7 +439,7 @@
   border: 1px solid var(--jl-border);
   border-radius: 14px;
   box-shadow: var(--jl-shadow);
-  animation: jl-drop-in var(--jl-dur-fast) var(--jl-ease);
+  animation: global(jl-drop-in) var(--jl-dur-fast) var(--jl-ease);
 }
 
 .who {

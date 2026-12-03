@@ -170,9 +170,14 @@ test.describe('onglets du projet dans une fenêtre étroite', () => {
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')
     await expect(page).not.toHaveURL(/\/tickets$/)
-    // L'onglet choisi est rangé dans « Plus » : le bouton prend l'état actif et la page l'annonce.
-    await page.getByRole('button', { name: 'Plus', exact: true }).click()
-    await expect(page.locator('[role="menuitem"][aria-current="page"]')).toHaveCount(1)
+    // L'onglet choisi est annoncé comme actif : dans la barre s'il y trouve place, sinon dans « Plus ».
+    await expect
+      .poll(
+        async () =>
+          (await page.getByRole('tab', { selected: true }).count()) +
+          (await page.locator('[role="menuitem"][aria-current="page"]').count()),
+      )
+      .toBe(1)
   })
 })
 
