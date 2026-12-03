@@ -8,6 +8,7 @@ export const LOCAL_SUMMARY: FakeRoute = {
     totpEnrolled: true,
     passkeyCount: 2,
     recoveryCodesLeft: 7,
+    passwordPolicy: { minLength: 12, maxLength: 200 },
   },
 }
 
@@ -70,9 +71,40 @@ export const SESSIONS: FakeRoute = {
   },
 }
 
-/** Préférences de courriel d'un compte neuf : tout est actif. */
+/** Préférences de notification d'un compte neuf : les réglages d'origine, sans résumé. */
 export const NOTIFICATION_PREFERENCES: FakeRoute = {
-  body: { emailOnAssignment: true, emailOnMention: true },
+  body: {
+    kinds: {
+      assigned: { inApp: true, email: true },
+      mentioned: { inApp: true, email: true },
+      comment: { inApp: true, email: false },
+      status_changed: { inApp: true, email: false },
+      page_mentioned: { inApp: true, email: true },
+    },
+    digest: false,
+  },
+}
+
+/** Profil d'un compte à mot de passe, avec une application d'authentification et deux clés. */
+export const PROFILE: FakeRoute = {
+  body: {
+    email: 'camille.laurent@example.com',
+    displayName: 'Camille Laurent',
+    firstName: 'Camille',
+    lastName: 'Laurent',
+    preferredName: null,
+    jobTitle: 'Cheffe de projet',
+    avatarColor: null,
+    memberSince: '2026-03-03T09:00:00.000Z',
+    signIn: {
+      password: true,
+      authenticator: true,
+      passkeys: 2,
+      provider: { linked: false, username: null },
+    },
+    instanceRoles: ["Administrateur de l'instance"],
+    emailChange: 'available',
+  },
 }
 
 /** Les lectures de la page, pour un compte à mot de passe. */

@@ -6,6 +6,7 @@ import type { Document } from '@jalon/editor'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import type { RelatedMutations } from '@/hooks/issues/types'
 import type { IssueAccess } from '@/pages/projects/tickets/shared/shared.types'
+import type { SubtasksRefusal } from '@/types/issues/actions.types'
 import type { FieldDefinition, Workflow } from '@/types/issues/definitions.types'
 import type { CustomValue, Issue, IssuePatch, UserRef } from '@/types/issues/issues.types'
 import type { Attachment, Comment, IssueLink, UploadProgress } from '@/types/issues/related.types'
@@ -15,8 +16,11 @@ import type { Project } from '@/types/projects/projects.types'
 export type IssueEditing = {
   /** Modifie des champs à partir de la version courante du ticket */
   patch: (patch: IssuePatch) => Promise<boolean>
-  /** Applique une transition à partir de la version courante */
-  move: (transitionId: string) => Promise<boolean>
+  /** Applique une transition à partir de la version courante ; `confirmSubtasks` fait passer aussi les sous-tâches ouvertes */
+  move: (transitionId: string, confirmSubtasks?: boolean) => Promise<boolean>
+  /** Le passage au statut terminé refusé parce que des sous-tâches sont ouvertes, en attente de la confirmation de la personne */
+  subtasksRefusal: PendingSubtasks | null
+  dismissSubtasksRefusal: () => void
   /** Détermine si une écriture est en cours */
   saving: boolean
   /** Refus du serveur autre que `stale`, jusqu'à l'écriture suivante */
@@ -29,6 +33,12 @@ export type IssueEditing = {
   clearError: () => void
   /** Montre le refus d'une écriture faite ailleurs (le suivi du ticket) avec les autres */
   fail: (error: Error) => void
+}
+
+/** Un mouvement refusé tant que des sous-tâches sont ouvertes, et le motif du refus */
+export type PendingSubtasks = {
+  transitionId: string
+  refusal: SubtasksRefusal
 }
 
 /** Ce que les sections du ticket partagent */

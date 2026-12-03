@@ -10,6 +10,7 @@ import { PrismaService } from '../database/prisma.service.js'
 import { USER_REF_SELECT } from '../identity/user-ref.js'
 import type { UserRef } from '../identity/user-ref.js'
 import { insertPageNotifications } from '../notifications/page-notification.repo.js'
+import type { PageRecipient } from '../notifications/page-notification.types.js'
 import { indexPageComments } from '../search/search-index.repo.js'
 
 const SELECT = {
@@ -81,7 +82,7 @@ export class PageCommentRepo {
     pageId: string,
     authorId: string,
     body: Document,
-    notified: readonly string[],
+    notified: readonly PageRecipient[],
   ): Promise<PageCommentView> {
     return this.prisma.$transaction(async (tx) => {
       const row = await tx.pageComment.create({
@@ -101,7 +102,7 @@ export class PageCommentRepo {
     id: string,
     body: Document,
     actorId: string,
-    notified: readonly string[],
+    notified: readonly PageRecipient[],
   ): Promise<PageCommentView | null> {
     return this.prisma.$transaction(async (tx) => {
       const changed = await tx.pageComment.updateMany({

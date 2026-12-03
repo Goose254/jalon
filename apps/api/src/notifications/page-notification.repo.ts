@@ -2,7 +2,7 @@
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
-import type { PageNotificationView } from './page-notification.types.js'
+import type { PageNotificationView, PageRecipient } from './page-notification.types.js'
 import type { AuditCursor } from '../audit/audit.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
@@ -10,16 +10,28 @@ import type { UserRef } from '../identity/user-ref.js'
 import { readablePage } from '../pages/page-sql.repo.js'
 import type { ReadableScope } from '../pages/page-sql.repo.js'
 
-/** Écrit les mentions d'un commentaire de page dans la transaction qui le porte. */
+/**
+ * Écrit les mentions d'un commentaire de page dans la transaction qui le porte ; une personne qui ne veut que le
+ * résumé quotidien a une ligne masquée, déjà lue, qui ne sert qu'à lui.
+ */
 export const insertPageNotifications = async (
   tx: Prisma.TransactionClient,
   pageId: string,
   actorId: string | null,
-  recipientIds: readonly string[],
+  recipients: readonly PageRecipient[],
 ): Promise<void> => {
-  if (recipientIds.length > 0) {
+  const stored = recipients.filter(({ inApp, email }) => inApp || email === 'digest')
+  if (stored.length > 0) {
+    const now = new Date()
     await tx.pageNotification.createMany({
-      data: recipientIds.map((recipientId) => ({ recipientId, pageId, actorId })),
+      data: stored.map(({ userId, inApp, email }) => ({
+        recipientId: userId,
+        pageId,
+        actorId,
+        inApp,
+        digestPending: email === 'digest',
+        ...(inApp ? {} : { readAt: now }),
+      })),
     })
   }
 }
@@ -60,7 +72,7 @@ export class PageNotificationRepo {
       JOIN "page" p ON p."id" = n."page_id"
       JOIN "space" s ON s."id" = p."space_id"
       LEFT JOIN "user" u ON u."id" = n."actor_id"
-      WHERE n."recipient_id" = ${userId}::uuid AND ${readablePage('p', scope, userId)} ${unread} ${after}
+      WHERE n."recipient_id" = ${userId}::uuid AND n."in_app" AND ${readablePage('p', scope, userId)} ${unread} ${after}
       ORDER BY n."created_at" DESC, n."id" DESC
       LIMIT ${options.limit}`
 
@@ -87,7 +99,7 @@ export class PageNotificationRepo {
   async countUnread(userId: string, scope: ReadableScope): Promise<number> {
     const rows = await this.prisma.$queryRaw<{ count: bigint }[]>`
       SELECT count(*) AS count FROM "page_notification" n JOIN "page" p ON p."id" = n."page_id"
-      WHERE n."recipient_id" = ${userId}::uuid AND n."read_at" IS NULL AND ${readablePage('p', scope, userId)}`
+      WHERE n."recipient_id" = ${userId}::uuid AND n."in_app" AND n."read_at" IS NULL AND ${readablePage('p', scope, userId)}`
 
     return Number(rows[0]?.count ?? 0)
   }

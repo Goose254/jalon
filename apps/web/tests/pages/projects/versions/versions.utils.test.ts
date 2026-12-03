@@ -56,6 +56,7 @@ describe('releaseNotesMarkdown', () => {
     icon: id,
     color: 'blue',
     isEpic: false,
+    isSubtask: false,
   })
   const status = { id: 's', name: 'Terminé', category: 'done' as const }
   const summary: VersionSummary = {

@@ -18,6 +18,9 @@ export const inProject = (projectId: string): TicketCondition =>
 
 export const notEpic = Prisma.sql`t."is_epic" = false`
 
+/** Une sous-tâche rattachée à son parent n'a pas de ligne à elle dans le backlog ni sur le tableau par défaut. */
+export const notSubtask = Prisma.sql`(t."is_subtask" = false OR i."parent_id" IS NULL)`
+
 export const notDone = Prisma.sql`s."category" <> 'done'`
 
 export const inSprint = (sprintId: string): TicketCondition =>

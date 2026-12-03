@@ -40,6 +40,7 @@ export const NotificationBell = (): ReactElement => {
           component="button"
           type="button"
           className={classes['bell']}
+          data-notification-bell=""
           aria-haspopup="dialog"
           aria-expanded={opened}
           aria-label={

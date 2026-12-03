@@ -155,6 +155,13 @@ export const buildChips = (
       remove: { hasPoints: undefined },
     })
   }
+  if (filters.hasSubtasks !== undefined) {
+    chips.push({
+      key: 'hasSubtasks',
+      text: text(filters.hasSubtasks ? 'list.subtasks.has' : 'list.subtasks.hasNot'),
+      remove: { hasSubtasks: undefined },
+    })
+  }
   if (filters.watching === true) {
     chips.push({
       key: 'watching',
@@ -202,6 +209,7 @@ export const moreFiltersCount = (filters: IssueFilters, hidden: readonly string[
     'sprint',
     'version',
     'hasPoints',
+    'hasSubtasks',
   ]
   const own: number = names.filter(
     (name: keyof IssueFilters): boolean => !hidden.includes(name) && filters[name] !== undefined,

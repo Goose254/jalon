@@ -11,6 +11,9 @@
     "soon": "Bientôt",
     "soonTitle": "Bientôt disponible",
     "loading": "Chargement en cours",
+    "charts": {
+      "total": "Total"
+    },
     "skipToContent": "Aller au contenu",
     "field": {
       "togglePassword": "Afficher ou masquer le mot de passe",
@@ -128,6 +131,7 @@
     "nav": {
       "label": "Navigation principale",
       "workspace": "Espace de travail",
+      "home": "Accueil",
       "projects": "Projets",
       "documents": "Documents",
       "administration": "Administration",
@@ -175,6 +179,9 @@
       "audit": "Journal d'audit",
       "account": "Mon compte",
       "security": "Sécurité",
+      "profile": "Profil",
+      "accountNotifications": "Notifications",
+      "accountPreferences": "Préférences",
       "roles": "Rôles",
       "groups": "Groupes",
       "grants": "Accords",
@@ -192,7 +199,7 @@
       "serviceAccountDetail": "Détail"
     },
     "userMenu": {
-      "profile": "Profil",
+      "profile": "Mon profil",
       "security": "Sécurité",
       "signOut": "Se déconnecter",
       "theme": "Thème",

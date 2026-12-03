@@ -132,3 +132,22 @@ describe('hasFilters et withDefaults', () => {
     })
   })
 })
+
+describe('sous-tâches dans les filtres', () => {
+  it('lit « afficher les sous-tâches » et « avec ou sans sous-tâches » dans l adresse, et les écrit', () => {
+    expect(parse('subtasks=true&hasSubtasks=false')).toEqual({ subtasks: true, hasSubtasks: false })
+    expect(parse('subtasks=false&hasSubtasks=maybe')).toEqual({})
+
+    const search = writeFilters(new URLSearchParams(), { subtasks: true, hasSubtasks: true })
+
+    expect(search.get('subtasks')).toBe('true')
+    expect(search.get('hasSubtasks')).toBe('true')
+    expect(requestParams({ hasSubtasks: false })).toEqual({ hasSubtasks: 'false' })
+  })
+
+  it('« sans sous-tâche » est un filtre ; « afficher les sous-tâches » est un réglage de vue, pas un filtre', () => {
+    expect(compactFilters({ hasSubtasks: false })).toEqual({ hasSubtasks: false })
+    expect(hasFilters({ hasSubtasks: false })).toBe(true)
+    expect(hasFilters({ subtasks: true })).toBe(false)
+  })
+})

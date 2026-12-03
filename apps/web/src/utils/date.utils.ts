@@ -9,6 +9,9 @@ const RELATIVE_DAYS_MAX: number = 7
 /** Fuseau par défaut de l'instance ; absent, celui du navigateur. */
 let defaultTimeZone: string | undefined
 
+/** Format de date choisi par la personne ; absent : « 3 mars 2026 » pour la date en toutes lettres. */
+let preferredDateFormat: 'long' | 'medium' | 'short' | undefined
+
 /** Formateurs construits pour le fuseau par défaut courant. */
 type DateFormats = {
   dateTime: Intl.DateTimeFormat
@@ -18,9 +21,16 @@ type DateFormats = {
   time: Intl.DateTimeFormat
 }
 
-let cached: { timeZone: string | undefined; formats: DateFormats } | null = null
+let cached: {
+  timeZone: string | undefined
+  dateFormat: string | undefined
+  formats: DateFormats
+} | null = null
 
-const buildFormats = (timeZone: string | undefined): DateFormats => ({
+const buildFormats = (
+  timeZone: string | undefined,
+  dateFormat: 'long' | 'medium' | 'short' | undefined,
+): DateFormats => ({
   dateTime: new Intl.DateTimeFormat(LOCALE, {
     day: '2-digit',
     month: '2-digit',
@@ -41,18 +51,26 @@ const buildFormats = (timeZone: string | undefined): DateFormats => ({
     year: 'numeric',
     timeZone,
   }),
-  long: new Intl.DateTimeFormat(LOCALE, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone,
-  }),
+  long: new Intl.DateTimeFormat(
+    LOCALE,
+    dateFormat === undefined
+      ? { day: 'numeric', month: 'long', year: 'numeric', timeZone }
+      : { dateStyle: dateFormat, timeZone },
+  ),
   time: new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone }),
 })
 
 const formats = (): DateFormats => {
-  if (cached === null || cached.timeZone !== defaultTimeZone) {
-    cached = { timeZone: defaultTimeZone, formats: buildFormats(defaultTimeZone) }
+  if (
+    cached === null ||
+    cached.timeZone !== defaultTimeZone ||
+    cached.dateFormat !== preferredDateFormat
+  ) {
+    cached = {
+      timeZone: defaultTimeZone,
+      dateFormat: preferredDateFormat,
+      formats: buildFormats(defaultTimeZone, preferredDateFormat),
+    }
   }
 
   return cached.formats
@@ -68,6 +86,11 @@ export const setDefaultTimeZone = (timeZone: string | undefined): void => {
   } catch {
     defaultTimeZone = undefined
   }
+}
+
+/** Fixe le format de date de la personne connectée ; absent, la date en toutes lettres garde sa forme d'origine. */
+export const setPreferredDateFormat = (format: 'long' | 'medium' | 'short' | undefined): void => {
+  preferredDateFormat = format
 }
 
 const shortRelative: Intl.RelativeTimeFormat = new Intl.RelativeTimeFormat(LOCALE, {

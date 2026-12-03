@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
-import { useStatusMutations } from '@/hooks/workflow/useWorkflowMutations'
+import { SwitchField } from '@/components/ui/atoms/fields/SwitchField'
+import { useStatusMutations, useWipBlockingMutation } from '@/hooks/workflow/useWorkflowMutations'
 import { DefinitionError } from '@/pages/projects/settings/shared/DefinitionError'
 import classes from '@/pages/projects/settings/shared/Settings.module.css'
 import { SettingsSection } from '@/pages/projects/settings/shared/SettingsSection'
@@ -20,6 +21,7 @@ import type { IssueStatus } from '@/types/workflow/workflow.types'
 export const StatusesSection = ({ projectId, workflow }: WorkflowSectionProps): ReactElement => {
   const { t } = useTranslation('projectSettings')
   const { update } = useStatusMutations(projectId)
+  const wipBlocking = useWipBlockingMutation(projectId)
   const form = useDialogTarget<IssueStatus>()
   const removal = useDialogTarget<IssueStatus>()
   const statuses: IssueStatus[] = sortedStatuses(workflow.statuses)
@@ -52,6 +54,16 @@ export const StatusesSection = ({ projectId, workflow }: WorkflowSectionProps): 
         onEdit={(status: IssueStatus): void => form.open(status)}
         onDelete={(status: IssueStatus): void => removal.open(status)}
       />
+      <Box className={classes['padded']}>
+        <SwitchField
+          label={t('workflow.statuses.wipBlocking.label')}
+          hint={t('workflow.statuses.wipBlocking.hint')}
+          checked={workflow.wipLimitsBlocking}
+          disabled={wipBlocking.isPending}
+          onChange={(checked: boolean): void => wipBlocking.mutate(checked)}
+        />
+        {wipBlocking.isError && <DefinitionError error={wipBlocking.error} />}
+      </Box>
       <StatusDialog
         key={form.item?.id ?? 'new'}
         projectId={projectId}

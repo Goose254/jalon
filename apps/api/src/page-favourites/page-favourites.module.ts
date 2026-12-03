@@ -10,5 +10,6 @@ import { PagesModule } from '../pages/pages.module.js'
   imports: [PagesModule],
   providers: [PageFavouriteRepo],
   controllers: [PageFavouritesController],
+  exports: [PageFavouriteRepo],
 })
 export class PageFavouritesModule {}

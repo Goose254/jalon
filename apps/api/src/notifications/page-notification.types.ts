@@ -1,4 +1,5 @@
 // -- Imports internes --
+import type { Delivery } from './notification.types.js'
 import type { UserRef } from '../identity/user-ref.js'
 
 /** Une mention dans un commentaire de page, telle que les routes la servent. */
@@ -20,3 +21,6 @@ export type PageNotificationPage = {
 
 /** La page dont parle une mention, pour le courriel. */
 export type NotifiedPage = { id: string; title: string; spaceKey: string }
+
+/** Une personne mentionnée dans un commentaire de page, avec ce qu'elle veut en recevoir. */
+export type PageRecipient = { userId: string } & Delivery

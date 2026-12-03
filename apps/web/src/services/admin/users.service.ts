@@ -1,5 +1,6 @@
 // -- Imports internes --
 import {
+  parseAdminUser,
   parseChangedUser,
   parseIssuedLink,
   parseUserDetail,
@@ -7,10 +8,12 @@ import {
 } from '@/schemas/admin/users.schemas'
 import { apiClient } from '@/services/api/client'
 import type {
+  AdminUser,
   ChangedUser,
   IssuedLink,
   UserDetail,
   UserFilters,
+  UserProfileChange,
   UsersResponse,
 } from '@/types/admin/users.types'
 
@@ -60,3 +63,10 @@ export const revokeAllSessions = async (id: string): Promise<void> => {
 export const revokeSession = async (id: string, ref: string): Promise<void> => {
   await apiClient.delete<void>(`${usersPath(id)}/sessions/${encodeURIComponent(ref)}`)
 }
+
+/** Change prénom, nom, intitulé ou adresse ; le serveur recompose le nom affiché et rend le compte à jour. */
+export const changeUserProfile = async (
+  id: string,
+  change: UserProfileChange,
+): Promise<AdminUser> =>
+  parseAdminUser(await apiClient.patch<unknown>(`${usersPath(id)}/profile`, change))

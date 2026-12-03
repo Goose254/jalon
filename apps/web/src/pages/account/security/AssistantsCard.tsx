@@ -8,6 +8,7 @@ import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
 import { Card } from '@/components/ui/molecules/cards/Card'
+import { CardBody } from '@/components/ui/molecules/cards/CardBody'
 import { CopyField } from '@/components/ui/molecules/fields/CopyField'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
@@ -45,7 +46,7 @@ export const AssistantsCard = (): ReactElement => {
       render: (assistant: ConnectedAssistant): ReactElement => (
         <Box component="span">
           {nameOf(assistant)}
-          <span className={classes['note']}> {t('assistants.declared')}</span>
+          <span className={classes['declared']}>{t('assistants.declared')}</span>
         </Box>
       ),
     },
@@ -129,20 +130,24 @@ export const AssistantsCard = (): ReactElement => {
         />
       )}
       {enabled === true && (
-        <Box className={classes['form']}>
-          <p className={classes['note']}>{t('assistants.howTo')}</p>
-          <CopyField
-            label={t('assistants.address')}
-            value={`${window.location.origin}${MCP_PATH}`}
-          />
-          <p className={classes['note']}>{t('assistants.automation')}</p>
-        </Box>
+        <CardBody>
+          <Box className={classes['form']}>
+            <p className={classes['note']}>{t('assistants.howTo')}</p>
+            <CopyField
+              label={t('assistants.address')}
+              value={`${window.location.origin}${MCP_PATH}`}
+            />
+            <p className={classes['note']}>{t('assistants.automation')}</p>
+          </Box>
+        </CardBody>
       )}
       {enabled === false && (
-        <Box className={classes['form']}>
-          <InlineAlert tone="info">{t('assistants.disabled')}</InlineAlert>
-          <p className={classes['note']}>{t('assistants.automation')}</p>
-        </Box>
+        <CardBody>
+          <Box className={classes['form']}>
+            <InlineAlert tone="info">{t('assistants.disabled')}</InlineAlert>
+            <p className={classes['note']}>{t('assistants.automation')}</p>
+          </Box>
+        </CardBody>
       )}
       <ConfirmDialog
         opened={target !== null}

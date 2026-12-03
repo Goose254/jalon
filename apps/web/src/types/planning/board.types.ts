@@ -7,18 +7,29 @@ import type { Sprint } from '@/types/planning/sprints.types'
 
 /** Colonne du tableau : un statut et ses tickets dans l'ordre du rang */
 export type BoardColumn = {
-  status: { id: string; name: string; category: IssueStatusCategory; position: number }
+  status: {
+    id: string
+    name: string
+    category: IssueStatusCategory
+    position: number
+    /** Nombre maximal de tickets en cours dans la colonne ; nul sans limite */
+    wipLimit: number | null
+  }
   issues: PlanningIssue[]
   /** Tickets de la colonne qui satisfont les filtres, au-delà de ceux servis compris */
   total: number
   points: number
   /** Tickets de la colonne que la réponse ne contient pas */
   beyond: number
+  /** Tickets que la colonne compte pour sa limite d'en-cours : tous ceux du tableau, hors filtres */
+  wipCount: number
 }
 
 /** Tableau du projet */
 export type Board = {
   sprintsEnabled: boolean
+  /** Vrai quand une colonne pleine refuse l'entrée d'une carte */
+  wipLimitsBlocking: boolean
   /** Sprint actif dont le tableau montre les tickets ; nul sans sprints ou sans sprint actif */
   sprint: Sprint | null
   columns: BoardColumn[]
@@ -34,6 +45,8 @@ export type BoardFilters = {
   /** Étiquettes que le ticket doit toutes porter */
   label?: string[]
   q?: string
+  /** Vrai : les sous-tâches sont des cartes ; sinon elles ne se voient que dans l'avancement de leur parent */
+  subtasks?: boolean
 }
 
 /** Regroupement des cartes en lignes */
@@ -46,4 +59,6 @@ export type BoardMoveInput = {
   statusId: string
   /** Sans place, la carte va en bas de la colonne */
   placement?: RankPlacement
+  /** Fait passer aussi les sous-tâches ouvertes au statut terminé */
+  confirmSubtasks?: boolean
 }

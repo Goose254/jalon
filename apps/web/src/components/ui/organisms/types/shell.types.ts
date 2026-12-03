@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { AvatarColor } from '@jalon/shared'
+
 // -- Imports internes --
 import type { BreadcrumbItem } from '@/components/ui/organisms/types/layout.types'
 import type { AppNotification } from '@/types/notifications/notifications.types'
@@ -12,6 +15,8 @@ export type TopbarProps = {
   userName: string
   /** Adresse e-mail de la personne connectée */
   userEmail: string
+  /** Couleur de l'avatar de la personne connectée */
+  userAvatarColor?: AvatarColor | null
   /** Appelé au clic sur « Se déconnecter » */
   onSignOut: () => void
   /** Ouvre le tiroir de navigation ; absent, la barre n'offre pas ce bouton */

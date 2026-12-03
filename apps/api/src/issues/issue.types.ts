@@ -20,7 +20,14 @@ export type IssueView = {
   key: string
   number: number
   projectId: string
-  type: { id: string; name: string; icon: string; color: string; isEpic: boolean }
+  type: {
+    id: string
+    name: string
+    icon: string
+    color: string
+    isEpic: boolean
+    isSubtask: boolean
+  }
   status: { id: string; name: string; category: IssueStatusCategory }
   priority: IssuePriority
   title: string
@@ -45,7 +52,11 @@ export type IssueView = {
   version: number
   createdAt: Date
   updatedAt: Date
+  /** Enfants du ticket, quelle que soit leur nature : les tickets d'un epic, les sous-tâches des autres. */
   childCount: number
+  /** Sous-tâches du ticket, et parmi elles celles dont le statut est terminé. */
+  subtaskCount: number
+  subtaskDone: number
   commentCount: number
   attachmentCount: number
   /** Liens dont le ticket est une extrémité, quel que soit le sens. */
@@ -115,10 +126,14 @@ export type ListQuery = {
 
 /** Refus de structure d'une écriture : un type ou un parent inconnu du projet, ou la règle d'un seul niveau. */
 export type WriteRejection =
+  | 'wip_limit_reached'
   | 'unknown_type'
   | 'unknown_parent'
   | 'invalid_parent'
   | 'epic_has_children'
+  | 'subtask_needs_parent'
+  | 'subtask_has_children'
+  | 'has_subtasks'
   | 'unknown_field'
   | 'unknown_sprint'
   | 'unknown_version'

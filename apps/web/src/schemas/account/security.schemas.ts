@@ -21,6 +21,7 @@ const securitySummarySchema = z.object({
   totpEnrolled: z.boolean(),
   passkeyCount: z.number(),
   recoveryCodesLeft: z.number(),
+  passwordPolicy: z.object({ minLength: z.number(), maxLength: z.number() }).optional(),
 })
 
 const totpSecretSchema = z.object({ secret: z.string(), otpauthUri: z.string() })

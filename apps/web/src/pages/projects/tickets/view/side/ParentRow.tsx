@@ -31,6 +31,26 @@ export const ParentRow = ({ context }: TicketSectionProps): ReactElement => {
     )
   }
 
+  if (issue.type.isSubtask) {
+    return (
+      <>
+        <dt className={viewClasses['fieldLabel']}>{t('subtasks.parent')}</dt>
+        <dd className={viewClasses['fieldValue']}>
+          {issue.parent === null ? (
+            <span className={classes['muted']}>{t('fields.noParent')}</span>
+          ) : (
+            <Link
+              to={ticketPath(project.id, issue.parent.number)}
+              className={viewClasses['parentLink']}
+            >
+              <span className={classes['keyText']}>{issue.parent.key}</span> {issue.parent.title}
+            </Link>
+          )}
+        </dd>
+      </>
+    )
+  }
+
   const options: SelectOption[] = [
     { value: '', label: t('fields.noParent') },
     ...(epics.data ?? []).map((epic: Issue): SelectOption => ({

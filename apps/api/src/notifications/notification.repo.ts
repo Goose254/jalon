@@ -7,7 +7,6 @@ import { readNotificationSource } from './notification-source.js'
 import type {
   NotificationPlan,
   NotificationSource,
-  NotificationPreferences,
   NotificationView,
 } from './notification.types.js'
 import type { AuditCursor } from '../audit/audit.types.js'
@@ -15,20 +14,28 @@ import type { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
 import { USER_REF_SELECT } from '../identity/user-ref.js'
 
-/** Écrit les notifications d'un événement dans la transaction qui le porte. */
+/**
+ * Écrit les notifications d'un événement dans la transaction qui le porte. Une personne qui ne veut pas la voir dans
+ * l'application mais la veut dans son résumé quotidien a une ligne masquée (`inApp` faux, déjà lue) qui ne sert qu'à lui.
+ */
 export const insertNotifications = async (
   tx: Prisma.TransactionClient,
   issueId: string,
   actorId: string | null,
   plan: NotificationPlan,
 ): Promise<void> => {
-  if (plan.recipients.length > 0) {
+  const stored = plan.recipients.filter(({ inApp, email }) => inApp || email === 'digest')
+  if (stored.length > 0) {
+    const now = new Date()
     await tx.notification.createMany({
-      data: plan.recipients.map(({ userId, kind }) => ({
+      data: stored.map(({ userId, kind, inApp, email }) => ({
         recipientId: userId,
         kind,
         issueId,
         actorId,
+        inApp,
+        digestPending: email === 'digest',
+        ...(inApp ? {} : { readAt: now }),
         ...(plan.source === undefined ? {} : { source: plan.source }),
       })),
     })
@@ -67,6 +74,7 @@ export class NotificationRepo {
     const rows = await this.prisma.notification.findMany({
       where: {
         recipientId: userId,
+        inApp: true,
         issue: { projectId: { in: [...readable] } },
         ...(options.unread ? { readAt: null } : {}),
         ...(options.after === undefined
@@ -104,7 +112,12 @@ export class NotificationRepo {
 
   countUnread(userId: string, readable: readonly string[]): Promise<number> {
     return this.prisma.notification.count({
-      where: { recipientId: userId, readAt: null, issue: { projectId: { in: [...readable] } } },
+      where: {
+        recipientId: userId,
+        inApp: true,
+        readAt: null,
+        issue: { projectId: { in: [...readable] } },
+      },
     })
   }
 
@@ -156,31 +169,11 @@ export class NotificationRepo {
     return new Set(rows.map((row) => row.id))
   }
 
-  /** Adresse et préférences des comptes actifs parmi `userIds`. */
-  async mailTargets(
-    userIds: readonly string[],
-  ): Promise<(NotificationPreferences & { id: string; email: string })[]> {
+  /** Adresse des comptes actifs parmi `userIds`. */
+  async mailTargets(userIds: readonly string[]): Promise<{ id: string; email: string }[]> {
     return this.prisma.user.findMany({
       where: { id: { in: [...userIds] }, status: 'active', kind: 'person' },
-      select: { id: true, email: true, emailOnAssignment: true, emailOnMention: true },
-    })
-  }
-
-  async preferences(userId: string): Promise<NotificationPreferences> {
-    return this.prisma.user.findUniqueOrThrow({
-      where: { id: userId },
-      select: { emailOnAssignment: true, emailOnMention: true },
-    })
-  }
-
-  async setPreferences(
-    userId: string,
-    change: Partial<NotificationPreferences>,
-  ): Promise<NotificationPreferences> {
-    return this.prisma.user.update({
-      where: { id: userId },
-      data: change,
-      select: { emailOnAssignment: true, emailOnMention: true },
+      select: { id: true, email: true },
     })
   }
 }

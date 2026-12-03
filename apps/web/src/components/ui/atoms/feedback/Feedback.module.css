@@ -151,6 +151,32 @@
   background: transparent;
 }
 
+/* Couleur choisie par la personne : un nom de la palette du thème, jamais une valeur libre. */
+.avatar[data-avatar-color='accent'] {
+  color: var(--jl-accent-text);
+  background: var(--jl-accent-soft);
+}
+
+.avatar[data-avatar-color='ok'] {
+  color: var(--jl-ok-text);
+  background: var(--jl-ok-bg);
+}
+
+.avatar[data-avatar-color='warn'] {
+  color: var(--jl-warn-text);
+  background: var(--jl-warn-bg);
+}
+
+.avatar[data-avatar-color='danger'] {
+  color: var(--jl-danger-text);
+  background: var(--jl-danger-bg);
+}
+
+.avatar[data-avatar-color='neutral'] {
+  color: var(--jl-neutral-text);
+  background: var(--jl-neutral-bg);
+}
+
 /* Application : même disque, teinte neutre, icône à la place des initiales. */
 .avatar[data-application] {
   color: var(--jl-neutral-text);

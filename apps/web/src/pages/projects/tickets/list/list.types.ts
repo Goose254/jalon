@@ -1,7 +1,8 @@
 // -- Imports internes --
+import type { RowSelection } from '@/hooks/types'
 import type { FilterScope } from '@/pages/projects/tickets/filters/filters.types'
 import type { FieldDefinition, Workflow } from '@/types/issues/definitions.types'
-import type { Issue, UserRef } from '@/types/issues/issues.types'
+import type { Issue, IssueFilters, UserRef } from '@/types/issues/issues.types'
 import type { Project } from '@/types/projects/projects.types'
 
 /** Propriétés de la barre de filtres */
@@ -25,6 +26,26 @@ export type TicketsTableProps = {
   canCreate?: boolean
   onCreate?: () => void
   onClear: () => void
+  /** Sélection des lignes : une colonne de cases à cocher ; absente, le tableau ne se sélectionne pas */
+  selection?: RowSelection
+  /** Sous-tâches dépliables sous leur parent ; absentes, le nombre de sous-tâches n'est qu'un texte */
+  subtasks?: ExpandedSubtasks
+}
+
+/** Propriétés du menu d'export de la liste */
+export type ExportMenuProps = {
+  projectId: string
+  /** Les filtres et le tri de la liste, que l'export reprend */
+  filters: IssueFilters
+}
+
+/** Sous-tâches dépliées sur place dans la liste */
+export type ExpandedSubtasks = {
+  /** Identifiants des parents dépliés */
+  expanded: ReadonlySet<string>
+  toggle: (parentId: string) => void
+  /** Les tickets, chaque parent déplié suivi de ses sous-tâches */
+  withChildren: (issues: readonly Issue[]) => Issue[]
 }
 
 /** Propriétés de la création d'un ticket */

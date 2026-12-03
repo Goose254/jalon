@@ -169,6 +169,21 @@ export const MoreFiltersFields = ({ scope, onClose }: MoreFiltersFieldsProps): R
           }
         />
       </Box>
+      <SelectField
+        label={t('list.subtasks.filter')}
+        options={[
+          { value: '', label: t('list.panel.anyValue') },
+          { value: 'true', label: t('list.subtasks.has') },
+          { value: 'false', label: t('list.subtasks.hasNot') },
+        ]}
+        value={filters.hasSubtasks === undefined ? '' : String(filters.hasSubtasks)}
+        onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
+          patch({
+            hasSubtasks:
+              event.currentTarget.value === '' ? undefined : event.currentTarget.value === 'true',
+          })
+        }
+      />
       <CheckField
         label={t('list.panel.watching')}
         hint={t('list.panel.watchingHint')}

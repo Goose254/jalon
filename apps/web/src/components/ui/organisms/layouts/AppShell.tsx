@@ -5,17 +5,20 @@ import { Outlet, useLocation } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { ShellKeyboard } from '@/components/ui/organisms/command/ShellKeyboard'
 import classes from '@/components/ui/organisms/layouts/shell/Shell.module.css'
 import { Sidebar } from '@/components/ui/organisms/layouts/shell/Sidebar'
 import { Topbar } from '@/components/ui/organisms/layouts/shell/Topbar'
 import { useShellCrumbs } from '@/components/ui/organisms/layouts/shell/useShellCrumbs'
 import type { AppShellProps, BreadcrumbItem } from '@/components/ui/organisms/types/layout.types'
+import { useApplyPreferences } from '@/hooks/useApplyPreferences'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useSession } from '@/hooks/useSession'
 import { useSignOut } from '@/hooks/useSignOut'
 import { useDocsLayoutStore } from '@/store/useDocsLayoutStore'
 import { MOTION_CLASS } from '@/theme/motion'
 import type { DocsLayoutState } from '@/types/shell/docsLayout.types'
+import { projectIdOfPath, rememberProject } from '@/utils/startPage.utils'
 
 /** Identifiant de la zone principale, cible du lien d'évitement. */
 const MAIN_ID: string = 'contenu'
@@ -34,6 +37,7 @@ export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
   const { pathname } = useLocation()
   const signOut: () => Promise<void> = useSignOut()
   const user = useSession().data
+  useApplyPreferences(user)
   const docs: boolean = sidebarSection !== undefined && sidebarSection !== null
   const width: number = useDocsLayoutStore((state: DocsLayoutState): number => state.sidebarWidth)
   const collapsed: boolean = useDocsLayoutStore(
@@ -58,6 +62,14 @@ export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
   useEffect((): void => {
     useDocsLayoutStore.getState().load(user?.id ?? 'anonymous')
   }, [user?.id])
+
+  // Le dernier projet ouvert sert de page de départ à qui l'a choisi.
+  useEffect((): void => {
+    const projectId: string | null = projectIdOfPath(pathname)
+    if (projectId !== null) {
+      rememberProject(projectId)
+    }
+  }, [pathname])
 
   // Un changement de page referme le tiroir.
   useEffect((): void => {
@@ -102,11 +114,13 @@ export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
       >
         {t('ui.skipToContent')}
       </a>
+      <ShellKeyboard />
       <Sidebar section={sidebarSection} />
       <Topbar
         crumbs={crumbs}
         userName={user?.displayName ?? ''}
         userEmail={user?.email ?? ''}
+        userAvatarColor={user?.avatarColor ?? null}
         onSignOut={(): void => void signOut()}
         {...(docs
           ? { onOpenNav: (): void => useDocsLayoutStore.getState().setDrawerOpen(true) }

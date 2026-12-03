@@ -20,6 +20,7 @@ import { TicketHeader } from '@/pages/projects/tickets/view/TicketHeader'
 import { TicketTabs } from '@/pages/projects/tickets/view/TicketTabs'
 import classes from '@/pages/projects/tickets/view/View.module.css'
 import { TicketSide } from '@/pages/projects/tickets/view/side/TicketSide'
+import { SubtasksSection } from '@/pages/projects/tickets/view/subtasks/SubtasksSection'
 import { useIssueEditing } from '@/pages/projects/tickets/view/useIssueEditing'
 import type { TicketViewProps } from '@/pages/projects/tickets/view/view.types'
 import { projectPath } from '@/router/constants'
@@ -86,6 +87,7 @@ export const TicketView = ({ project, issue }: TicketViewProps): ReactElement =>
           <DescriptionSection context={context} />
           <CitedPagesSection context={context} />
           {issue.type.isEpic && <EpicChildrenSection context={context} />}
+          <SubtasksSection context={context} />
           <TicketTabs context={context} />
         </Box>
         <TicketSide context={context} />

@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { AvatarColor } from '@jalon/shared'
+
 export type UserStatus = 'invited' | 'active' | 'deactivated'
 
 /** Ce que le reste de l'application sait d'un compte ; aucun identifiant de connexion n'en fait partie. */
@@ -28,6 +31,10 @@ export type OpenLink = {
 
 /** Ligne de l'administration : un compte, ses méthodes de connexion et son lien ouvert le plus récent. */
 export type UserListItem = UserRecord & {
+  firstName: string
+  lastName: string
+  jobTitle: string | null
+  avatarColor: AvatarColor | null
   createdAt: Date
   lastSignInAt: Date | null
   signInProviders: SignInProvider[]

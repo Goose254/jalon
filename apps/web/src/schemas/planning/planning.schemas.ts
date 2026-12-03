@@ -30,6 +30,7 @@ export const planningIssueSchema = z.object({
     icon: z.string(),
     color: z.string(),
     isEpic: z.boolean(),
+    isSubtask: z.boolean().default(false),
   }),
   status: statusRef,
   priority: z.enum(ISSUE_PRIORITIES),
@@ -43,6 +44,8 @@ export const planningIssueSchema = z.object({
   rank: z.string(),
   points: z.number().nullable(),
   sprint: sprintRef.nullable(),
+  subtaskCount: z.number().default(0),
+  subtaskDone: z.number().default(0),
 })
 
 /** Lit un ticket servi par le déplacement ou le classement. */

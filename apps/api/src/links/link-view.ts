@@ -11,6 +11,8 @@ export const relationOf = (type: LinkType, outgoing: boolean): LinkRelation => {
       return outgoing ? 'blocks' : 'blocked_by'
     case 'duplicates':
       return outgoing ? 'duplicates' : 'duplicated_by'
+    case 'clones':
+      return outgoing ? 'clones' : 'cloned_by'
     case 'relates':
       return 'relates'
   }

@@ -30,7 +30,7 @@ export type NotificationsApiState = {
   notifications: MockNotification[]
   /** Mentions de page, l'autre source de la cloche */
   pageNotifications: MockPageNotification[]
-  preferences: { emailOnAssignment: boolean; emailOnMention: boolean }
+  preferences: { kinds: Record<string, { inApp: boolean; email: boolean }>; digest: boolean }
   /** Requêtes reçues, par `MÉTHODE /chemin` */
   calls: Record<string, number>
   /** Corps JSON reçus, par `MÉTHODE /chemin` */
@@ -78,7 +78,16 @@ export const installNotificationsApi = async (
   const state: NotificationsApiState = {
     notifications: seedNotifications(),
     pageNotifications: [],
-    preferences: { emailOnAssignment: true, emailOnMention: true },
+    preferences: {
+      kinds: {
+        assigned: { inApp: true, email: true },
+        mentioned: { inApp: true, email: true },
+        comment: { inApp: true, email: false },
+        status_changed: { inApp: true, email: false },
+        page_mentioned: { inApp: true, email: true },
+      },
+      digest: false,
+    },
     calls: {},
     sent: {},
     ...over,

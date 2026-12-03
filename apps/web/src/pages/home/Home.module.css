@@ -1,0 +1,143 @@
+/* ==== Accueil ==== */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--jl-s5);
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s5);
+  min-width: 0;
+}
+
+.body {
+  padding: 0 var(--jl-card-pad) var(--jl-s5);
+}
+
+.group + .group {
+  margin-top: var(--jl-s4);
+}
+
+.groupHead {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: baseline;
+  padding-bottom: var(--jl-s1);
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+  color: var(--jl-muted);
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--jl-s3);
+  align-items: center;
+  padding: var(--jl-s2) 0;
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.key {
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: inline-flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  white-space: nowrap;
+}
+
+.note {
+  margin: 0;
+  color: var(--jl-muted);
+}
+
+.help {
+  display: grid;
+  gap: var(--jl-s2);
+  justify-items: start;
+}
+
+.empty {
+  margin: 0 0 var(--jl-s1);
+  font-weight: 600;
+}
+
+.progress {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--jl-neutral-bg);
+  border: 0;
+  border-radius: var(--jl-radius);
+}
+
+.progress::-webkit-progress-bar {
+  background: var(--jl-neutral-bg);
+}
+
+.progress::-webkit-progress-value {
+  background: var(--jl-ok-text);
+}
+
+.progress::-moz-progress-bar {
+  background: var(--jl-ok-text);
+}
+
+.sprint {
+  display: grid;
+  gap: var(--jl-s1);
+  padding: var(--jl-s2) 0;
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.sprintHead {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: flex-end;
+}
+
+.latest {
+  margin: 0 0 var(--jl-s3);
+}
+
+@media (width <= 70rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -9,6 +9,7 @@ export const TYPE_ICON_PATHS: Record<string, string> = {
   epic: 'M13 3L5 13h6l-1 8 8-10h-6z',
   story: 'M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z',
   task: 'M5 5h14v14H5zM8.5 12l2.5 2.5L16 9.5',
+  subtask: 'M6 5v8a3 3 0 0 0 3 3h9M14 12l4 4-4 4',
   bug: 'M12 8a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0v-3a4 4 0 0 1 4-4zM9 8l-2-3M15 8l2-3M8 12H4M16 12h4M8.5 17L5 19M15.5 17l3.5 2',
 }
 

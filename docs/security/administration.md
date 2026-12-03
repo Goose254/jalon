@@ -14,15 +14,18 @@ This key does not make its holder an instance administrator. Without holding eve
 - deactivate and reactivate accounts that are not instance administrators;
 - issue a reset link for an account that is not an instance administrator, and revoke its sessions;
 - list accounts and read their sign-in methods and sessions;
+- correct the first name, last name, job title and email address of an account that is not an instance administrator (see below);
 - list the AI assistants a person has connected to their account (name declared by the application, read-only or read and write, projects and spaces, last use) and revoke any of them.
 
 Revoking all sessions of an account also revokes its connected assistants. So does deactivating it, and so does issuing a reset link (and using it). A revocation takes effect on the assistant's next request, and is recorded in the audit log (`oauth.connection.revoke`, with who revoked and why).
+
+Changing an account's email address is a change of its sign-in identifier: the account's sessions and assistant connections are closed, an address that belongs to another account is refused with a `409`, and the change is recorded in the audit log (`user.profile_change`, with the names of the fields, never their values).
 
 Only an account holding every instance key can:
 
 - set or clear the administrator flag on any account;
 - create or renew an invitation that grants administrator;
-- act on an account that is an instance administrator: reset link, deactivation, reactivation, session revocation, revocation of a connected assistant.
+- act on an account that is an instance administrator: reset link, deactivation, reactivation, session revocation, revocation of a connected assistant, and any change of its names, job title or email address.
 
 Approving an access request whose address matches an existing active person account links the provider identity to that account instead of creating one, and gives its new holder a way into it. The same rule applies: when the target is an instance administrator, the approver must hold every instance key, otherwise the approval is a `403` and nothing is linked. A service account, a deactivated account and an account that already has an identity for that provider are refused with a `409`, and the request stays pending. The audit event `access_request.approve` carries `linkedTo` (the account id) when it linked.
 

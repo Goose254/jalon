@@ -8,6 +8,7 @@ import { apiClient } from '@/services/api/client'
 import type {
   NotificationPage,
   NotificationPreferences,
+  NotificationPreferencesChange,
 } from '@/types/notifications/notifications.types'
 
 /** Nombre de notifications demandées par page du panneau. */
@@ -42,6 +43,6 @@ export const fetchNotificationPreferences = async (): Promise<NotificationPrefer
   parsePreferences(await apiClient.get<unknown>('/account/notifications'))
 
 export const updateNotificationPreferences = async (
-  change: Partial<NotificationPreferences>,
+  change: NotificationPreferencesChange,
 ): Promise<NotificationPreferences> =>
   parsePreferences(await apiClient.patch<unknown>('/account/notifications', change))

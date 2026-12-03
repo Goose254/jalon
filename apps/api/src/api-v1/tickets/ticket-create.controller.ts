@@ -19,7 +19,7 @@ const create = {
   id: 'createTicket',
   summary: 'Create a ticket',
   description:
-    'The reporter is the service account. Naming another assignee needs `issue.assign`. Honours `Idempotency-Key`.',
+    'The reporter is the service account. Naming another assignee needs `issue.assign`. `parentId` names the parent epic, or, for a ticket of a sub-task type, its parent ticket; a sub-task takes the sprint and version of its parent unless the body names others. Honours `Idempotency-Key`.',
   tag: 'Tickets',
   status: 201,
   body: createIssueBody,

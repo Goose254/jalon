@@ -16,7 +16,8 @@ import type { DirectoryUser } from '@/types/directory/directory.types'
 const toItem = (user: DirectoryUser): PickerItem => ({
   id: user.id,
   primary: user.displayName,
-  secondary: user.email,
+  // L'intitulé de poste, quand il y en a un, précède l'adresse : la ligne a la place.
+  secondary: user.jobTitle ? `${user.jobTitle} - ${user.email}` : user.email,
 })
 
 /** Sélecteur de personne : recherche différée dans l'annuaire des comptes actifs, utilisable au clavier. */

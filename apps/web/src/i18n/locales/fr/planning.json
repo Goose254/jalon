@@ -9,6 +9,7 @@
     "stale": "Ce ticket a été modifié entre-temps.",
     "transition_not_allowed": "Le workflow ne permet pas ce changement de statut.",
     "name_taken": "Ce nom est déjà utilisé.",
+    "wip_limit_reached": "La limite d'en-cours de cette colonne est atteinte.",
     "sprints_disabled": "Les sprints ne sont pas activés sur ce projet.",
     "sprints_in_use": "Un sprint est actif ou des tickets sont encore dans un sprint planifié : les sprints ne peuvent pas être désactivés.",
     "sprint_closed": "Un sprint clos ne change plus.",
@@ -83,7 +84,8 @@
       "move": "Déplacer {{key}}",
       "moveShort": "Déplacer",
       "assignee": "Assigné à {{name}}",
-      "pending": "Enregistrement en cours"
+      "pending": "Enregistrement en cours",
+      "subtasks": "{{done}} sous-tâches terminées sur {{total}}"
     },
     "move": {
       "title": "Déplacer {{key}}",
@@ -104,7 +106,21 @@
       "cancelled": "Déplacement de {{key}} annulé.",
       "origin": "{{key}} : place d'origine."
     },
+    "wip": {
+      "ratio": "{{current}} / {{limit}}",
+      "label": {
+        "ok": "{{current}} tickets en cours sur {{limit}} au plus",
+        "at": "{{current}} tickets en cours sur {{limit}} au plus : limite atteinte",
+        "over": "{{current}} tickets en cours sur {{limit}} au plus : limite dépassée"
+      },
+      "state": {
+        "at": "Limite atteinte",
+        "over": "Limite dépassée"
+      },
+      "exceeded": "La colonne « {{status}} » dépasse sa limite d'en-cours : {{current}} tickets pour {{limit}} au plus."
+    },
     "refused": {
+      "wip_limit_reached": "La colonne « {{status}} » a atteint sa limite d'en-cours : {{key}} est resté à sa place. Terminez ou déplacez un ticket de cette colonne d'abord.",
       "forbidden": "Vous ne pouvez pas déplacer {{key}} vers « {{status}} ». Le ticket est resté à sa place.",
       "notFound": "{{key}} n'existe plus ou n'est plus accessible.",
       "stale": "{{key}} a été modifié par quelqu'un d'autre. Le tableau a été rechargé : recommencez le déplacement.",
@@ -113,6 +129,9 @@
       "generic": "Le déplacement de {{key}} a échoué. Le ticket est resté à sa place.",
       "sprint_closed": "{{key}} est dans un sprint clos : il ne change plus.",
       "dismiss": "Fermer"
+    },
+    "subtasks": {
+      "cards": "Sous-tâches en cartes"
     }
   },
   "backlog": {

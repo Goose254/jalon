@@ -39,3 +39,64 @@ export const parseIssueKey = (value: unknown): { projectKey: string; number: num
 /** Écrit la clé d'un ticket. */
 export const formatIssueKey = (projectKey: string, number: number): string =>
   `${projectKey}-${number}`
+
+/** Tickets qu'une action en lot traite au plus par appel. */
+export const ISSUE_BULK_MAX = 200
+
+/** Issues d'un ticket dans une action en lot. */
+export const BULK_OUTCOME_STATUSES = ['done', 'skipped', 'failed'] as const
+
+export type BulkOutcomeStatus = (typeof BULK_OUTCOME_STATUSES)[number]
+
+/** Actions d'une modification en lot. */
+export const BULK_ACTIONS = [
+  'status',
+  'assignee',
+  'labels',
+  'priority',
+  'sprint',
+  'version',
+  'epic',
+  'delete',
+  'watch',
+  'unwatch',
+] as const
+
+export type BulkAction = (typeof BULK_ACTIONS)[number]
+
+/** Formats d'export d'une liste de tickets. */
+export const ISSUE_EXPORT_FORMATS = ['csv', 'json'] as const
+
+export type IssueExportFormat = (typeof ISSUE_EXPORT_FORMATS)[number]
+
+/** Tickets qu'un export contient au plus ; au-delà, l'export est refusé. */
+export const ISSUE_EXPORT_MAX = 10_000
+
+/** Colonnes fixes d'un export CSV, dans l'ordre ; les champs personnalisés du projet suivent. */
+export const ISSUE_EXPORT_COLUMNS = [
+  'key',
+  'parent',
+  'type',
+  'status',
+  'status_category',
+  'priority',
+  'title',
+  'description',
+  'reporter',
+  'assignee',
+  'labels',
+  'sprint',
+  'version',
+  'points',
+  'start_date',
+  'due_date',
+  'created_at',
+  'updated_at',
+] as const
+
+/**
+ * Neutralise une cellule contre l'injection de formule d'un tableur : une valeur qui commence par `=`, `+`, `-`, `@`,
+ * une tabulation ou un retour chariot reçoit une apostrophe en tête.
+ */
+export const neutralizeCell = (value: string): string =>
+  /^[=+\-@\t\r]/.test(value) ? `'${value}` : value

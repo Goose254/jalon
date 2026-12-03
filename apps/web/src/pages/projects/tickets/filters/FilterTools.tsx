@@ -13,6 +13,7 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
+import { CheckField } from '@/components/ui/atoms/fields/CheckField'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
 import classes from '@/pages/projects/tickets/filters/Filters.module.css'
 import { SortControl } from '@/pages/projects/tickets/filters/SortControl'
@@ -22,6 +23,7 @@ import type {
   ScopeProps,
 } from '@/pages/projects/tickets/filters/filters.types'
 import { SavedFiltersMenu } from '@/pages/projects/tickets/filters/saved/SavedFiltersMenu'
+import { ExportMenu } from '@/pages/projects/tickets/list/ExportMenu'
 
 // Le panneau et ses champs forment un fichier à part, hors du chargement d'une liste.
 const MoreFiltersPanel = lazy((): Promise<{ default: ComponentType<MoreFiltersPanelProps> }> =>
@@ -60,7 +62,18 @@ export const FilterTools = ({ scope }: ScopeProps): ReactElement => {
         {count === 0 ? t('list.filters.more') : t('list.filters.moreCount', { count })}
       </DefaultButton>
       <SortControl scope={scope} />
+      <CheckField
+        label={t('list.subtasks.show')}
+        checked={scope.filters.filters.subtasks === true}
+        onChange={(checked: boolean): void => scope.filters.patch({ subtasks: checked })}
+      />
       <Box className={classes['toolsEnd']}>
+        {scope.projectId !== null && (
+          <ExportMenu
+            projectId={scope.projectId}
+            filters={scope.filters.filters}
+          />
+        )}
         <SavedFiltersMenu scope={scope} />
       </Box>
       <Suspense fallback={null}>

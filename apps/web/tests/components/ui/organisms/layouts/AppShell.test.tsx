@@ -86,7 +86,7 @@ describe('AppShell', () => {
     const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
 
     expect(within(nav).queryByText('Administration')).not.toBeInTheDocument()
-    expect(within(nav).getAllByRole('link')).toHaveLength(3)
+    expect(within(nav).getAllByRole('link')).toHaveLength(4)
   })
 
   it.each([
@@ -111,7 +111,10 @@ describe('AppShell', () => {
         .map((link: HTMLElement) => link.textContent)
         .filter(
           (text: string | null) =>
-            text !== 'Projets' && text !== 'Mes tickets' && text !== 'Documents',
+            text !== 'Accueil' &&
+            text !== 'Projets' &&
+            text !== 'Mes tickets' &&
+            text !== 'Documents',
         ),
     ).toEqual(names)
   })
@@ -161,14 +164,17 @@ describe('AppShell', () => {
     expect(screen.getByRole('button', { name: 'Notifications' })).toBeEnabled()
   })
 
-  it('ouvre le menu utilisateur : Profil désactivé, Sécurité, Se déconnecter', async () => {
+  it('ouvre le menu utilisateur : Mon profil, Sécurité, Se déconnecter', async () => {
     mockSessionFetch(ADMIN_ME)
     await renderShell()
 
     await userEvent.click(await screen.findByRole('button', { name: /Camille Laurent/ }))
 
     expect(await screen.findByText('camille.laurent@example.com')).toBeInTheDocument()
-    expect(screen.getByRole('menuitem', { name: /Profil/ })).toBeDisabled()
+    expect(screen.getByRole('menuitem', { name: 'Mon profil' })).toHaveAttribute(
+      'href',
+      '/compte/profil',
+    )
     expect(screen.getByRole('menuitem', { name: 'Sécurité' })).toHaveAttribute(
       'href',
       '/compte/securite',

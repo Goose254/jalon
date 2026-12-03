@@ -158,6 +158,22 @@
       "forbidden": "Vous n'avez plus les droits d'administration nécessaires pour cette action.",
       "generic": "L'action n'a pas abouti. Veuillez réessayer.",
       "noInvitation": "Aucune invitation n'est ouverte pour cette adresse. Invitez-la de nouveau pour envoyer un nouveau lien."
+    },
+    "identity": {
+      "title": "Identité",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "jobTitle": "Intitulé de poste",
+      "email": "Adresse e-mail",
+      "empty": "Non renseigné",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "locked": "Ce compte est administrateur : il ne se modifie qu'avec toutes les clés d'instance.",
+      "emailHint": "Changer l'adresse déconnecte ce compte de toutes ses sessions et de ses assistants.",
+      "emailTaken": "Cette adresse n'est pas disponible.",
+      "invalid": "Vérifiez les champs : le prénom est obligatoire et l'adresse doit être valide.",
+      "saved": "Identité enregistrée."
     }
   },
   "deactivate": {
@@ -265,6 +281,7 @@
       "user_deactivate": "Compte désactivé",
       "user_reactivate": "Compte réactivé",
       "user_admin_change": "Rôle d'administrateur modifié",
+      "user_profile_change": "Profil modifié par un administrateur",
       "user_session_revoked": "Session révoquée",
       "user_sessions_revoked": "Sessions toutes révoquées",
       "access_request_approve": "Demande d'accès approuvée",
@@ -278,6 +295,12 @@
       "account_recovery_regenerated": "Codes de récupération régénérés",
       "account_passkey_added": "Clé d'accès ajoutée",
       "account_passkey_removed": "Clé d'accès retirée",
+      "account_passkey_renamed": "Clé d'accès renommée",
+      "account_profile_updated": "Profil modifié",
+      "account_email_change_requested": "Changement d'adresse demandé",
+      "account_email_changed": "Adresse e-mail modifiée",
+      "account_notifications_updated": "Préférences de notification modifiées",
+      "account_preferences_updated": "Préférences d'affichage modifiées",
       "account_passkey_failure": "Échec d'ajout de clé d'accès",
       "account_identity_linked": "Compte associé à la connexion unique",
       "account_identity_unlinked": "Compte dissocié de la connexion unique",
@@ -453,6 +476,10 @@
         "attach": {
           "label": "Joindre des fichiers",
           "description": "Ajouter des pièces jointes aux tickets et retirer les siennes."
+        },
+        "move": {
+          "label": "Déplacer des tickets vers un autre projet",
+          "description": "Déplacer un ticket et ses sous-tâches dans un autre projet où l'on peut créer des tickets."
         }
       },
       "page": {

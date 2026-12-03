@@ -20,8 +20,16 @@ export type MailTransport = {
 /** Jeton d'injection du transport ; celui de l'application lit les réglages à chaque envoi. */
 export const MAIL_TRANSPORT = Symbol('MAIL_TRANSPORT')
 
-/** Ce que les courriels reprennent des réglages : le nom de l'instance et le format des dates. */
+/** Ce que les courriels reprennent des réglages : le nom de l'instance, le format des dates et l'adresse des préférences. */
 export type MailContext = {
   instanceName: string
   formatDate: (date: Date) => string
+  /** Page des préférences de notification : le pied de chaque courriel envoyé à une personne qui a un compte. */
+  preferencesUrl: string
+}
+
+/** Fuseau et format de date choisis par la personne destinataire ; absents : ceux de l'instance. */
+export type DatePreferences = {
+  timeZone?: string | null
+  dateFormat?: 'long' | 'medium' | 'short' | null
 }

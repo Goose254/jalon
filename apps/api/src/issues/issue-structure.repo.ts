@@ -10,54 +10,75 @@ export class RejectedError extends Error {
 }
 
 /**
- * Vérifie, dans la transaction et sous le verrou du projet, que `parentId` peut être le parent du ticket `selfId`
- * (`null` pour un ticket en création) : un ticket du projet, de type epic, qui n'a pas lui-même de parent, et
- * le ticket n'a pas d'enfant. Un seul niveau rend les cycles impossibles.
+ * Vérifie, dans la transaction et sous le verrou du projet, que la structure du ticket `id` est valide une fois ses
+ * écritures faites : un ticket ordinaire a pour parent un epic du projet qui n'a pas lui-même de parent ; une
+ * sous-tâche a un parent du projet qui n'est ni un epic ni une sous-tâche, et n'a pas d'enfant ; un epic a pour enfants
+ * des tickets ordinaires, jamais des sous-tâches ; un ticket ordinaire non epic n'a que des sous-tâches pour enfants.
  */
-export const assertParent = async (
+export const assertShape = async (
   tx: Prisma.TransactionClient,
   projectId: string,
-  selfId: string | null,
-  parentId: string,
+  id: string,
 ): Promise<void> => {
-  const parent = await tx.issue.findFirst({
-    where: { id: parentId, projectId },
-    select: { id: true, parentId: true, type: { select: { isEpic: true } } },
+  const issue = await tx.issue.findFirstOrThrow({
+    where: { id, projectId },
+    select: {
+      parentId: true,
+      type: { select: { isEpic: true, isSubtask: true } },
+      children: { select: { type: { select: { isSubtask: true } } } },
+    },
   })
-  if (parent === null) {
-    throw new RejectedError('unknown_parent')
+  const { isEpic, isSubtask } = issue.type
+  const subtasks = issue.children.filter((child) => child.type.isSubtask).length
+  const plain = issue.children.length - subtasks
+  if (issue.parentId === null) {
+    if (isSubtask) {
+      throw new RejectedError('subtask_needs_parent')
+    }
+  } else {
+    const parent = await tx.issue.findFirst({
+      where: { id: issue.parentId, projectId },
+      select: { id: true, parentId: true, type: { select: { isEpic: true, isSubtask: true } } },
+    })
+    if (parent === null) {
+      throw new RejectedError('unknown_parent')
+    }
+    if (parent.id === id) {
+      throw new RejectedError('invalid_parent')
+    }
+    const accepted = isSubtask
+      ? !parent.type.isEpic && !parent.type.isSubtask
+      : parent.type.isEpic && parent.parentId === null && plain === 0
+    if (!accepted) {
+      throw new RejectedError('invalid_parent')
+    }
   }
-  if (parent.id === selfId || !parent.type.isEpic || parent.parentId !== null) {
-    throw new RejectedError('invalid_parent')
+  if (isSubtask && issue.children.length > 0) {
+    throw new RejectedError('subtask_has_children')
   }
-  if (selfId !== null && (await tx.issue.count({ where: { parentId: selfId } })) > 0) {
-    throw new RejectedError('invalid_parent')
+  if (isEpic && subtasks > 0) {
+    throw new RejectedError('has_subtasks')
+  }
+  if (!isEpic && !isSubtask && plain > 0) {
+    throw new RejectedError('epic_has_children')
   }
 }
 
-/** Vérifie que `typeId` est un type du projet et qu'un ticket qui a des enfants reste de type epic. */
+/** Vérifie que `typeId` est un type du projet. */
 export const assertType = async (
   tx: Prisma.TransactionClient,
   projectId: string,
-  selfId: string | null,
   typeId: string,
-): Promise<{ id: string; name: string }> => {
+): Promise<{ id: string; name: string; isSubtask: boolean }> => {
   const type = await tx.issueType.findFirst({
     where: { id: typeId, projectId },
-    select: { id: true, name: true, isEpic: true },
+    select: { id: true, name: true, isSubtask: true },
   })
   if (type === null) {
     throw new RejectedError('unknown_type')
   }
-  if (
-    selfId !== null &&
-    !type.isEpic &&
-    (await tx.issue.count({ where: { parentId: selfId } })) > 0
-  ) {
-    throw new RejectedError('epic_has_children')
-  }
 
-  return { id: type.id, name: type.name }
+  return type
 }
 
 /**

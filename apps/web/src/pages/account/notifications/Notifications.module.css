@@ -1,0 +1,44 @@
+/* ==== Page des notifications ==== */
+
+/* Un événement par ligne, séparé par un filet : la légende à gauche, les deux interrupteurs à droite. */
+.kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3) var(--jl-s6);
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding: var(--jl-s4) var(--jl-card-pad);
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--jl-border);
+}
+
+.legend {
+  float: left;
+  max-width: 28rem;
+  padding: 0;
+  font-weight: 500;
+}
+
+.channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3) var(--jl-s6);
+  margin-left: auto;
+}
+
+.status {
+  min-height: 1.5rem;
+  padding: 0 var(--jl-card-pad);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.digest {
+  padding: var(--jl-s4) var(--jl-card-pad) var(--jl-s5);
+}

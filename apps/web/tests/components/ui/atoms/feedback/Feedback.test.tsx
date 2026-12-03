@@ -20,6 +20,31 @@ describe('StatusBadge', () => {
 })
 
 describe('UserAvatar', () => {
+  it('porte le nom de la couleur choisie dans la palette, jamais une valeur, et rien sans choix', () => {
+    const chosen = renderWithProviders(
+      <UserAvatar
+        name="Sophie Bernard"
+        color="ok"
+      />,
+    )
+    expect(chosen.container.querySelector('[data-avatar-color]')).toHaveAttribute(
+      'data-avatar-color',
+      'ok',
+    )
+    chosen.unmount()
+    const none = renderWithProviders(<UserAvatar name="Sophie Bernard" />)
+    expect(none.container.querySelector('[data-avatar-color]')).toBeNull()
+    none.unmount()
+    const application = renderWithProviders(
+      <UserAvatar
+        name="Robot"
+        color="danger"
+        application
+      />,
+    )
+    expect(application.container.querySelector('[data-avatar-color]')).toBeNull()
+  })
+
   it("affiche les initiales, masquées aux lecteurs d'écran", () => {
     const { container } = renderWithProviders(<UserAvatar name="Sophie Bernard" />)
 

@@ -63,6 +63,15 @@ export class AttachmentRepo {
     return rows.map(toView)
   }
 
+  /** Les pièces jointes avec leur clé de stockage, pour les recopier. */
+  async listRecords(issueId: string): Promise<AttachmentRecord[]> {
+    return this.prisma.issueAttachment.findMany({
+      where: { issueId },
+      select: SELECT,
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    })
+  }
+
   async find(issueId: string, id: string): Promise<AttachmentRecord | null> {
     return this.prisma.issueAttachment.findFirst({ where: { id, issueId }, select: SELECT })
   }

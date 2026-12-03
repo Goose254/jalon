@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { ChannelPreference, NotificationPreferenceKind } from '@jalon/shared'
+
 // -- Imports internes --
 import type { UserRef } from '../identity/user-ref.js'
 
@@ -13,12 +16,18 @@ export type NotificationSource = {
   mergeRequest: { iid: number; title: string; repository: string }
 }
 
+/** Quand un courriel part : tout de suite, dans le résumé quotidien, ou pas du tout. */
+export type EmailDelivery = 'now' | 'digest' | 'none'
+
+/** Ce qu'une personne reçoit d'un événement, après ses préférences. */
+export type Delivery = { inApp: boolean; email: EmailDelivery }
+
 /**
- * Les notifications d'un événement : une par destinataire, déjà débarrassées de l'auteur et de qui ne lit pas le
- * projet. `source` dit ce qui a causé l'événement quand ce n'est pas une personne.
+ * Les notifications d'un événement : une par destinataire, déjà débarrassées de l'auteur, de qui ne lit pas le
+ * projet et de qui ne veut rien en recevoir. `source` dit ce qui a causé l'événement quand ce n'est pas une personne.
  */
 export type NotificationPlan = {
-  recipients: { userId: string; kind: NotificationKind }[]
+  recipients: ({ userId: string; kind: NotificationKind } & Delivery)[]
   source?: NotificationSource
 }
 
@@ -38,7 +47,11 @@ export type NotificationView = {
 
 export type NotificationPage = { notifications: NotificationView[]; nextCursor: string | null }
 
-export type NotificationPreferences = { emailOnAssignment: boolean; emailOnMention: boolean }
+/** Réglages d'une personne : dans l'application et par courriel pour chaque événement, et le résumé quotidien. */
+export type NotificationPreferences = {
+  kinds: Record<NotificationPreferenceKind, ChannelPreference>
+  digest: boolean
+}
 
 /** Le ticket dont parle un événement, pour le courriel. */
 export type NotifiedIssue = {

@@ -66,3 +66,17 @@ export type PageCollab = {
   /** Reprend la connexion après un arrêt */
   retry: () => void
 }
+
+/** Sélection de lignes d'une liste, par identifiant */
+export type RowSelection = {
+  /** Identifiants des lignes cochées parmi celles qui sont affichées */
+  selected: ReadonlySet<string>
+  count: number
+  /** Vrai quand toutes les lignes affichées sont cochées */
+  allOnPage: boolean
+  /** Coche ou décoche une ligne ; `range` vrai : toute la plage depuis la dernière ligne touchée */
+  toggle: (id: string, range: boolean) => void
+  /** Coche toutes les lignes affichées, ou les décoche quand elles le sont toutes */
+  togglePage: () => void
+  clear: () => void
+}

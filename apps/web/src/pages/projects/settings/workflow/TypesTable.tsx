@@ -47,6 +47,9 @@ export const TypesTable = ({ types, onEdit, onDelete }: TypesTableProps): ReactE
           <span className={classes['name']}>
             {type.name}
             {type.isEpic && <StatusBadge tone="info">{t('workflow.types.epic')}</StatusBadge>}
+            {type.isSubtask && (
+              <StatusBadge tone="neutral">{t('workflow.types.subtask')}</StatusBadge>
+            )}
           </span>
         </Box>
       ),

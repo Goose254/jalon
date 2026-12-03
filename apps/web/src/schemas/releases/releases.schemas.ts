@@ -44,6 +44,7 @@ const issueType = z.object({
   icon: z.string(),
   color: z.string(),
   isEpic: z.boolean(),
+  isSubtask: z.boolean().default(false),
 })
 
 const epicSchema = z.object({

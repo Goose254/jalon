@@ -18,6 +18,40 @@ const change = (field: string, before: unknown, after: unknown): HistoryChange =
 })
 
 describe('describeChange', () => {
+  it('dit un déplacement dans un autre projet, avec les valeurs abandonnées', () => {
+    expect(
+      describeChange(
+        t,
+        change(
+          'project',
+          { id: 'a', name: 'ABC-1' },
+          { id: 'b', name: 'XYZ-4', dropped: [{ key: 'cible', name: 'Cible', value: 'Perdue' }] },
+        ),
+        fields,
+      ),
+    ).toEqual({
+      summary: 'a déplacé le ticket dans un autre projet',
+      detail: 'de ABC-1 à XYZ-4 ; Valeurs abandonnées : Cible = « Perdue »',
+    })
+    expect(
+      describeChange(
+        t,
+        change('project', { id: 'a', name: 'ABC-1' }, { id: 'b', name: 'XYZ-4' }),
+        fields,
+      ).detail,
+    ).toBe('de ABC-1 à XYZ-4')
+  })
+
+  it('nomme le lien « clone de » dans un lien ajouté', () => {
+    expect(
+      describeChange(
+        t,
+        change('link', null, { id: 'x', name: 'ABC-1', relation: 'clones' }),
+        fields,
+      ).summary,
+    ).toBe('a ajouté un lien : Est un clone de ABC-1')
+  })
+
   it('dit les événements sans détail', () => {
     expect(describeChange(t, change('created', null, {}), fields).summary).toBe('a créé le ticket')
     expect(describeChange(t, change('description', {}, {}), fields)).toEqual({

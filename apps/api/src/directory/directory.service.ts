@@ -21,7 +21,12 @@ const INSTANCE_KEYS: readonly PermissionKey[] = [
 /** Clés de projet dont l'écran a besoin de désigner un compte (membres, responsable). */
 const PROJECT_KEYS: readonly PermissionKey[] = ['project.members.manage', 'project.settings.manage']
 
-export type DirectoryUser = { id: string; displayName: string; email: string }
+export type DirectoryUser = {
+  id: string
+  displayName: string
+  email: string
+  jobTitle: string | null
+}
 
 /**
  * Annuaire des comptes actifs, pour désigner un compte dans un écran d'administration. Il révèle qui a un

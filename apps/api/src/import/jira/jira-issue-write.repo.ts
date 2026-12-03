@@ -119,7 +119,7 @@ const writeLabels = async (
 
 /**
  * Crée les tickets du plan qui n'existent pas encore, sous leur numéro d'origine et avec leurs dates : d'abord ceux
- * sans parent, puis les enfants, dont le parent a alors son identifiant. Rend tous les tickets du plan, créés ou déjà là.
+ * sans parent, puis leurs enfants, puis les enfants de ceux-ci (les sous-tâches), dont le parent a alors son identifiant. Rend tous les tickets du plan, créés ou déjà là.
  */
 export const writeIssues = async (
   tx: Prisma.TransactionClient,
@@ -151,11 +151,18 @@ export const writeIssues = async (
     last = rankBetween(last, null)
     ranks.set(issue.number, last)
   }
-  const passes = [
-    fresh.filter((issue) => issue.parentKey === null),
-    fresh.filter((issue) => issue.parentKey !== null),
-  ]
-  for (const pass of passes) {
+  // Un ticket s'écrit une fois son parent écrit : les epics, puis leurs enfants, puis les sous-tâches de ceux-ci.
+  const freshKeys = new Set(fresh.map((issue) => issue.key))
+  let pending = [...fresh]
+  while (pending.length > 0) {
+    const ready = pending.filter(
+      (issue) =>
+        issue.parentKey === null ||
+        ctx.idByKey.has(issue.parentKey) ||
+        !freshKeys.has(issue.parentKey),
+    )
+    const pass = ready.length > 0 ? ready : pending
+    pending = pending.filter((issue) => !pass.includes(issue))
     for (const batch of chunks(pass, BATCH)) {
       const data = batch.map((issue) => {
         const typeId = ctx.workflow.types.get(issue.typeName) ?? ''

@@ -34,6 +34,7 @@ export const TypeDialog = ({ projectId, type, opened, onClose }: TypeDialogProps
   const [icon, setIcon] = useState<string>(type?.icon ?? FIRST_ICON)
   const [color, setColor] = useState<string>(type?.color ?? FIRST_COLOR)
   const [isEpic, setIsEpic] = useState<boolean>(type?.isEpic ?? false)
+  const [isSubtask, setIsSubtask] = useState<boolean>(type?.isSubtask ?? false)
   const [missing, setMissing] = useState<boolean>(false)
   const mutation = type === null ? create : update
   const key = mutation.isError ? definitionErrorKey(mutation.error) : null
@@ -43,6 +44,7 @@ export const TypeDialog = ({ projectId, type, opened, onClose }: TypeDialogProps
     setIcon(type?.icon ?? FIRST_ICON)
     setColor(type?.color ?? FIRST_COLOR)
     setIsEpic(type?.isEpic ?? false)
+    setIsSubtask(type?.isSubtask ?? false)
     setMissing(false)
     create.reset()
     update.reset()
@@ -61,7 +63,7 @@ export const TypeDialog = ({ projectId, type, opened, onClose }: TypeDialogProps
     }
     setMissing(false)
     if (type === null) {
-      create.mutate({ name: parsed.data, icon, color, isEpic }, { onSuccess: close })
+      create.mutate({ name: parsed.data, icon, color, isEpic, isSubtask }, { onSuccess: close })
 
       return
     }
@@ -70,6 +72,7 @@ export const TypeDialog = ({ projectId, type, opened, onClose }: TypeDialogProps
       ...(icon !== type.icon ? { icon } : {}),
       ...(color !== type.color ? { color } : {}),
       ...(isEpic !== type.isEpic ? { isEpic } : {}),
+      ...(isSubtask !== type.isSubtask ? { isSubtask } : {}),
     }
     if (Object.keys(change).length === 0) {
       close()
@@ -151,7 +154,20 @@ export const TypeDialog = ({ projectId, type, opened, onClose }: TypeDialogProps
           label={t('workflow.types.dialog.isEpic')}
           hint={t('workflow.types.dialog.isEpicHint')}
           checked={isEpic}
-          onChange={setIsEpic}
+          onChange={(value: boolean): void => {
+            setIsEpic(value)
+            setIsSubtask(value ? false : isSubtask)
+          }}
+        />
+        <CheckField
+          label={t('workflow.types.dialog.isSubtask')}
+          hint={t('workflow.types.dialog.isSubtaskHint')}
+          checked={isSubtask}
+          disabled={type !== null && type.issueCount > 0}
+          onChange={(value: boolean): void => {
+            setIsSubtask(value)
+            setIsEpic(value ? false : isEpic)
+          }}
         />
         {mutation.isError && key !== 'name_taken' && <DefinitionError error={mutation.error} />}
       </form>

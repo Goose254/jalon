@@ -24,10 +24,19 @@ describe('notifications', () => {
 
     expect(page.notifications[0]?.actor).toBeNull()
     expect(parseUnreadCount({ count: 3 })).toBe(3)
-    expect(parsePreferences({ emailOnAssignment: true, emailOnMention: false })).toEqual({
-      emailOnAssignment: true,
-      emailOnMention: false,
-    })
+    const channel = { inApp: true, email: false }
+    const preferences = {
+      kinds: {
+        assigned: channel,
+        mentioned: channel,
+        comment: channel,
+        status_changed: channel,
+        page_mentioned: channel,
+      },
+      digest: true,
+    }
+    expect(parsePreferences(preferences)).toEqual(preferences)
+    expect(() => parsePreferences({ emailOnAssignment: true, emailOnMention: false })).toThrow()
   })
 
   it("lit la nature de l'auteur d'une notification", () => {

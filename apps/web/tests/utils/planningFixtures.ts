@@ -12,7 +12,7 @@ export const card = (
   key: id.toUpperCase(),
   number: 1,
   projectId: 'p1',
-  type: { id: 't1', name: 'Tâche', icon: 'task', color: 'blue', isEpic: false },
+  type: { id: 't1', name: 'Tâche', icon: 'task', color: 'blue', isEpic: false, isSubtask: false },
   status: { id: status, name: status, category: 'todo' },
   priority: 'medium',
   title: `Ticket ${id}`,
@@ -23,19 +23,23 @@ export const card = (
   rank: id,
   points: null,
   sprint: null,
+  subtaskCount: 0,
+  subtaskDone: 0,
   ...over,
 })
 
 export const column = (status: string, issues: PlanningIssue[]): BoardColumn => ({
-  status: { id: status, name: status, category: 'todo', position: 1 },
+  status: { id: status, name: status, category: 'todo', position: 1, wipLimit: null },
   issues,
   total: issues.length,
   points: issues.reduce((sum, issue) => sum + (issue.points ?? 0), 0),
   beyond: 0,
+  wipCount: issues.length,
 })
 
 export const board = (columns: BoardColumn[]): Board => ({
   sprintsEnabled: false,
+  wipLimitsBlocking: false,
   sprint: null,
   columns,
 })

@@ -10,8 +10,12 @@ test.describe('sécurité du compte, compte à mot de passe', () => {
 
     await page.getByRole('button', { name: 'Modifier le mot de passe' }).click()
     await page.getByLabel('Mot de passe actuel').fill('mot-de-passe-actuel')
-    await page.getByLabel('Nouveau mot de passe').fill('printemps-bleu-pale')
-    await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow', '3')
+    await page.getByLabel('Nouveau mot de passe', { exact: true }).fill('printemps-bleu-pale')
+    const rules = page.getByRole('group', { name: 'Règles du mot de passe' })
+    await expect(rules.getByText('Au moins 12 caractères')).toBeVisible()
+    await expect(page.getByRole('meter')).toHaveCount(0)
+    await expect(page.getByText(/vos autres sessions seront fermées/)).toBeVisible()
+    await page.getByLabel('Confirmer le nouveau mot de passe').fill('printemps-bleu-pale')
     await page.getByRole('button', { name: 'Enregistrer' }).click()
 
     await expect(
@@ -62,6 +66,20 @@ test.describe('sécurité du compte, compte à mot de passe', () => {
     ).toHaveCount(10)
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+
+  test("renomme une clé d'accès, sans mot de passe", async ({ page }) => {
+    const api: AccountApi = await mockAccountApi(page)
+    await page.goto(PAGE)
+
+    await page.getByRole('button', { name: "Renommer la clé d'accès Clé de sécurité" }).click()
+    const dialog = page.getByRole('dialog', { name: "Renommer cette clé d'accès" })
+    await dialog.getByLabel('Nom de la clé').fill('Clé du bureau')
+    await dialog.getByRole('button', { name: 'Renommer' }).click()
+
+    await expect(page.getByText("Clé d'accès renommée.")).toBeVisible()
+    await expect(page.getByText('Clé du bureau', { exact: true })).toBeVisible()
+    expect(api.sent['PATCH /account/passkeys/k2']).toEqual([{ name: 'Clé du bureau' }])
   })
 
   test("supprime une clé d'accès", async ({ page }) => {

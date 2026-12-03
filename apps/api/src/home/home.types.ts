@@ -1,0 +1,77 @@
+// -- Imports bibliothèques --
+import type { IssueStatusCategory, RecentKind } from '@jalon/shared'
+
+// -- Imports internes --
+import type { NotificationView } from '../notifications/notification.types.js'
+
+export type HomeStatus = { id: string; name: string; category: IssueStatusCategory }
+
+type HomeProject = { projectId: string; projectKey: string; projectName: string }
+
+/** Un ticket assigné à la personne, avec ce qu'il faut pour le classer : l'échéance et son retard. */
+export type HomeIssue = HomeProject & {
+  id: string
+  key: string
+  number: number
+  title: string
+  priority: string
+  status: HomeStatus
+  dueDate: string | null
+  overdue: boolean
+}
+
+/** Un ticket suivi qui a changé depuis la dernière visite : le dernier changement. */
+export type HomeWatched = HomeProject & {
+  id: string
+  key: string
+  number: number
+  title: string
+  status: HomeStatus
+  changedAt: string
+  changedBy: { id: string; displayName: string } | null
+  field: string
+}
+
+export type HomeSprint = HomeProject & {
+  id: string
+  name: string
+  startDate: string | null
+  endDate: string | null
+  totals: { issues: number; points: number; doneIssues: number; donePoints: number }
+}
+
+export type HomePage = {
+  id: string
+  title: string
+  spaceId: string
+  spaceKey: string
+  spaceName: string
+  updatedAt: string
+}
+
+export type HomeRecent =
+  | ({ kind: 'issue'; viewedAt: string } & Pick<
+      HomeIssue,
+      'id' | 'key' | 'number' | 'title' | 'status' | 'projectId' | 'projectKey' | 'projectName'
+    >)
+  | { kind: 'page'; viewedAt: string; id: string; title: string; spaceId: string; spaceKey: string }
+
+/** La page d'accueil d'une personne : un bloc par question, chacun borné et limité à ce qu'elle lit. */
+export type HomeView = {
+  /** Fin de la visite précédente, qui borne « ce qui a changé » ; `null` à la première visite. */
+  since: string | null
+  assigned: { total: number; issues: HomeIssue[] }
+  notifications: {
+    unread: number
+    pageMentions: number
+    items: NotificationView[]
+  }
+  watched: { total: number; issues: HomeWatched[] }
+  sprints: HomeSprint[]
+  pages: { edited: HomePage[]; starred: PageStarred[] }
+  recents: HomeRecent[]
+}
+
+export type PageStarred = { id: string; title: string; spaceId: string; spaceKey: string }
+
+export type RecentTarget = { kind: RecentKind; id: string }

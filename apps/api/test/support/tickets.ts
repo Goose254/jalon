@@ -15,7 +15,7 @@ export type TicketWorld = {
   otherMember: Person
   viewer: Person
   outsider: Person
-  types: Record<'Epic' | 'Story' | 'Tâche' | 'Bug', string>
+  types: Record<'Epic' | 'Story' | 'Tâche' | 'Bug' | 'Sous-tâche', string>
   statuses: Record<'À faire' | 'En cours' | 'Examiner' | 'Terminé', string>
 }
 

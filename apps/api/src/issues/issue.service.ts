@@ -4,6 +4,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 // -- Imports internes --
 import { rejection } from './issue-conflicts.js'
 import { encodeIssueCursor } from './issue-cursor.js'
+import { IssueRedirectRepo } from './issue-redirect.repo.js'
 import { IssueRefsService } from './issue-refs.service.js'
 import { IssueWriteRepo } from './issue-write.repo.js'
 import { IssueRepo } from './issue.repo.js'
@@ -12,6 +13,7 @@ import type { IssueView, ListQuery } from './issue.types.js'
 import { AttachmentStorage } from '../attachments/attachment-storage.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
+import { conflict } from '../authz/conflict.js'
 import { DomainEvents } from '../domain-events/domain-events.service.js'
 import { toIssueEventData } from '../domain-events/issue-event-data.js'
 import { CustomValuesService } from '../fields/custom-values.service.js'
@@ -24,6 +26,7 @@ export type IssuePage = { issues: IssueView[]; nextCursor: string | null }
 export class IssueService {
   constructor(
     private readonly issues: IssueRepo,
+    private readonly redirects: IssueRedirectRepo,
     private readonly writes: IssueWriteRepo,
     private readonly refs: IssueRefsService,
     private readonly authz: AuthzService,
@@ -65,6 +68,28 @@ export class IssueService {
     }
   }
 
+  /**
+   * Le ticket du projet, ou, quand il a été déplacé, celui qui a repris ce numéro, pour qui lit son projet actuel ; qui
+   * ne le lit pas reçoit le même 404 qu'un numéro inconnu. L'appelant compare `projectId` à celui qu'il a demandé.
+   */
+  async getOrMoved(caller: AuthzCaller, projectId: string, number: number): Promise<IssueView> {
+    const issue = await this.issues.findByNumber(projectId, number)
+    if (issue !== null) {
+      return issue
+    }
+    const moved = await this.redirects.find(projectId, number)
+    if (
+      moved !== null &&
+      (await this.authz.can(caller, 'project.read', { projectId: moved.projectId }))
+    ) {
+      const current = await this.issues.findById(moved.projectId, moved.id)
+      if (current !== null) {
+        return current
+      }
+    }
+    throw new NotFoundException()
+  }
+
   async get(projectId: string, number: number): Promise<IssueView> {
     const issue = await this.issues.findByNumber(projectId, number)
     if (issue === null) {
@@ -103,8 +128,8 @@ export class IssueService {
         dueDate: body.dueDate ?? null,
         startDate: body.startDate ?? null,
         points: body.points ?? null,
-        sprintId: body.sprintId ?? null,
-        fixVersionId: body.fixVersionId ?? null,
+        ...(body.sprintId === undefined ? {} : { sprintId: body.sprintId }),
+        ...(body.fixVersionId === undefined ? {} : { fixVersionId: body.fixVersionId }),
         labels: body.labels ?? [],
         custom,
         reporterId: caller.userId,
@@ -130,6 +155,9 @@ export class IssueService {
     const files = await this.writes.remove(projectId, issue.id, caller.userId)
     if (files === null) {
       throw new NotFoundException()
+    }
+    if (files === 'has_subtasks') {
+      throw conflict('has_subtasks')
     }
     await this.events.emit({
       name: 'issue.deleted',

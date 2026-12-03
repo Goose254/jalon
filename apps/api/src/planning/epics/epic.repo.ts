@@ -28,7 +28,10 @@ const NO_PROGRESS: EpicProgress = {
   points: { total: 0, done: 0 },
 }
 
-/** Epics du projet avec l'avancement de leurs enfants : un nombre fixe de requêtes, les sommes faites par la base. */
+/**
+ * Epics du projet avec l'avancement de leurs enfants : un nombre fixe de requêtes, les sommes faites par la base. Les
+ * points d'un enfant sont les siens ; sans points, ceux de ses sous-tâches s'y substituent (jamais les deux).
+ */
 @Injectable()
 export class EpicRepo {
   constructor(private readonly prisma: PrismaService) {}
@@ -59,9 +62,18 @@ export class EpicRepo {
              COUNT(*) FILTER (WHERE s."category" = 'todo')::int AS todo,
              COUNT(*) FILTER (WHERE s."category" = 'in_progress')::int AS in_progress,
              COUNT(*) FILTER (WHERE s."category" = 'done')::int AS done,
-             COALESCE(SUM(i."points"), 0)::float8 AS points,
-             COALESCE(SUM(i."points") FILTER (WHERE s."category" = 'done'), 0)::float8 AS done_points
+             COALESCE(SUM(COALESCE(i."points", sub."points")), 0)::float8 AS points,
+             COALESCE(SUM(CASE WHEN s."category" = 'done' THEN COALESCE(i."points", sub."points")
+                               WHEN i."points" IS NULL THEN sub."done_points" END), 0)::float8 AS done_points
       FROM "issue" i JOIN "issue_status" s ON s."id" = i."status_id"
+      LEFT JOIN LATERAL (
+        SELECT SUM(c."points") AS "points",
+               SUM(c."points") FILTER (WHERE cs."category" = 'done') AS "done_points"
+        FROM "issue" c
+          JOIN "issue_status" cs ON cs."id" = c."status_id"
+          JOIN "issue_type" ct ON ct."id" = c."type_id"
+        WHERE c."parent_id" = i."id" AND ct."is_subtask"
+      ) sub ON true
       WHERE i."project_id" = ${projectId}::uuid AND i."parent_id" = ANY(${ids}::uuid[])
       GROUP BY i."parent_id"`
     const byEpic = new Map(

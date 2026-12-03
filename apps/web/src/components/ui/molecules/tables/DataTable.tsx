@@ -3,6 +3,7 @@ import { useRef, type CSSProperties, type KeyboardEvent, type ReactElement } fro
 import { Box, Table } from '@mantine/core'
 
 // -- Imports internes --
+import { SelectCell } from '@/components/ui/molecules/tables/SelectCell'
 import classes from '@/components/ui/molecules/tables/Table.module.css'
 import type { DataTableColumn, DataTableProps } from '@/components/ui/molecules/types/table.types'
 import { useElementWidth } from '@/hooks/useElementWidth'
@@ -25,15 +26,44 @@ export const DataTable = <Row,>({
   emptyState,
   reveal = false,
   embedded = false,
+  selection,
 }: DataTableProps<Row>): ReactElement => {
   const revealing: boolean = useFirstReveal(reveal)
   const frame = useRef<HTMLDivElement>(null)
   const width: number | null = useElementWidth(frame)
-  const shown: readonly DataTableColumn<Row>[] = columns.filter(
+  const selectColumn: DataTableColumn<Row>[] =
+    selection === undefined
+      ? []
+      : [
+          {
+            key: 'select',
+            header: (
+              <SelectCell
+                label={selection.pageLabel}
+                checked={
+                  rows.length > 0 &&
+                  rows.every((row: Row): boolean => selection.selected.has(getRowKey(row)))
+                }
+                indeterminate={rows.some((row: Row): boolean =>
+                  selection.selected.has(getRowKey(row)),
+                )}
+                onToggle={selection.onTogglePage}
+              />
+            ),
+            render: (row: Row): ReactElement => (
+              <SelectCell
+                label={selection.rowLabel(row)}
+                checked={selection.selected.has(getRowKey(row))}
+                onToggle={(range: boolean): void => selection.onToggle(getRowKey(row), range)}
+              />
+            ),
+          },
+        ]
+  const shown: readonly DataTableColumn<Row>[] = [...selectColumn, ...columns].filter(
     (column: DataTableColumn<Row>): boolean =>
       column.hideBelow === undefined || width === null || width >= column.hideBelow,
   )
-  const tight: boolean = shown.length < columns.length
+  const tight: boolean = shown.length < columns.length + selectColumn.length
 
   if (rows.length === 0 && emptyState) {
     return (
@@ -49,6 +79,10 @@ export const DataTable = <Row,>({
   }
 
   const onRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, row: Row): void => {
+    // Une touche pressée dans une case ou un lien de la ligne est pour eux, pas pour la ligne.
+    if (event.target !== event.currentTarget) {
+      return
+    }
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       onRowClick?.(row)

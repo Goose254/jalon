@@ -1,0 +1,51 @@
+/* ==== Tuile de chiffre ==== */
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s1);
+  min-width: 0;
+  padding: var(--jl-s3) var(--jl-s4);
+  margin: 0;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.tile dd {
+  margin: 0;
+}
+
+.label {
+  font-size: var(--jl-fs-label);
+  color: var(--jl-muted);
+}
+
+.value {
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h2);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--jl-text);
+}
+
+.value[data-tone='ok'] {
+  color: var(--jl-ok-text);
+}
+
+.value[data-tone='warn'] {
+  color: var(--jl-warn-text);
+}
+
+.value[data-tone='danger'] {
+  color: var(--jl-danger-text);
+}
+
+.value[data-tone='info'] {
+  color: var(--jl-info-text);
+}
+
+.hint {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}

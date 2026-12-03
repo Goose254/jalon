@@ -1,7 +1,11 @@
 /* ==== Tableau de données ==== */
 
-/* Cadre : bordure fine, rayon de 16 px, coins coupés. */
+/*
+ * Cadre : bordure fine, rayon de 16 px, coins coupés. Il contient aussi les textes réservés aux lecteurs d'écran, placés
+ * en absolu : sans cela ils échappent au défilement du cadre et élargissent la page.
+ */
 .wrap {
+  position: relative;
   overflow-x: auto;
   background: var(--jl-raised);
   border: 1px solid var(--jl-border);
@@ -18,6 +22,15 @@
   box-shadow: none;
   /* Un tableau plus large que sa carte défile au lieu d'être rogné. */
   overflow-x: auto;
+}
+
+/* Ce qui suit un tableau intégré en est séparé d'un cran de carte ; un tableau qui termine la carte laisse de l'air sous sa dernière ligne. */
+.embedded:not(:last-child) {
+  margin-bottom: var(--jl-s5);
+}
+
+.embedded:last-child {
+  padding-bottom: var(--jl-s2);
 }
 
 .table {
@@ -128,4 +141,69 @@
 
 .empty {
   padding: var(--jl-s5) var(--jl-s4) var(--jl-s7);
+}
+
+/* Colonne de sélection : juste la case, avec des marges serrées pour ne pas prendre la place des autres colonnes. */
+.th:has(> .select),
+.td:has(> .select) {
+  width: 1%;
+  padding-inline: var(--jl-s2) 0;
+}
+
+/* Case de sélection. */
+.select {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--jl-accent);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 2px;
+}
+
+/* Barre d'une sélection : posée au-dessus du tableau, elle dit combien de lignes sont cochées et ce qu'on peut en faire. */
+.selectionBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+  padding: var(--jl-s2) var(--jl-s4);
+  margin-bottom: var(--jl-s3);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-accent);
+  border-radius: var(--jl-radius-lg);
+  box-shadow: var(--jl-shadow-sm);
+}
+
+.selectionSummary {
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  color: var(--jl-text);
+}
+
+.selectionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.selectionLink {
+  padding: 0;
+  font: inherit;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-link);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.selectionLink:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 2px;
 }

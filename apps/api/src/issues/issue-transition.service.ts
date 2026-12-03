@@ -8,9 +8,12 @@ import {
 } from '@nestjs/common'
 
 // -- Imports internes --
+import { rejection } from './issue-conflicts.js'
+import { IssueSubtaskService } from './issue-subtask.service.js'
 import { IssueWriteRepo } from './issue-write.repo.js'
 import { IssueRepo } from './issue.repo.js'
 import type { IssueView, JsonObject } from './issue.types.js'
+import { coalescePlan } from './notification-coalesce.js'
 import { mayTake } from './transition-access.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
@@ -47,6 +50,7 @@ export class IssueTransitionService {
     private readonly authz: AuthzService,
     private readonly notifications: NotificationService,
     private readonly events: DomainEvents,
+    private readonly subtasks: IssueSubtaskService,
   ) {}
 
   /** Les passages que l'appelant peut faire maintenant : ils partent du statut courant (ou de tous) et n'y reviennent pas. */
@@ -93,7 +97,13 @@ export class IssueTransitionService {
     caller: AuthzCaller,
     projectId: string,
     number: number,
-    input: { transitionId: string; version: number },
+    input: {
+      transitionId: string
+      version: number
+      confirmSubtasks?: boolean | undefined
+      /** Notifications d'une action en lot : un destinataire n'en reçoit qu'une pour tout le lot. */
+      coalesce?: Set<string> | undefined
+    },
   ): Promise<IssueView> {
     const issue = await this.require(projectId, number)
     const transition = await this.transitions.find(projectId, input.transitionId)
@@ -117,7 +127,17 @@ export class IssueTransitionService {
     if (target === null) {
       throw conflict('transition_not_allowed')
     }
-    const plan = await this.notifications.forStatusChange(projectId, issue.id, caller.userId)
+    const cascade = await this.subtasks.guard(
+      caller,
+      projectId,
+      issue,
+      target,
+      input.confirmSubtasks,
+    )
+    const plan = coalescePlan(
+      await this.notifications.forStatusChange(projectId, issue.id, caller.userId),
+      input.coalesce,
+    )
     const result = await this.writes.moveToStatus(projectId, issue.id, input.version, {
       from: { id: issue.status.id, name: issue.status.name },
       to: { id: target.id, name: target.name },
@@ -132,12 +152,15 @@ export class IssueTransitionService {
           actor: { kind: 'user', id: caller.userId },
           issue: toIssueEventData(result.issue),
         })
+        await this.subtasks.cascade(caller, projectId, cascade, target)
 
         return result.issue
       case 'not_found':
         throw new NotFoundException()
       case 'stale':
         throw conflictWith('stale', { current: await this.issues.findById(projectId, issue.id) })
+      case 'rejected':
+        throw rejection(result.reason)
       default:
         throw conflict('transition_not_allowed')
     }

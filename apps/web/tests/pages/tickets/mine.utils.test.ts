@@ -15,6 +15,7 @@ describe('defaultsOf', () => {
     expect(defaultsOf(new URLSearchParams('vue=created'))).toEqual({
       reporter: ['me'],
       category: ['todo', 'in_progress'],
+      subtasks: true,
     })
     expect(defaultsOf(new URLSearchParams('vue=none')).assignee).toBeUndefined()
   })

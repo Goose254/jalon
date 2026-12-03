@@ -176,6 +176,33 @@
   color: var(--jl-muted);
 }
 
+.columnCount[data-wip='at'] {
+  color: var(--jl-warn-text);
+}
+
+.columnCount[data-wip='over'] {
+  color: var(--jl-danger-text);
+}
+
+/* Limite d'en-cours : jeton d'état sous le compte, ton d'alerte à la limite et au-delà. */
+.wipState {
+  align-self: flex-start;
+  padding: 0 var(--jl-s2);
+  font-size: var(--jl-fs-tag);
+  font-weight: 600;
+  border-radius: var(--jl-radius);
+}
+
+.wipState[data-wip='at'] {
+  color: var(--jl-warn-text);
+  background: var(--jl-warn-bg);
+}
+
+.wipState[data-wip='over'] {
+  color: var(--jl-danger-text);
+  background: var(--jl-danger-bg);
+}
+
 .columnMeta {
   font-size: var(--jl-fs-label);
   font-variant-numeric: tabular-nums;
@@ -404,4 +431,20 @@
   margin: 0;
   font-size: var(--jl-fs-caption);
   color: var(--jl-muted);
+}
+
+/* Avancement des sous-tâches sur la carte de leur parent : une barre fine et le compte. */
+.cardSubtasks {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  margin-top: var(--jl-s2);
+  font-size: var(--jl-fs-label);
+  color: var(--jl-muted);
+}
+
+.cardProgress {
+  flex: 1;
+  height: 0.375rem;
+  accent-color: var(--jl-ok-text);
 }

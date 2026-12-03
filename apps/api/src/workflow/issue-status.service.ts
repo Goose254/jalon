@@ -57,6 +57,12 @@ export class IssueStatusService {
     return updated
   }
 
+  /** Pose le mode des limites d'en-cours du projet : refuser le déplacement, ou seulement le signaler. */
+  async setWipBlocking(caller: AuthzCaller, projectId: string, blocking: boolean): Promise<void> {
+    await this.statuses.setWipBlocking(projectId, blocking)
+    await this.record(caller, 'wip_blocking', projectId, { projectId, blocking })
+  }
+
   /** Supprime le statut ; ses tickets passent à `moveTo` (obligatoire tant qu'il en contient). */
   async delete(
     caller: AuthzCaller,

@@ -74,7 +74,7 @@ describe('import Jira : rapport à blanc', () => {
 
   it('dit comment chaque type, statut et priorité sera apparié', () => {
     expect(output).toContain('Task -> Tâche (existing, by alias, 2 tickets)')
-    expect(output).toContain('Sub-task -> Sub-task (created, 1 tickets)')
+    expect(output).toContain('Sub-task -> Sous-tâche (existing, by alias, 1 tickets)')
     expect(output).toContain('Epic -> Epic (existing, by exact name, 1 tickets)')
     expect(output).toContain('Done -> Terminé (existing, by alias, 1 tickets)')
     expect(output).toContain('Terminé(e) -> Terminé (existing, by normalised name, 1 tickets)')
@@ -118,7 +118,7 @@ describe('import Jira : rapport à blanc', () => {
     expect(output).toContain(
       'comments restricted to a role or group in Jira, imported visible to all members: 1',
     )
-    expect(output).toContain('parent links dropped')
+    expect(output).not.toContain('parent links dropped')
   })
 
   it('ne montre ni titre, ni contenu, ni adresse, ni le jeton', () => {

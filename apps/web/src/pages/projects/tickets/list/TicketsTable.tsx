@@ -6,6 +6,7 @@ import { Link, useNavigate, type NavigateFunction } from 'react-router'
 // -- Imports internes --
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
+import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
@@ -37,6 +38,8 @@ export const TicketsTable = ({
   canCreate = false,
   onCreate,
   onClear,
+  selection,
+  subtasks,
 }: TicketsTableProps): ReactElement => {
   const { t } = useTranslation('tickets')
   const navigate: NavigateFunction = useNavigate()
@@ -47,7 +50,30 @@ export const TicketsTable = ({
       header: t('list.columns.key'),
       nowrap: true,
       render: (issue: Issue): ReactElement => (
-        <span className={classes['keyText']}>{issue.key}</span>
+        <>
+          <span className={classes['keyText']}>{issue.key}</span>
+          {issue.type.isSubtask || issue.subtaskCount === 0 ? null : subtasks === undefined ? (
+            <span className={classes['subtaskCount']}>{issue.subtaskCount}</span>
+          ) : (
+            <button
+              type="button"
+              className={classes['subtaskToggle']}
+              aria-expanded={subtasks.expanded.has(issue.id)}
+              aria-label={t(
+                subtasks.expanded.has(issue.id) ? 'list.subtasks.collapse' : 'list.subtasks.expand',
+                { key: issue.key },
+              )}
+              title={t('list.subtasks.count', { count: issue.subtaskCount })}
+              onClick={(event: MouseEvent<HTMLButtonElement>): void => {
+                event.stopPropagation()
+                subtasks.toggle(issue.id)
+              }}
+            >
+              <Icon name={subtasks.expanded.has(issue.id) ? 'chevD' : 'chevR'} />
+              {issue.subtaskCount}
+            </button>
+          )}
+        </>
       ),
     },
     ...(projects === undefined
@@ -74,7 +100,11 @@ export const TicketsTable = ({
         <Link
           to={ticketPath(issue.projectId, issue.number)}
           className={classes['titleLink']}
-          title={issue.title}
+          title={
+            issue.type.isSubtask && issue.parent !== null
+              ? `${t('list.subtasks.parentOf', { key: issue.parent.key })} : ${issue.title}`
+              : issue.title
+          }
           onClick={(event: MouseEvent<HTMLAnchorElement>): void => event.stopPropagation()}
           onKeyDown={(event: KeyboardEvent<HTMLAnchorElement>): void => event.stopPropagation()}
         >
@@ -144,6 +174,17 @@ export const TicketsTable = ({
       // La colonne du projet serre le tableau : la densité du journal, aux marges plus étroites, le garde dans sa carte.
       density={projects === undefined ? 'compact' : 'audit'}
       onRowClick={(issue: Issue): void => void navigate(ticketPath(issue.projectId, issue.number))}
+      selection={
+        selection === undefined
+          ? undefined
+          : {
+              selected: selection.selected,
+              onToggle: selection.toggle,
+              onTogglePage: selection.togglePage,
+              rowLabel: (issue: Issue): string => t('bulk.row', { key: issue.key }),
+              pageLabel: t('bulk.page'),
+            }
+      }
       emptyState={
         filtered ? (
           <EmptyState

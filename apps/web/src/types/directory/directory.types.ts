@@ -6,6 +6,8 @@ export type DirectoryUser = {
   displayName: string
   /** Adresse e-mail */
   email: string
+  /** Intitulé de poste, ou null */
+  jobTitle?: string | null
 }
 
 /** Groupe trouvé dans l'annuaire */

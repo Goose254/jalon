@@ -28,6 +28,12 @@
   color: var(--jl-muted);
 }
 
+.declared {
+  display: block;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
 .status {
   display: grid;
   gap: var(--jl-s3);
@@ -87,6 +93,13 @@
   margin: 0;
   font-size: var(--jl-fs-small);
   font-weight: 600;
+}
+
+/* Boutons d'une ligne de carte. */
+.rowActions {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
 }
 
 /* Liste de clés d'accès : les lignes de carte, sans puces. */

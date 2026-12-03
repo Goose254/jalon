@@ -2,6 +2,7 @@
 import type { UseMutationResult } from '@tanstack/react-query'
 
 // -- Imports internes --
+import type { SubtasksRefusal } from '@/types/issues/actions.types'
 import type { BoardFilters, BoardLaneMode } from '@/types/planning/board.types'
 import type { PlanningIssue, RankPlacement } from '@/types/planning/planning.types'
 import type { Sprint, SprintInput } from '@/types/planning/sprints.types'
@@ -13,6 +14,14 @@ export type BoardMoveVariables = {
   /** Index dans la colonne privée de la carte */
   index: number
   placement: RankPlacement
+  /** Fait passer aussi les sous-tâches ouvertes au statut terminé */
+  confirmSubtasks?: boolean
+}
+
+/** Un déplacement de carte refusé tant que des sous-tâches sont ouvertes, et le motif du refus */
+export type SubtasksConfirm = {
+  refusal: SubtasksRefusal
+  variables: BoardMoveVariables
 }
 
 /** Classement d'un ticket dans son groupe du backlog */

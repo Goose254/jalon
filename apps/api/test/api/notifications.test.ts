@@ -364,12 +364,13 @@ describe('notifications : création, lecture et courriels', () => {
     it("n'envoie rien à qui l'a désactivé, ni à l'auteur, et la notification en application reste", async () => {
       await seed()
       const off = await send(context, world.member, 'patch', '/api/account/notifications', {
-        emailOnAssignment: false,
+        kinds: { assigned: { email: false } },
       })
       await createIssue(context, world, world.lead, { title: 'A', assigneeId: world.member.id })
       await createIssue(context, world, world.lead, { title: 'B', assigneeId: world.lead.id })
 
-      expect(off.body).toEqual({ emailOnAssignment: false, emailOnMention: true })
+      expect(off.body.kinds.assigned).toEqual({ inApp: true, email: false })
+      expect(off.body.kinds.mentioned).toEqual({ inApp: true, email: true })
       expect(context.mail.sent).toHaveLength(0)
       expect(await kinds(world.member)).toEqual(['assigned'])
     })
@@ -400,29 +401,6 @@ describe('notifications : création, lecture et courriels', () => {
 
       expect(refused.status).toBe(400)
       expect(context.mail.sent).toHaveLength(0)
-    })
-  })
-
-  describe('préférences', () => {
-    it('sont actives par défaut, se changent une à une et refusent un corps invalide', async () => {
-      await seed()
-
-      const initial = await send(context, world.member, 'get', '/api/account/notifications')
-      const patched = await send(context, world.member, 'patch', '/api/account/notifications', {
-        emailOnMention: false,
-      })
-      const read = await send(context, world.member, 'get', '/api/account/notifications')
-      const other = await send(context, world.otherMember, 'get', '/api/account/notifications')
-
-      expect(initial.body).toEqual({ emailOnAssignment: true, emailOnMention: true })
-      expect(patched.body).toEqual({ emailOnAssignment: true, emailOnMention: false })
-      expect(read.body).toEqual(patched.body)
-      expect(other.body).toEqual(initial.body)
-      for (const body of [{}, { emailOnMention: 'oui' }, { autre: true }]) {
-        expect(
-          (await send(context, world.member, 'patch', '/api/account/notifications', body)).status,
-        ).toBe(400)
-      }
     })
   })
 })

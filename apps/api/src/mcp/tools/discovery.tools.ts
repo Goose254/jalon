@@ -130,6 +130,7 @@ const getProject = defineTool({
         id: type.id,
         name: type.name,
         isEpic: type.isEpic,
+        isSubtask: type.isSubtask,
       })),
       statuses: workflow.statuses.map((status) => ({
         id: status.id,
@@ -155,7 +156,7 @@ const getProject = defineTool({
     return {
       text: [
         `Project ${project.key}: ${project.name}.`,
-        `Issue types: ${data.issueTypes.map((t) => (t.isEpic ? `${t.name} (epic)` : t.name)).join(', ')}.`,
+        `Issue types: ${data.issueTypes.map((t) => (t.isEpic ? `${t.name} (epic)` : t.isSubtask ? `${t.name} (sub-task)` : t.name)).join(', ')}.`,
         `Statuses: ${data.statuses.map((s) => `${s.name} [${s.category}]`).join(', ')}.`,
         `Transitions: ${data.transitions.map((t) => `${t.from ?? 'any'} -> ${t.to ?? '?'}`).join('; ') || 'none'}.`,
         `Priorities: ${data.priorities.join(', ')}.`,

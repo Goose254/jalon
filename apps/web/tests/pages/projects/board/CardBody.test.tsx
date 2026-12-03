@@ -34,6 +34,31 @@ describe('CardBody', () => {
     expect(screen.getByText('Portail')).toBeInTheDocument()
   })
 
+  it("montre l'avancement des sous-tâches sur la carte du parent, et rien sans sous-tâche", () => {
+    const { unmount } = renderWithProviders(
+      <CardBody
+        issue={card('a', 's', { subtaskCount: 3, subtaskDone: 1 })}
+        projectId="p1"
+        pending={false}
+      />,
+    )
+
+    expect(
+      screen.getByRole('progressbar', { name: '1 sous-tâches terminées sur 3' }),
+    ).toHaveAttribute('value', '1')
+    expect(screen.getByText('1/3')).toBeInTheDocument()
+
+    unmount()
+    renderWithProviders(
+      <CardBody
+        issue={card('a', 's')}
+        projectId="p1"
+        pending={false}
+      />,
+    )
+    expect(screen.queryByRole('progressbar')).toBeNull()
+  })
+
   it('offre le bouton « Déplacer » seulement quand un gestionnaire est donné', async () => {
     const onMove = vi.fn()
     const issue = card('a', 's')

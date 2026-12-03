@@ -4,6 +4,7 @@ import { Navigate } from 'react-router'
 
 // -- Imports internes --
 import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
+import { useRecordView } from '@/hooks/overview/useRecordView'
 import { usePageQuery } from '@/hooks/spaces/usePageQueries'
 import { recordRecentPage } from '@/hooks/spaces/useRecentPages'
 import { useSession } from '@/hooks/useSession'
@@ -23,6 +24,7 @@ export const PageView = ({ space, pageId, pagePath, rootPath }: PageViewProps): 
   const query = usePageQuery(pageId)
   const userId: string = useSession().data?.id ?? 'anonymous'
   const loaded: string | undefined = query.data?.id
+  useRecordView(loaded === undefined ? null : { kind: 'page', id: loaded })
 
   // Une page lue entre dans les récentes (ses seuls identifiants sont gardés dans le navigateur).
   useEffect((): void => {

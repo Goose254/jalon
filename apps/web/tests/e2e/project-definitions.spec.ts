@@ -222,6 +222,7 @@ test.describe('workflow : types', () => {
       icon: 'improvement',
       color: 'green',
       isEpic: false,
+      isSubtask: false,
     })
 
     await page.getByRole('button', { name: 'Supprimer le type Tâche' }).click()

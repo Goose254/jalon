@@ -78,6 +78,27 @@ export const describeChange = (
   if (field === 'description') {
     return { summary: t('history.description') }
   }
+  if (field === 'project') {
+    const after: unknown = isObject(change.after) ? change.after['dropped'] : null
+    const dropped: string = Array.isArray(after)
+      ? after
+          .map((value: unknown): string =>
+            isObject(value) ? `${plain(value['name'])} = « ${plain(value['value'])} »` : '',
+          )
+          .filter((part: string): boolean => part !== '')
+          .join(', ')
+      : ''
+
+    return {
+      summary: t('history.fields.project'),
+      detail: [
+        t('history.moved', { before: plain(change.before), after: plain(change.after) }),
+        dropped === '' ? '' : t('history.droppedValues', { values: dropped }),
+      ]
+        .filter((part: string): boolean => part !== '')
+        .join(' ; '),
+    }
+  }
   if (field === 'link' || field === 'attachment') {
     const subject: unknown = change.after ?? change.before
     const name: string = isObject(subject) ? plain(subject['name']) : ''

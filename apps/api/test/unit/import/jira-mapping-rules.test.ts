@@ -205,6 +205,7 @@ describe('planProject', () => {
     description: null,
     typeName,
     parentCapable: typeName === 'Epic' || typeName === 'Initiative',
+    subtask: typeName === 'Sub-task',
     statusName: 'To Do',
     statusCategory: 'todo',
     priorityName: null,
@@ -231,8 +232,9 @@ describe('planProject', () => {
     existing: null,
     targets: {
       types: [
-        { id: null, name: 'Epic', isEpic: true },
-        { id: null, name: 'Tâche', isEpic: false },
+        { id: null, name: 'Epic', isEpic: true, isSubtask: false },
+        { id: null, name: 'Tâche', isEpic: false, isSubtask: false },
+        { id: null, name: 'Sous-tâche', isEpic: false, isSubtask: true },
       ],
       statuses: [{ id: null, name: 'À faire', category: 'todo' }],
     },
@@ -260,6 +262,38 @@ describe('planProject', () => {
     expect(
       findings.map.get(
         'parent links dropped (the parent is not an epic, or the ticket has several levels)',
+      ),
+    ).toBe(3)
+  })
+
+  it("garde le parent d'une sous-tâche qui est un ticket ordinaire, et dit ce qu'elle laisse sur place", () => {
+    const issues = [
+      issue('ORC-1', 'Epic', null),
+      issue('ORC-2', 'Task', 'ORC-1'),
+      issue('ORC-3', 'Sub-task', 'ORC-2'),
+      issue('ORC-4', 'Sub-task', 'ORC-1'),
+      issue('ORC-5', 'Sub-task', 'ORC-3'),
+      issue('ORC-6', 'Sub-task', 'ORC-9'),
+    ]
+    const findings = new Findings()
+    const plan = planProject(input(issues, { findings }))
+
+    expect(issues.map((entry) => entry.parentKey)).toEqual([
+      null,
+      'ORC-1',
+      'ORC-2',
+      null,
+      null,
+      null,
+    ])
+    expect(plan.types.find((type) => type.jiraName === 'Sub-task')).toMatchObject({
+      target: 'Sous-tâche',
+      create: false,
+      isSubtask: true,
+    })
+    expect(
+      findings.map.get(
+        'sub-task parent links dropped (the parent is not an ordinary ticket of the project)',
       ),
     ).toBe(3)
   })
@@ -418,6 +452,7 @@ describe('appariement des statuts', () => {
     description: null,
     typeName: 'Task',
     parentCapable: false,
+    subtask: false,
     statusName,
     statusCategory: 'done',
     priorityName: null,

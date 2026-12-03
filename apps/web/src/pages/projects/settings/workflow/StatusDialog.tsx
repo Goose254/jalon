@@ -1,7 +1,7 @@
 // -- Imports bibliothèques --
 import { useState, type ChangeEvent, type SyntheticEvent, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ISSUE_STATUS_CATEGORIES, type IssueStatusCategory } from '@jalon/shared'
+import { ISSUE_STATUS_CATEGORIES, WIP_LIMIT_MAX, type IssueStatusCategory } from '@jalon/shared'
 
 // -- Imports internes --
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
@@ -28,6 +28,8 @@ export const StatusDialog = ({
   const { create, update } = useStatusMutations(projectId)
   const [name, setName] = useState<string>(status?.name ?? '')
   const [category, setCategory] = useState<IssueStatusCategory>(status?.category ?? 'todo')
+  const [wip, setWip] = useState<string>(status?.wipLimit?.toString() ?? '')
+  const [wipInvalid, setWipInvalid] = useState<boolean>(false)
   const [missing, setMissing] = useState<boolean>(false)
   const mutation = status === null ? create : update
   const key = mutation.isError ? definitionErrorKey(mutation.error) : null
@@ -35,6 +37,8 @@ export const StatusDialog = ({
   const close = (): void => {
     setName(status?.name ?? '')
     setCategory(status?.category ?? 'todo')
+    setWip(status?.wipLimit?.toString() ?? '')
+    setWipInvalid(false)
     setMissing(false)
     create.reset()
     update.reset()
@@ -52,6 +56,14 @@ export const StatusDialog = ({
       return
     }
     setMissing(false)
+    // Une limite d'en-cours est un entier de 1 à `WIP_LIMIT_MAX` ; un champ vide la retire.
+    const limit: number | null = wip.trim() === '' ? null : Number(wip)
+    if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > WIP_LIMIT_MAX)) {
+      setWipInvalid(true)
+
+      return
+    }
+    setWipInvalid(false)
     if (status === null) {
       create.mutate({ name: parsed.data, category }, { onSuccess: close })
 
@@ -60,6 +72,7 @@ export const StatusDialog = ({
     const change: StatusChange = {
       ...(parsed.data !== status.name ? { name: parsed.data } : {}),
       ...(category !== status.category ? { category } : {}),
+      ...(limit !== status.wipLimit ? { wipLimit: limit } : {}),
     }
     if (Object.keys(change).length === 0) {
       close()
@@ -124,6 +137,25 @@ export const StatusDialog = ({
             setCategory(event.currentTarget.value as IssueStatusCategory)
           }
         />
+        {status !== null && (
+          <TextField
+            label={t('workflow.statuses.dialog.wipLimit')}
+            hint={t('workflow.statuses.dialog.wipLimitHint')}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={WIP_LIMIT_MAX}
+            value={wip}
+            error={
+              wipInvalid
+                ? t('workflow.statuses.dialog.wipLimitInvalid', { max: WIP_LIMIT_MAX })
+                : undefined
+            }
+            onChange={(event: ChangeEvent<HTMLInputElement>): void =>
+              setWip(event.currentTarget.value)
+            }
+          />
+        )}
         {status !== null && (
           <InlineAlert tone="info">{t('workflow.statuses.dialog.liveNote')}</InlineAlert>
         )}

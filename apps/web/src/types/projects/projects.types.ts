@@ -78,6 +78,8 @@ export type ProjectMember = {
   name: string
   /** Adresse e-mail d'un compte ; nulle pour un groupe */
   email: string | null
+  /** Intitulé de poste d'une personne, ou null */
+  jobTitle?: string | null
   /** Faux pour un compte désactivé ou invité */
   active: boolean
   /** Effectif d'un groupe ; nul pour un compte */

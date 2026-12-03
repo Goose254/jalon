@@ -81,6 +81,9 @@ const screens: [string, (page: Page) => Promise<unknown>, string, boolean][] = [
   ['administration, utilisateurs', installAdminApi, '/administration/utilisateurs', false],
   ['administration, journal', installAdminApi, '/administration/journal', false],
   ['compte, sécurité', mockAccountApi, '/compte/securite', true],
+  ['compte, profil', mockAccountApi, '/compte/profil', true],
+  ['compte, notifications', mockAccountApi, '/compte/notifications', true],
+  ['compte, préférences', mockAccountApi, '/compte/preferences', true],
   ['mes tickets', installPlanningScreens, '/mes-tickets', false],
   ['ticket', installTicketScreens, `${P}/tickets/2`, true],
 ]

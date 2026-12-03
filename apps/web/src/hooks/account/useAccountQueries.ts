@@ -5,10 +5,12 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { ACCOUNT_KEYS } from '@/services/account/accountKeys'
 import { fetchIdentity } from '@/services/account/identity.service'
 import { fetchPasskeys } from '@/services/account/passkeys.service'
+import { fetchProfile } from '@/services/account/profile.service'
 import { fetchSecuritySummary } from '@/services/account/security.service'
 import { fetchSessions } from '@/services/account/sessions.service'
 import type { LinkedIdentity } from '@/types/account/identity.types'
 import type { AccountPasskey } from '@/types/account/passkeys.types'
+import type { AccountProfile } from '@/types/account/profile.types'
 import type { SecuritySummary } from '@/types/account/security.types'
 import type { AccountSession } from '@/types/account/sessions.types'
 
@@ -40,4 +42,11 @@ export const useIdentityQuery = (enabled: boolean): UseQueryResult<LinkedIdentit
     queryKey: ACCOUNT_KEYS.identity,
     queryFn: fetchIdentity,
     enabled,
+  })
+
+/** Profil du compte : noms, adresse, couleur d'avatar et résumé des méthodes de connexion. */
+export const useProfileQuery = (): UseQueryResult<AccountProfile, Error> =>
+  useQuery<AccountProfile, Error>({
+    queryKey: ACCOUNT_KEYS.profile,
+    queryFn: fetchProfile,
   })

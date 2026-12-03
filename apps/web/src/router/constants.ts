@@ -3,6 +3,7 @@ export const ROUTES = {
   setup: '/installation',
   invitation: '/invitation/:token',
   home: '/',
+  dashboard: '/accueil',
   projects: '/projets',
   myTickets: '/mes-tickets',
   project: '/projets/:projectId',
@@ -38,7 +39,11 @@ export const ROUTES = {
   spaceSettings: '/espaces/:spaceKey/parametres',
   projectDocuments: '/projets/:projectId/documents',
   projectDocumentPage: '/projets/:projectId/documents/:pageId',
+  account: '/compte',
+  accountProfile: '/compte/profil',
   accountSecurity: '/compte/securite',
+  accountNotifications: '/compte/notifications',
+  accountPreferences: '/compte/preferences',
   assistantConsent: '/assistant/autoriser',
   ticketShort: '/t/:key',
 } as const
@@ -54,6 +59,7 @@ export const PROJECT_TABS = {
   epics: 'epics',
   roadmap: 'feuille-de-route',
   documents: 'documents',
+  reports: 'rapports',
 } as const
 
 /** Sections de la zone des paramètres d'un projet, sous l'onglet « Paramètres ». */
@@ -64,6 +70,14 @@ export const PROJECT_SETTINGS = {
   fields: 'champs',
   gitlab: 'gitlab',
   webhooks: 'webhooks',
+} as const
+
+/** Sections de l'espace « Mon compte », sous `/compte`. */
+export const ACCOUNT_SECTIONS = {
+  profile: 'profil',
+  security: 'securite',
+  notifications: 'notifications',
+  preferences: 'preferences',
 } as const
 
 /** Sections de la zone des paramètres d'un espace autonome. */

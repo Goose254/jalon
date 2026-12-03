@@ -12,6 +12,7 @@ const LOOKUP: ChipLookup = {
         icon: 'bug',
         color: 'red',
         isEpic: false,
+        isSubtask: false,
         position: 0,
         issueCount: 0,
       },

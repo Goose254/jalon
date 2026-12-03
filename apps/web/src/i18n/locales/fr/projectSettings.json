@@ -41,11 +41,17 @@
       "tickets_other": "{{count}} tickets",
       "edit": "Modifier le statut {{name}}",
       "delete": "Supprimer le statut {{name}}",
+      "noLimit": "Aucune",
+      "wipBlocking": {
+        "label": "Refuser l'entrée dans une colonne pleine",
+        "hint": "Désactivé, une colonne qui atteint sa limite d'en-cours est seulement signalée sur le tableau. Activé, le déplacement d'un ticket dans une colonne pleine est refusé, par le tableau comme par les transitions."
+      },
       "table": {
         "caption": "Statuts du projet",
         "name": "Statut",
         "category": "Catégorie",
         "tickets": "Tickets",
+        "wipLimit": "Limite d'en-cours",
         "order": "Ordre",
         "actions": "Actions"
       },
@@ -56,6 +62,9 @@
         "nameMissing": "Saisissez le nom du statut.",
         "category": "Catégorie",
         "categoryHint": "Elle regroupe les statuts : à faire, en cours ou terminé.",
+        "wipLimit": "Limite d'en-cours",
+        "wipLimitHint": "Nombre maximal de tickets dans la colonne du tableau. Laissez vide pour ne pas limiter.",
+        "wipLimitInvalid": "Saisissez un nombre entier de 1 à {{max}}, ou laissez vide.",
         "liveNote": "Le changement s'applique tout de suite à tous les tickets de ce statut."
       },
       "deleteDialog": {
@@ -119,6 +128,7 @@
       "description": "Les sortes de tickets du projet, avec leur apparence. Un epic peut regrouper d'autres tickets.",
       "add": "Ajouter un type",
       "epic": "Epic",
+      "subtask": "Sous-tâche",
       "tickets_one": "{{count}} ticket",
       "tickets_other": "{{count}} tickets",
       "look": "Icône {{icon}}, couleur {{color}}",
@@ -127,6 +137,7 @@
         "story": "Récit",
         "bug": "Bug",
         "epic": "Éclair",
+        "subtask": "Sous-tâche",
         "improvement": "Amélioration",
         "question": "Question"
       },
@@ -157,7 +168,9 @@
         "color": "Couleur",
         "preview": "Aperçu du type",
         "isEpic": "Epic",
-        "isEpicHint": "Un epic peut être le parent d'autres tickets."
+        "isEpicHint": "Un epic peut être le parent d'autres tickets.",
+        "isSubtask": "Sous-tâche",
+        "isSubtaskHint": "Un ticket de ce type a toujours un parent, qui n'est ni un epic ni une sous-tâche. Ce réglage ne change plus quand des tickets portent le type."
       },
       "deleteDialog": {
         "title": "Supprimer le type « {{name}} » ?",

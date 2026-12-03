@@ -36,12 +36,25 @@ describe('annuaire des comptes', () => {
     const none = await send(context, admin, 'get', '/api/directory/users')
 
     expect(many.body.users).toHaveLength(20)
-    expect(Object.keys(many.body.users[0]).sort()).toEqual(['displayName', 'email', 'id'])
+    expect(Object.keys(many.body.users[0]).sort()).toEqual([
+      'displayName',
+      'email',
+      'id',
+      'jobTitle',
+    ])
     expect(many.text).not.toMatch(/invited|diroff/)
     expect(byAddress.body.users).toEqual([
-      { id: admin.id, displayName: 'zadmin', email: admin.email },
+      { id: admin.id, displayName: 'zadmin', email: admin.email, jobTitle: null },
     ])
     expect(none.body).toEqual({ users: [] })
+    await context.prisma.user.update({
+      where: { id: admin.id },
+      data: { jobTitle: 'Chef de projet' },
+    })
+    expect(
+      (await send(context, admin, 'get', `/api/directory/users?q=zadmin@directory`)).body.users[0]
+        .jobTitle,
+    ).toBe('Chef de projet')
     expect((await send(context, admin, 'get', '/api/directory/users?q=')).status).toBe(400)
   })
 

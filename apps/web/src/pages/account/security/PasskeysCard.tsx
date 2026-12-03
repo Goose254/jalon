@@ -13,6 +13,7 @@ import { usePasskeysQuery } from '@/hooks/account/useAccountQueries'
 import { CardState } from '@/pages/account/security/CardState'
 import { PasskeyAddDialog } from '@/pages/account/security/PasskeyAddDialog'
 import { PasskeyRemoveDialog } from '@/pages/account/security/PasskeyRemoveDialog'
+import { PasskeyRenameDialog } from '@/pages/account/security/PasskeyRenameDialog'
 import { PasskeyRow } from '@/pages/account/security/PasskeyRow'
 import classes from '@/pages/account/security/Security.module.css'
 import { isLastPasskey } from '@/pages/account/security/security.utils'
@@ -26,6 +27,7 @@ export const PasskeysCard = ({ summary }: SummaryCardProps): ReactElement => {
   const query = usePasskeysQuery(true)
   const [adding, setAdding] = useState<boolean>(false)
   const [removing, setRemoving] = useState<AccountPasskey | null>(null)
+  const [renaming, setRenaming] = useState<AccountPasskey | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const lastFactor: boolean = isLastPasskey(summary)
 
@@ -79,6 +81,10 @@ export const PasskeysCard = ({ summary }: SummaryCardProps): ReactElement => {
                 setNotice(null)
                 setRemoving(passkey)
               }}
+              onRename={(): void => {
+                setNotice(null)
+                setRenaming(passkey)
+              }}
             />
           ))}
         </Box>
@@ -89,6 +95,17 @@ export const PasskeysCard = ({ summary }: SummaryCardProps): ReactElement => {
           onDone={(): void => {
             setAdding(false)
             setNotice(t('passkeys.addDone'))
+          }}
+        />
+      )}
+      {renaming && (
+        <PasskeyRenameDialog
+          id={renaming.id}
+          name={renaming.name}
+          onClose={(): void => setRenaming(null)}
+          onDone={(): void => {
+            setRenaming(null)
+            setNotice(t('passkeys.renameDialog.done'))
           }}
         />
       )}

@@ -38,6 +38,9 @@ export type PlanningIssue = {
   /** Points d'histoire ; nul quand le ticket n'est pas estimé */
   points: number | null
   sprint: SprintRef | null
+  /** Sous-tâches du ticket, et parmi elles celles dont le statut est terminé */
+  subtaskCount: number
+  subtaskDone: number
 }
 
 /** Place d'un ticket classé : avant ou après un autre ticket, ou tout en haut ou tout en bas */

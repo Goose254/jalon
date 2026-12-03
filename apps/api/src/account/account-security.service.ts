@@ -14,7 +14,11 @@ import { AuthThrottleService } from '../auth/auth-throttle.service.js'
 import { CredentialSummaryService } from '../credentials/credential-summary.service.js'
 import { CredentialRepo } from '../credentials/credential.repo.js'
 import type { CredentialSummary } from '../credentials/credential.types.js'
-import { PasswordService } from '../credentials/password.service.js'
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PasswordService,
+} from '../credentials/password.service.js'
 import { RecoveryCodeService } from '../credentials/recovery-code.service.js'
 import { TotpService } from '../credentials/totp.service.js'
 import type { TotpEnrollment } from '../credentials/totp.service.js'
@@ -26,7 +30,13 @@ import type { Principal } from '../security/principal.js'
 import { SessionService } from '../session/session.service.js'
 import type { SignInMethod } from '../session/session.types.js'
 
-export type SecuritySummary = CredentialSummary & { signInMethod: SignInMethod }
+/** Règles des mots de passe de l'instance, que la page affiche pendant la saisie. */
+export type PasswordPolicy = { minLength: number; maxLength: number }
+
+export type SecuritySummary = CredentialSummary & {
+  signInMethod: SignInMethod
+  passwordPolicy: PasswordPolicy
+}
 
 /**
  * Identifiants du compte connecté. Chaque changement exige le mot de passe actuel, compté par les mêmes
@@ -59,7 +69,11 @@ export class AccountSecurityService {
       throw new UnauthorizedException()
     }
 
-    return { signInMethod: session.method, ...factors }
+    return {
+      signInMethod: session.method,
+      passwordPolicy: { minLength: PASSWORD_MIN_LENGTH, maxLength: PASSWORD_MAX_LENGTH },
+      ...factors,
+    }
   }
 
   /** Remplace le mot de passe, révoque les autres sessions et garde la session courante. */

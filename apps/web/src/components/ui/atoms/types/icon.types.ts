@@ -2,6 +2,9 @@ import type { PageIcon, PageIconColor, PageKind } from '@jalon/shared'
 
 /** Noms des icônes disponibles */
 export type IconName =
+  | 'home'
+  | 'chart'
+  | 'clock'
   | 'folder'
   | 'board'
   | 'doc'

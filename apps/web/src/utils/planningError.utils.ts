@@ -15,6 +15,7 @@ export const PLANNING_REASONS = [
   'sprint_already_active',
   'invalid_destination',
   'epic_in_sprint',
+  'wip_limit_reached',
 ] as const
 
 export type PlanningErrorKey =

@@ -85,7 +85,7 @@ const getTicket = defineTool({
   name: 'jalon_get_ticket',
   title: 'Get a ticket',
   description:
-    'One ticket with its description as Markdown, its parent epic, its children (for an epic), the number of comments and its `version`, which updates and transitions take back.',
+    'One ticket with its description as Markdown, its parent (an epic, or the parent ticket of a sub-task), its children (the tickets of an epic, the sub-tasks of another ticket) with their status, the number of comments and its `version`, which updates and transitions take back.',
   input: z.strictObject({
     ticket: ticketKey,
     offset: z
@@ -140,7 +140,7 @@ const getTicket = defineTool({
           `version ${String(issue.version)}`,
         ),
         `Title: ${issue.title}`,
-        `Parent: ${issue.parent === null ? 'none' : `${issue.parent.key} ${issue.parent.title}`}. Children: ${String(children.length)}. Comments: ${String(issue.commentCount)}.`,
+        `Parent: ${issue.parent === null ? 'none' : `${issue.parent.key} ${issue.parent.title}`}. Children: ${String(children.length)} (sub-tasks: ${String(issue.subtaskCount)}, done: ${String(issue.subtaskDone)}). Comments: ${String(issue.commentCount)}.`,
         `URL: ${ticketUrl(kit.origin, issue.key)}`,
         'Description:',
         bodyText(context, description),

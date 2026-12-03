@@ -25,14 +25,25 @@ export const ticketSchema = z
     key: z.string().describe('Human-readable key, for example `PROJ-12`.'),
     number: z.number().int(),
     projectId: z.uuid(),
-    type: z.object({ id: z.uuid(), name: z.string(), isEpic: z.boolean() }),
+    type: z.object({
+      id: z.uuid(),
+      name: z.string(),
+      isEpic: z.boolean(),
+      isSubtask: z
+        .boolean()
+        .describe('A sub-task always has a parent that is neither an epic nor a sub-task.'),
+    }),
     status: statusSchema,
     priority: z.enum(ISSUE_PRIORITIES),
     title: z.string(),
     description: documentJson.nullable(),
     reporter: actorSchema.nullable(),
     assignee: actorSchema.nullable(),
-    parent: z.object({ id: z.uuid(), key: z.string(), title: z.string() }).nullable(),
+    parent: z
+      .object({ id: z.uuid(), key: z.string(), title: z.string() })
+      .nullable()
+      .describe('The parent epic, or the parent ticket of a sub-task.'),
+    subtaskCount: z.number().int().describe('Number of sub-tasks of the ticket.'),
     dueDate: dateOnly.nullable(),
     startDate: dateOnly.nullable(),
     points: z.number().nullable(),
@@ -63,7 +74,12 @@ export const toTicket = (issue: IssueView): TicketDto => ({
   key: issue.key,
   number: issue.number,
   projectId: issue.projectId,
-  type: { id: issue.type.id, name: issue.type.name, isEpic: issue.type.isEpic },
+  type: {
+    id: issue.type.id,
+    name: issue.type.name,
+    isEpic: issue.type.isEpic,
+    isSubtask: issue.type.isSubtask,
+  },
   status: { id: issue.status.id, name: issue.status.name, category: issue.status.category },
   priority: issue.priority,
   title: issue.title,
@@ -74,6 +90,7 @@ export const toTicket = (issue: IssueView): TicketDto => ({
     issue.parent === null
       ? null
       : { id: issue.parent.id, key: issue.parent.key, title: issue.parent.title },
+  subtaskCount: issue.subtaskCount,
   dueDate: issue.dueDate,
   startDate: issue.startDate,
   points: issue.points,

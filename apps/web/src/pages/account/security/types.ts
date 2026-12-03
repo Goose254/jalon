@@ -51,6 +51,14 @@ export type PasskeyRemoveDialogProps = DialogProps & {
   name: string
 }
 
+/** Propriétés de la boîte de renommage d'une clé d'accès */
+export type PasskeyRenameDialogProps = DialogProps & {
+  /** Identifiant de la clé */
+  id: string
+  /** Nom actuel de la clé */
+  name: string
+}
+
 /** Propriétés du formulaire qui demande le mot de passe actuel */
 export type CurrentPasswordFormProps = {
   /** Phrase d'introduction */
@@ -73,6 +81,8 @@ export type PasskeyRowProps = {
   lastFactor: boolean
   /** Appelé au clic sur Supprimer */
   onRemove: () => void
+  /** Appelé au clic sur Renommer */
+  onRename: () => void
   /** Nom de la clé */
   name: string
   /** Date d'ajout, au format ISO */

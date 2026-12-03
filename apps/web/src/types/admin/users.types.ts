@@ -16,6 +16,9 @@ export type AdminUser = {
   id: string
   email: string
   displayName: string
+  firstName: string
+  lastName: string
+  jobTitle: string | null
   status: UserStatus
   isInstanceAdmin: boolean
   createdAt: string
@@ -71,6 +74,14 @@ export type ChangedUser = {
   displayName: string
   status: UserStatus
   isInstanceAdmin: boolean
+}
+
+/** Changement du profil d'un compte par un administrateur */
+export type UserProfileChange = {
+  firstName?: string
+  lastName?: string
+  jobTitle?: string
+  email?: string
 }
 
 /** Lien à transmettre (invitation ou réinitialisation) ; secret, affiché une seule fois */

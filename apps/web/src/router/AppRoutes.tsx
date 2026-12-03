@@ -3,11 +3,11 @@ import type { ReactElement } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 
 // -- Imports internes --
-import { LazyAccountSecurityPage } from '@/pages/account/LazyAccountScreens'
 import { LazyConsentPage } from '@/pages/assistants/LazyAssistantScreens'
 import { InvitationPage } from '@/pages/auth/InvitationPage'
 import { SignInPage } from '@/pages/auth/SignInPage'
 import { LazyProjectGitlabTab } from '@/pages/gitlab/LazyGitlabScreens'
+import { LazyHomePage } from '@/pages/home/LazyHomePage'
 import { LazyProjectWebhooksTab } from '@/pages/integrations/LazyIntegrationScreens'
 import { ProjectPage } from '@/pages/projects/ProjectPage'
 import { ProjectsPage } from '@/pages/projects/ProjectsPage'
@@ -15,6 +15,7 @@ import { ProjectEpicsTab } from '@/pages/projects/epics/ProjectEpicsTab'
 import { ProjectMembersTab } from '@/pages/projects/members/ProjectMembersTab'
 import { ProjectOverviewTab } from '@/pages/projects/overview/ProjectOverviewTab'
 import { LazyBacklogTab, LazyBoardTab } from '@/pages/projects/planning/LazyPlanningTabs'
+import { LazyReportsTab } from '@/pages/projects/reports/LazyReportsTab'
 import { ProjectRoadmapTab } from '@/pages/projects/roadmap/ProjectRoadmapTab'
 import { ProjectSettingsArea } from '@/pages/projects/settings/ProjectSettingsArea'
 import { ProjectSettingsIndex } from '@/pages/projects/settings/ProjectSettingsIndex'
@@ -39,6 +40,7 @@ import {
   LazySpacesPage,
 } from '@/pages/spaces/LazySpaceScreens'
 import { MyTicketsPage } from '@/pages/tickets/MyTicketsPage'
+import { ACCOUNT_ROUTE } from '@/router/accountRoutes'
 import { ADMIN_ROUTES } from '@/router/adminRoutes'
 import {
   LEGACY_PROJECT_TABS,
@@ -83,6 +85,10 @@ export const AppRoutes = (): ReactElement => {
               element={<HomeRedirect />}
             />
             <Route
+              path={ROUTES.dashboard}
+              element={<LazyHomePage />}
+            />
+            <Route
               path={ROUTES.projects}
               element={<ProjectsPage />}
             />
@@ -122,6 +128,10 @@ export const AppRoutes = (): ReactElement => {
               <Route
                 path={PROJECT_TABS.overview}
                 element={<ProjectOverviewTab />}
+              />
+              <Route
+                path={PROJECT_TABS.reports}
+                element={<LazyReportsTab />}
               />
               <Route
                 path={PROJECT_TABS.settings}
@@ -233,10 +243,7 @@ export const AppRoutes = (): ReactElement => {
               path={ROUTES.ticketShort}
               element={<ShortLinkPage />}
             />
-            <Route
-              path={ROUTES.accountSecurity}
-              element={<LazyAccountSecurityPage />}
-            />
+            {ACCOUNT_ROUTE}
             {ADMIN_ROUTES.map(({ path, permission, element }: AdminRoute): ReactElement => (
               <Route
                 key={path}

@@ -116,17 +116,17 @@ describe("un projet importé se comporte comme un projet créé par l'API", () =
       .id
     const epic = (await get<IssueBody>('/issues/1')).id
 
-    expect(await list('')).toEqual(['ORC-7', 'ORC-5', 'ORC-3', 'ORC-2', 'ORC-1'])
+    expect(await list('')).toEqual(['ORC-7', 'ORC-3', 'ORC-2', 'ORC-1'])
+    expect(await list('subtasks=true')).toEqual(['ORC-7', 'ORC-5', 'ORC-3', 'ORC-2', 'ORC-1'])
     expect(await list(`status=${status('Terminé')}`)).toEqual(['ORC-3'])
-    expect(await list(`status=${status('Blocked')}`)).toEqual(['ORC-5'])
+    expect(await list(`status=${status('Blocked')}&subtasks=true`)).toEqual(['ORC-5'])
     expect(await list(`type=${type('Tâche')}`)).toEqual(['ORC-7', 'ORC-2'])
     expect(await list(`assignee=${bob}`)).toEqual(['ORC-2'])
-    expect(await list('assignee=none&sort=number&order=asc')).toEqual(
-      ['ORC-1', 'ORC-3', 'ORC-5', 'ORC-7'].filter((key) => key !== 'ORC-3'),
-    )
+    expect(await list('assignee=none&sort=number&order=asc')).toEqual(['ORC-1', 'ORC-7'])
     expect(await list('label=urgent')).toEqual(['ORC-2'])
     expect(await list('priority=high')).toEqual(['ORC-1'])
     expect(await list(`parent=${epic}`)).toEqual(['ORC-7', 'ORC-2'])
+    expect(await list('parent=' + (await get<IssueBody>('/issues/2')).id)).toEqual(['ORC-5'])
     expect(await list('cf.story_point_estimate=5')).toEqual(['ORC-2'])
     expect(await list('dueBefore=2024-12-31')).toEqual(['ORC-2'])
     expect(await list('sort=number&order=asc&limit=2')).toEqual(['ORC-1', 'ORC-2'])
@@ -234,9 +234,17 @@ describe("un projet importé se comporte comme un projet créé par l'API", () =
     const done = transitions.transitions.find(
       (transition) => transition.toStatus.name === 'Terminé',
     )
+    // Le ticket 2 a une sous-tâche ouverte (importée de Jira) : le passage au statut terminé demande confirmation.
+    const refused = await send(context, admin, 'post', `${base}/issues/2/transitions`, {
+      transitionId: done?.id,
+      version: before.version + 1,
+    })
+    expect(refused.status).toBe(409)
+    expect(refused.body).toMatchObject({ reason: 'subtasks_not_done', openSubtasks: 1 })
     const moved = await send(context, admin, 'post', `${base}/issues/2/transitions`, {
       transitionId: done?.id,
       version: before.version + 1,
+      confirmSubtasks: true,
     })
     expect(moved.status).toBe(200)
     expect(moved.body).toMatchObject({ status: { name: 'Terminé' } })

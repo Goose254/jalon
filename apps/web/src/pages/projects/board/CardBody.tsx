@@ -74,6 +74,23 @@ const CardBodyView = ({ issue, projectId, pending, onMove }: CardBodyProps): Rea
           </span>
         )}
       </Box>
+      {issue.subtaskCount > 0 && (
+        <Box
+          className={classes['cardSubtasks']}
+          title={t('board.card.subtasks', { done: issue.subtaskDone, total: issue.subtaskCount })}
+        >
+          <progress
+            className={classes['cardProgress']}
+            max={issue.subtaskCount}
+            value={issue.subtaskDone}
+            aria-label={t('board.card.subtasks', {
+              done: issue.subtaskDone,
+              total: issue.subtaskCount,
+            })}
+          />
+          <span>{`${issue.subtaskDone}/${issue.subtaskCount}`}</span>
+        </Box>
+      )}
       {pending && <span className="jl-sr-only">{t('board.card.pending')}</span>}
     </>
   )

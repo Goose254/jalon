@@ -110,7 +110,11 @@ export const issueFieldsSchema = z.object({
     name: z.string(),
     statusCategory: z.object({ key: z.string().optional() }).nullish(),
   }),
-  issuetype: z.object({ name: z.string(), hierarchyLevel: z.number().nullish() }),
+  issuetype: z.object({
+    name: z.string(),
+    hierarchyLevel: z.number().nullish(),
+    subtask: z.boolean().nullish(),
+  }),
   priority: named.nullish(),
   reporter: person.nullish(),
   assignee: person.nullish(),

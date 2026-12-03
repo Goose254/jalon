@@ -19,6 +19,8 @@ export type UpdateIssueVariables = {
 export type TransitionVariables = {
   transitionId: string
   version: number
+  /** Fait passer aussi les sous-tâches ouvertes au statut terminé */
+  confirmSubtasks?: boolean
 }
 
 /** Mutations sur un ticket */

@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { Injectable, NotFoundException } from '@nestjs/common'
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 
 // -- Imports internes --
 import { IssueTypeRepo } from './issue-type.repo.js'
@@ -40,6 +40,9 @@ export class IssueTypeService {
     const updated = await this.types.update(projectId, id, change)
     if (updated === null) {
       throw new NotFoundException()
+    }
+    if (updated === 'invalid_kind') {
+      throw new BadRequestException('Requête invalide.')
     }
     if (typeof updated === 'string') {
       throw conflict(updated)

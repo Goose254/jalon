@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { createAccountsApp, seedActiveAccount } from '../support/accounts.js'
 import type { AccountsContext } from '../support/accounts.js'
+import { call } from '../support/admin.js'
 import { accountRequest, addPasskey, signInWithTotp } from '../support/passkeys.js'
 import { SoftwareAuthenticator } from '../support/software-authenticator.js'
 import { TEST_APP_ORIGIN } from '../support/test-env.js'
@@ -90,6 +91,56 @@ describe("clés d'accès du compte connecté", () => {
     expect(actions).toEqual(
       expect.arrayContaining(['account.passkey.added', 'account.passkey.removed']),
     )
+  })
+
+  it("renomme une clé de l'appelant, sans mot de passe, et journalise ; la clé d'un autre est inconnue (404)", async () => {
+    const mine = await signedIn()
+    const other = await signedIn('account-rename-other@example.test')
+    const added = await addPasskey(context, mine.session, new SoftwareAuthenticator(), 'Ancien nom')
+    const theirs = await addPasskey(
+      context,
+      other.session,
+      new SoftwareAuthenticator(),
+      'Pas touche',
+    )
+    const path = (id: string): string => `/api/account/passkeys/${id}`
+
+    const renamed = await call(context, 'patch', path(added.body.id), mine.session).send({
+      name: '  Nouveau nom  ',
+    })
+    const foreign = await call(context, 'patch', path(theirs.body.id), mine.session).send({
+      name: 'Volé',
+    })
+    const malformed = await call(context, 'patch', path('pas-un-uuid'), mine.session).send({
+      name: 'x',
+    })
+    const empty = await call(context, 'patch', path(added.body.id), mine.session).send({
+      name: '   ',
+    })
+    const unknownField = await call(context, 'patch', path(added.body.id), mine.session).send({
+      name: 'ok',
+      id: 'autre',
+    })
+
+    expect(renamed.status).toBe(204)
+    expect([foreign.status, malformed.status]).toEqual([404, 404])
+    expect([empty.status, unknownField.status]).toEqual([400, 400])
+    expect(
+      (await request(server()).get('/api/account/passkeys').set('Cookie', mine.session)).body[0]
+        .name,
+    ).toBe('Nouveau nom')
+    expect(
+      (
+        await context.prisma.webauthnCredential.findFirstOrThrow({
+          where: { userId: other.userId },
+        })
+      ).name,
+    ).toBe('Pas touche')
+    expect(
+      await context.prisma.auditEvent.count({
+        where: { actorId: mine.userId, action: 'account.passkey.renamed' },
+      }),
+    ).toBe(1)
   })
 
   it('refuse une inscription dont le défi manque, a servi ou ne correspond pas', async () => {

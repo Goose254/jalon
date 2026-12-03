@@ -10,6 +10,8 @@ export type IssueType = {
   /** Jeton de couleur (`blue`, `red`, ...) */
   color: string
   isEpic: boolean
+  /** Un ticket de ce type est une sous-tâche : il a un parent ordinaire */
+  isSubtask: boolean
   position: number
   issueCount: number
 }
@@ -21,6 +23,8 @@ export type IssueStatus = {
   category: IssueStatusCategory
   position: number
   issueCount: number
+  /** Nombre maximal de tickets en cours dans la colonne du tableau ; nul sans limite */
+  wipLimit: number | null
 }
 
 /** Passage d'un statut à un autre ; `fromStatusId` nul veut dire depuis n'importe quel statut, `roleIds` vide veut dire toute personne pouvant déplacer des tickets */
@@ -37,6 +41,8 @@ export type Workflow = {
   types: IssueType[]
   statuses: IssueStatus[]
   transitions: Transition[]
+  /** Vrai quand une colonne pleine refuse l'entrée d'une carte ; faux, la limite ne fait que la signaler */
+  wipLimitsBlocking: boolean
 }
 
 /** Corps de création d'un statut */
@@ -51,6 +57,8 @@ export type StatusChange = {
   name?: string
   category?: IssueStatusCategory
   position?: number
+  /** Limite d'en-cours de la colonne ; nul la retire */
+  wipLimit?: number | null
 }
 
 /** Variables de la modification d'un statut */
@@ -88,6 +96,7 @@ export type NewTypeInput = {
   icon: string
   color: string
   isEpic: boolean
+  isSubtask: boolean
 }
 
 /** Corps de modification d'un type : seuls les champs changés */

@@ -26,9 +26,9 @@ export const USER_ME = {
  * invalide la session. Renvoie le mock pour inspecter les appels.
  */
 export const mockSessionFetch = (
-  me: typeof ADMIN_ME | typeof USER_ME | null,
+  me: ((typeof ADMIN_ME | typeof USER_ME) & Record<string, unknown>) | null,
 ): ReturnType<typeof vi.fn> => {
-  let current: typeof ADMIN_ME | typeof USER_ME | null = me
+  let current: ((typeof ADMIN_ME | typeof USER_ME) & Record<string, unknown>) | null = me
   const fetchMock = vi.fn(async (url: string, init?: RequestInit): Promise<Response> => {
     if (url === '/api/auth/logout' && init?.method === 'POST') {
       current = null

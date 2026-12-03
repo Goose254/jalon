@@ -6,11 +6,13 @@ import { MaintenancePurgeRepo } from './maintenance-purge.repo.js'
 import type { MaintenanceJob } from './maintenance.types.js'
 import { IDEMPOTENCY_TTL_MS } from '../api-v1/core/idempotency.service.js'
 import { AttachmentStorage } from '../attachments/attachment-storage.js'
+import { NotificationDigestService } from '../notifications/notification-digest.service.js'
 import { READ_RETENTION_DAYS } from '../notifications/notification.service.js'
 import { IDLE_CLIENT_TTL_MS, UNUSED_CLIENT_TTL_MS } from '../oauth/oauth.constants.js'
 import { ARCHIVE_RETENTION_DAYS } from '../pages/page-archive.service.js'
 
 const HOUR_MS = 60 * 60 * 1000
+const HALF_HOUR_MS = HOUR_MS / 2
 const DAY_MS = 24 * HOUR_MS
 /** Lignes supprimées par transaction. */
 const BATCH_SIZE = 500
@@ -43,6 +45,7 @@ export class MaintenanceTasks {
   constructor(
     private readonly purge: MaintenancePurgeRepo,
     private readonly storage: AttachmentStorage,
+    private readonly digests: NotificationDigestService,
   ) {
     this.jobs = [
       {
@@ -60,6 +63,17 @@ export class MaintenanceTasks {
               BATCH_SIZE,
             ),
           ),
+      },
+      {
+        // Plus d'un passage par heure : un passage manqué pendant l'heure du résumé le ferait sauter un jour.
+        name: 'notifications.send-digests',
+        everyMs: HALF_HOUR_MS,
+        run: (now) => this.digests.sendDue(now),
+      },
+      {
+        name: 'account.purge-email-changes',
+        everyMs: HOUR_MS,
+        run: (now) => drain(() => this.purge.deleteExpiredEmailChanges(now, BATCH_SIZE)),
       },
       {
         name: 'api.prune-idempotency',

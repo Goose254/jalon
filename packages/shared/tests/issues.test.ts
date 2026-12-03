@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatIssueKey, parseIssueKey } from '../src/issues.js'
+import { formatIssueKey, neutralizeCell, parseIssueKey } from '../src/issues.js'
 
 describe('clé de ticket', () => {
   it('lit la clé du projet et le numéro', () => {
@@ -27,5 +27,19 @@ describe('clé de ticket', () => {
 
   it("écrit la clé que l'on sait relire", () => {
     expect(parseIssueKey(formatIssueKey('JAL', 7))).toEqual({ projectKey: 'JAL', number: 7 })
+  })
+})
+
+describe('cellule de tableur', () => {
+  it('préfixe les valeurs que le tableur lirait comme une formule', () => {
+    for (const value of ['=1+1', '+SUM(A1)', '-2', '@cmd', '\tx', '\rx']) {
+      expect(neutralizeCell(value)).toBe(`'${value}`)
+    }
+  })
+
+  it('laisse les autres valeurs telles quelles', () => {
+    for (const value of ['', 'ABC-1', 'a=b', 'Écrire le plan']) {
+      expect(neutralizeCell(value)).toBe(value)
+    }
   })
 })

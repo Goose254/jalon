@@ -41,6 +41,9 @@ export const MemberCell = ({ member }: MemberCellProps): ReactElement => {
               : member.email}
           </span>
         )}
+        {!isApplication && !isGroup && member.jobTitle && (
+          <span className={classes['whoSub']}>{member.jobTitle}</span>
+        )}
         {!member.active && (
           <span className={classes['whoSub']}>{t('members.table.inactiveNote')}</span>
         )}

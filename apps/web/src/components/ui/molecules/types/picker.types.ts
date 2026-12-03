@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { PageIcon, PageIconColor, PageKind } from '@jalon/shared'
+import type { AvatarColor, PageIcon, PageIconColor, PageKind } from '@jalon/shared'
 
 // -- Imports internes --
 import type { DirectoryGroup, DirectoryUser } from '@/types/directory/directory.types'
@@ -104,5 +104,29 @@ export type IconPickerProps = {
   /** Nom du bouton qui ouvre le sélecteur, lu par les lecteurs d'écran */
   label: string
   /** Détermine si le choix est désactivé : le bouton montre l'icône sans ouvrir le sélecteur */
+  disabled?: boolean
+}
+
+/** Une couleur d'avatar proposée, avec son nom lisible */
+export type AvatarColorOption = {
+  /** Nom de la couleur dans la palette du thème */
+  value: AvatarColor
+  /** Nom affiché aux lecteurs d'écran */
+  label: string
+}
+
+/** Propriétés du choix de la couleur d'avatar */
+export type AvatarColorPickerProps = {
+  /** Titre du groupe de choix */
+  legend: string
+  /** Initiales montrées dans chaque pastille */
+  initials: string
+  /** Couleurs proposées, dans l'ordre */
+  options: readonly AvatarColorOption[]
+  /** Couleur courante, ou null : la couleur d'origine */
+  value: AvatarColor | null
+  /** Appelé au choix d'une couleur */
+  onChange: (color: AvatarColor) => void
+  /** Détermine si le choix est figé */
   disabled?: boolean
 }

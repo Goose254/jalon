@@ -56,6 +56,15 @@ export type UserDetailBodyProps = {
   currentUserId: string | undefined
 }
 
+/** Propriétés de la section « Identité » : les noms et l'adresse, modifiables par l'administrateur */
+export type UserIdentitySectionProps = {
+  user: AdminUser
+  /** Vrai quand le compte est celui d'un administrateur que la personne connectée ne peut pas modifier */
+  locked: boolean
+  mutations: UserMutations
+  onError: (error: Error | null) => void
+}
+
 /** Propriétés de la section « Compte » */
 export type UserAccountSectionProps = {
   user: AdminUser

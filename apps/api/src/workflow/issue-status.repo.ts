@@ -9,7 +9,7 @@ import type { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
 
 export type NewIssueStatus = { name: string; category: IssueStatusCategory; position?: number }
-export type IssueStatusChange = Partial<NewIssueStatus>
+export type IssueStatusChange = Partial<NewIssueStatus> & { wipLimit?: number | null }
 
 export type StatusWriteResult = IssueStatusView | 'name_taken' | 'last_done_status' | null
 
@@ -22,6 +22,7 @@ const SELECTION = {
   name: true,
   category: true,
   position: true,
+  wipLimit: true,
   _count: { select: { issues: true } },
 } as const
 
@@ -33,6 +34,7 @@ const toView = ({
   name: string
   category: IssueStatusCategory
   position: number
+  wipLimit: number | null
   _count: { issues: number }
 }): IssueStatusView => ({ ...status, issueCount: _count.issues })
 
@@ -52,6 +54,23 @@ export class IssueStatusRepo {
     })
 
     return rows.map(toView)
+  }
+
+  /** Vrai quand les limites d'en-cours du projet refusent un déplacement. */
+  async wipBlocking(projectId: string): Promise<boolean> {
+    const project = await this.prisma.project.findUnique({
+      where: { id: projectId },
+      select: { wipLimitsBlocking: true },
+    })
+
+    return project?.wipLimitsBlocking ?? false
+  }
+
+  async setWipBlocking(projectId: string, blocking: boolean): Promise<void> {
+    await this.prisma.project.update({
+      where: { id: projectId },
+      data: { wipLimitsBlocking: blocking },
+    })
   }
 
   async find(projectId: string, id: string): Promise<IssueStatusView | null> {
@@ -120,12 +139,17 @@ export class IssueStatusRepo {
         ) {
           return 'last_done_status' as const
         }
-        if (change.name !== undefined || change.category !== undefined) {
+        if (
+          change.name !== undefined ||
+          change.category !== undefined ||
+          change.wipLimit !== undefined
+        ) {
           await tx.issueStatus.update({
             where: { id },
             data: {
               ...(change.name === undefined ? {} : { name: change.name }),
               ...(change.category === undefined ? {} : { category: change.category }),
+              ...(change.wipLimit === undefined ? {} : { wipLimit: change.wipLimit }),
             },
           })
         }

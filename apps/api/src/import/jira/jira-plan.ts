@@ -98,17 +98,22 @@ const planFields = (
 }
 
 /**
- * Garde le lien de parenté seulement quand Jalon l'accepte : le parent est d'un type epic, et le ticket n'a pas
- * d'enfant lui-même (un seul niveau). Rend le nombre de tickets qui servent de parent.
+ * Garde le lien de parenté seulement quand Jalon l'accepte. Un ticket ordinaire a pour parent un epic, et n'a pas
+ * d'enfant lui-même (un seul niveau) ; une sous-tâche a pour parent un ticket du plan (déjà importé ou non) qui n'est ni
+ * un epic ni une sous-tâche. Rend le nombre d'epics qui servent de parent.
  */
 const checkParents = (
   issues: readonly ImportIssue[],
+  every: readonly ImportIssue[],
   types: readonly PlannedType[],
   findings: Findings,
 ): number => {
-  const byKey = new Map(issues.map((issue) => [issue.key, issue]))
+  const byKey = new Map(every.map((issue) => [issue.key, issue]))
   const epicTypes = new Set(types.filter((type) => type.isEpic).map((type) => type.jiraName))
-  const candidates = issues.filter((issue) => {
+  const subtaskTypes = new Set(types.filter((type) => type.isSubtask).map((type) => type.jiraName))
+  const isSubtask = (issue: ImportIssue): boolean => subtaskTypes.has(issue.typeName)
+  const plain = issues.filter((issue) => !isSubtask(issue))
+  const candidates = plain.filter((issue) => {
     const parent = issue.parentKey === null ? undefined : byKey.get(issue.parentKey)
 
     return parent !== undefined && epicTypes.has(parent.typeName)
@@ -120,7 +125,19 @@ const checkParents = (
     if (issue.parentKey === null) {
       continue
     }
-    if (eligible.has(issue) && !parents.has(issue.key)) {
+    if (isSubtask(issue)) {
+      const parent = byKey.get(issue.parentKey)
+      if (
+        parent === undefined ||
+        epicTypes.has(parent.typeName) ||
+        subtaskTypes.has(parent.typeName)
+      ) {
+        issue.parentKey = null
+        findings.add(
+          'sub-task parent links dropped (the parent is not an ordinary ticket of the project)',
+        )
+      }
+    } else if (eligible.has(issue) && !parents.has(issue.key)) {
       kept.add(issue.parentKey)
     } else {
       issue.parentKey = null
@@ -223,7 +240,19 @@ export const planProject = (input: PlanInput): ProjectPlan => {
   }
   const fresh = planned.filter((entry) => entry.existingId === null).map((entry) => entry.issue)
   const types = planTypes(input.issues, input.targets.types)
-  counts.epics = checkParents(fresh, types, findings)
+  counts.epics = checkParents(
+    fresh,
+    planned.map((entry) => entry.issue),
+    types,
+    findings,
+  )
+  const earlier = planned.filter((entry) => entry.existingId !== null && entry.issue.subtask)
+  if (earlier.length > 0) {
+    findings.add(
+      'sub-tasks already imported keep the type and the parent they were given then',
+      earlier.length,
+    )
+  }
   const priorities = new Map<string, { jalon: string; count: number }>()
   for (const issue of fresh) {
     const name = issue.priorityName ?? '(none)'

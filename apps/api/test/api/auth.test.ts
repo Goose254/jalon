@@ -84,6 +84,8 @@ describe('routes /api/auth', () => {
         displayName: 'Camille Test',
         isInstanceAdmin: true,
         signInMethod: 'local',
+        avatarColor: null,
+        preferences: { timeZone: null, dateFormat: null, theme: null, startPage: 'home' },
         instancePermissions: [
           'instance.audit.read',
           'instance.groups.manage',

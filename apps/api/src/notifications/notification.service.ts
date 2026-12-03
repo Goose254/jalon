@@ -1,10 +1,13 @@
 // -- Imports bibliothèques --
 import { Inject, Injectable, Logger } from '@nestjs/common'
+import type { OnModuleInit } from '@nestjs/common'
 
 // -- Imports internes --
+import { NotificationPreferenceService } from './notification-preference.service.js'
 import { NotificationRepo } from './notification.repo.js'
 import { EMPTY_PLAN } from './notification.types.js'
 import type {
+  Delivery,
   NotificationKind,
   NotificationPage,
   NotificationPlan,
@@ -15,8 +18,16 @@ import { decodeCursor, encodeCursor } from '../audit/audit-cursor.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
+import type { DomainEvent } from '../domain-events/domain-event.types.js'
+import { DomainEvents } from '../domain-events/domain-events.service.js'
 import { MailService } from '../mail/mail.service.js'
-import { assignedMail, mentionedMail } from '../mail/mail.templates.js'
+import {
+  assignedMail,
+  commentedMail,
+  mentionedMail,
+  statusChangedMail,
+} from '../mail/mail.templates.js'
+import type { MailContent } from '../mail/mail.types.js'
 
 /** Combien de temps une notification lue est gardée, en jours. */
 export const READ_RETENTION_DAYS = 90
@@ -28,15 +39,22 @@ const DAY_MS = 24 * 60 * 60 * 1000
  * Un destinataire est une personne (jamais un compte de service), n'est jamais l'auteur de l'événement et lit le projet au moment où l'événement est décidé.
  */
 @Injectable()
-export class NotificationService {
+export class NotificationService implements OnModuleInit {
   private readonly logger = new Logger(NotificationService.name)
 
   constructor(
     private readonly repo: NotificationRepo,
     private readonly authz: AuthzService,
     private readonly mail: MailService,
+    private readonly preferences: NotificationPreferenceService,
+    private readonly events: DomainEvents,
     @Inject(APP_CONFIG) private readonly config: Env,
   ) {}
+
+  /** Les changements de statut n'envoient leurs courriels qu'une fois écrits : ils passent par le canal des changements. */
+  onModuleInit(): void {
+    this.events.on((event) => this.mailStatusChange(event))
+  }
 
   /** Le ticket vient d'être attribué à `assigneeId` : une notification pour lui, sauf s'il s'attribue lui-même. */
   forAssignment(
@@ -93,23 +111,28 @@ export class NotificationService {
   }
 
   /**
-   * Envoie les courriels d'attribution et de mention du plan, une fois la transaction validée. Ne lève jamais : un
-   * échec est consigné.
+   * Envoie les courriels immédiats du plan, une fois la transaction validée ; ceux d'une personne qui préfère le résumé
+   * quotidien partent avec lui. Ne lève jamais : un échec est consigné.
    */
   async deliver(plan: NotificationPlan, issue: NotifiedIssue): Promise<void> {
-    const mailed = plan.recipients.filter(({ kind }) => kind === 'assigned' || kind === 'mentioned')
+    const mailed = plan.recipients.filter(({ email }) => email === 'now')
     if (mailed.length === 0) {
       return
     }
     try {
       const targets = await this.repo.mailTargets(mailed.map(({ userId }) => userId))
       const link = `${this.config.APP_ORIGIN}/projets/${issue.projectId}/tickets/${issue.number}`
+      const preferencesUrl = `${this.config.APP_ORIGIN}/compte/notifications`
+      const build: Record<NotificationKind, (to: string) => MailContent> = {
+        assigned: (to) => assignedMail(to, issue.key, issue.title, link, preferencesUrl),
+        mentioned: (to) => mentionedMail(to, issue.key, issue.title, link, preferencesUrl),
+        comment: (to) => commentedMail(to, issue.key, issue.title, link, preferencesUrl),
+        status_changed: (to) => statusChangedMail(to, issue.key, issue.title, link, preferencesUrl),
+      }
       for (const { userId, kind } of mailed) {
         const target = targets.find((candidate) => candidate.id === userId)
-        const wanted = kind === 'assigned' ? target?.emailOnAssignment : target?.emailOnMention
-        if (target !== undefined && wanted === true) {
-          const build = kind === 'assigned' ? assignedMail : mentionedMail
-          await this.mail.send(build(target.email, issue.key, issue.title, link))
+        if (target !== undefined) {
+          await this.mail.send(build[kind](target.email))
         }
       }
     } catch (error) {
@@ -117,6 +140,25 @@ export class NotificationService {
         `Courriels de notification impossibles : ${error instanceof Error ? error.message : 'erreur inattendue'}`,
       )
     }
+  }
+
+  /** Courriel de changement de statut, pour ceux qui observent le ticket et le veulent tout de suite. */
+  private async mailStatusChange(event: DomainEvent): Promise<void> {
+    if (event.name !== 'issue.transitioned') {
+      return
+    }
+    const plan = await this.forStatusChange(
+      event.projectId,
+      event.issue.id,
+      event.actor?.id ?? null,
+    )
+    await this.deliver(plan, {
+      id: event.issue.id,
+      key: event.issue.key,
+      title: event.issue.title,
+      projectId: event.projectId,
+      number: event.issue.number,
+    })
   }
 
   async list(
@@ -162,7 +204,11 @@ export class NotificationService {
     return this.repo.deleteReadBefore(new Date(now.getTime() - READ_RETENTION_DAYS * DAY_MS))
   }
 
-  /** Une notification par compte : la première raison de la liste l'emporte ; l'auteur et qui ne lit pas le projet sont écartés. */
+  /**
+   * Une notification par compte : la première raison de la liste l'emporte ; l'auteur, qui ne lit pas le projet et qui
+   * ne veut ni la voir ni la recevoir par courriel sont écartés. Les préférences passent en dernier : elles ne
+   * font que retirer des destinataires que la lecture du projet a déjà admis.
+   */
   private async plan(
     projectId: string,
     actorId: string | null,
@@ -186,11 +232,23 @@ export class NotificationService {
           : null,
       ),
     )
+    const readerIds = readers.filter((userId): userId is string => userId !== null)
+    const deliveries = new Map<string, Delivery>()
+    for (const kind of new Set(kinds.values())) {
+      const ofKind = readerIds.filter((userId) => kinds.get(userId) === kind)
+      for (const [userId, delivery] of await this.preferences.deliveries(ofKind, kind)) {
+        deliveries.set(userId, delivery)
+      }
+    }
 
     return {
-      recipients: readers.flatMap((userId) =>
-        userId === null ? [] : [{ userId, kind: kinds.get(userId) as NotificationKind }],
-      ),
+      recipients: readerIds.flatMap((userId) => {
+        const delivery = deliveries.get(userId)
+
+        return delivery === undefined || (!delivery.inApp && delivery.email === 'none')
+          ? []
+          : [{ userId, kind: kinds.get(userId) as NotificationKind, ...delivery }]
+      }),
     }
   }
 }

@@ -24,6 +24,27 @@ const orNone = (
   }
 }
 
+/**
+ * Les sous-tâches sont masquées, sauf quand le filtre les demande, désigne un parent ou choisit des types : une
+ * sous-tâche sans parent (importée telle quelle) reste visible.
+ */
+const subtaskWhere = (filter: IssueFilter): Prisma.IssueWhereInput[] => {
+  const where: Prisma.IssueWhereInput[] = []
+  const shown =
+    filter.subtasks === true ||
+    filter.type !== undefined ||
+    (filter.parent !== undefined && filter.parent !== 'none')
+  if (!shown) {
+    where.push({ OR: [{ type: { isSubtask: false } }, { parentId: null }] })
+  }
+  if (filter.hasSubtasks !== undefined) {
+    const some = { type: { isSubtask: true } }
+    where.push({ children: filter.hasSubtasks ? { some } : { none: some } })
+  }
+
+  return where
+}
+
 /** Conditions Prisma d'un filtre de liste pour l'appelant `userId` : toutes doivent tenir. */
 export const filterWhere = (
   filter: IssueFilter,
@@ -85,6 +106,7 @@ export const filterWhere = (
   if (filter.q !== undefined) {
     where.push({ title: { contains: filter.q, mode: 'insensitive' } })
   }
+  where.push(...subtaskWhere(filter))
 
   return [...where, ...customWhere(custom)]
 }

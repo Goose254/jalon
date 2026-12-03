@@ -8,6 +8,8 @@ export type IssueType = {
   icon: string
   color: string
   isEpic: boolean
+  /** Un ticket de ce type est une sous-tâche */
+  isSubtask: boolean
   position: number
   issueCount: number
 }

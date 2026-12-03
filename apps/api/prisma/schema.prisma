@@ -118,44 +118,95 @@ model User {
   emailOnAssignment Boolean     @default(true) @map("email_on_assignment")
   /// Courriel pour une mention dans un commentaire.
   emailOnMention    Boolean     @default(true) @map("email_on_mention")
+  /// Prénom et nom ; `displayName` en est le nom composé, sauf quand `preferredName` est posé.
+  firstName         String      @default("") @map("first_name")
+  lastName          String      @default("") @map("last_name")
+  /// Nom d'affichage choisi par la personne ; nul : « prénom nom ».
+  preferredName     String?     @map("preferred_name")
+  jobTitle          String?     @map("job_title")
+  /// Nom d'une couleur de la palette du thème (liste fermée dans `@jalon/shared`) ; nul : la couleur d'origine.
+  avatarColor       String?     @map("avatar_color")
+  /// Préférences d'affichage ; nul : le réglage de l'instance.
+  timeZone          String?     @map("time_zone")
+  dateFormat        String?     @map("date_format")
+  /// Nul : la personne n'a rien choisi, le navigateur garde son thème local.
+  theme             String?
+  startPage         String      @default("home") @map("start_page")
+  /// Un seul courriel quotidien au lieu des courriels immédiats ; `digestSentAt` borne l'envoi à un par jour.
+  digestEnabled     Boolean     @default(false) @map("digest_enabled")
+  digestSentAt      DateTime?   @map("digest_sent_at") @db.Timestamptz(3)
 
   passwordCredential    PasswordCredential?
   totpCredential        TotpCredential?
   recoveryCodes         RecoveryCode[]
   webauthnCredentials   WebauthnCredential[]
   externalIdentities    ExternalIdentity[]
-  invitations           Invitation[]         @relation("InvitationUser")
-  invitationsSent       Invitation[]         @relation("InvitationInviter")
+  invitations           Invitation[]             @relation("InvitationUser")
+  invitationsSent       Invitation[]             @relation("InvitationInviter")
   accessRequestsDecided AccessRequest[]
   groupMemberships      GroupMember[]
   projectsLed           Project[]
   bindingsGranted       RoleBinding[]
-  issuesReported        Issue[]              @relation("IssueReporter")
-  issuesAssigned        Issue[]              @relation("IssueAssignee")
+  issuesReported        Issue[]                  @relation("IssueReporter")
+  issuesAssigned        Issue[]                  @relation("IssueAssignee")
   issueChanges          IssueChange[]
   issueComments         IssueComment[]
   issueAttachments      IssueAttachment[]
   issueLinksCreated     IssueLink[]
   issuesWatched         IssueWatcher[]
-  notificationsReceived Notification[]       @relation("NotificationRecipient")
-  notificationsCaused   Notification[]       @relation("NotificationActor")
+  notificationsReceived Notification[]           @relation("NotificationRecipient")
+  notificationsCaused   Notification[]           @relation("NotificationActor")
   savedFilters          SavedFilter[]
   spacesCreated         Space[]
-  pagesAuthored         Page[]               @relation("PageAuthor")
-  pagesEdited           Page[]               @relation("PageEditor")
-  pageVersions          PageVersion[]        @relation("PageVersionAuthor")
-  pageCommentsWritten   PageComment[]        @relation("PageCommentAuthor")
-  pageCommentsResolved  PageComment[]        @relation("PageCommentResolver")
+  pagesAuthored         Page[]                   @relation("PageAuthor")
+  pagesEdited           Page[]                   @relation("PageEditor")
+  pageVersions          PageVersion[]            @relation("PageVersionAuthor")
+  pageCommentsWritten   PageComment[]            @relation("PageCommentAuthor")
+  pageCommentsResolved  PageComment[]            @relation("PageCommentResolver")
   pageAttachments       PageAttachment[]
-  pageNotifsReceived    PageNotification[]   @relation("PageNotificationRecipient")
-  pageNotifsCaused      PageNotification[]   @relation("PageNotificationActor")
+  pageNotifsReceived    PageNotification[]       @relation("PageNotificationRecipient")
+  pageNotifsCaused      PageNotification[]       @relation("PageNotificationActor")
   pageFavourites        PageFavourite[]
   pageRelationsMade     PageRelation[]
-  serviceAccount        ServiceAccount?      @relation("ServiceAccountUser")
-  serviceAccountsMade   ServiceAccount[]     @relation("ServiceAccountCreator")
+  serviceAccount        ServiceAccount?          @relation("ServiceAccountUser")
+  serviceAccountsMade   ServiceAccount[]         @relation("ServiceAccountCreator")
   oauthConnections      OAuthConnection[]
+  notificationPrefs     NotificationPreference[]
+  emailChanges          EmailChange[]
+  recentViews           RecentView[]
+  homeVisit             HomeVisit?
 
   @@map("user")
+}
+
+/// Réglage d'un événement pour une personne : une ligne par événement modifié, les autres gardent l'origine.
+model NotificationPreference {
+  userId    String   @map("user_id") @db.Uuid
+  kind      String
+  inApp     Boolean  @map("in_app")
+  email     Boolean
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, kind])
+  @@map("notification_preference")
+}
+
+/// Changement d'adresse en attente : le jeton n'existe qu'en empreinte, une demande remplace la précédente.
+model EmailChange {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  newEmail  String   @map("new_email")
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("email_change")
 }
 
 model PasswordCredential {
@@ -324,23 +375,26 @@ model GroupMember {
 }
 
 model Project {
-  id             String    @id @default(uuid(7)) @db.Uuid
-  key            String    @unique
-  name           String
-  description    String    @default("")
-  category       String?
-  leadId         String?   @map("lead_id") @db.Uuid
-  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+  id                String    @id @default(uuid(7)) @db.Uuid
+  key               String    @unique
+  name              String
+  description       String    @default("")
+  category          String?
+  leadId            String?   @map("lead_id") @db.Uuid
+  archivedAt        DateTime? @map("archived_at") @db.Timestamptz(3)
   /// Vrai quand le projet planifie par sprints ; faux, il suit un flux continu (backlog et tableau).
-  sprintsEnabled Boolean   @default(false) @map("sprints_enabled")
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sprintsEnabled    Boolean   @default(false) @map("sprints_enabled")
+  /// Vrai quand la limite d'en-cours d'une colonne refuse un déplacement ; faux, elle ne fait que le signaler.
+  wipLimitsBlocking Boolean   @default(false) @map("wip_limits_blocking")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   lead              User?                @relation(fields: [leadId], references: [id], onDelete: SetNull)
   issueTypes        IssueType[]
   issueStatuses     IssueStatus[]
   transitions       WorkflowTransition[]
   issues            Issue[]
+  issueRedirects    IssueRedirect[]      @relation("IssueRedirectOldProject")
   labels            Label[]
   customFields      CustomField[]
   issueCounter      ProjectIssueCounter?
@@ -400,6 +454,8 @@ model IssueType {
   color     String   @default("blue")
   /// Seul un ticket d'un type epic peut être le parent d'un autre.
   isEpic    Boolean  @default(false) @map("is_epic")
+  /// Un ticket de ce type est une sous-tâche : il a exactement un parent, qui n'est ni un epic ni une sous-tâche.
+  isSubtask Boolean  @default(false) @map("is_subtask")
   position  Int      @default(0)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
@@ -416,6 +472,8 @@ model IssueStatus {
   name      String
   category  IssueStatusCategory
   position  Int                 @default(0)
+  /// Nombre maximal de tickets en cours dans la colonne du tableau ; nul quand elle n'a pas de limite.
+  wipLimit  Int?                @map("wip_limit")
   createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
   project           Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -512,6 +570,7 @@ model Issue {
   notifications   Notification[]
   search          IssueSearch?
   pageRelations   PageRelation[]
+  redirects       IssueRedirect[]
 
   @@unique([projectId, number])
   @@index([projectId, statusId])
@@ -572,6 +631,7 @@ model IssueChange {
   actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([issueId, createdAt])
+  @@index([field, createdAt])
   @@map("issue_change")
 }
 
@@ -668,6 +728,7 @@ enum IssueLinkType {
   blocks
   relates
   duplicates
+  clones
 
   @@map("issue_link_type")
 }
@@ -691,6 +752,22 @@ model IssueLink {
   @@index([sourceId])
   @@index([targetId])
   @@map("issue_link")
+}
+
+/// Ancienne clé d'un ticket déplacé dans un autre projet : elle continue de désigner le ticket.
+model IssueRedirect {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  issueId      String   @map("issue_id") @db.Uuid
+  oldProjectId String   @map("old_project_id") @db.Uuid
+  oldNumber    Int      @map("old_number")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  issue      Issue   @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  oldProject Project @relation("IssueRedirectOldProject", fields: [oldProjectId], references: [id], onDelete: Cascade)
+
+  @@unique([oldProjectId, oldNumber])
+  @@index([issueId])
+  @@map("issue_redirect")
 }
 
 /// Compte qui suit un ticket.
@@ -718,15 +795,19 @@ enum NotificationKind {
 
 /// Notification en application : une par destinataire et par événement. Le titre du ticket est lu au moment de servir.
 model Notification {
-  id          String           @id @default(uuid(7)) @db.Uuid
-  recipientId String           @map("recipient_id") @db.Uuid
-  kind        NotificationKind
-  issueId     String           @map("issue_id") @db.Uuid
-  actorId     String?          @map("actor_id") @db.Uuid
+  id            String           @id @default(uuid(7)) @db.Uuid
+  recipientId   String           @map("recipient_id") @db.Uuid
+  kind          NotificationKind
+  issueId       String           @map("issue_id") @db.Uuid
+  actorId       String?          @map("actor_id") @db.Uuid
   /// Ce qui a causé l'événement quand ce n'est pas une personne (la demande de fusion GitLab d'un déplacement automatique).
-  source      Json?
-  readAt      DateTime?        @map("read_at") @db.Timestamptz(3)
-  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  source        Json?
+  readAt        DateTime?        @map("read_at") @db.Timestamptz(3)
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Faux : la personne ne veut pas la voir dans l'application ; la ligne ne sert qu'au résumé par courriel.
+  inApp         Boolean          @default(true) @map("in_app")
+  /// Vrai : à lister dans le prochain résumé quotidien.
+  digestPending Boolean          @default(false) @map("digest_pending")
 
   recipient User  @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
   actor     User? @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
@@ -736,6 +817,7 @@ model Notification {
   @@index([recipientId, readAt])
   @@index([readAt])
   @@index([issueId])
+  @@index([digestPending, recipientId])
   @@map("notification")
 }
 
@@ -1329,12 +1411,14 @@ model PageOrphan {
 
 /// Notification d'une mention dans un commentaire de page.
 model PageNotification {
-  id          String    @id @default(uuid(7)) @db.Uuid
-  recipientId String    @map("recipient_id") @db.Uuid
-  pageId      String    @map("page_id") @db.Uuid
-  actorId     String?   @map("actor_id") @db.Uuid
-  readAt      DateTime? @map("read_at") @db.Timestamptz(3)
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  id            String    @id @default(uuid(7)) @db.Uuid
+  recipientId   String    @map("recipient_id") @db.Uuid
+  pageId        String    @map("page_id") @db.Uuid
+  actorId       String?   @map("actor_id") @db.Uuid
+  readAt        DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  inApp         Boolean   @default(true) @map("in_app")
+  digestPending Boolean   @default(false) @map("digest_pending")
 
   recipient User  @relation("PageNotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
   actor     User? @relation("PageNotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
@@ -1343,6 +1427,7 @@ model PageNotification {
   @@index([recipientId, createdAt, id])
   @@index([recipientId, readAt])
   @@index([readAt])
+  @@index([digestPending, recipientId])
   @@map("page_notification")
 }
 
@@ -1641,4 +1726,39 @@ enum OAuthTokenKind {
   refresh
 
   @@map("oauth_token_kind")
+}
+
+enum RecentViewKind {
+  issue
+  page
+
+  @@map("recent_view_kind")
+}
+
+/// Un ticket ou une page que la personne a ouvert récemment. La cible est polymorphe, sans clé étrangère : la lecture
+/// joint la cible et juge sa lisibilité à ce moment, une cible supprimée ou devenue cachée disparaît donc de la liste.
+/// L'écriture borne les lignes par personne.
+model RecentView {
+  userId   String         @map("user_id") @db.Uuid
+  kind     RecentViewKind
+  targetId String         @map("target_id") @db.Uuid
+  viewedAt DateTime       @default(now()) @map("viewed_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, kind, targetId])
+  @@index([userId, viewedAt])
+  @@map("recent_view")
+}
+
+/// Les deux dernières visites de la page d'accueil d'une personne : `current_visit_at` est celle en cours, rouverte
+/// tant qu'elle date de moins d'une demi-heure ; `last_visit_at` est la précédente, qui borne « ce qui a changé ».
+model HomeVisit {
+  userId         String    @id @map("user_id") @db.Uuid
+  lastVisitAt    DateTime? @map("last_visit_at") @db.Timestamptz(3)
+  currentVisitAt DateTime  @map("current_visit_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("home_visit")
 }

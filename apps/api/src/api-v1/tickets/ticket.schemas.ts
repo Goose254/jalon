@@ -54,6 +54,8 @@ export const toInternalQuery = (
   ...(query.updatedSince === undefined ? {} : { updatedAfter: query.updatedSince }),
   ...(query.q === undefined ? {} : { q: query.q }),
   ...(projectIds === undefined ? {} : { project: projectIds }),
+  // Les sous-tâches sont des tickets : la liste publique les sert toutes, avec leur parent.
+  subtasks: true,
   sort: 'updated',
   order: 'desc',
   ...(query.cursor === undefined ? {} : { cursor: query.cursor }),

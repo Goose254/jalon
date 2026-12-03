@@ -12,6 +12,7 @@ import { conflict, conflictWith } from '../../authz/conflict.js'
 import { DomainEvents } from '../../domain-events/domain-events.service.js'
 import { toIssueEventData } from '../../domain-events/issue-event-data.js'
 import { rejection } from '../../issues/issue-conflicts.js'
+import { IssueSubtaskService } from '../../issues/issue-subtask.service.js'
 import { IssueTransitionService } from '../../issues/issue-transition.service.js'
 import { IssueViewerService } from '../../issues/issue-viewer.service.js'
 import { IssueRepo } from '../../issues/issue.repo.js'
@@ -28,6 +29,7 @@ export class BoardService {
     private readonly moves: BoardMoveRepo,
     private readonly issues: IssueRepo,
     private readonly transitions: IssueTransitionService,
+    private readonly subtasks: IssueSubtaskService,
     private readonly notifications: NotificationService,
     private readonly authz: AuthzService,
     private readonly viewer: IssueViewerService,
@@ -73,6 +75,16 @@ export class BoardService {
     if (body.version !== current.version) {
       throw conflictWith('stale', { current })
     }
+    const cascade =
+      route === null
+        ? []
+        : await this.subtasks.guard(
+            caller,
+            projectId,
+            current,
+            await this.subtasks.statusOf(projectId, route.to.id),
+            body.confirmSubtasks,
+          )
     const plan =
       route === null
         ? EMPTY_PLAN
@@ -87,6 +99,7 @@ export class BoardService {
     switch (result.kind) {
       case 'done':
         if (route !== null) {
+          await this.subtasks.cascade(caller, projectId, cascade, route.to)
           await this.events.emit({
             name: 'issue.transitioned',
             projectId,

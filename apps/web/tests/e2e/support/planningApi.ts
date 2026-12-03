@@ -50,6 +50,10 @@ export type PlanningApiState = {
   boardReads: number
   /** Corps JSON reçus, par `MÉTHODE /chemin` */
   sent: Record<string, unknown[]>
+  /** Limites d'en-cours par identifiant de statut ; absent : pas de limite */
+  wipLimits: Record<string, number>
+  /** Vrai quand une colonne pleine refuse l'entrée d'une carte */
+  wipBlocking: boolean
 }
 
 export const EPIC = {
@@ -187,6 +191,8 @@ export const installPlanningApi = async (
     beyond: {},
     boardReads: 0,
     sent: {},
+    wipLimits: {},
+    wipBlocking: false,
     ...over,
   }
   const byId = (id: string) => state.issues.find((entry) => entry.id === id)
@@ -279,6 +285,7 @@ export const installPlanningApi = async (
 
         return json(route, {
           sprintsEnabled: state.sprintsEnabled,
+          wipLimitsBlocking: state.wipBlocking,
           sprint: active === null || !state.sprintsEnabled ? null : view(active),
           columns: WORKFLOW.statuses.map((status) => {
             const own = list.filter((entry) => entry.status.id === status.id)
@@ -290,11 +297,13 @@ export const installPlanningApi = async (
                 name: status.name,
                 category: status.category,
                 position: status.position,
+                wipLimit: state.wipLimits[status.id] ?? null,
               },
               issues: shown,
               total: own.length,
               points: own.reduce((sum, entry) => sum + (entry.points ?? 0), 0),
               beyond: own.length - shown.length + (state.beyond[status.id] ?? 0),
+              wipCount: own.length,
             }
           }),
         })
@@ -322,6 +331,12 @@ export const installPlanningApi = async (
             state.targets[target.number] ?? WORKFLOW.statuses.map((status) => status.id)
           if (!allowed.includes(body!['statusId']))
             return refuse(route, 409, 'transition_not_allowed')
+          const limit = state.wipLimits[body!['statusId']]
+          const inColumn = state.issues.filter(
+            (entry) => entry.status.id === body!['statusId'] && !entry.type.isEpic,
+          ).length
+          if (state.wipBlocking && limit !== undefined && inColumn >= limit)
+            return refuse(route, 409, 'wip_limit_reached')
           target.status = statusRef(body!['statusId'])
         }
         state.order = place(state.order, target.id, body)

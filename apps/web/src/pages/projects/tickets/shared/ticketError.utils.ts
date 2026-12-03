@@ -14,6 +14,16 @@ const REASONS: readonly TicketErrorKey[] = [
   'sprint_closed',
   'epic_in_sprint',
   'sprints_disabled',
+  'subtask_needs_parent',
+  'subtask_has_children',
+  'has_subtasks',
+  'subtasks_not_done',
+  'move_unmapped',
+  'move_drops_values',
+  'move_same_project',
+  'move_subtask',
+  'version_state',
+  'bulk_too_large',
 ]
 
 /**

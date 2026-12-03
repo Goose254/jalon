@@ -10,6 +10,7 @@ import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { THEME_CHOICES } from '@/components/ui/organisms/layouts/constants/shell.constants'
 import classes from '@/components/ui/organisms/layouts/shell/Shell.module.css'
 import type { ThemeChoice, UserMenuProps } from '@/components/ui/organisms/types/layout.types'
+import { useUpdateDisplayPreferences } from '@/hooks/account/useProfileMutations'
 import { ROUTES } from '@/router/constants'
 
 // Mantine fixe le rôle menuitem ; un choix exclusif se déclare menuitemradio.
@@ -18,12 +19,24 @@ const asMenuItemRadio = (node: HTMLElement | null): void => {
 }
 
 /**
- * Menu de la personne connectée : identité, profil (désactivé), sécurité, choix du thème, déconnexion.
- * Le choix du thème (clair, sombre, système) est mémorisé par le thème Mantine.
+ * Menu de la personne connectée : identité, profil, sécurité, choix du thème, déconnexion. Le choix du thème
+ * (clair, sombre, système) est mémorisé par le thème Mantine sur ce navigateur et enregistré sur le compte.
  */
-export const UserMenu = ({ name, email, onSignOut }: UserMenuProps): ReactElement => {
+export const UserMenu = ({
+  name,
+  email,
+  avatarColor = null,
+  onSignOut,
+}: UserMenuProps): ReactElement => {
   const { t } = useTranslation()
   const { colorScheme, setColorScheme } = useMantineColorScheme()
+  const saveTheme = useUpdateDisplayPreferences()
+
+  // Le choix vaut tout de suite sur ce navigateur et suit la personne sur les autres : un échec d'enregistrement ne le défait pas.
+  const chooseTheme = (choice: ThemeChoice): void => {
+    setColorScheme(choice.value)
+    saveTheme.mutate({ theme: choice.value })
+  }
 
   return (
     <Menu
@@ -44,7 +57,10 @@ export const UserMenu = ({ name, email, onSignOut }: UserMenuProps): ReactElemen
           type="button"
           className={classes['userButton']}
         >
-          <UserAvatar name={name} />
+          <UserAvatar
+            name={name}
+            color={avatarColor}
+          />
           {name}
           <Icon name="chevD" />
         </Box>
@@ -55,9 +71,9 @@ export const UserMenu = ({ name, email, onSignOut }: UserMenuProps): ReactElemen
           <span className={classes['whoEmail']}>{email}</span>
         </Box>
         <Menu.Item
-          disabled
+          component={Link}
+          to={ROUTES.accountProfile}
           leftSection={<Icon name="user" />}
-          rightSection={<span className={classes['soon']}>{t('ui.soon')}</span>}
         >
           {t('shell.userMenu.profile')}
         </Menu.Item>
@@ -84,7 +100,7 @@ export const UserMenu = ({ name, email, onSignOut }: UserMenuProps): ReactElemen
                 </span>
               ) : undefined
             }
-            onClick={(): void => setColorScheme(choice.value)}
+            onClick={(): void => chooseTheme(choice)}
           >
             {t(choice.labelKey)}
           </Menu.Item>

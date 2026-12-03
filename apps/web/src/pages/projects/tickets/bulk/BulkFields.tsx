@@ -1,0 +1,122 @@
+// -- Imports bibliothèques --
+import type { ChangeEvent, ReactElement } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ISSUE_PRIORITIES } from '@jalon/shared'
+
+// -- Imports internes --
+import { CheckField } from '@/components/ui/atoms/fields/CheckField'
+import { SelectField } from '@/components/ui/atoms/fields/SelectField'
+import { TextField } from '@/components/ui/atoms/fields/TextField'
+import type { SelectOption } from '@/components/ui/atoms/types/select.types'
+import { useEpicsQuery } from '@/hooks/issues/useEpicsQuery'
+import type { BulkFieldsProps } from '@/pages/projects/tickets/bulk/bulk.types'
+import { usePlanningChoices } from '@/pages/projects/tickets/shared/usePlanningChoices'
+import type { IssueStatus } from '@/types/issues/definitions.types'
+import type { Issue, UserRef } from '@/types/issues/issues.types'
+
+/** Les saisies propres à chaque action : un choix de liste, des étiquettes, ou seulement un rappel. */
+export const BulkFields = ({
+  project,
+  scope,
+  kind,
+  form,
+  onChange,
+}: BulkFieldsProps): ReactElement | null => {
+  const { t } = useTranslation('tickets')
+  const choices = usePlanningChoices({
+    project,
+    currentVersion: null,
+    currentSprint: null,
+    canSprint: project.permissions.includes('sprint.manage'),
+    isEpic: false,
+  })
+  const epics = useEpicsQuery(project.id, scope.workflow?.types ?? [], kind === 'epic')
+  const choose = (label: string, options: SelectOption[]): ReactElement => (
+    <SelectField
+      label={label}
+      options={options}
+      value={form.value}
+      onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
+        onChange({ ...form, value: event.currentTarget.value })
+      }
+    />
+  )
+  const none: SelectOption = { value: '', label: t('bulk.none') }
+
+  switch (kind) {
+    case 'status':
+      return (
+        <>
+          {choose(t('bulk.status'), [
+            { value: '', label: t('bulk.none') },
+            ...(scope.workflow?.statuses ?? []).map((status: IssueStatus): SelectOption => ({
+              value: status.id,
+              label: status.name,
+            })),
+          ])}
+          <CheckField
+            label={t('bulk.confirmSubtasks')}
+            checked={form.confirmSubtasks}
+            onChange={(checked: boolean): void => onChange({ ...form, confirmSubtasks: checked })}
+          />
+        </>
+      )
+    case 'assignee':
+      return choose(t('bulk.assignee'), [
+        none,
+        ...scope.people.map((person: UserRef): SelectOption => ({
+          value: person.id,
+          label: person.displayName,
+        })),
+      ])
+    case 'priority':
+      return choose(t('bulk.priority'), [
+        none,
+        ...ISSUE_PRIORITIES.map((priority: (typeof ISSUE_PRIORITIES)[number]): SelectOption => ({
+          value: priority,
+          label: t(`priority.${priority}`),
+        })),
+      ])
+    case 'sprint':
+      return choose(t('bulk.sprint'), choices.sprints ?? [none])
+    case 'version':
+      return choose(t('bulk.version'), choices.versions)
+    case 'epic':
+      return choose(t('bulk.epic'), [
+        none,
+        ...(epics.data ?? []).map((epic: Issue): SelectOption => ({
+          value: epic.id,
+          label: `${epic.key} ${epic.title}`,
+        })),
+      ])
+    case 'labels':
+      return (
+        <>
+          <TextField
+            label={t('bulk.labelsAdd')}
+            hint={t('bulk.labelsHint')}
+            autoComplete="off"
+            value={form.add}
+            onChange={(event: ChangeEvent<HTMLInputElement>): void =>
+              onChange({ ...form, add: event.currentTarget.value })
+            }
+          />
+          <TextField
+            label={t('bulk.labelsRemove')}
+            hint={t('bulk.labelsHint')}
+            autoComplete="off"
+            value={form.remove}
+            onChange={(event: ChangeEvent<HTMLInputElement>): void =>
+              onChange({ ...form, remove: event.currentTarget.value })
+            }
+          />
+        </>
+      )
+    case 'delete':
+      return <p>{t('bulk.deleteText')}</p>
+    case 'watch':
+      return <p>{t('bulk.watchText')}</p>
+    case 'unwatch':
+      return <p>{t('bulk.unwatchText')}</p>
+  }
+}

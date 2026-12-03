@@ -80,11 +80,13 @@ export const applyTransition = async (
   number: number,
   transitionId: string,
   version: number,
+  confirmSubtasks?: boolean,
 ): Promise<Issue> =>
   parseIssue(
     await apiClient.post<unknown>(`${issuePath(projectId, number)}/transitions`, {
       transitionId,
       version,
+      ...(confirmSubtasks === true ? { confirmSubtasks } : {}),
     }),
   )
 

@@ -9,6 +9,7 @@ import { ActionError } from '@/pages/admin/users/ActionError'
 import { UserAccountSection } from '@/pages/admin/users/UserAccountSection'
 import { UserActionsSection } from '@/pages/admin/users/UserActionsSection'
 import { UserAssistantsSection } from '@/pages/admin/users/UserAssistantsSection'
+import { UserIdentitySection } from '@/pages/admin/users/UserIdentitySection'
 import { UserSessionsSection } from '@/pages/admin/users/UserSessionsSection'
 import type { UserDetailBodyProps } from '@/pages/admin/users/users.types'
 
@@ -21,6 +22,14 @@ export const UserDetailBody = ({ detail, currentUserId }: UserDetailBodyProps): 
   return (
     <>
       {error && <ActionError error={error} />}
+      <UserIdentitySection
+        // Les champs repartent du compte enregistré quand le détail change.
+        key={`${detail.user.firstName}|${detail.user.lastName}|${detail.user.jobTitle ?? ''}|${detail.user.email}`}
+        user={detail.user}
+        locked={detail.user.isInstanceAdmin && !holdsEveryInstanceKey}
+        mutations={mutations}
+        onError={setError}
+      />
       <UserAccountSection
         user={detail.user}
         factors={detail.factors}

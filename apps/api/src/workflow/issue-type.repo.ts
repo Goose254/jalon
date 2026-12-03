@@ -6,10 +6,17 @@ import { lockProject } from './project-counter.repo.js'
 import type { IssueTypeView } from './workflow.types.js'
 import { PrismaService } from '../database/prisma.service.js'
 
-export type NewIssueType = { name: string; icon?: string; color?: string; isEpic?: boolean }
+export type NewIssueType = {
+  name: string
+  icon?: string
+  color?: string
+  isEpic?: boolean
+  isSubtask?: boolean
+}
 export type IssueTypeChange = Partial<NewIssueType>
 
-export type TypeWriteResult = IssueTypeView | 'name_taken' | 'epic_has_children' | null
+export type TypeWriteResult =
+  IssueTypeView | 'name_taken' | 'epic_has_children' | 'type_in_use' | 'invalid_kind' | null
 
 const SELECTION = {
   id: true,
@@ -17,6 +24,7 @@ const SELECTION = {
   icon: true,
   color: true,
   isEpic: true,
+  isSubtask: true,
   position: true,
   _count: { select: { issues: true } },
 } as const
@@ -30,6 +38,7 @@ const toView = ({
   icon: string
   color: string
   isEpic: boolean
+  isSubtask: boolean
   position: number
   _count: { issues: number }
 }): IssueTypeView => ({ ...type, issueCount: _count.issues })
@@ -92,10 +101,22 @@ export class IssueTypeRepo {
         await lockProject(tx, projectId)
         const current = await tx.issueType.findFirst({
           where: { id, projectId },
-          select: { id: true },
+          select: { id: true, isEpic: true, isSubtask: true, _count: { select: { issues: true } } },
         })
         if (current === null) {
           return null
+        }
+        if ((change.isEpic ?? current.isEpic) && (change.isSubtask ?? current.isSubtask)) {
+          return 'invalid_kind'
+        }
+        // Un type qui porte déjà des tickets ne devient pas une sous-tâche, et ne cesse pas de l'être : ni parent à
+        // imposer aux uns, ni parent à retirer aux autres.
+        if (
+          change.isSubtask !== undefined &&
+          change.isSubtask !== current.isSubtask &&
+          current._count.issues > 0
+        ) {
+          return 'type_in_use'
         }
         if (change.isEpic === false) {
           const parents = await tx.issue.count({ where: { typeId: id, children: { some: {} } } })

@@ -36,7 +36,11 @@ describe.skipIf(!mailpitUp)('envoi réel vers Mailpit', () => {
       route: () => Promise.resolve({ source: 'environment', url: `smtp://127.0.0.1:${SMTP_PORT}` }),
     } as unknown as MailConfigService
     const transport = new SmtpTransport(config, { requireHttps: false, allowPrivateNetworks: true })
-    const context = { instanceName: 'Jalon', formatDate: (date: Date) => date.toISOString() }
+    const context = {
+      instanceName: 'Jalon',
+      formatDate: (date: Date) => date.toISOString(),
+      preferencesUrl: 'http://localhost/compte/notifications',
+    }
 
     await transport.send({
       ...invitationMail(to, link, new Date(Date.now() + 3600_000), context),

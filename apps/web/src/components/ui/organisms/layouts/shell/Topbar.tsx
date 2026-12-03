@@ -22,6 +22,7 @@ export const Topbar = ({
   crumbs,
   userName,
   userEmail,
+  userAvatarColor = null,
   onSignOut,
   onOpenNav,
 }: TopbarProps): ReactElement => {
@@ -56,6 +57,7 @@ export const Topbar = ({
       <UserMenu
         name={userName}
         email={userEmail}
+        avatarColor={userAvatarColor}
         onSignOut={onSignOut}
       />
     </Box>

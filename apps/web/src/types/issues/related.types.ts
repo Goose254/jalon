@@ -33,10 +33,11 @@ export type Attachment = {
 }
 
 /** Types de lien stockés */
-export type LinkType = 'blocks' | 'relates' | 'duplicates'
+export type LinkType = 'blocks' | 'relates' | 'duplicates' | 'clones'
 
 /** Sens d'un lien vu depuis le ticket affiché */
-export type LinkRelation = 'blocks' | 'blocked_by' | 'relates' | 'duplicates' | 'duplicated_by'
+export type LinkRelation =
+  'blocks' | 'blocked_by' | 'relates' | 'duplicates' | 'duplicated_by' | 'clones' | 'cloned_by'
 
 /** Ticket à l'autre bout d'un lien ; rien d'autre qu'un indicateur quand il n'est pas lisible */
 export type LinkedIssue =

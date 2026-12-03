@@ -10,6 +10,10 @@ export type AccountApiOptions = {
   sso?: 'unlinked' | 'linked'
   /** Statut de DELETE /account/identity : 204 par défaut */
   removeIdentityStatus?: number
+  /** Ce que la page du profil propose pour l'adresse : le changement est offert par défaut */
+  emailChange?: 'available' | 'mail_unconfigured' | 'no_password'
+  /** Statut de POST /account/email/confirm : 204 par défaut */
+  confirmEmailStatus?: number
 }
 
 /** Ce que l'API simulée a reçu et l'état qu'elle tient. */
@@ -20,8 +24,15 @@ export type AccountApi = {
   sessions: string[]
   /** Identifiants des clés d'accès restantes */
   passkeys: string[]
-  /** Courriels de notification du compte */
-  preferences: { emailOnAssignment: boolean; emailOnMention: boolean }
+  /** Préférences de notification du compte */
+  preferences: {
+    kinds: Record<string, { inApp: boolean; email: boolean }>
+    digest: boolean
+  }
+  /** Profil du compte : noms, couleur d'avatar et adresse */
+  profile: Record<string, unknown>
+  /** Préférences d'affichage du compte */
+  display: Record<string, unknown>
   /** Le prochain PATCH des préférences est refusé (500) */
   failPreferenceNext: boolean
   /** Le compte est associé au fournisseur de connexion unique */
@@ -52,6 +63,8 @@ const ME = {
   displayName: 'Camille Laurent',
   isInstanceAdmin: false,
   instancePermissions: [],
+  avatarColor: null,
+  preferences: { timeZone: null, dateFormat: null, theme: null, startPage: 'projects' },
 }
 
 const FIREFOX: string =
@@ -82,7 +95,7 @@ const SESSIONS = {
   },
 }
 
-const PASSKEYS = {
+const PASSKEYS: Record<string, { name: string; createdAt: string; lastUsedAt: string | null }> = {
   k1: {
     name: 'Ordinateur portable',
     createdAt: '2026-05-12T09:00:00.000Z',
@@ -106,12 +119,42 @@ export const mockAccountApi = async (
     sent: {},
     sessions: ['r1', 'r2', 'r3'],
     passkeys: ['k1', 'k2'],
-    preferences: { emailOnAssignment: true, emailOnMention: true },
+    preferences: {
+      kinds: {
+        assigned: { inApp: true, email: true },
+        mentioned: { inApp: true, email: true },
+        comment: { inApp: true, email: false },
+        status_changed: { inApp: true, email: false },
+        page_mentioned: { inApp: true, email: true },
+      },
+      digest: false,
+    },
+    profile: {
+      email: 'camille.laurent@example.com',
+      displayName: 'Camille Laurent',
+      firstName: 'Camille',
+      lastName: 'Laurent',
+      preferredName: null,
+      jobTitle: 'Cheffe de projet',
+      avatarColor: null,
+      memberSince: '2026-03-03T09:00:00.000Z',
+      signIn: {
+        password: true,
+        authenticator: true,
+        passkeys: 2,
+        provider: { linked: false, username: null },
+      },
+      instanceRoles: [],
+      emailChange: options.emailChange ?? 'available',
+    },
+    display: { ...ME.preferences },
     failPreferenceNext: false,
     identityLinked: options.sso === 'linked',
     assistants: ['a1-0000'],
   }
   const method = options.signInMethod ?? 'local'
+  // Les noms se renomment : chaque simulation part des siens.
+  const passkeys: typeof PASSKEYS = structuredClone(PASSKEYS)
 
   await page.route(
     (url: URL): boolean => url.pathname.startsWith('/api/'),
@@ -125,11 +168,49 @@ export const mockAccountApi = async (
       }
 
       if (key === 'GET /auth/me') {
-        return json(route, 200, ME)
+        return json(route, 200, {
+          ...ME,
+          displayName: state.profile['displayName'],
+          avatarColor: state.profile['avatarColor'],
+          preferences: state.display,
+        })
+      }
+      if (key === 'GET /account/profile') {
+        return json(route, 200, state.profile)
+      }
+      if (key === 'PATCH /account/profile') {
+        Object.assign(state.profile, JSON.parse(body ?? '{}'))
+        const preferred = (state.profile['preferredName'] as string | null) || null
+        state.profile['preferredName'] = preferred
+        state.profile['displayName'] =
+          preferred ??
+          `${String(state.profile['firstName'])} ${String(state.profile['lastName'])}`.trim()
+
+        return json(route, 200, state.profile)
+      }
+      if (key === 'POST /account/email/change') {
+        return json(route, 202, { requested: true })
+      }
+      if (key === 'POST /account/email/confirm') {
+        const status: number = options.confirmEmailStatus ?? 204
+        if (status === 204) {
+          state.sessions = ['r1']
+        }
+
+        return route.fulfill({ status })
+      }
+      if (key === 'GET /account/preferences') {
+        return json(route, 200, state.display)
+      }
+      if (key === 'PATCH /account/preferences') {
+        Object.assign(state.display, JSON.parse(body ?? '{}'))
+
+        return json(route, 200, state.display)
       }
       if (key === 'GET /account/security') {
         return json(route, 200, {
           signInMethod: method,
+          passwordPolicy: { minLength: 12, maxLength: 200 },
           passwordSet: method === 'local',
           totpEnrolled: method === 'local',
           passkeyCount: state.passkeys.length,
@@ -173,7 +254,16 @@ export const mockAccountApi = async (
 
           return json(route, 500)
         }
-        Object.assign(state.preferences, JSON.parse(body ?? '{}'))
+        const change = JSON.parse(body ?? '{}') as {
+          kinds?: Record<string, Partial<{ inApp: boolean; email: boolean }>>
+          digest?: boolean
+        }
+        for (const [kind, channels] of Object.entries(change.kinds ?? {})) {
+          Object.assign(state.preferences.kinds[kind] ?? {}, channels)
+        }
+        if (change.digest !== undefined) {
+          state.preferences.digest = change.digest
+        }
 
         return json(route, 200, state.preferences)
       }
@@ -184,7 +274,7 @@ export const mockAccountApi = async (
           state.passkeys.map((id: string) => ({
             id,
             transports: [],
-            ...PASSKEYS[id as keyof typeof PASSKEYS],
+            ...passkeys[id],
           })),
         )
       }
@@ -216,6 +306,16 @@ export const mockAccountApi = async (
         return json(route, 200, {
           recoveryCodes: Array.from({ length: 10 }, (_: unknown, i: number) => `neuf${i}-abcde`),
         })
+      }
+      if (key.startsWith('PATCH /account/passkeys/')) {
+        const id: string = key.split('/').pop() ?? ''
+        const { name } = JSON.parse(body ?? '{}') as { name: string }
+        const stored = passkeys[id]
+        if (stored !== undefined) {
+          stored.name = name
+        }
+
+        return route.fulfill({ status: 204 })
       }
       if (key.startsWith('DELETE /account/passkeys/')) {
         const status: number = options.removePasskeyStatus ?? 204

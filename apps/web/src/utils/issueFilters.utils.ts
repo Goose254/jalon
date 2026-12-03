@@ -43,6 +43,8 @@ export const FILTER_PARAM_NAMES: readonly string[] = [
   'dueAfter',
   'watching',
   'hasPoints',
+  'subtasks',
+  'hasSubtasks',
   'q',
   'sort',
   'order',
@@ -90,6 +92,13 @@ export const filtersFromSearch = (search: URLSearchParams): IssueFilters => {
   const estimate: string | null = search.get('hasPoints')
   if (estimate === 'true' || estimate === 'false') {
     filters.hasPoints = estimate === 'true'
+  }
+  if (search.get('subtasks') === 'true') {
+    filters.subtasks = true
+  }
+  const withSubtasks: string | null = search.get('hasSubtasks')
+  if (withSubtasks === 'true' || withSubtasks === 'false') {
+    filters.hasSubtasks = withSubtasks === 'true'
   }
   const text: string = (search.get('q') ?? '').trim()
   if (text !== '') {
@@ -155,7 +164,7 @@ const isEmpty = (value: unknown, name: string): boolean =>
   value === undefined ||
   value === '' ||
   // `hasPoints=false` (les tickets sans estimation) est un filtre, contrairement aux autres cases décochées.
-  (value === false && name !== 'hasPoints') ||
+  (value === false && name !== 'hasPoints' && name !== 'hasSubtasks') ||
   (Array.isArray(value) && value.length === 0) ||
   (typeof value === 'object' &&
     value !== null &&
@@ -177,7 +186,7 @@ export const patchFilters = (filters: IssueFilters, patch: Partial<IssueFilters>
 /** Vrai quand au moins un filtre est posé : le tri n'en est pas un. */
 export const hasFilters = (filters: IssueFilters): boolean =>
   Object.keys(compactFilters(filters)).some(
-    (name: string): boolean => name !== 'sort' && name !== 'order',
+    (name: string): boolean => name !== 'sort' && name !== 'order' && name !== 'subtasks',
   )
 
 /** Filtres de départ sous ceux de l'adresse : une clé que l'adresse porte l'emporte sur le départ. */

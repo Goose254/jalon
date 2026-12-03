@@ -2,7 +2,7 @@
 import { Inject, Injectable } from '@nestjs/common'
 
 // -- Imports internes --
-import type { MailContext } from './mail.types.js'
+import type { DatePreferences, MailContext } from './mail.types.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
 import { SettingsService } from '../settings/settings.service.js'
@@ -68,10 +68,15 @@ export class MailConfigService {
     return `${SIMPLE_NAME.test(name) ? name : `"${name}"`} <${address}>`
   }
 
-  /** Nom de l'instance et formateur de dates des courriels : fuseau et format des réglages. */
-  async context(): Promise<MailContext> {
-    const timeZone = (await this.settings.value('instance.timezone')) ?? 'Europe/Paris'
-    const dateFormat = (await this.settings.value('instance.dateFormat')) ?? 'long'
+  /**
+   * Nom de l'instance et formateur de dates des courriels : fuseau et format des réglages, ou ceux de la personne
+   * destinataire quand elle en a choisi.
+   */
+  async context(preferences: DatePreferences = {}): Promise<MailContext> {
+    const timeZone =
+      preferences.timeZone ?? (await this.settings.value('instance.timezone')) ?? 'Europe/Paris'
+    const dateFormat =
+      preferences.dateFormat ?? (await this.settings.value('instance.dateFormat')) ?? 'long'
     const key = `${timeZone}|${dateFormat}`
     if (this.formatter?.key !== key) {
       this.formatter = {
@@ -88,6 +93,7 @@ export class MailConfigService {
     return {
       instanceName: (await this.settings.value('instance.name')) ?? 'Jalon',
       formatDate: (date: Date): string => format.format(date),
+      preferencesUrl: `${this.config.APP_ORIGIN}/compte/notifications`,
     }
   }
 }

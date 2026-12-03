@@ -78,8 +78,8 @@ export const useIssueMutations = (projectId: string, number: number): IssueMutat
     onSettled: settle,
   })
   const transition: UseMutationResult<Issue, Error, TransitionVariables> = useMutation({
-    mutationFn: ({ transitionId, version }: TransitionVariables): Promise<Issue> =>
-      applyTransition(projectId, number, transitionId, version),
+    mutationFn: ({ transitionId, version, confirmSubtasks }: TransitionVariables): Promise<Issue> =>
+      applyTransition(projectId, number, transitionId, version, confirmSubtasks),
     onError: (error: Error): void => refreshFromStale(client, projectId, error),
     onSettled: settle,
   })

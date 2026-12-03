@@ -53,6 +53,8 @@ export type ImportIssue = {
   typeName: string
   /** Vrai quand le type peut avoir des enfants (niveau de hiérarchie 1 ou plus dans Jira). */
   parentCapable: boolean
+  /** Vrai quand le type est une sous-tâche de Jira : son parent est un ticket ordinaire du projet. */
+  subtask: boolean
   statusName: string
   statusCategory: IssueStatusCategory
   priorityName: string | null
@@ -87,7 +89,7 @@ export type PlannedField = {
   options: string[]
 }
 
-export type TargetType = { id: string | null; name: string; isEpic: boolean }
+export type TargetType = { id: string | null; name: string; isEpic: boolean; isSubtask: boolean }
 
 export type TargetStatus = { id: string | null; name: string; category: IssueStatusCategory }
 
@@ -120,6 +122,8 @@ export type PlannedType = {
   /** Règle d'appariement : nom exact, nom normalisé, alias ; nul quand le type est créé. */
   rule: MatchRule | null
   isEpic: boolean
+  /** Vrai quand le type reçoit des sous-tâches : chacune garde son parent. */
+  isSubtask: boolean
   count: number
 }
 

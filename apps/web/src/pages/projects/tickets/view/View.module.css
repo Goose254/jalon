@@ -559,3 +559,16 @@
 .pre {
   white-space: pre-wrap;
 }
+
+/* Ajout rapide d'une sous-tâche : le titre, le responsable et le bouton sur une ligne qui se replie. */
+.addSubtask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: flex-end;
+  margin-top: var(--jl-s4);
+}
+
+.addSubtask > :first-child {
+  flex: 1 1 16rem;
+}

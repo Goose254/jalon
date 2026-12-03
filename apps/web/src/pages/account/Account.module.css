@@ -1,0 +1,27 @@
+/* ==== Espace « Mon compte » ==== */
+
+/* Navigation verticale à gauche, section courante à droite : la même grille que les réglages d'un projet. */
+.layout {
+  display: grid;
+  grid-template-columns: var(--jl-settings-nav-w) minmax(0, 1fr);
+  gap: var(--jl-s6);
+  align-items: start;
+}
+
+.body {
+  min-width: 0;
+}
+
+@media (width <= 48rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Une colonne de cartes, espacées de 28 px. */
+.stack {
+  display: flex;
+  max-width: var(--jl-content-max);
+  flex-direction: column;
+  gap: calc(var(--jl-s5) + var(--jl-s1));
+}

@@ -1,0 +1,77 @@
+/* ==== Page « Profil » ==== */
+
+/* Formulaire en grille : deux champs par ligne quand la place le permet, un seul sur téléphone. */
+.fields {
+  display: grid;
+  max-width: calc(var(--jl-form-max) * 2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--jl-s4);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+@media (width <= 40rem) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.shownAs {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+.notice {
+  margin: 0 var(--jl-card-pad) var(--jl-s5);
+}
+
+.avatarRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s5);
+  align-items: center;
+}
+
+.address {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.stackNote {
+  display: grid;
+  gap: var(--jl-s3);
+  padding: 0 var(--jl-card-pad) var(--jl-s5);
+}
+
+.summaryList {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2) var(--jl-s5);
+  padding: var(--jl-s4) var(--jl-card-pad) var(--jl-s5);
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+  border-top: 1px solid var(--jl-border);
+}

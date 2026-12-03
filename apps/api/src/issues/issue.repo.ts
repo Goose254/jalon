@@ -34,6 +34,24 @@ export class IssueRepo {
     return row === null ? null : toIssueView(row, await loadDefinitions(this.prisma, projectId))
   }
 
+  /** Ceux des tickets `ids` qui sont dans le projet, dans un ordre quelconque ; les autres sont absents. */
+  async findByIds(projectId: string, ids: readonly string[]): Promise<IssueView[]> {
+    const rows = await this.prisma.issue.findMany({
+      where: { projectId, id: { in: [...ids] } },
+      select: ISSUE_SELECT,
+    })
+    const definitions = await loadDefinitions(this.prisma, projectId)
+
+    return rows.map((row) => toIssueView(row, definitions))
+  }
+
+  /** Combien de tickets du projet satisfont la requête (sans page ni curseur). */
+  count(projectId: string, query: ListQuery): Promise<number> {
+    return this.prisma.issue.count({
+      where: { projectId, AND: filterWhere(query.filter, query.custom, query.userId) },
+    })
+  }
+
   /**
    * Les tickets d'un projet dans l'ordre demandé, `limit` lignes au plus : à la charge de l'appelant d'en demander une
    * de plus pour savoir s'il en reste.
@@ -125,6 +143,46 @@ export class IssueRepo {
       actor: row.actor,
       createdAt: row.createdAt,
     }))
+  }
+
+  /** Toutes les sous-tâches du ticket, dans l'ordre des numéros. */
+  async subtasks(projectId: string, parentId: string): Promise<IssueView[]> {
+    const rows = await this.prisma.issue.findMany({
+      where: { projectId, parentId, type: { isSubtask: true } },
+      select: ISSUE_SELECT,
+      orderBy: { number: 'asc' },
+    })
+    const definitions = await loadDefinitions(this.prisma, projectId)
+
+    return rows.map((row) => toIssueView(row, definitions))
+  }
+
+  /** Les sous-tâches du ticket dont le statut n'est pas terminé, dans l'ordre des numéros. */
+  async openSubtasks(projectId: string, parentId: string): Promise<IssueView[]> {
+    const rows = await this.prisma.issue.findMany({
+      where: {
+        projectId,
+        parentId,
+        type: { isSubtask: true },
+        status: { category: { not: 'done' } },
+      },
+      select: ISSUE_SELECT,
+      orderBy: { number: 'asc' },
+    })
+    const definitions = await loadDefinitions(this.prisma, projectId)
+
+    return rows.map((row) => toIssueView(row, definitions))
+  }
+
+  /** Les comptes qui observent l'un au moins de ces tickets. */
+  async watcherIdsOf(issueIds: readonly string[]): Promise<string[]> {
+    const rows = await this.prisma.issueWatcher.findMany({
+      where: { issueId: { in: [...issueIds] } },
+      select: { userId: true },
+      distinct: ['userId'],
+    })
+
+    return rows.map((row) => row.userId)
   }
 
   /** Ceux des tickets `issueIds` que le compte observe. */

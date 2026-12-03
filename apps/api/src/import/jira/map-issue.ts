@@ -266,6 +266,7 @@ export const mapIssue = (
     description: compose(fields.description, env, lead, extrasBlocks(extras)),
     typeName: fields.issuetype.name,
     parentCapable: (fields.issuetype.hierarchyLevel ?? 0) >= 1,
+    subtask: fields.issuetype.subtask === true || (fields.issuetype.hierarchyLevel ?? 0) < 0,
     statusName: fields.status.name,
     statusCategory: CATEGORIES[fields.status.statusCategory?.key ?? ''] ?? 'todo',
     priorityName: fields.priority?.name ?? null,

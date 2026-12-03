@@ -35,17 +35,17 @@ A project can tell other systems what happens in it. A project administrator reg
 
 ## Events
 
-| Event                | Sent when                                                                     |
-| -------------------- | ----------------------------------------------------------------------------- |
-| `issue.created`      | A ticket is created                                                           |
-| `issue.updated`      | A ticket's fields change (not its status)                                     |
-| `issue.transitioned` | A ticket changes status, from the ticket, the board or an automation rule     |
-| `issue.commented`    | A comment is added to a ticket                                                |
-| `issue.deleted`      | A ticket is deleted                                                           |
-| `version.released`   | A version is released                                                         |
-| `page.created`       | A page is created in the project's knowledge base                             |
-| `page.updated`       | A page is renamed or its content is saved                                     |
-| `page.archived`      | A page is archived (only the page itself, not the sub-pages archived with it) |
+| Event                | Sent when                                                                         |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `issue.created`      | A ticket is created                                                               |
+| `issue.updated`      | A ticket's fields change (not its status), or the ticket moves to another project |
+| `issue.transitioned` | A ticket changes status, from the ticket, the board or an automation rule         |
+| `issue.commented`    | A comment is added to a ticket                                                    |
+| `issue.deleted`      | A ticket is deleted                                                               |
+| `version.released`   | A version is released                                                             |
+| `page.created`       | A page is created in the project's knowledge base                                 |
+| `page.updated`       | A page is renamed or its content is saved                                         |
+| `page.archived`      | A page is archived (only the page itself, not the sub-pages archived with it)     |
 
 `page.*` events exist only for pages of the project's knowledge base, never for folders (a page whose `kind` is `folder`), and never for a page under a view restriction, nor for the pages below it. The restriction is checked when the event happens and again just before sending: a page restricted in between is dropped (its delivery ends `skipped`, with the error code `page_restricted`). While a page is being edited, `page.updated` is coalesced: at most one delivery per page and per webhook per minute, carrying the latest title.
 
@@ -86,14 +86,14 @@ Every delivery is a JSON object with the same keys, in this order:
 - `actor` is `{ "kind", "id", "displayName" }`, or `null` when the change was automatic (an automation rule). `kind` is `user` for a person and `service_account` for a change made through the API with a token; it may take other values in the future.
 - `data` by event:
 
-  | Event                                                  | `data`                                                                                                                                                                                                                                               |
-  | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `issue.created`, `issue.transitioned`, `issue.deleted` | `id`, `key`, `number`, `title`, `status` (`id`, `name`, `category`: `todo`, `in_progress` or `done`), `type` (`id`, `name`), `priority`, `assignee` (`id`, `displayName`, or `null`)                                                                 |
-  | `issue.updated`                                        | The same, plus `changedFields`: the names of the fields that changed among `title`, `description`, `type`, `priority`, `assignee`, `parent`, `dueDate`, `startDate`, `points`, `sprint`, `fixVersion`, `labels`, `custom`. Old values are never sent |
-  | `issue.commented`                                      | `issue` (`id`, `key`, `number`) and `commentId`. The comment text is never sent                                                                                                                                                                      |
-  | `version.released`                                     | `id`, `name`, `releasedAt` (a date, `YYYY-MM-DD`, or `null`)                                                                                                                                                                                         |
-  | `page.created`, `page.updated`, `page.archived`        | `id`, `title`, `spaceKey`. The content is never sent                                                                                                                                                                                                 |
-  | `webhook.test`                                         | `webhookId`. Sent by the test route only; it is not an event you subscribe to                                                                                                                                                                        |
+  | Event                                                  | `data`                                                                                                                                                                                                                                                                                                                                                                      |
+  | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `issue.created`, `issue.transitioned`, `issue.deleted` | `id`, `key`, `number`, `title`, `status` (`id`, `name`, `category`: `todo`, `in_progress` or `done`), `type` (`id`, `name`), `priority`, `assignee` (`id`, `displayName`, or `null`)                                                                                                                                                                                        |
+  | `issue.updated`                                        | The same, plus `changedFields`: the names of the fields that changed among `title`, `description`, `type`, `priority`, `assignee`, `parent`, `dueDate`, `startDate`, `points`, `sprint`, `fixVersion`, `labels`, `custom`, `project` (the ticket moved to another project: its key changed and `project.key` of the delivery is the destination). Old values are never sent |
+  | `issue.commented`                                      | `issue` (`id`, `key`, `number`) and `commentId`. The comment text is never sent                                                                                                                                                                                                                                                                                             |
+  | `version.released`                                     | `id`, `name`, `releasedAt` (a date, `YYYY-MM-DD`, or `null`)                                                                                                                                                                                                                                                                                                                |
+  | `page.created`, `page.updated`, `page.archived`        | `id`, `title`, `spaceKey`. The content is never sent                                                                                                                                                                                                                                                                                                                        |
+  | `webhook.test`                                         | `webhookId`. Sent by the test route only; it is not an event you subscribe to                                                                                                                                                                                                                                                                                               |
 
 No secret, token, email address, description or content body ever appears in a payload. To read the resource, call the API with the identifiers you received.
 

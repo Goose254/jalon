@@ -37,6 +37,24 @@ export const test = base.extend({
         }),
       }),
     )
+    // Les consultations récentes et l'index des rapports se demandent depuis les fiches et les onglets de projet :
+    // sans scénario, rien n'est noté et aucun rapport n'est proposé.
+    await context.route('**/api/recents', (route) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({ status: 204 })
+        : route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ items: [] }),
+          }),
+    )
+    await context.route(/\/api\/projects\/[^/]+\/reports$/, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ available: false, hasIssues: false, sprints: [], versions: [] }),
+      }),
+    )
     await context.routeWebSocket(
       (url: URL): boolean => BACKEND_PATH.test(url.pathname),
       async (socket) => {

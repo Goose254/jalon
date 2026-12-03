@@ -41,6 +41,7 @@ describe('mot de passe', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Modifier le mot de passe' }))
     await userEvent.type(screen.getByLabelText('Mot de passe actuel'), current)
     await userEvent.type(screen.getByLabelText('Nouveau mot de passe'), next)
+    await userEvent.type(screen.getByLabelText('Confirmer le nouveau mot de passe'), next)
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
   }
 
@@ -57,6 +58,34 @@ describe('mot de passe', () => {
       { currentPassword: PASSWORD, newPassword: NEW_PASSWORD },
     ])
     expect(screen.queryByLabelText('Mot de passe actuel')).not.toBeInTheDocument()
+  })
+
+  it('coche les règles pendant la saisie, annonce ses effets et refuse deux saisies différentes', async () => {
+    const { sent } = mockAuthApi(LOCAL_READS)
+    renderWithProviders(<AccountSecurityPage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Modifier le mot de passe' }))
+    const rules = screen.getByRole('group', { name: 'Règles du mot de passe' })
+
+    expect(within(rules).getByText('Au moins 12 caractères').closest('li')).toHaveAttribute(
+      'data-met',
+      'false',
+    )
+    await userEvent.type(screen.getByLabelText('Nouveau mot de passe'), NEW_PASSWORD)
+    expect(within(rules).getByText('Au moins 12 caractères').closest('li')).toHaveAttribute(
+      'data-met',
+      'true',
+    )
+    expect(screen.getByText(/vos autres sessions seront fermées et vos assistants/)).toBeVisible()
+
+    await userEvent.type(screen.getByLabelText('Mot de passe actuel'), PASSWORD)
+    await userEvent.type(
+      screen.getByLabelText('Confirmer le nouveau mot de passe'),
+      'autre chose 91',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await screen.findByText('Les deux mots de passe ne sont pas identiques.')).toBeVisible()
+    expect(sent['POST /api/account/password']).toBeUndefined()
   })
 
   it('refuse un nouveau mot de passe trop court sans appeler le serveur', async () => {
@@ -192,6 +221,25 @@ describe('codes de récupération', () => {
 })
 
 describe("clés d'accès", () => {
+  it('renomme une clé sans redemander le mot de passe', async () => {
+    const { sent } = mockAuthApi({
+      ...LOCAL_READS,
+      'PATCH /api/account/passkeys/k2': { status: 204 },
+    })
+    const dialog = await openDialog(
+      "Renommer la clé d'accès Clé de sécurité",
+      "Renommer cette clé d'accès",
+    )
+    const name = within(dialog).getByLabelText('Nom de la clé')
+    await userEvent.clear(name)
+    await userEvent.type(name, 'Clé du bureau')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Renommer' }))
+
+    expect(await screen.findByText("Clé d'accès renommée.")).toBeInTheDocument()
+    expect(sent['PATCH /api/account/passkeys/k2']).toEqual([{ name: 'Clé du bureau' }])
+    expect(within(dialog).queryByLabelText('Mot de passe actuel')).not.toBeInTheDocument()
+  })
+
   it("ouvre l'invite du navigateur au clic, puis vérifie la clé", async () => {
     vi.mocked(promptRegistration).mockResolvedValue({ id: 'cred' } as never)
     const { sent } = mockAuthApi({

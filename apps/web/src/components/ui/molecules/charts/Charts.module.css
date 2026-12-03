@@ -1,0 +1,261 @@
+/* ==== Graphiques ==== */
+
+/* Teintes des séries : un jeton du thème par rang, valable en clair et en sombre. */
+[data-series='0'] {
+  --series: var(--jl-link);
+}
+
+[data-series='1'] {
+  --series: var(--jl-ok-text);
+}
+
+[data-series='2'] {
+  --series: var(--jl-accent);
+}
+
+[data-series='3'] {
+  --series: var(--jl-warn-text);
+}
+
+[data-series='4'] {
+  --series: var(--jl-danger-text);
+}
+
+[data-series='5'] {
+  --series: var(--jl-faint);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s3);
+  margin: 0;
+  break-inside: avoid;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s1);
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.caption strong {
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h3);
+  color: var(--jl-text);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s1) var(--jl-s4);
+  padding: 0;
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-text);
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.swatch line {
+  stroke: var(--series);
+  stroke-width: 3;
+}
+
+.swatch line[data-dashed] {
+  stroke-dasharray: 5 4;
+}
+
+.canvas {
+  position: relative;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.grid {
+  stroke: var(--jl-border);
+  stroke-width: 1;
+}
+
+.axis {
+  stroke: var(--jl-border-strong);
+  stroke-width: 1;
+}
+
+.tick {
+  font-size: var(--jl-fs-label);
+  fill: var(--jl-muted);
+}
+
+.axisName {
+  font-size: var(--jl-fs-label);
+  fill: var(--jl-muted);
+}
+
+.line {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line[data-dashed] {
+  stroke-dasharray: 7 5;
+}
+
+.dot {
+  fill: var(--series);
+  stroke: var(--jl-raised);
+  stroke-width: 1.5;
+}
+
+.area {
+  fill: var(--series);
+  fill-opacity: 0.78;
+  stroke: var(--jl-raised);
+  stroke-width: 1;
+}
+
+.bar {
+  fill: var(--series);
+}
+
+.band {
+  fill: var(--jl-hover);
+}
+
+.reference {
+  stroke: var(--series);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.marker {
+  fill: var(--jl-accent);
+  stroke: var(--jl-raised);
+  stroke-width: 1;
+}
+
+.guide {
+  stroke: var(--jl-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.plot {
+  outline: none;
+}
+
+.hit {
+  fill: transparent;
+}
+
+.focusRing {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.plot:focus-visible .focusRing {
+  stroke: var(--jl-accent);
+}
+
+.tip {
+  position: absolute;
+  top: var(--jl-s2);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 9rem;
+  padding: var(--jl-s2) var(--jl-s3);
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-text);
+  pointer-events: none;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border-strong);
+  border-radius: var(--jl-radius);
+  box-shadow: var(--jl-shadow);
+  transform: translateX(-50%);
+}
+
+.tableWrap {
+  max-height: 16rem;
+  overflow: auto;
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.table {
+  width: 100%;
+  font-size: var(--jl-fs-caption);
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+
+.table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.table th,
+.table td {
+  padding: var(--jl-s1) var(--jl-s3);
+  text-align: right;
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.table th:first-child,
+.table td:first-child {
+  text-align: left;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  font-weight: 600;
+  color: var(--jl-muted);
+  background: var(--jl-surface);
+}
+
+.table tbody th {
+  font-weight: 500;
+  color: var(--jl-text);
+}
+
+/* Impression : le graphique et son tableau tiennent sur la page, sans info-bulle ni défilement. */
+@media print {
+  .tip {
+    display: none;
+  }
+
+  .tableWrap {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .svg,
+  .area,
+  .bar,
+  .swatch {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

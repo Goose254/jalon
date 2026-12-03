@@ -1,11 +1,12 @@
 // -- Imports bibliothèques --
-import type { ReactElement } from 'react'
+import type { KeyboardEvent, PointerEvent, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
 // -- Imports internes --
 import { Icon } from '@/components/ui/atoms/icons/Icon'
+import { SelectCell } from '@/components/ui/molecules/tables/SelectCell'
 import classes from '@/pages/projects/backlog/Backlog.module.css'
 import { RowActions } from '@/pages/projects/backlog/RowActions'
 import { RowBody } from '@/pages/projects/backlog/RowBody'
@@ -28,10 +29,13 @@ export const BacklogRow = ({
   pending,
   blocked,
   drop,
+  selected,
+  onSelect,
   onRank,
   onMoveTo,
 }: BacklogRowProps): ReactElement => {
   const { t } = useTranslation('planning')
+  const { t: tickets } = useTranslation('tickets')
   const {
     attributes,
     listeners,
@@ -71,6 +75,18 @@ export const BacklogRow = ({
       >
         <Icon name="grip" />
       </button>
+      {/* La case ne prend pas la ligne : ni le glisser à la souris, ni les touches du glisser-déposer. */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
+      <span
+        onPointerDown={(event: PointerEvent<HTMLSpanElement>): void => event.stopPropagation()}
+        onKeyDown={(event: KeyboardEvent<HTMLSpanElement>): void => event.stopPropagation()}
+      >
+        <SelectCell
+          label={tickets('bulk.row', { key: issue.key })}
+          checked={selected}
+          onToggle={(range: boolean): void => onSelect(issue.id, range)}
+        />
+      </span>
       <RowBody
         issue={issue}
         projectId={projectId}

@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 // -- Imports internes --
 import type {
+  AdminUser,
   ChangedUser,
   IssuedInvitation,
   IssuedLink,
@@ -16,6 +17,9 @@ const adminUserSchema = z.object({
   id: z.string(),
   email: z.string(),
   displayName: z.string(),
+  firstName: z.string().default(''),
+  lastName: z.string().default(''),
+  jobTitle: z.string().nullable().default(null),
   status: statusSchema,
   isInstanceAdmin: z.boolean(),
   createdAt: z.string(),
@@ -81,6 +85,9 @@ export const parseUsersResponse = (payload: unknown): UsersResponse =>
 
 /** Lit GET /api/admin/users/:id. */
 export const parseUserDetail = (payload: unknown): UserDetail => userDetailSchema.parse(payload)
+
+/** Lit le compte de la liste renvoyé par une modification du profil. */
+export const parseAdminUser = (payload: unknown): AdminUser => adminUserSchema.parse(payload)
 
 /** Lit le compte renvoyé par une modification. */
 export const parseChangedUser = (payload: unknown): ChangedUser => changedUserSchema.parse(payload)

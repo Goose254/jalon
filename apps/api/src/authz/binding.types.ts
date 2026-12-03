@@ -21,6 +21,8 @@ export type BindingRow = {
   /** Nom d'affichage du compte, ou nom du groupe. */
   name: string
   email: string | null
+  /** Intitulé de poste d'une personne, quand elle en a renseigné un. */
+  jobTitle: string | null
   /** Faux pour un compte invité ou désactivé, ou un compte de service désactivé : ses accords restent mais ne valent rien. */
   active: boolean
   /** Effectif d'un groupe ; `null` pour un compte. */

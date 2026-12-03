@@ -1,8 +1,4 @@
 {
-  "page": {
-    "title": "Sécurité du compte",
-    "subtitle": "Gérez votre mot de passe, votre seconde vérification, vos sessions, vos assistants connectés et vos notifications."
-  },
   "state": {
     "loading": "Chargement en cours",
     "failedTitle": "Impossible de charger cette section.",
@@ -30,23 +26,24 @@
     "description": "Utilisé avec votre adresse e-mail pour vous connecter.",
     "change": "Modifier le mot de passe",
     "new": "Nouveau mot de passe",
-    "hint": "12 caractères minimum.",
+    "hint": "Au moins {{count}} caractères.",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "done": "Mot de passe modifié. Vos autres sessions ont été fermées et vos assistants déconnectés.",
-    "strength": {
-      "meter": "Force du mot de passe",
-      "0": "Force : aucune",
-      "1": "Force : faible",
-      "2": "Force : correcte",
-      "3": "Force : bonne",
-      "4": "Force : excellente"
-    },
     "problems": {
       "tooShort": "Le mot de passe doit contenir au moins 12 caractères.",
       "too_short": "Le mot de passe doit contenir au moins 12 caractères.",
       "too_long": "Ce mot de passe est trop long.",
       "common": "Ce mot de passe est trop courant. Choisissez-en un autre."
+    },
+    "rules": {
+      "label": "Règles du mot de passe",
+      "min": "Au moins {{count}} caractères",
+      "max": "Au plus {{count}} caractères",
+      "common": "Un mot de passe trop courant est refusé à l'enregistrement.",
+      "confirm": "Confirmer le nouveau mot de passe",
+      "mismatch": "Les deux mots de passe ne sont pas identiques.",
+      "effects": "En enregistrant, vos autres sessions seront fermées et vos assistants connectés déconnectés."
     }
   },
   "identity": {
@@ -142,6 +139,16 @@
       "confirm": "Supprimer",
       "lastFactor": "C'est votre seule seconde vérification : elle ne peut pas être supprimée.",
       "done": "Clé d'accès supprimée."
+    },
+    "rename": "Renommer",
+    "renameLabel": "Renommer la clé d'accès {{name}}",
+    "renameDialog": {
+      "title": "Renommer cette clé d'accès",
+      "lead": "Le nom aide à reconnaître la clé dans la liste.",
+      "name": "Nom de la clé",
+      "confirm": "Renommer",
+      "done": "Clé d'accès renommée.",
+      "failed": "La clé n'a pas pu être renommée. Veuillez réessayer."
     }
   },
   "recovery": {
@@ -202,12 +209,24 @@
   },
   "notifications": {
     "title": "Notifications",
-    "description": "Choisissez les événements qui vous valent un courriel. Les notifications de Jalon restent toujours visibles dans la cloche.",
-    "emailOnAssignment": "Un courriel quand un ticket m'est assigné",
-    "emailOnAssignmentHint": "Envoyé à l'adresse de votre compte, sauf si vous vous l'assignez vous-même.",
-    "emailOnMention": "Un courriel quand on me mentionne",
-    "emailOnMentionHint": "Envoyé quand quelqu'un vous mentionne dans une description ou un commentaire.",
-    "groupLabel": "Courriels de notification",
+    "description": "Pour chaque événement, choisissez de le voir dans l'application, de le recevoir par courriel, ou les deux.",
+    "kinds": {
+      "title": "Événements",
+      "assigned": "Un ticket m'est assigné",
+      "mentioned": "On me mentionne dans un commentaire de ticket",
+      "comment": "Un commentaire est ajouté à un ticket que j'observe",
+      "status_changed": "Le statut d'un ticket que j'observe change",
+      "page_mentioned": "On me mentionne dans un commentaire de page"
+    },
+    "inApp": "Dans l'application",
+    "email": "Par courriel",
+    "digest": {
+      "title": "Résumé quotidien",
+      "description": "Un seul courriel par jour à {{hour}} h (heure de l'instance) qui liste ce qui s'est passé, au lieu d'un courriel à chaque événement. Rien n'est envoyé quand il n'y a rien à dire.",
+      "label": "Recevoir un résumé quotidien au lieu de courriels immédiats"
+    },
+    "own": "Vous n'êtes jamais notifié de vos propres actions.",
+    "scope": "Une préférence ne donne accès à rien de plus : vous ne recevez que ce que vos droits vous permettent de lire.",
     "saved": "Préférence enregistrée.",
     "failed": "La préférence n'a pas pu être enregistrée. Veuillez réessayer."
   },
@@ -242,5 +261,142 @@
       "confirm": "Révoquer l'accès"
     },
     "disabled": "L'administrateur de cette instance n'a pas activé la connexion d'un assistant à votre compte. Un assistant déjà connecté ci-dessus peut toujours être révoqué."
+  },
+  "area": {
+    "title": "Mon compte",
+    "subtitle": "Votre profil, la sécurité de votre accès, vos notifications et vos préférences.",
+    "navLabel": "Sections du compte",
+    "sections": {
+      "profile": "Profil",
+      "security": "Sécurité",
+      "notifications": "Notifications",
+      "preferences": "Préférences"
+    }
+  },
+  "profile": {
+    "names": {
+      "title": "Identité",
+      "description": "Votre nom tel qu'il apparaît sur les tickets, les commentaires et les listes de membres.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "preferredName": "Nom affiché",
+      "preferredHint": "Facultatif. Laissé vide, votre nom s'affiche « prénom nom ».",
+      "jobTitle": "Intitulé de poste",
+      "jobTitleHint": "Facultatif. Montré dans les listes de membres.",
+      "shownAs": "Affiché comme : {{name}}",
+      "save": "Enregistrer",
+      "saved": "Profil enregistré.",
+      "failed": "Le profil n'a pas pu être enregistré. Veuillez réessayer.",
+      "problems": {
+        "firstRequired": "Le prénom est obligatoire.",
+        "tooLong": "Ce texte est trop long.",
+        "forbidden": "Ce texte contient un caractère non autorisé."
+      }
+    },
+    "avatar": {
+      "title": "Avatar",
+      "description": "Vos initiales sur la couleur de votre choix, partout où votre nom apparaît.",
+      "legend": "Couleur de l'avatar",
+      "saved": "Couleur enregistrée.",
+      "failed": "La couleur n'a pas pu être enregistrée. Veuillez réessayer.",
+      "colors": {
+        "info": "Bleu",
+        "accent": "Orange",
+        "ok": "Vert",
+        "warn": "Ambre",
+        "danger": "Rouge",
+        "neutral": "Gris"
+      }
+    },
+    "email": {
+      "title": "Adresse e-mail",
+      "description": "L'adresse de connexion, qui reçoit aussi vos courriels.",
+      "change": "Modifier",
+      "changeLabel": "Modifier l'adresse e-mail",
+      "mailUnconfigured": "Le courrier n'est pas configuré sur cette instance : un administrateur peut modifier votre adresse.",
+      "noPassword": "Votre compte se connecte par un fournisseur externe : un administrateur peut modifier votre adresse.",
+      "providerStays": "Votre compte est associé à {{label}} : cette association reste en place, quelle que soit votre adresse.",
+      "providerStaysGeneric": "Votre compte est associé à un fournisseur de connexion unique : cette association reste en place, quelle que soit votre adresse.",
+      "confirmed": "Adresse modifiée. Vos autres sessions ont été fermées et vos assistants déconnectés.",
+      "confirmFailed": "Ce lien n'est plus valable. Refaites la demande de changement d'adresse.",
+      "dialog": {
+        "title": "Modifier l'adresse e-mail",
+        "lead": "Un lien de confirmation est envoyé à la nouvelle adresse, et un avis à l'adresse actuelle. Le changement ne prend effet que quand vous ouvrez ce lien depuis votre session.",
+        "newEmail": "Nouvelle adresse",
+        "submit": "Envoyer le lien",
+        "cancel": "Annuler",
+        "close": "Fermer",
+        "neutral": "Si cette adresse est disponible, un courriel de confirmation vient d'y être envoyé. À l'ouverture du lien, vos autres sessions et vos assistants connectés seront déconnectés.",
+        "problems": {
+          "currentRequired": "Saisissez votre mot de passe actuel.",
+          "emailInvalid": "Saisissez une adresse e-mail valide."
+        },
+        "mailUnconfigured": "Le courrier n'est pas configuré sur cette instance."
+      }
+    },
+    "summary": {
+      "title": "Récapitulatif",
+      "description": "Comment vous vous connectez et depuis quand. Chaque méthode se gère dans la page Sécurité.",
+      "password": "Mot de passe",
+      "passwordOn": "Défini",
+      "passwordOff": "Aucun",
+      "authenticator": "Application d'authentification",
+      "authenticatorOn": "Configurée",
+      "authenticatorOff": "Non configurée",
+      "passkeys": "Clés d'accès",
+      "passkeysCount_one": "{{count}} clé enregistrée",
+      "passkeysCount_other": "{{count}} clés enregistrées",
+      "passkeysNone": "Aucune clé",
+      "provider": "Connexion unique",
+      "providerOn": "Associée ({{username}})",
+      "providerOff": "Non associée",
+      "manage": "Gérer",
+      "memberSince": "Membre depuis le {{date}}",
+      "roles": "Rôles d'instance : {{roles}}",
+      "noRoles": "Aucun rôle d'instance"
+    }
+  },
+  "preferences": {
+    "title": "Préférences",
+    "display": {
+      "title": "Dates et heures",
+      "description": "Le fuseau et le format servent à l'affichage des dates dans l'application et dans vos courriels.",
+      "timeZone": "Fuseau horaire",
+      "timeZoneInstance": "Celui de l'instance ({{zone}})",
+      "timeZoneInstanceUnknown": "Celui de l'instance",
+      "dateFormat": "Format de date",
+      "dateFormatInstance": "Celui de l'instance",
+      "dateFormats": {
+        "long": "Long",
+        "medium": "Moyen",
+        "short": "Court"
+      },
+      "sample": "{{label}} : {{date}}"
+    },
+    "appearance": {
+      "title": "Apparence et démarrage",
+      "description": "Le thème vous suit d'un navigateur à l'autre. La page de départ s'ouvre à votre connexion.",
+      "theme": "Thème",
+      "themes": {
+        "light": "Clair",
+        "dark": "Sombre",
+        "auto": "Selon le système"
+      },
+      "startPage": "Page de départ",
+      "startPages": {
+        "home": "Accueil",
+        "projects": "La liste des projets",
+        "my_tickets": "Mes tickets",
+        "last_project": "Le dernier projet ouvert"
+      }
+    },
+    "language": {
+      "title": "Langue",
+      "label": "Langue de l'interface",
+      "value": "Français",
+      "hint": "L'interface n'existe qu'en français pour le moment."
+    },
+    "saved": "Préférences enregistrées.",
+    "failed": "Les préférences n'ont pas pu être enregistrées. Veuillez réessayer."
   }
 }

@@ -6,7 +6,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common'
 import { MailConfigService } from './mail-config.service.js'
 import { classifyMailFailure } from './mail-failure.js'
 import { MAIL_TRANSPORT } from './mail.types.js'
-import type { MailContent, MailContext, MailTransport } from './mail.types.js'
+import type { DatePreferences, MailContent, MailContext, MailTransport } from './mail.types.js'
 
 /** Envoi de courriels : une panne ou une absence de configuration n'est jamais une erreur pour l'appelant. */
 @Injectable()
@@ -44,8 +44,13 @@ export class MailService {
     }
   }
 
-  /** Nom de l'instance et format des dates que les courriels reprennent. */
-  context(): Promise<MailContext> {
-    return this.config.context()
+  /** Vrai quand un serveur de courrier est réglé : sans lui, rien de ce qui passe par un courriel n'est offert. */
+  async isConfigured(): Promise<boolean> {
+    return this.transport.configured === undefined || (await this.transport.configured())
+  }
+
+  /** Nom de l'instance et format des dates que les courriels reprennent, ceux de la personne quand elle en a choisi. */
+  context(preferences?: DatePreferences): Promise<MailContext> {
+    return this.config.context(preferences)
   }
 }

@@ -8,6 +8,8 @@ export type IssueTypeView = {
   icon: string
   color: string
   isEpic: boolean
+  /** Un ticket de ce type est une sous-tâche : il a un parent et aucun enfant. */
+  isSubtask: boolean
   position: number
   issueCount: number
 }
@@ -18,6 +20,8 @@ export type IssueStatusView = {
   category: IssueStatusCategory
   position: number
   issueCount: number
+  /** Nombre maximal de tickets en cours dans la colonne du tableau ; `null` sans limite. */
+  wipLimit: number | null
 }
 
 /** Un passage : `fromStatusId` nul veut dire depuis n'importe quel statut, `roleIds` vide veut dire tout détenteur de `issue.transition`. */
@@ -33,4 +37,6 @@ export type WorkflowView = {
   types: IssueTypeView[]
   statuses: IssueStatusView[]
   transitions: TransitionView[]
+  /** Vrai quand une limite d'en-cours atteinte refuse le déplacement d'un ticket dans la colonne. */
+  wipLimitsBlocking: boolean
 }

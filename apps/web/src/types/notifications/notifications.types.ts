@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { NotificationPreferenceKind } from '@jalon/shared'
+
 // -- Imports internes --
 import type { UserRef } from '@/types/issues/issues.types'
 
@@ -36,8 +39,26 @@ export type NotificationPage = {
   nextCursor: string | null
 }
 
-/** Courriels de notification du compte */
+/** Réglage d'un événement : dans l'application et par courriel */
+export type ChannelPreference = {
+  /** Détermine si l'événement notifie dans l'application */
+  inApp: boolean
+  /** Détermine si l'événement notifie par courriel */
+  email: boolean
+}
+
+/** Préférences de notification du compte : un réglage par événement, et le résumé quotidien */
 export type NotificationPreferences = {
-  emailOnAssignment: boolean
-  emailOnMention: boolean
+  /** Réglage de chaque événement */
+  kinds: Record<NotificationPreferenceKind, ChannelPreference>
+  /** Détermine si les courriels sont groupés dans un résumé quotidien */
+  digest: boolean
+}
+
+/** Changement partiel : un canal d'un événement, ou le résumé */
+export type NotificationPreferencesChange = {
+  /** Événements dont un canal change */
+  kinds?: Partial<Record<NotificationPreferenceKind, Partial<ChannelPreference>>>
+  /** Nouvel état du résumé quotidien */
+  digest?: boolean
 }

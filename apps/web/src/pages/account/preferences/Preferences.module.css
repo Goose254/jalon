@@ -1,0 +1,21 @@
+/* ==== Page des préférences ==== */
+
+.fields {
+  display: grid;
+  max-width: var(--jl-form-max);
+  gap: var(--jl-s4);
+}
+
+.status {
+  min-height: 1.5rem;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.fixed {
+  font-weight: 500;
+}

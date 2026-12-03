@@ -19,8 +19,20 @@ const CONFLICTS = {
     'Le dernier statut de la catégorie terminée ne peut pas être supprimé ni changé de catégorie.',
   type_in_use: 'Des tickets ont encore ce type.',
   invalid_parent:
-    "Ce ticket ne peut pas être le parent : il faut un epic du projet qui n'a pas de parent.",
+    "Ce ticket ne peut pas être le parent : un ticket a pour parent un epic du projet qui n'a pas de parent, une sous-tâche un ticket du projet qui n'est ni un epic ni une sous-tâche.",
   epic_has_children: 'Ce ticket a des enfants : son type doit rester un epic.',
+  subtask_needs_parent: 'Une sous-tâche a un parent : choisir un ticket du projet.',
+  subtask_has_children: 'Ce ticket a des enfants : il ne peut pas devenir une sous-tâche.',
+  has_subtasks: 'Ce ticket a des sous-tâches.',
+  subtasks_not_done: 'Des sous-tâches de ce ticket ne sont pas terminées.',
+  move_unmapped: "Le type ou le statut de destination n'est pas choisi pour tous les tickets.",
+  move_drops_values:
+    "Des valeurs de champs personnalisés n'existent pas dans le projet de destination : confirmer pour les abandonner.",
+  move_subtask: 'Une sous-tâche se déplace avec son parent.',
+  move_same_project: 'Le projet de destination est le projet du ticket.',
+  bulk_too_large:
+    'Trop de tickets correspondent au filtre pour une seule action : affiner la sélection.',
+  export_too_large: "L'export dépasse le nombre maximal de tickets : affiner le filtre.",
   attachment_limit: 'Ce ticket a déjà le nombre maximal de pièces jointes.',
   link_exists: 'Ces tickets sont déjà liés par ce type de lien.',
   field_in_use: 'Des tickets portent encore une valeur pour ce champ.',
@@ -34,6 +46,7 @@ const CONFLICTS = {
   sprint_not_planned: "Ce sprint n'est pas planifié.",
   sprint_not_active: "Ce sprint n'est pas actif.",
   sprint_not_closed: "Ce sprint n'est pas clos : il n'a pas encore de rapport.",
+  sprint_not_started: "Ce sprint n'a pas démarré : il n'a pas encore de burndown.",
   sprint_already_active: 'Un sprint est déjà actif sur ce projet.',
   invalid_destination:
     'Les tickets non terminés vont au backlog ou dans un sprint planifié du même projet.',
@@ -91,6 +104,7 @@ const CONFLICTS = {
   webhook_limit: 'Le nombre maximal de webhooks du projet est atteint.',
   delivery_not_dead: "Cette livraison n'est pas abandonnée.",
   webhook_disabled: 'Ce webhook est désactivé.',
+  wip_limit_reached: "La limite d'en-cours de cette colonne est atteinte.",
   connection_limit:
     "Le nombre maximal d'assistants connectés est atteint : en révoquer un d'abord.",
 } as const

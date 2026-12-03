@@ -10,7 +10,7 @@ const LIST = `/projets/${PROJECT_IDS.alpha}/tickets`
 const table = (page: Page) => page.getByRole('table', { name: 'Tickets du projet' })
 
 const keys = async (page: Page): Promise<string[]> =>
-  table(page).locator('tbody tr td:first-child').allTextContents()
+  table(page).locator('tbody tr td:nth-child(2)').allTextContents()
 
 const open = async (page: Page, path: string = LIST): Promise<void> => {
   const { tickets } = await installPlanningScreens(page)

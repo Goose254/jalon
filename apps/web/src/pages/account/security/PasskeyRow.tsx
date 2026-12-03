@@ -1,10 +1,13 @@
 // -- Imports bibliothèques --
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { DangerButton } from '@/components/ui/atoms/buttons/DangerButton'
+import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { CardRow } from '@/components/ui/molecules/cards/CardRow'
+import classes from '@/pages/account/security/Security.module.css'
 import { isShortDate } from '@/pages/account/security/security.utils'
 import type { PasskeyRowProps } from '@/pages/account/security/types'
 import { formatLongDate, formatRelative } from '@/utils/date.utils'
@@ -16,6 +19,7 @@ export const PasskeyRow = ({
   lastUsedAt,
   lastFactor,
   onRemove,
+  onRename,
 }: PasskeyRowProps): ReactElement => {
   const { t } = useTranslation('account')
   const added: string = t('passkeys.added', { date: formatLongDate(createdAt) })
@@ -38,14 +42,23 @@ export const PasskeyRow = ({
         label={name}
         sublabel={lastFactor ? `${details}. ${t('passkeys.lastFactor')}` : details}
         action={
-          <DangerButton
-            size="sm"
-            disabled={lastFactor}
-            aria-label={t('passkeys.removeLabel', { name })}
-            onClick={onRemove}
-          >
-            {t('passkeys.remove')}
-          </DangerButton>
+          <Box className={classes['rowActions']}>
+            <DefaultButton
+              size="sm"
+              aria-label={t('passkeys.renameLabel', { name })}
+              onClick={onRename}
+            >
+              {t('passkeys.rename')}
+            </DefaultButton>
+            <DangerButton
+              size="sm"
+              disabled={lastFactor}
+              aria-label={t('passkeys.removeLabel', { name })}
+              onClick={onRemove}
+            >
+              {t('passkeys.remove')}
+            </DangerButton>
+          </Box>
         }
       />
     </li>

@@ -15,7 +15,11 @@ import type {
 
 const NAME_MAX = 60
 
-const TYPE_ALIASES: Record<string, string> = { task: 'tache' }
+const TYPE_ALIASES: Record<string, string> = {
+  task: 'tache',
+  'sub-task': 'sous-tache',
+  subtask: 'sous-tache',
+}
 const STATUS_ALIASES: Record<string, string> = {
   'to do': 'a faire',
   'in progress': 'en cours',
@@ -78,6 +82,7 @@ export const planTypes = (
         create: match === undefined,
         rule: match?.rule ?? null,
         isEpic: match?.target.isEpic ?? group.some((issue) => issue.parentCapable),
+        isSubtask: match?.target.isSubtask ?? group.every((issue) => issue.subtask),
         count: group.length,
       }
     })

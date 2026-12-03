@@ -50,6 +50,14 @@ export const StatusesTable = ({
         t('workflow.statuses.tickets', { count: status.issueCount }),
     },
     {
+      key: 'wip',
+      header: t('workflow.statuses.table.wipLimit'),
+      muted: true,
+      nowrap: true,
+      render: (status: IssueStatus): string =>
+        status.wipLimit === null ? t('workflow.statuses.noLimit') : String(status.wipLimit),
+    },
+    {
       key: 'order',
       header: t('workflow.statuses.table.order'),
       render: (status: IssueStatus): ReactElement => (

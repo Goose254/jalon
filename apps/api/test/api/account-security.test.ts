@@ -81,6 +81,7 @@ describe('sécurité du compte connecté', () => {
       totpEnrolled: true,
       passkeyCount: 1,
       recoveryCodesLeft: 10,
+      passwordPolicy: { minLength: 12, maxLength: 200 },
     })
   })
 

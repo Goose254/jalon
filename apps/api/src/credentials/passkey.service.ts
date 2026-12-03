@@ -69,6 +69,10 @@ export class PasskeyService {
     return this.repo.countByUser(userId)
   }
 
+  rename(userId: string, id: string, name: string): Promise<boolean> {
+    return this.repo.rename(userId, id, name)
+  }
+
   remove(userId: string, id: string): Promise<PasskeyRemoval> {
     return this.repo.remove(userId, id)
   }

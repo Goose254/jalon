@@ -8,11 +8,14 @@ import type { BoardColumn, BoardView } from './board.types.js'
 import { PrismaService } from '../../database/prisma.service.js'
 import { issuesInOrder } from '../shared/ranked-issues.repo.js'
 import {
+  TICKETS_FROM,
+  allOf,
   boardConditions,
   inProject,
   inSprint,
   NONE,
   notEpic,
+  notSubtask,
 } from '../shared/ticket-conditions.repo.js'
 import type { TicketCondition } from '../shared/ticket-conditions.repo.js'
 import { topPerGroup } from '../shared/top-per-group.repo.js'
@@ -27,11 +30,11 @@ export class BoardRepo {
     const [project, statuses, sprints] = await Promise.all([
       this.prisma.project.findUniqueOrThrow({
         where: { id: projectId },
-        select: { sprintsEnabled: true },
+        select: { sprintsEnabled: true, wipLimitsBlocking: true },
       }),
       this.prisma.issueStatus.findMany({
         where: { projectId },
-        select: { id: true, name: true, category: true, position: true },
+        select: { id: true, name: true, category: true, position: true, wipLimit: true },
         orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
       }),
       listSprintViews(this.prisma, projectId),
@@ -40,9 +43,11 @@ export class BoardRepo {
       ? (sprints.find((candidate) => candidate.state === 'active') ?? null)
       : null
     // Avec les sprints, le tableau montre le sprint actif ; sans sprint actif, il est vide.
-    const scope: TicketCondition[] = !project.sprintsEnabled
-      ? []
-      : [sprint === null ? NONE : inSprint(sprint.id)]
+    // Les sous-tâches se montrent sous leur parent (avancement de la carte), ou comme des cartes quand on le demande.
+    const scope: TicketCondition[] = [
+      ...(filter.subtasks === true ? [] : [notSubtask]),
+      ...(!project.sprintsEnabled ? [] : [sprint === null ? NONE : inSprint(sprint.id)]),
+    ]
     const slices = await topPerGroup(
       this.prisma,
       'status_id',
@@ -50,6 +55,11 @@ export class BoardRepo {
       [],
       BOARD_COLUMN_CAP,
     )
+    // Ce que la limite d'en-cours compte : la colonne telle que le tableau la montre, sans les filtres de la personne.
+    const wipRows = await this.prisma.$queryRaw<{ status_id: string; n: number }[]>`
+      SELECT i."status_id", COUNT(*)::int AS n ${TICKETS_FROM}
+      ${allOf([inProject(projectId), notEpic, ...scope])} GROUP BY i."status_id"`
+    const wipCounts = new Map(wipRows.map((row) => [row.status_id, row.n]))
     const issues = await issuesInOrder(
       this.prisma,
       projectId,
@@ -62,6 +72,7 @@ export class BoardRepo {
 
     return {
       sprintsEnabled: project.sprintsEnabled,
+      wipLimitsBlocking: project.wipLimitsBlocking,
       sprint,
       columns: statuses.map((status) => {
         const slice = slices.get(status.id)
@@ -72,6 +83,7 @@ export class BoardRepo {
           issues: served,
           total: slice?.total ?? 0,
           points: slice?.points ?? 0,
+          wipCount: wipCounts.get(status.id) ?? 0,
           beyond: (slice?.total ?? 0) - served.length,
         }
       }),

@@ -25,7 +25,9 @@ export const ISSUE_SELECT = {
   createdAt: true,
   updatedAt: true,
   project: { select: { key: true } },
-  type: { select: { id: true, name: true, icon: true, color: true, isEpic: true } },
+  type: {
+    select: { id: true, name: true, icon: true, color: true, isEpic: true, isSubtask: true },
+  },
   status: { select: { id: true, name: true, category: true } },
   reporter: { select: USER_REF_SELECT },
   assignee: { select: USER_REF_SELECT },
@@ -33,6 +35,10 @@ export const ISSUE_SELECT = {
   sprint: { select: { id: true, name: true, state: true } },
   fixVersion: { select: { id: true, name: true, state: true } },
   labels: { select: { label: { select: { name: true } } } },
+  children: {
+    where: { type: { isSubtask: true } },
+    select: { status: { select: { category: true } } },
+  },
   _count: {
     select: {
       children: true,
@@ -70,6 +76,8 @@ type IssueRow = {
   sprint: IssueView['sprint']
   fixVersion: IssueView['fixVersion']
   labels: { label: { name: string } }[]
+  /** Les sous-tâches du ticket : leur catégorie de statut suffit à compter celles qui sont terminées. */
+  children: { status: { category: IssueStatusCategory } }[]
   _count: {
     children: number
     comments: number
@@ -117,6 +125,8 @@ export const toIssueView = (row: IssueRow, fields: readonly CustomFieldView[]): 
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
   childCount: row._count.children,
+  subtaskCount: row.children.length,
+  subtaskDone: row.children.filter((child) => child.status.category === 'done').length,
   commentCount: row._count.comments,
   attachmentCount: row._count.attachments,
   linkCount: row._count.linksFrom + row._count.linksTo,

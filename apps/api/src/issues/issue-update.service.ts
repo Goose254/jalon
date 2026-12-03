@@ -11,6 +11,7 @@ import { IssueWriteRepo } from './issue-write.repo.js'
 import { IssueRepo } from './issue.repo.js'
 import type { UpdateIssueBody } from './issue.schemas.js'
 import type { IssueView } from './issue.types.js'
+import { coalescePlan } from './notification-coalesce.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { conflictWith } from '../authz/conflict.js'
@@ -35,13 +36,15 @@ export class IssueUpdateService {
 
   /**
    * Applique les champs qui diffèrent du ticket. Un champ que l'appelant n'a pas le droit de changer refuse tout le
-   * corps (403) ; une version périmée répond 409 avec le ticket courant ; sans différence, rien n'est écrit.
+   * corps (403) ; une version périmée répond 409 avec le ticket courant ; sans différence, rien n'est écrit. `coalesce`
+   * est la liste des comptes déjà prévenus par l'action en lot dont fait partie l'écriture.
    */
   async update(
     caller: AuthzCaller,
     projectId: string,
     number: number,
     body: UpdateIssueBody,
+    coalesce?: Set<string>,
   ): Promise<IssueView> {
     const current = await this.issues.findByNumber(projectId, number)
     if (current === null) {
@@ -71,7 +74,10 @@ export class IssueUpdateService {
       return current
     }
     const plan = changed.includes('assignee')
-      ? await this.notifications.forAssignment(projectId, caller.userId, body.assigneeId)
+      ? coalescePlan(
+          await this.notifications.forAssignment(projectId, caller.userId, body.assigneeId),
+          coalesce,
+        )
       : EMPTY_PLAN
     const result = await this.writes.update(projectId, current.id, body.version, {
       fields: toFields(body, changed),

@@ -10,6 +10,7 @@ import {
   Inject,
   NotFoundException,
   Param,
+  Patch,
   Post,
   Req,
   UnauthorizedException,
@@ -19,6 +20,7 @@ import type { Request } from 'express'
 import { z } from 'zod'
 
 // -- Imports internes --
+import { passkeyRenameBody } from './account-profile.schemas.js'
 import { AccountSecurityService } from './account-security.service.js'
 import { AuditService } from '../audit/audit.service.js'
 import { originOf, parseBody } from '../auth/request-context.js'
@@ -116,6 +118,32 @@ export class AccountPasskeysController {
     })
 
     return result.passkey
+  }
+
+  /** Renomme une clé de l'appelant : un nom n'ouvre rien, le mot de passe n'est pas redemandé. */
+  @Authenticated()
+  @Patch(':id')
+  @HttpCode(204)
+  async rename(
+    @CurrentPrincipal() principal: Principal,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ): Promise<void> {
+    if (!idSchema.safeParse(id).success) {
+      throw new NotFoundException()
+    }
+    const { name } = parseBody(passkeyRenameBody, body)
+    if (!(await this.passkeys.rename(principal.userId, id, name))) {
+      throw new NotFoundException()
+    }
+    await this.audit.record({
+      actorId: principal.userId,
+      action: 'account.passkey.renamed',
+      targetType: 'passkey',
+      targetId: id,
+      ip: originOf(request, this.config).ip,
+    })
   }
 
   @Authenticated()

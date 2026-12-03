@@ -10,6 +10,7 @@ export type BindingView = {
   principalId: string
   name: string
   email: string | null
+  jobTitle: string | null
   active: boolean
   memberCount: number | null
   role: { id: string; slug: string; name: string; isSystem: boolean }
@@ -24,6 +25,7 @@ export const toBindingView = (row: BindingRow): BindingView => ({
   principalId: row.principalId,
   name: row.name,
   email: row.email,
+  jobTitle: row.jobTitle,
   active: row.active,
   memberCount: row.memberCount,
   role: { id: row.role.id, slug: row.role.slug, name: row.role.name, isSystem: row.role.isSystem },

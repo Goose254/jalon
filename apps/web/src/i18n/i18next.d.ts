@@ -4,6 +4,7 @@ import type auth from '@/i18n/locales/fr/auth.json'
 import type common from '@/i18n/locales/fr/common.json'
 import type gitlab from '@/i18n/locales/fr/gitlab.json'
 import type integrations from '@/i18n/locales/fr/integrations.json'
+import type overview from '@/i18n/locales/fr/overview.json'
 import type planning from '@/i18n/locales/fr/planning.json'
 import type projectSettings from '@/i18n/locales/fr/projectSettings.json'
 import type projects from '@/i18n/locales/fr/projects.json'
@@ -32,6 +33,7 @@ declare module 'i18next' {
       spaces: typeof spaces
       integrations: typeof integrations
       settings: typeof settings
+      overview: typeof overview
     }
   }
 }

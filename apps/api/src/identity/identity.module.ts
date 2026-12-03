@@ -7,6 +7,7 @@ import { AccessRequestService } from './access-request.service.js'
 import { ExternalIdentityRepo } from './external-identity.repo.js'
 import { InvitationRepo } from './invitation.repo.js'
 import { InvitationService } from './invitation.service.js'
+import { UserProfileRepo } from './user-profile.repo.js'
 import { UserRepo } from './user.repo.js'
 import { UserService } from './user.service.js'
 
@@ -14,6 +15,7 @@ import { UserService } from './user.service.js'
 @Module({
   providers: [
     UserRepo,
+    UserProfileRepo,
     UserService,
     ExternalIdentityRepo,
     InvitationRepo,
@@ -21,6 +23,13 @@ import { UserService } from './user.service.js'
     AccessRequestRepo,
     AccessRequestService,
   ],
-  exports: [UserRepo, UserService, ExternalIdentityRepo, InvitationService, AccessRequestService],
+  exports: [
+    UserRepo,
+    UserProfileRepo,
+    UserService,
+    ExternalIdentityRepo,
+    InvitationService,
+    AccessRequestService,
+  ],
 })
 export class IdentityModule {}

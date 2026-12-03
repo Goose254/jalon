@@ -1,0 +1,293 @@
+{
+  "tabs": {
+    "reports": "Rapports"
+  },
+  "home": {
+    "title": "Accueil",
+    "subtitle": "Ce qui compte pour vous maintenant : ce qui vous est assigné, ce qui a bougé et ce que vous avez ouvert récemment.",
+    "failed": "L'accueil n'a pas pu être chargé.",
+    "retry": "Réessayer",
+    "create": {
+      "project": "Projet",
+      "action": "Créer un ticket"
+    },
+    "assigned": {
+      "title": "Ce qui m'est assigné",
+      "empty": "Aucun ticket ne vous est assigné.",
+      "emptyHint": "Les tickets qu'on vous assigne, et qui ne sont pas terminés, apparaissent ici, ceux en retard d'abord.",
+      "browse": "Parcourir les projets",
+      "overdue": "En retard depuis le {{date}}",
+      "due": "Échéance : {{date}}",
+      "more_one": "{{count}} ticket de plus n'est pas affiché.",
+      "more_other": "{{count}} tickets de plus ne sont pas affichés.",
+      "all": "Voir tous mes tickets"
+    },
+    "notifications": {
+      "title": "Mentions et assignations",
+      "empty": "Aucune notification non lue.",
+      "emptyHint": "Vous êtes prévenu ici quand on vous mentionne, qu'on vous assigne un ticket ou qu'un ticket que vous suivez change de statut.",
+      "summary": "{{tickets}} non lue(s) sur des tickets, {{pages}} mention(s) dans des pages.",
+      "open": "Ouvrir les notifications",
+      "kinds": {
+        "assigned": "Assigné",
+        "mentioned": "Mention",
+        "comment": "Commentaire",
+        "status_changed": "Statut"
+      }
+    },
+    "watched": {
+      "title": "Suivis qui ont changé",
+      "since": "Depuis votre dernière visite : {{date}}",
+      "sinceWeek": "Sur les sept derniers jours",
+      "empty": "Aucun ticket suivi n'a changé.",
+      "emptyHint": "Suivez un ticket pour voir ici ce qu'on y change : l'assignation, un statut, un commentaire.",
+      "more_one": "{{count}} autre ticket suivi a changé.",
+      "more_other": "{{count}} autres tickets suivis ont changé."
+    },
+    "sprints": {
+      "title": "Sprints actifs",
+      "empty": "Aucun sprint actif.",
+      "emptyHint": "Un sprint démarré dans l'un de vos projets apparaît ici avec son avancement.",
+      "until": "Jusqu'au {{date}}",
+      "progressLabel": "Avancement du sprint {{name}}",
+      "progress": "{{done}} ticket(s) terminé(s) sur {{total}}, {{points}} point(s) sur {{totalPoints}}"
+    },
+    "pages": {
+      "title": "Pages",
+      "edited": "Modifiées par moi",
+      "starred": "Mes favoris",
+      "empty": "Aucune page récente ni favorite.",
+      "emptyHint": "Les pages que vous modifiez et celles que vous mettez en favori apparaissent ici.",
+      "browse": "Parcourir les documents"
+    },
+    "recents": {
+      "title": "Consultés récemment",
+      "empty": "Rien d'ouvert récemment.",
+      "emptyHint": "Les tickets et les pages que vous ouvrez sont retenus ici. Ctrl ou Cmd + K les propose aussi en premier."
+    },
+    "activity": {
+      "title": "Activité de mes projets"
+    }
+  },
+  "activity": {
+    "loading": "Chargement de l'activité",
+    "failed": "L'activité n'a pas pu être chargée.",
+    "empty": "Rien ne s'est encore passé ici.",
+    "noMatch": "Aucun événement ne correspond à ces filtres.",
+    "more": "Voir plus",
+    "kinds": {
+      "issue_created": "a créé",
+      "status_changed": "a fait passer",
+      "assigned": "a assigné",
+      "comment_added": "a commenté",
+      "version_released": "Version livrée : {{name}}",
+      "sprint_started": "Sprint démarré : {{name}}",
+      "sprint_completed": "Sprint terminé : {{name}}",
+      "page_created": "a créé la page",
+      "page_updated": "a modifié la page"
+    },
+    "detail": {
+      "status": "de « {{from}} » à « {{to}} »",
+      "assignedTo": "à {{name}}",
+      "unassigned": "(sans responsable)"
+    },
+    "filters": {
+      "kind": "Genre",
+      "allKinds": "Tous les genres",
+      "person": "Personne",
+      "everyone": "Tout le monde",
+      "kinds": {
+        "issue_created": "Tickets créés",
+        "status_changed": "Changements de statut",
+        "assigned": "Assignations",
+        "comment_added": "Commentaires",
+        "version_released": "Versions livrées",
+        "sprint_started": "Sprints démarrés",
+        "sprint_completed": "Sprints terminés",
+        "page_created": "Pages créées",
+        "page_updated": "Pages modifiées"
+      }
+    }
+  },
+  "reports": {
+    "choose": "Rapport",
+    "views": {
+      "burndown": "Burndown",
+      "velocity": "Vélocité",
+      "flow": "Flux cumulé",
+      "cycle": "Durée de traitement",
+      "version": "Version"
+    },
+    "loading": "Chargement du rapport",
+    "failed": "Le rapport n'a pas pu être chargé.",
+    "retry": "Réessayer",
+    "truncated": "L'historique de ce projet est trop volumineux : le rapport porte sur une partie seulement.",
+    "none": {
+      "title": "Pas encore de rapport",
+      "description": "Les rapports apparaissent dès que le projet a des tickets, des sprints ou des versions."
+    },
+    "metric": {
+      "label": "Mesure",
+      "points": "Points",
+      "issues": "Tickets"
+    },
+    "unit": {
+      "points": "Points",
+      "issues": "Tickets",
+      "pointsShort": "pt"
+    },
+    "axis": {
+      "day": "Jour",
+      "sprint": "Sprint"
+    },
+    "range": {
+      "from": "Du",
+      "to": "Au",
+      "invalid": "Période invalide : du doit précéder au, et la période ne dépasse pas 366 jours."
+    },
+    "sprintState": {
+      "planned": "planifié",
+      "active": "actif",
+      "closed": "clos"
+    },
+    "versionState": {
+      "unreleased": "à livrer",
+      "released": "livrée",
+      "archived": "archivée"
+    },
+    "burndown": {
+      "sprint": "Sprint",
+      "emptyTitle": "Aucun sprint démarré",
+      "empty": "Le burndown se lit sur un sprint démarré. Démarrez un sprint depuis le backlog.",
+      "committed": "Engagé au départ",
+      "done": "Terminé",
+      "remaining": "Reste à faire",
+      "added": "Ajouté en cours de sprint",
+      "removed": "Retiré en cours de sprint",
+      "title": "Burndown du sprint {{name}}",
+      "description": "Reste à faire à la fin de chaque jour ({{unit}}), contre la droite idéale. Les triangles marquent un changement de portée.",
+      "seriesRemaining": "Reste à faire",
+      "seriesIdeal": "Droite idéale",
+      "seriesScope": "Portée",
+      "change": "{{added}} entré(s), {{removed}} sorti(s), estimation {{estimate}}",
+      "rules": "Un ticket ajouté au sprint après son démarrage augmente la portée le jour même, pour sa valeur de ce jour ; un ticket retiré la diminue. Un changement d'estimation modifie la portée des tickets présents. Un ticket sans estimation pèse zéro point. Un ticket rouvert refait monter le reste. Les tickets reportés à la clôture ne comptent pas comme retirés. La droite idéale part de la portée de départ et ne suit pas ces changements. Les jours sont ceux du fuseau de l'instance."
+    },
+    "velocity": {
+      "emptyTitle": "Aucun sprint clos",
+      "empty": "La vélocité se calcule sur les sprints terminés.",
+      "averageCompleted": "Moyenne terminée",
+      "averageCommitted": "Moyenne engagée",
+      "perSprint": "points par sprint",
+      "sprints": "Sprints pris en compte",
+      "title": "Vélocité des derniers sprints",
+      "description": "Points engagés au démarrage et points terminés à la clôture de chaque sprint clos.",
+      "committed": "Engagé",
+      "completed": "Terminé",
+      "rules": "L'engagé est la somme des points des tickets présents au démarrage ; le terminé, celle des tickets terminés à la clôture, y compris ceux ajoutés en cours de sprint."
+    },
+    "flow": {
+      "emptyTitle": "Pas de ticket",
+      "empty": "Le flux cumulé se lit dès que le projet a des tickets.",
+      "group": "Regroupement",
+      "groups": {
+        "category": "Par catégorie",
+        "status": "Par statut"
+      },
+      "categories": {
+        "todo": "À faire",
+        "in_progress": "En cours",
+        "done": "Terminé"
+      },
+      "total": "Tickets au total",
+      "title": "Flux cumulé",
+      "description": "Nombre de tickets dans chaque état à la fin de chaque jour, empilés : la hauteur de la pile est le total.",
+      "rules": "Les tickets de type epic sont exclus ; les sous-tickets comptent comme des tickets. Un statut renommé garde sa série ; un statut supprimé garde le nom qu'il avait et compte comme « à faire » par catégorie."
+    },
+    "cycle": {
+      "emptyTitle": "Pas de ticket",
+      "empty": "La durée de traitement se lit dès que des tickets sont terminés.",
+      "median": "Médiane",
+      "p85": "85e centile",
+      "count": "Tickets mesurés",
+      "withoutStart": "Sans départ",
+      "withoutStartHint": "jamais passés « en cours »",
+      "days_one": "{{value}} jour",
+      "days_other": "{{value}} jours",
+      "notEnough": "Pas assez de données : aucun ticket terminé sur cette période n'est passé par un statut « en cours ».",
+      "scatterTitle": "Durée de chaque ticket terminé",
+      "scatterDescription": "Chaque point est un ticket : sa date de fin et sa durée de traitement en jours. Les tirets marquent la médiane et le 85e centile.",
+      "histogramTitle": "Distribution des durées",
+      "histogramDescription": "Nombre de tickets par classe de durée en jours.",
+      "finishedOn": "Terminé le",
+      "axisDays": "Jours",
+      "rules": "La durée court de la première entrée du ticket dans un statut « en cours » à sa dernière entrée dans un statut « terminé » ; un ticket rouvert garde son premier départ. Seuls comptent les tickets aujourd'hui terminés, dont la fin tombe dans la période. La médiane d'un nombre pair est la moyenne des deux valeurs du milieu ; le 85e centile est la plus petite durée qui couvre 85 % des tickets."
+    },
+    "version": {
+      "select": "Version",
+      "emptyTitle": "Aucune version",
+      "empty": "Créez une version dans l'onglet Versions pour suivre son avancement.",
+      "scope": "Portée",
+      "done": "Terminé",
+      "remaining": "Reste à faire",
+      "remainingIssues": "Tickets restants",
+      "title": "Avancement de la version {{name}}",
+      "description": "Portée, terminé et reste de la version à la fin de chaque jour ({{unit}}).",
+      "remainingTitle_one": "{{count}} ticket restant",
+      "remainingTitle_other": "{{count}} tickets restants",
+      "nothingLeft": "Tous les tickets de cette version sont terminés.",
+      "clipped": "La période est limitée aux 366 derniers jours."
+    }
+  },
+  "palette": {
+    "title": "Palette de commandes",
+    "results": "Résultats",
+    "escape": "Échap",
+    "empty": "Aucun résultat.",
+    "searching": "Recherche en cours",
+    "openKey": "Ouvrir {{key}}",
+    "input": {
+      "all": "Aller à un projet, un ticket, une page, ou lancer une action",
+      "create": "Choisir le projet du nouveau ticket",
+      "status": "Choisir le nouveau statut"
+    },
+    "groups": {
+      "recent": "Récents",
+      "action": "Actions",
+      "section": "Sections",
+      "project": "Projets",
+      "ticket": "Tickets",
+      "page": "Pages",
+      "choice": "Choix"
+    },
+    "actions": {
+      "create": "Créer un ticket",
+      "theme": "Basculer le thème clair ou sombre",
+      "profile": "Ouvrir mon profil",
+      "assignToMe": "Me l'assigner",
+      "changeStatus": "Changer le statut"
+    },
+    "keywords": {
+      "create": "nouveau ticket creer ajouter",
+      "theme": "sombre clair mode apparence",
+      "profile": "compte moi",
+      "assign": "assigner responsable",
+      "status": "statut transition workflow"
+    }
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "close": "Fermer",
+    "then": "puis",
+    "toggle": "Activer les raccourcis d'une touche",
+    "toggleHint": "Gardé sur ce navigateur. Ctrl ou Cmd + K reste actif. Les raccourcis ne se déclenchent jamais pendant la saisie dans un champ.",
+    "items": {
+      "palette": "Ouvrir la palette de commandes",
+      "search": "Aller à la recherche",
+      "goHome": "Aller à l'accueil",
+      "goProjects": "Aller aux projets",
+      "goMine": "Aller à mes tickets",
+      "create": "Créer un ticket",
+      "help": "Afficher cette aide"
+    }
+  }
+}

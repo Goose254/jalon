@@ -5,7 +5,14 @@ import { z } from 'zod'
 import type { DirectoryGroup, DirectoryUser } from '@/types/directory/directory.types'
 
 const usersSchema = z.object({
-  users: z.array(z.object({ id: z.string(), displayName: z.string(), email: z.string() })),
+  users: z.array(
+    z.object({
+      id: z.string(),
+      displayName: z.string(),
+      email: z.string(),
+      jobTitle: z.string().nullable().optional(),
+    }),
+  ),
 })
 
 const groupsSchema = z.object({

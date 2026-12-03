@@ -29,10 +29,11 @@ const PRESETS: Record<MyView, IssueFilters> = {
 /** Avancement de départ : les tickets terminés ne s'affichent qu'à la demande. */
 const OPEN_CATEGORIES: IssueFilters['category'] = ['todo', 'in_progress']
 
-/** Valeurs de départ de la liste : le filtre de la vue et les tickets non terminés. */
+/** Valeurs de départ de la liste : le filtre de la vue, les tickets non terminés et les sous-tâches (celles qu'on m'a confiées en font partie). */
 export const defaultsOf = (params: URLSearchParams): IssueFilters => ({
   ...PRESETS[viewOf(params)],
   category: OPEN_CATEGORIES,
+  subtasks: true,
 })
 
 /** Vue qu'un filtre enregistré reproduit : l'onglet quand ses filtres sont exactement ceux de cette vue, sinon aucun. */

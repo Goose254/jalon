@@ -11,6 +11,7 @@ import { insertNotifications } from '../../notifications/notification.repo.js'
 import { EMPTY_PLAN } from '../../notifications/notification.types.js'
 import type { NotificationPlan } from '../../notifications/notification.types.js'
 import { lockProject } from '../../workflow/project-counter.repo.js'
+import { wipBlocks } from '../../workflow/wip-limit.repo.js'
 import { placeRank } from '../rank/rank.repo.js'
 import type { Placement } from '../rank/rank.repo.js'
 
@@ -40,6 +41,9 @@ export class BoardMoveRepo {
     try {
       return await this.prisma.$transaction(async (tx): Promise<WriteResult> => {
         await lockProject(tx, projectId)
+        if (move.route !== null && (await wipBlocks(tx, projectId, id, move.route.to.id))) {
+          throw new RejectedError('wip_limit_reached')
+        }
         const rank = await placeRank(tx, projectId, id, move.placement, { statusId: move.statusId })
         const claimed = await claimIssue(tx, projectId, id, version, {
           rank,

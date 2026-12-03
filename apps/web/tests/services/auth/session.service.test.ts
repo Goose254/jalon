@@ -18,7 +18,21 @@ describe('fetchSession', () => {
       displayName: 'Camille Laurent',
       isInstanceAdmin: true,
       instancePermissions: ADMIN_KEYS,
+      avatarColor: null,
+      preferences: null,
     })
+  })
+
+  it("reprend la couleur d'avatar et les préférences d'affichage du compte", async () => {
+    const preferences = {
+      timeZone: 'Asia/Tokyo',
+      dateFormat: 'short',
+      theme: 'dark',
+      startPage: 'my_tickets',
+    }
+    mockSessionFetch({ ...ADMIN_ME, avatarColor: 'ok', preferences })
+
+    await expect(fetchSession()).resolves.toMatchObject({ avatarColor: 'ok', preferences })
   })
 
   it("ne donne aucune permission d'instance aux autres personnes", async () => {

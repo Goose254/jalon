@@ -25,6 +25,22 @@ export class MaintenancePurgeRepo {
     })
   }
 
+  /** Supprime les demandes de changement d'adresse échues. */
+  deleteExpiredEmailChanges(now: Date, limit: number): Promise<number> {
+    return this.prisma.$transaction(async (tx) => {
+      const rows = await tx.emailChange.findMany({
+        where: { expiresAt: { lt: now } },
+        select: { id: true },
+        take: limit,
+      })
+      const result = await tx.emailChange.deleteMany({
+        where: { id: { in: rows.map((row) => row.id) } },
+      })
+
+      return result.count
+    })
+  }
+
   /** Supprime les lignes d'idempotence réservées avant `cutoff`. */
   deleteIdempotency(cutoff: Date, limit: number): Promise<number> {
     return this.prisma.$transaction(async (tx) => {

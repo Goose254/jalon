@@ -8,6 +8,7 @@ import admin from '@/i18n/locales/fr/admin.json'
 import auth from '@/i18n/locales/fr/auth.json'
 import common from '@/i18n/locales/fr/common.json'
 import gitlab from '@/i18n/locales/fr/gitlab.json'
+import overview from '@/i18n/locales/fr/overview.json'
 import planning from '@/i18n/locales/fr/planning.json'
 import projectSettings from '@/i18n/locales/fr/projectSettings.json'
 import projects from '@/i18n/locales/fr/projects.json'
@@ -34,6 +35,7 @@ export const NAMESPACES: readonly string[] = [
   'releases',
   'planning',
   'gitlab',
+  'overview',
 ]
 
 // L'interface n'existe qu'en français : aucune détection de langue ni chargement différé.
@@ -54,6 +56,7 @@ void i18n.use(initReactI18next).init({
       releases,
       planning,
       gitlab,
+      overview,
     },
   },
   interpolation: { escapeValue: false },

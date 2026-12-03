@@ -70,6 +70,10 @@ export const issueFilterSchema = z
     version: list(z.union([z.uuid(), z.literal('none')])),
     /** Vrai pour les tickets estimés, faux pour les autres. */
     hasPoints: z.boolean(),
+    /** Vrai pour garder les sous-tâches dans la liste, qui les masque sinon (sauf sous un parent désigné ou par type). */
+    subtasks: z.boolean(),
+    /** Vrai pour les tickets qui ont des sous-tâches, faux pour ceux qui n'en ont pas. */
+    hasSubtasks: z.boolean(),
     q: text(200),
     sort: z.enum(ISSUE_SORTS),
     order: z.enum(['asc', 'desc']),
@@ -119,7 +123,12 @@ export const filterFromQuery = (query: Record<string, unknown>): Record<string, 
       custom[name.slice(CUSTOM_PREFIX.length)] = value
     } else if (LIST_PARAMS.includes(name)) {
       filter[name] = toList(value)
-    } else if (name === 'watching' || name === 'hasPoints') {
+    } else if (
+      name === 'watching' ||
+      name === 'hasPoints' ||
+      name === 'subtasks' ||
+      name === 'hasSubtasks'
+    ) {
       filter[name] = value === 'true' ? true : value === 'false' ? false : value
     } else {
       filter[name] = value

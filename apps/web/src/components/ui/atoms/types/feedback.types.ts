@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import type { ReactNode } from 'react'
+import type { AvatarColor } from '@jalon/shared'
 
 // -- Imports internes --
 import type { ActorKind } from '@/types/shared/actor.types'
@@ -43,6 +44,8 @@ export type UserAvatarProps = {
   size?: 'md' | 'lg'
   /** Détermine si l'avatar est celui d'une application (compte de service) : icône neutre au lieu des initiales */
   application?: boolean
+  /** Couleur choisie dans la palette du thème ; absente : la couleur d'origine */
+  color?: AvatarColor | null
 }
 
 /** Propriétés du nom d'un auteur, suivi de la mention « Application » pour un compte de service */

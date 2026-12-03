@@ -8,6 +8,23 @@ import { Prisma } from '../database/generated/client.js'
 
 type Source = { kind: 'page' | 'issue'; id: string }
 
+/** Les tickets désignés par ces clés, y compris par l'ancienne clé d'un ticket déplacé. */
+const issuesByKey = (
+  tx: Prisma.TransactionClient,
+  parsed: readonly { projectKey: string; number: number }[],
+): Promise<{ id: string }[]> => {
+  const pairs = Prisma.join(
+    parsed.map((key) => Prisma.sql`(${key.projectKey}, ${key.number}::int)`),
+  )
+
+  return tx.$queryRaw<{ id: string }[]>`
+    SELECT i."id" FROM "issue" i JOIN "project" p ON p."id" = i."project_id"
+    WHERE (p."key", i."number") IN (${pairs})
+    UNION
+    SELECT r."issue_id" FROM "issue_redirect" r JOIN "project" op ON op."id" = r."old_project_id"
+    WHERE (op."key", r."old_number") IN (${pairs})`
+}
+
 /** Les cibles d'un contenu : les tickets cités par leur clé, résolus en identifiants, et les pages qui existent. */
 const targetsOf = async (
   tx: Prisma.TransactionClient,
@@ -24,12 +41,7 @@ const targetsOf = async (
 
     return result === null ? [] : [result]
   })
-  const issues =
-    parsed.length === 0
-      ? []
-      : await tx.$queryRaw<{ id: string }[]>`
-          SELECT i."id" FROM "issue" i JOIN "project" p ON p."id" = i."project_id"
-          WHERE (p."key", i."number") IN (${Prisma.join(parsed.map((key) => Prisma.sql`(${key.projectKey}, ${key.number}::int)`))})`
+  const issues = parsed.length === 0 ? [] : await issuesByKey(tx, parsed)
   const pages =
     pageIds.size === 0
       ? []

@@ -1,6 +1,6 @@
 // -- Imports bibliothèques --
 import type { ReactNode } from 'react'
-import type { PermissionKey } from '@jalon/shared'
+import type { AvatarColor, PermissionKey } from '@jalon/shared'
 
 // -- Imports internes --
 import type { IconName } from '@/components/ui/atoms/types/icon.types'
@@ -37,6 +37,7 @@ export type NavItemProps = {
 export type NavEntry = {
   /** Clé de traduction du libellé */
   labelKey:
+    | 'shell.nav.home'
     | 'shell.nav.projects'
     | 'shell.nav.mine'
     | 'shell.nav.documents'
@@ -65,6 +66,8 @@ export type UserMenuProps = {
   name: string
   /** Adresse e-mail */
   email: string
+  /** Couleur de l'avatar, ou null : celle d'origine */
+  avatarColor?: AvatarColor | null
   /** Appelé au clic sur « Se déconnecter » */
   onSignOut: () => void
 }

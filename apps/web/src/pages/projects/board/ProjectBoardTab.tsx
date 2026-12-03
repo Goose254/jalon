@@ -7,6 +7,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { CheckField } from '@/components/ui/atoms/fields/CheckField'
 import { PageLoader } from '@/components/ui/molecules/feedback/PageLoader'
 import { useEpicsQuery } from '@/hooks/issues/useEpicsQuery'
 import { useWorkflowQuery } from '@/hooks/issues/useProjectDefinitions'
@@ -23,10 +24,12 @@ import type { BoardLane, LaneLabels } from '@/pages/projects/board/board.types'
 import { buildLanes } from '@/pages/projects/board/board.utils'
 import { useBoardActions } from '@/pages/projects/board/useBoardActions'
 import { useBoardDnd } from '@/pages/projects/board/useBoardDnd'
+import { useSubtaskCards } from '@/pages/projects/board/useSubtaskCards'
 import { dropCollision } from '@/pages/projects/planning/dropCollision'
 import { ProjectNotFound } from '@/pages/projects/project/ProjectNotFound'
 import { useProjectContext } from '@/pages/projects/project/useProjectContext'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
+import { SubtasksRefusalDialog } from '@/pages/projects/tickets/shared/SubtasksRefusalDialog'
 import { statusOf } from '@/services/api/error.utils'
 import type { Board, BoardColumn } from '@/types/planning/board.types'
 import type { PlanningIssue } from '@/types/planning/planning.types'
@@ -39,7 +42,11 @@ export const ProjectBoardTab = (): ReactElement => {
   const { t } = useTranslation('planning')
   const { project } = useProjectContext()
   const filters = useBoardFilters()
-  const query = useBoardQuery(project.id, filters.filters)
+  const subtaskCards = useSubtaskCards()
+  const query = useBoardQuery(
+    project.id,
+    subtaskCards.on ? { ...filters.filters, subtasks: true } : filters.filters,
+  )
   const workflow = useWorkflowQuery(project.id)
   const { people } = useProjectPeople(project.id)
   const epics = useEpicsQuery(project.id, workflow.data?.types ?? [])
@@ -96,11 +103,32 @@ export const ProjectBoardTab = (): ReactElement => {
         people={people}
         epics={epics.data ?? []}
       />
+      <CheckField
+        label={t('board.subtasks.cards')}
+        checked={subtaskCards.on}
+        onChange={subtaskCards.set}
+      />
+      {actions.confirm !== null && (
+        <SubtasksRefusalDialog
+          refusal={actions.confirm.refusal}
+          loading={false}
+          onCancel={actions.dismissConfirm}
+          onConfirm={(): void => {
+            const pending = actions.confirm
+            actions.dismissConfirm()
+            if (pending !== null) {
+              actions.move({ ...pending.variables, confirmSubtasks: true }, true)
+            }
+          }}
+        />
+      )}
       <Box>
-        {actions.notice !== null && (
+        {(actions.notice !== null || actions.warning !== null) && (
           <Box className={classes['notice']}>
             <Box className={classes['noticeText']}>
-              <InlineAlert tone="danger">{actions.notice}</InlineAlert>
+              <InlineAlert tone={actions.notice !== null ? 'danger' : 'warn'}>
+                {actions.notice ?? actions.warning}
+              </InlineAlert>
             </Box>
             <DefaultButton
               size="sm"

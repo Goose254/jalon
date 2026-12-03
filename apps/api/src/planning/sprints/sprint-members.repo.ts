@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common'
 import { loadSprintView } from './sprint-view.repo.js'
 import type { SprintView } from './sprint.types.js'
 import { PrismaService } from '../../database/prisma.service.js'
+import { followParent } from '../../issues/issue-subtask.repo.js'
 import { lockProject } from '../../workflow/project-counter.repo.js'
 import { Refusal } from '../shared/refusal.js'
 import { moveTickets } from '../shared/ticket-history.repo.js'
@@ -73,6 +74,16 @@ export class SprintMembersRepo {
         })),
         { id: sprint.id, name: sprint.name },
       )
+      for (const issue of moving) {
+        await followParent(
+          tx,
+          projectId,
+          issue.id,
+          { sprintId: issue.sprint?.id ?? null, fixVersionId: null },
+          { sprintId: id },
+          actorId,
+        )
+      }
 
       return (await loadSprintView(tx, projectId, id)) as SprintView
     })
@@ -112,6 +123,16 @@ export class SprintMembersRepo {
         issues.map((issue) => ({ id: issue.id, before: { id: sprint.id, name: sprint.name } })),
         null,
       )
+      for (const issue of issues) {
+        await followParent(
+          tx,
+          projectId,
+          issue.id,
+          { sprintId: id, fixVersionId: null },
+          { sprintId: null },
+          actorId,
+        )
+      }
 
       return (await loadSprintView(tx, projectId, id)) as SprintView
     })

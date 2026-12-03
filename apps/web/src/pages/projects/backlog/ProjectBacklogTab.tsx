@@ -16,6 +16,7 @@ import { useProjectPeople } from '@/hooks/issues/useProjectPeople'
 import { invalidatePlanning } from '@/hooks/planning/invalidate'
 import { useBacklogQuery, useSprintsQuery } from '@/hooks/planning/usePlanningQueries'
 import { useSprintMutations } from '@/hooks/planning/useSprintMutations'
+import { useRowSelection } from '@/hooks/useRowSelection'
 import classes from '@/pages/projects/backlog/Backlog.module.css'
 import { BacklogGroupView } from '@/pages/projects/backlog/BacklogGroupView'
 import { RowBody } from '@/pages/projects/backlog/RowBody'
@@ -35,6 +36,7 @@ import { dropCollision } from '@/pages/projects/planning/dropCollision'
 import { ProjectNotFound } from '@/pages/projects/project/ProjectNotFound'
 import { useProjectContext } from '@/pages/projects/project/useProjectContext'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
+import { BulkBar } from '@/pages/projects/tickets/bulk/BulkBar'
 import { CreateTicketDialog } from '@/pages/projects/tickets/create/CreateTicketDialog'
 import { statusOf } from '@/services/api/error.utils'
 import { groupKey } from '@/services/planning/backlog.service'
@@ -66,6 +68,10 @@ export const ProjectBacklogTab = (): ReactElement => {
   const backlog: Backlog | undefined = query.data
   const groups: readonly BacklogGroup[] = backlog?.groups ?? NO_GROUPS
   const sprintsEnabled: boolean = backlog?.sprintsEnabled ?? false
+  const rows: PlanningIssue[] = groups.flatMap(
+    (group: BacklogGroup): PlanningIssue[] => group.issues,
+  )
+  const selection = useRowSelection(rows.map((issue: PlanningIssue): string => issue.id))
   const access: BacklogAccess = {
     canRank: project.permissions.includes('issue.edit.any'),
     canPlan: project.permissions.includes('sprint.manage'),
@@ -158,6 +164,12 @@ export const ProjectBacklogTab = (): ReactElement => {
         onReport={setReport}
       />
       {readOnly && <InlineAlert tone="info">{t('backlog.readOnly')}</InlineAlert>}
+      <BulkBar
+        project={project}
+        scope={{ workflow: workflow.data ?? null, people }}
+        state={{ selection, issues: rows, filters: {}, hasMore: false }}
+        onDone={(): void => void invalidatePlanning(client, project.id)}
+      />
       {actions.notice !== null && (
         <Box className={classes['notice']}>
           <Box className={classes['noticeText']}>
@@ -202,6 +214,7 @@ export const ProjectBacklogTab = (): ReactElement => {
               onMoveTo={actions.moveTo}
               onMore={onMore}
               onSprint={onSprint}
+              selection={selection}
             />
           )
         })}

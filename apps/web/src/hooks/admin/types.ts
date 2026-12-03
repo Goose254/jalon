@@ -4,10 +4,12 @@ import type { UseMutationResult } from '@tanstack/react-query'
 // -- Imports internes --
 import type { AccessDecision, AccessRequest } from '@/types/admin/requests.types'
 import type {
+  AdminUser,
   ChangedUser,
   IssuedInvitation,
   IssuedLink,
   InviteInput,
+  UserProfileChange,
 } from '@/types/admin/users.types'
 
 /** Options d'une mutation d'administration */
@@ -19,6 +21,7 @@ export type AdminMutationOptions = {
 /** Mutations disponibles sur un compte */
 export type UserMutations = {
   setRole: UseMutationResult<ChangedUser, Error, boolean>
+  changeProfile: UseMutationResult<AdminUser, Error, UserProfileChange>
   deactivate: UseMutationResult<ChangedUser, Error, void>
   reactivate: UseMutationResult<ChangedUser, Error, void>
   resetLink: UseMutationResult<IssuedLink, Error, void>

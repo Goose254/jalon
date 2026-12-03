@@ -13,11 +13,13 @@ export const UserAvatar = ({
   name,
   size = 'md',
   application = false,
+  color = null,
 }: UserAvatarProps): ReactElement => {
   return (
     <Avatar
       data-avatar-size={size}
       data-application={application ? '' : undefined}
+      data-avatar-color={application || color === null ? undefined : color}
       className={classes['avatar']}
       classNames={{ placeholder: classes['avatarPlaceholder'] }}
       aria-hidden="true"

@@ -36,6 +36,16 @@ export class PasskeyRepo {
     return rows.map(toRow)
   }
 
+  /** Renomme une clé du compte ; `false` quand elle n'est pas la sienne. */
+  async rename(userId: string, id: string, name: string): Promise<boolean> {
+    const result = await this.prisma.webauthnCredential.updateMany({
+      where: { id, userId },
+      data: { name },
+    })
+
+    return result.count > 0
+  }
+
   countByUser(userId: string): Promise<number> {
     return this.prisma.webauthnCredential.count({ where: { userId } })
   }

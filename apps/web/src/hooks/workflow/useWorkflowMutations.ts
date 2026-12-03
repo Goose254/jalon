@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { UseMutationResult } from '@tanstack/react-query'
+
 // -- Imports internes --
 import type { StatusMutations, TransitionMutations, TypeMutations } from '@/hooks/workflow/types'
 import { useWorkflowMutation } from '@/hooks/workflow/useWorkflowMutation'
@@ -8,6 +11,7 @@ import {
   deleteStatus,
   deleteTransition,
   deleteType,
+  setWipBlocking,
   updateStatus,
   updateTransition,
   updateType,
@@ -61,3 +65,11 @@ export const useTypeMutations = (projectId: string): TypeMutations => ({
   ),
   remove: useWorkflowMutation(projectId, (id: string): Promise<void> => deleteType(projectId, id)),
 })
+
+/** Règle des limites d'en-cours du projet : bloquantes ou seulement signalées. */
+export const useWipBlockingMutation = (
+  projectId: string,
+): UseMutationResult<void, Error, boolean> =>
+  useWorkflowMutation(projectId, (blocking: boolean): Promise<void> =>
+    setWipBlocking(projectId, blocking),
+  )

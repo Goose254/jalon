@@ -31,6 +31,8 @@ export const boardQuery = z
     type: list(z.uuid()),
     label: list(text(ISSUE_LABEL_MAX_LENGTH), ISSUE_LABELS_MAX),
     q: text(200),
+    /** `true` montre les sous-tâches comme des cartes ; sinon, elles ne se voient que dans l'avancement de leur parent. */
+    subtasks: z.enum(['true', 'false']).transform((value) => value === 'true'),
   })
   .partial()
   .strict()
@@ -43,6 +45,8 @@ export const moveCardBody = z
     issueId: z.uuid(),
     version: z.number().int().min(1),
     statusId: z.uuid(),
+    /** Confirme que les sous-tâches non terminées passent aussi au statut terminé du parent. */
+    confirmSubtasks: z.boolean().optional(),
     ...placementFields,
   })
   .strict()

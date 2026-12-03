@@ -83,6 +83,7 @@ describe('rôles système', () => {
     expect(keysOfSystemRole('project-lead').filter((key) => !member.has(key))).toEqual([
       'issue.edit.any',
       'issue.assign',
+      'issue.move',
       'sprint.manage',
       'project.versions.manage',
       'page.delete',
@@ -99,6 +100,9 @@ describe('rôles système', () => {
     )
     expect(member).not.toContain('issue.edit.any')
     expect(member).not.toContain('issue.assign')
+    expect(member).not.toContain('issue.move')
+    expect(keysOfSystemRole('project-lead')).toContain('issue.move')
+    expect(keysOfSystemRole('project-viewer')).not.toContain('issue.move')
     for (const slug of ['project-viewer', 'project-member', 'project-lead'] as const) {
       const keys = keysOfSystemRole(slug)
       expect(keys).not.toContain('issue.delete')
@@ -106,7 +110,12 @@ describe('rôles système', () => {
       expect(keys).not.toContain('project.fields.manage')
     }
     expect(keysOfSystemRole('project-admin')).toEqual(
-      expect.arrayContaining(['issue.delete', 'project.workflow.manage', 'project.fields.manage']),
+      expect.arrayContaining([
+        'issue.delete',
+        'issue.move',
+        'project.workflow.manage',
+        'project.fields.manage',
+      ]),
     )
   })
 

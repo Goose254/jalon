@@ -17,7 +17,10 @@ import {
   markAllPageNotificationsRead,
   markPageNotificationRead,
 } from '@/services/spaces/pageNotifications.service'
-import type { NotificationPreferences } from '@/types/notifications/notifications.types'
+import type {
+  NotificationPreferences,
+  NotificationPreferencesChange,
+} from '@/types/notifications/notifications.types'
 
 const refreshNotifications = (client: QueryClient): Promise<void> =>
   client.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all })
@@ -60,11 +63,11 @@ export const useMarkAllRead = (): UseMutationResult<void, Error, void> => {
 export const useUpdatePreferences = (): UseMutationResult<
   NotificationPreferences,
   Error,
-  Partial<NotificationPreferences>
+  NotificationPreferencesChange
 > => {
   const client: QueryClient = useQueryClient()
 
-  return useMutation<NotificationPreferences, Error, Partial<NotificationPreferences>>({
+  return useMutation<NotificationPreferences, Error, NotificationPreferencesChange>({
     mutationFn: updateNotificationPreferences,
     onSuccess: (saved: NotificationPreferences): void => {
       client.setQueryData(NOTIFICATION_KEYS.preferences, saved)

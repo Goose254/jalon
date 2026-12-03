@@ -33,6 +33,7 @@ export const BacklogGroupView = ({
   onMoveTo,
   onMore,
   onSprint,
+  selection,
 }: BacklogGroupViewProps): ReactElement => {
   const { t } = useTranslation('planning')
   const key: string = groupKey(group)
@@ -85,6 +86,8 @@ export const BacklogGroupView = ({
               pending={pendingId === issue.id}
               blocked={blocked}
               drop={dragging && !origin && drag.overRow === issue.id ? drag.overSide : null}
+              selected={selection.selected.has(issue.id)}
+              onSelect={selection.toggle}
               onRank={onRank}
               onMoveTo={onMoveTo}
             />

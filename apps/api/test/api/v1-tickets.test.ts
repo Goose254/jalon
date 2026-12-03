@@ -40,6 +40,7 @@ const TICKET_KEYS = [
   'sprint',
   'startDate',
   'status',
+  'subtaskCount',
   'title',
   'type',
   'updatedAt',

@@ -72,7 +72,8 @@ describe('projets : création, lecture, réglages, archivage', () => {
     const created = await send(context, who, 'post', '/api/projects', { key: 'PRA', name: 'Alpha' })
 
     const where = { projectId: created.body.id as string }
-    expect(await context.prisma.issueType.count({ where })).toBe(4)
+    expect(await context.prisma.issueType.count({ where })).toBe(5)
+    expect(await context.prisma.issueType.count({ where: { ...where, isSubtask: true } })).toBe(1)
     expect(await context.prisma.issueStatus.count({ where })).toBe(4)
     expect(
       await context.prisma.workflowTransition.count({ where: { ...where, fromStatusId: null } }),

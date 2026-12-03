@@ -38,7 +38,7 @@ describe('workflow : types, statuts et transitions', () => {
   }
   const wf = (suffix = ''): string => `${world.base}/workflow${suffix}`
   const get = async (): Promise<{
-    types: { id: string; name: string; isEpic: boolean; issueCount: number }[]
+    types: { id: string; name: string; isEpic: boolean; isSubtask?: boolean; issueCount: number }[]
     statuses: Status[]
     transitions: {
       id: string
@@ -54,7 +54,7 @@ describe('workflow : types, statuts et transitions', () => {
     })
 
   describe('lecture et valeurs par défaut', () => {
-    it('un projet neuf a ses quatre types, ses quatre statuts et un passage libre par statut', async () => {
+    it('un projet neuf a ses cinq types, ses quatre statuts et un passage libre par statut', async () => {
       await seed()
 
       const workflow = await get()
@@ -64,7 +64,12 @@ describe('workflow : types, statuts et transitions', () => {
         ['Story', false],
         ['Tâche', false],
         ['Bug', false],
+        ['Sous-tâche', false],
       ])
+      expect(workflow.types.find((type) => type.name === 'Sous-tâche')).toMatchObject({
+        isSubtask: true,
+        issueCount: 0,
+      })
       expect(workflow.statuses.map((status) => [status.name, status.category])).toEqual([
         ['À faire', 'todo'],
         ['En cours', 'in_progress'],

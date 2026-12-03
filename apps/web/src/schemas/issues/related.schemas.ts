@@ -33,7 +33,15 @@ const attachmentSchema = z.object({
 const linkSchema = z.object({
   id: z.string(),
   type: z.enum(['blocks', 'relates', 'duplicates']),
-  relation: z.enum(['blocks', 'blocked_by', 'relates', 'duplicates', 'duplicated_by']),
+  relation: z.enum([
+    'blocks',
+    'blocked_by',
+    'relates',
+    'duplicates',
+    'duplicated_by',
+    'clones',
+    'cloned_by',
+  ]),
   issue: z.discriminatedUnion('visible', [
     z.object({
       visible: z.literal(true),

@@ -7,7 +7,13 @@ import type { BacklogGroup, BacklogView } from './backlog.types.js'
 import { PrismaService } from '../../database/prisma.service.js'
 import { decodeRankCursor, encodeRankCursor } from '../shared/rank-cursor.js'
 import { issuesInOrder } from '../shared/ranked-issues.repo.js'
-import { afterRank, inProject, notDone, notEpic } from '../shared/ticket-conditions.repo.js'
+import {
+  afterRank,
+  inProject,
+  notDone,
+  notEpic,
+  notSubtask,
+} from '../shared/ticket-conditions.repo.js'
 import { topPerGroup } from '../shared/top-per-group.repo.js'
 import { listSprintViews } from '../sprints/sprint-view.repo.js'
 
@@ -42,7 +48,7 @@ export class BacklogRepo {
     const slices = await topPerGroup(
       this.prisma,
       'open_sprint',
-      [inProject(projectId), notEpic, notDone],
+      [inProject(projectId), notEpic, notSubtask, notDone],
       after === undefined ? [] : [afterRank(after.rank, after.number)],
       query.limit + 1,
     )

@@ -37,7 +37,11 @@ export const createFields = {
     .describe('Issue type name (for example `Story`, `Epic`) or id: see jalon_get_project.'),
   title: create.title,
   description: descriptionField.optional(),
-  parent: ticketKey.optional().describe('Key of the parent epic, in the same project.'),
+  parent: ticketKey
+    .optional()
+    .describe(
+      'Key of the parent in the same project: an epic, or for a sub-task type (see jalon_get_project) a ticket that is neither an epic nor a sub-task.',
+    ),
   fixVersion: z
     .string()
     .min(1)
@@ -52,7 +56,10 @@ export const updateFields = {
   title: update.title,
   description: descriptionField.nullable().optional(),
   type: createFields.type.optional(),
-  parent: ticketKey.nullable().optional().describe('Key of the parent epic, or null for none.'),
+  parent: ticketKey
+    .nullable()
+    .optional()
+    .describe('Key of the parent epic or, for a sub-task, of its parent ticket; null for none.'),
   fixVersion: createFields.fixVersion.nullable(),
   priority: update.priority,
   assigneeId: update.assigneeId,
@@ -101,7 +108,7 @@ export const resolveReferences = async (
     } else {
       const target = await kit.ticket(principal, args.parent, 'project.read')
       if (target.projectId !== projectId) {
-        throw new InputProblem(['parent: the epic must belong to the same project'])
+        throw new InputProblem(['parent: the parent must belong to the same project'])
       }
       resolved.parentId = (await kit.issues.get(projectId, target.number)).id
     }

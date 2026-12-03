@@ -65,6 +65,11 @@ describe('évaluation des droits : existence des projets', () => {
         ['get', '/issues/1'],
         ['patch', '/issues/1'],
         ['delete', '/issues/1'],
+        ['post', '/issues/bulk'],
+        ['post', '/issues/1/clone'],
+        ['post', '/issues/1/move'],
+        ['post', '/issues/1/move/preview'],
+        ['get', '/exports/issues'],
         ['get', '/issues/1/transitions'],
         ['post', '/issues/1/transitions'],
         ['get', '/issues/1/history'],
@@ -132,6 +137,14 @@ describe('évaluation des droits : existence des projets', () => {
         ['get', `/versions/${UNKNOWN}/summary`],
         ['get', '/epics'],
         ['get', '/roadmap'],
+        ['get', '/activity'],
+        ['get', '/reports'],
+        ['get', '/reports/burndown'],
+        ['get', '/reports/velocity'],
+        ['get', '/reports/cumulative-flow'],
+        ['get', '/reports/cycle-time'],
+        ['get', `/reports/versions/${UNKNOWN}`],
+        ['put', '/workflow/wip-blocking'],
         ['get', '/gitlab/connections'],
         ['get', '/gitlab/links'],
         ['post', '/gitlab/links'],
@@ -220,6 +233,58 @@ describe('évaluation des droits : existence des projets', () => {
 
       expect([list.status, history.status]).toEqual([404, 404])
       expect(JSON.stringify([list.body, history.body])).not.toContain('Ticket de la matrice')
+    })
+
+    it("l'accueil, le flux d'activité et les consultations récentes ne listent ni ne comptent un projet illisible", async () => {
+      const { prisma } = context
+      const issueId = world.issueA.id
+      try {
+        for (const persona of ['adminB', 'instanceAdmin', 'noGrant'] as const) {
+          const userId = world.userIds[persona]
+          // Le ticket du projet A leur est assigné, suivi et consulté : rien ne doit en transparaître.
+          await prisma.issue.update({ where: { id: issueId }, data: { assigneeId: userId } })
+          await prisma.issueWatcher.upsert({
+            where: { issueId_userId: { issueId, userId } },
+            create: { issueId, userId },
+            update: {},
+          })
+          await prisma.recentView.upsert({
+            where: { userId_kind_targetId: { userId, kind: 'issue', targetId: issueId } },
+            create: { userId, kind: 'issue', targetId: issueId },
+            update: {},
+          })
+          const cookie = await world.cookieOf(persona)
+
+          const home = await call(context, 'get', '/api/home', cookie)
+          const activity = await call(context, 'get', '/api/activity?limit=100', cookie)
+          const recents = await call(context, 'get', '/api/recents', cookie)
+          const record = await call(context, 'post', '/api/recents', cookie).send({
+            kind: 'issue',
+            id: issueId,
+          })
+          const unknown = await call(context, 'post', '/api/recents', cookie).send({
+            kind: 'issue',
+            id: UNKNOWN,
+          })
+
+          expect(home.status, persona).toBe(200)
+          expect(home.body.assigned, persona).toEqual({ total: 0, issues: [] })
+          expect(home.body.watched, persona).toEqual({ total: 0, issues: [] })
+          expect(home.body.recents, persona).toEqual([])
+          expect(recents.body, persona).toEqual({ items: [] })
+          expect(JSON.stringify([home.body, activity.body, recents.body]), persona).not.toMatch(
+            /MXA|Ticket de la matrice|Projet A/,
+          )
+          expect([record.status, record.body], persona).toEqual([unknown.status, unknown.body])
+          expect(record.status).toBe(404)
+        }
+      } finally {
+        await prisma.issue.update({ where: { id: issueId }, data: { assigneeId: null } })
+        await prisma.issueWatcher.deleteMany({
+          where: { issueId, userId: { in: Object.values(world.userIds) } },
+        })
+        await prisma.recentView.deleteMany({ where: { targetId: issueId } })
+      }
     })
 
     it('un lecteur reçoit 403 (et non 404) pour une clé qui lui manque, et 404 pour un autre projet', async () => {

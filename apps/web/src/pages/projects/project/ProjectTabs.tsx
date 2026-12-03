@@ -7,6 +7,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { CounterTabs } from '@/components/ui/molecules/navigation/CounterTabs'
 import type { CounterTabItem } from '@/components/ui/molecules/types/navigation.types'
+import { useReportsIndexQuery } from '@/hooks/overview/useReportQueries'
 import type { ProjectTabsProps } from '@/pages/projects/project/project.types'
 import { visibleSettingsSections } from '@/pages/projects/settings/settingsSections.utils'
 import classes from '@/pages/projects/shared/Projects.module.css'
@@ -27,6 +28,8 @@ export const ProjectTabs = ({
   const { t } = useTranslation('projects')
   const { t: tPlanning } = useTranslation('planning')
   const { t: tReleases } = useTranslation('releases')
+  const { t: tOverview } = useTranslation('overview')
+  const reports = useReportsIndexQuery(project.id)
   const { pathname } = useLocation()
   const navigate: NavigateFunction = useNavigate()
   const segment: string = pathname.split('/')[3] ?? PROJECT_TABS.tickets
@@ -39,6 +42,9 @@ export const ProjectTabs = ({
     { value: PROJECT_TABS.epics, label: tReleases('tabs.epics') },
     { value: PROJECT_TABS.roadmap, label: tReleases('tabs.roadmap') },
     { value: PROJECT_TABS.documents, label: t('tabs.documents') },
+    ...(reports.data?.available === true
+      ? [{ value: PROJECT_TABS.reports, label: tOverview('tabs.reports') }]
+      : []),
     { value: PROJECT_TABS.overview, label: t('tabs.overview') },
     ...(visibleSettingsSections(project).length > 0
       ? [{ value: PROJECT_TABS.settings, label: t('tabs.settings') }]

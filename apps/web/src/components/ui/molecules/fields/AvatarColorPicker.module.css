@@ -1,0 +1,95 @@
+/* ==== Choix de la couleur d'avatar ==== */
+
+.group {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--jl-s2);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  color: var(--jl-text);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+}
+
+.option {
+  position: relative;
+  display: inline-grid;
+  cursor: pointer;
+}
+
+/* Le bouton radio reste dans l'ordre de tabulation, sous la pastille. */
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch {
+  display: grid;
+  width: var(--jl-avatar-h);
+  height: var(--jl-avatar-h);
+  font-size: var(--jl-fs-badge);
+  font-weight: 700;
+  color: var(--jl-info-text);
+  place-items: center;
+  background: var(--jl-info-bg);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  transition: border-color var(--jl-dur) var(--jl-ease);
+}
+
+.swatch[data-avatar-color='accent'] {
+  color: var(--jl-accent-text);
+  background: var(--jl-accent-soft);
+}
+
+.swatch[data-avatar-color='ok'] {
+  color: var(--jl-ok-text);
+  background: var(--jl-ok-bg);
+}
+
+.swatch[data-avatar-color='warn'] {
+  color: var(--jl-warn-text);
+  background: var(--jl-warn-bg);
+}
+
+.swatch[data-avatar-color='danger'] {
+  color: var(--jl-danger-text);
+  background: var(--jl-danger-bg);
+}
+
+.swatch[data-avatar-color='neutral'] {
+  color: var(--jl-neutral-text);
+  background: var(--jl-neutral-bg);
+}
+
+.option:hover .swatch {
+  border-color: var(--jl-border-strong);
+}
+
+.input:checked + .swatch {
+  border-color: var(--jl-text);
+}
+
+.input:focus-visible + .swatch {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch {
+    transition: none;
+  }
+}

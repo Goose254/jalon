@@ -13,7 +13,7 @@ import type { SummaryCardProps } from '@/pages/account/security/types'
 export const LocalCards = ({ summary }: SummaryCardProps): ReactElement => {
   return (
     <>
-      <PasswordCard />
+      <PasswordCard summary={summary} />
       <TotpCard summary={summary} />
       <PasskeysCard summary={summary} />
       <RecoveryCard summary={summary} />

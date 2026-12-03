@@ -97,10 +97,14 @@ export class ReferenceRepo {
     if (ids.length === 0 && pairs.length === 0) {
       return []
     }
+    // Une ancienne clé d'un ticket déplacé le désigne encore.
     const byKey =
       pairs.length === 0
         ? Prisma.sql`FALSE`
-        : Prisma.sql`(pr."key", i."number") IN (${Prisma.join(pairs)})`
+        : Prisma.sql`((pr."key", i."number") IN (${Prisma.join(pairs)})
+            OR EXISTS (
+              SELECT 1 FROM "issue_redirect" r JOIN "project" op ON op."id" = r."old_project_id"
+              WHERE r."issue_id" = i."id" AND (op."key", r."old_number") IN (${Prisma.join(pairs)})))`
     const rows = await this.prisma.$queryRaw<IssueRow[]>`
       SELECT i."id", i."title", i."number", i."project_id" AS "projectId", pr."key" AS "projectKey"
       FROM "issue" i JOIN "project" pr ON pr."id" = i."project_id"

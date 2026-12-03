@@ -15,6 +15,7 @@ const status = (id: string, position: number): IssueStatus => ({
   category: 'todo',
   position,
   issueCount: 0,
+  wipLimit: null,
 })
 
 const transition = (

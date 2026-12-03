@@ -2,6 +2,7 @@
 import type { IssuePriority } from '@jalon/shared'
 
 // -- Imports internes --
+import type { SubtasksRefusal } from '@/types/issues/actions.types'
 import type { FieldDefinition } from '@/types/issues/definitions.types'
 import type { IssueStatusRef, IssueTypeRef, UserRef } from '@/types/issues/issues.types'
 
@@ -50,9 +51,27 @@ export type TicketErrorKey =
   | 'sprint_closed'
   | 'epic_in_sprint'
   | 'sprints_disabled'
+  | 'subtask_needs_parent'
+  | 'subtask_has_children'
+  | 'has_subtasks'
+  | 'subtasks_not_done'
+  | 'move_unmapped'
+  | 'move_drops_values'
+  | 'move_same_project'
+  | 'move_subtask'
+  | 'version_state'
+  | 'bulk_too_large'
   | 'tooLarge'
   | 'invalid'
   | 'generic'
+
+/** Propriétés de la confirmation d'un passage au statut terminé que des sous-tâches ouvertes ont refusé */
+export type SubtasksRefusalDialogProps = {
+  refusal: SubtasksRefusal
+  loading: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}
 
 /** Propriétés du message d'un refus */
 export type TicketErrorProps = {

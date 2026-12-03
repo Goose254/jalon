@@ -7,7 +7,9 @@ import { IssueKeyController } from './issue-key.controller.js'
 import { IssueKeyService } from './issue-key.service.js'
 import { IssueListController } from './issue-list.controller.js'
 import { PlanningRefsRepo } from './issue-planning-refs.repo.js'
+import { IssueRedirectRepo } from './issue-redirect.repo.js'
 import { IssueRefsService } from './issue-refs.service.js'
+import { IssueSubtaskService } from './issue-subtask.service.js'
 import { IssueTransitionService } from './issue-transition.service.js'
 import { IssueTransitionsController } from './issue-transitions.controller.js'
 import { IssueUpdateService } from './issue-update.service.js'
@@ -32,12 +34,14 @@ import { WorkflowModule } from '../workflow/workflow.module.js'
   ],
   providers: [
     IssueRepo,
+    IssueRedirectRepo,
     IssueWriteRepo,
     PlanningRefsRepo,
     IssueRefsService,
     IssueService,
     IssueUpdateService,
     IssueTransitionService,
+    IssueSubtaskService,
     IssueHistoryService,
     IssueKeyService,
     IssueViewerService,
@@ -51,9 +55,12 @@ import { WorkflowModule } from '../workflow/workflow.module.js'
   // Les modules des commentaires, pièces jointes, liens et observateurs s'appuient sur ces services.
   exports: [
     IssueRepo,
+    IssueRedirectRepo,
+    IssueWriteRepo,
     IssueRefsService,
     IssueKeyService,
     IssueTransitionService,
+    IssueSubtaskService,
     IssueViewerService,
     IssueService,
     IssueUpdateService,

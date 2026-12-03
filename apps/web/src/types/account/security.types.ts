@@ -13,6 +13,8 @@ export type SecuritySummary = {
   passkeyCount: number
   /** Nombre de codes de secours encore valables */
   recoveryCodesLeft: number
+  /** Règles des mots de passe de l'instance, absentes d'un serveur plus ancien */
+  passwordPolicy?: { minLength: number; maxLength: number }
 }
 
 /** Secret d'une application d'authentification en cours de remplacement, à afficher une fois */

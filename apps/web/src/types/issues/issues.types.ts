@@ -21,6 +21,8 @@ export type IssueTypeRef = {
   /** Jeton de la couleur */
   color: string
   isEpic: boolean
+  /** Un ticket de ce type est une sous-tâche : il a un parent ordinaire */
+  isSubtask: boolean
 }
 
 /** Statut d'un ticket */
@@ -30,7 +32,7 @@ export type IssueStatusRef = {
   category: IssueStatusCategory
 }
 
-/** Epic parent d'un ticket */
+/** Parent d'un ticket : son epic, ou le ticket dont il est une sous-tâche */
 export type IssueParentRef = {
   id: string
   key: string
@@ -94,6 +96,9 @@ export type Issue = {
   createdAt: string
   updatedAt: string
   childCount: number
+  /** Sous-tâches du ticket, et parmi elles celles dont le statut est terminé */
+  subtaskCount: number
+  subtaskDone: number
   commentCount: number
   attachmentCount: number
   linkCount: number
@@ -131,8 +136,12 @@ export type IssueFilters = {
   category?: IssueStatusCategory[]
   /** Projets d'une liste sur tous les projets lisibles */
   project?: string[]
-  /** Epic parent, ou `none` */
+  /** Epic ou ticket parent, ou `none` */
   parent?: string
+  /** Vrai : garde les sous-tâches dans la liste, qui les masque sinon */
+  subtasks?: boolean
+  /** Vrai : les tickets qui ont des sous-tâches ; faux : ceux qui n'en ont pas */
+  hasSubtasks?: boolean
   /** Échéance au plus égale à cette date (`AAAA-MM-JJ`) */
   dueBefore?: string
   /** Échéance au moins égale à cette date (`AAAA-MM-JJ`) */

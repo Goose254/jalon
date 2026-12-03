@@ -2,8 +2,9 @@
 import type { NavEntry, ThemeChoice } from '@/components/ui/organisms/types/layout.types'
 import { PROJECT_SETTINGS, PROJECT_TABS, ROUTES } from '@/router/constants'
 
-/** Entrées du groupe « Espace de travail » : Projets, Mes tickets et Documents. */
+/** Entrées du groupe « Espace de travail » : Accueil, Projets, Mes tickets et Documents. */
 export const WORKSPACE_NAV: readonly NavEntry[] = [
+  { labelKey: 'shell.nav.home', icon: 'home', to: ROUTES.dashboard },
   { labelKey: 'shell.nav.projects', icon: 'folder', to: ROUTES.projects },
   { labelKey: 'shell.nav.mine', icon: 'check', to: ROUTES.myTickets },
   { labelKey: 'shell.nav.documents', icon: 'doc', to: ROUTES.spaces },
@@ -82,6 +83,7 @@ export const ADMIN_NAV: readonly NavEntry[] = [
 /** Clés de traduction du fil d'Ariane de chaque route de la coque. */
 export const CRUMB_KEYS: Record<string, readonly string[]> = {
   [ROUTES.home]: ['shell.crumbs.home'],
+  [ROUTES.dashboard]: ['shell.crumbs.home'],
   [ROUTES.adminUsers]: ['shell.crumbs.administration', 'shell.crumbs.users'],
   [ROUTES.adminAudit]: ['shell.crumbs.administration', 'shell.crumbs.audit'],
   [ROUTES.adminRoles]: ['shell.crumbs.administration', 'shell.crumbs.roles'],
@@ -96,7 +98,11 @@ export const CRUMB_KEYS: Record<string, readonly string[]> = {
   [ROUTES.spaces]: ['shell.crumbs.documents'],
   [ROUTES.projects]: ['shell.crumbs.projects'],
   [ROUTES.myTickets]: ['shell.crumbs.mine'],
+  [ROUTES.account]: ['shell.crumbs.account'],
+  [ROUTES.accountProfile]: ['shell.crumbs.account', 'shell.crumbs.profile'],
   [ROUTES.accountSecurity]: ['shell.crumbs.account', 'shell.crumbs.security'],
+  [ROUTES.accountNotifications]: ['shell.crumbs.account', 'shell.crumbs.accountNotifications'],
+  [ROUTES.accountPreferences]: ['shell.crumbs.account', 'shell.crumbs.accountPreferences'],
 }
 
 /** Libellé de chaque onglet d'un projet dans le fil d'Ariane : clé de traduction, espace de noms compris. */
@@ -109,6 +115,7 @@ export const PROJECT_CRUMB_KEYS: Record<string, string> = {
   [PROJECT_TABS.roadmap]: 'releases:tabs.roadmap',
   [PROJECT_TABS.documents]: 'projects:tabs.documents',
   [PROJECT_TABS.overview]: 'projects:tabs.overview',
+  [PROJECT_TABS.reports]: 'overview:tabs.reports',
   [PROJECT_TABS.settings]: 'projects:tabs.settings',
 }
 

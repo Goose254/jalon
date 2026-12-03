@@ -2,9 +2,14 @@
 import { Inject, Injectable, Logger } from '@nestjs/common'
 
 // -- Imports internes --
+import { NotificationPreferenceService } from './notification-preference.service.js'
 import { NotificationRepo } from './notification.repo.js'
 import { PageNotificationRepo } from './page-notification.repo.js'
-import type { NotifiedPage, PageNotificationPage } from './page-notification.types.js'
+import type {
+  NotifiedPage,
+  PageNotificationPage,
+  PageRecipient,
+} from './page-notification.types.js'
 import { decodeCursor, encodeCursor } from '../audit/audit-cursor.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { APP_CONFIG } from '../config/config.module.js'
@@ -25,15 +30,19 @@ export class PageNotificationService {
     private readonly accounts: NotificationRepo,
     private readonly authz: AuthzService,
     private readonly mail: MailService,
+    private readonly preferences: NotificationPreferenceService,
     @Inject(APP_CONFIG) private readonly config: Env,
   ) {}
 
-  /** Les personnes mentionnées qui lisent la page, sans l'auteur du commentaire ni les comptes de service. */
+  /**
+   * Les personnes mentionnées qui lisent la page, sans l'auteur du commentaire ni les comptes de service, avec ce
+   * qu'elles veulent en recevoir ; qui ne veut rien n'y figure pas.
+   */
   async recipients(
     pageId: string,
     actorId: string,
     mentioned: readonly string[],
-  ): Promise<string[]> {
+  ): Promise<PageRecipient[]> {
     const persons = await this.accounts.personIdsAmong(mentioned)
     const readers = await Promise.all(
       mentioned
@@ -44,20 +53,30 @@ export class PageNotificationService {
             : null,
         ),
     )
+    const readerIds = readers.filter((userId): userId is string => userId !== null)
+    const deliveries = await this.preferences.deliveries(readerIds, 'page_mentioned')
 
-    return readers.filter((userId): userId is string => userId !== null)
+    return readerIds.flatMap((userId) => {
+      const delivery = deliveries.get(userId)
+
+      return delivery === undefined || (!delivery.inApp && delivery.email === 'none')
+        ? []
+        : [{ userId, ...delivery }]
+    })
   }
 
-  /** Envoie le courriel de mention à ceux qui l'ont demandé, une fois la transaction validée. Ne lève jamais. */
-  async deliver(recipients: readonly string[], page: NotifiedPage): Promise<void> {
-    if (recipients.length === 0) {
+  /** Envoie le courriel de mention à ceux qui le veulent tout de suite, une fois la transaction validée. Ne lève jamais. */
+  async deliver(recipients: readonly PageRecipient[], page: NotifiedPage): Promise<void> {
+    const immediate = recipients.filter(({ email }) => email === 'now')
+    if (immediate.length === 0) {
       return
     }
     try {
-      const targets = await this.accounts.mailTargets(recipients)
+      const targets = await this.accounts.mailTargets(immediate.map(({ userId }) => userId))
       const link = `${this.config.APP_ORIGIN}/espaces/${page.spaceKey}/pages/${page.id}`
-      for (const target of targets.filter((candidate) => candidate.emailOnMention)) {
-        await this.mail.send(pageMentionedMail(target.email, page.title, link))
+      const preferencesUrl = `${this.config.APP_ORIGIN}/compte/notifications`
+      for (const target of targets) {
+        await this.mail.send(pageMentionedMail(target.email, page.title, link, preferencesUrl))
       }
     } catch (error) {
       this.logger.error(

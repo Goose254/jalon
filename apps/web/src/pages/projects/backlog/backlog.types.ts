@@ -12,6 +12,7 @@ import type {
 // -- Imports internes --
 import type { IconName } from '@/components/ui/atoms/types/icon.types'
 import type { PlanVariables, RankVariables } from '@/hooks/planning/types'
+import type { RowSelection } from '@/hooks/types'
 import type { BacklogGroup } from '@/types/planning/backlog.types'
 import type { PlanningIssue } from '@/types/planning/planning.types'
 import type { Sprint } from '@/types/planning/sprints.types'
@@ -82,6 +83,10 @@ export type BacklogRowProps = Omit<RowActionsProps, 'canRank'> & {
   blocked: boolean
   /** Côté de la barre de dépôt montrée sur la ligne, pendant un glisser entre groupes */
   drop: 'before' | 'after' | null
+  /** Vrai quand la ligne est cochée pour une action en lot */
+  selected: boolean
+  /** Coche ou décoche la ligne ; `range` vrai quand Maj est tenu */
+  onSelect: (id: string, range: boolean) => void
 }
 
 /** Propriétés d'un groupe du backlog */
@@ -101,6 +106,8 @@ export type BacklogGroupViewProps = {
   onMoveTo: (issue: PlanningIssue, key: string) => void
   onMore: (key: string) => void
   onSprint: (action: SprintAction, sprint: Sprint) => void
+  /** Sélection des lignes pour les actions en lot */
+  selection: RowSelection
 }
 
 /** Actions que l'en-tête d'un sprint propose */

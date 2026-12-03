@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { firstNameSchema, jobTitleSchema, lastNameSchema } from '@jalon/shared'
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common'
 import { z } from 'zod'
 
@@ -19,6 +20,16 @@ const listQuery = z.object({
   q: z.string().trim().min(1).max(100).optional(),
 })
 const roleBody = z.object({ isInstanceAdmin: z.boolean() })
+const profileBody = z
+  .object({
+    firstName: firstNameSchema,
+    lastName: lastNameSchema,
+    jobTitle: jobTitleSchema.transform((value): string | null => (value === '' ? null : value)),
+    email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  })
+  .partial()
+  .strict()
+  .refine((body) => Object.keys(body).length > 0)
 
 export type UsersResponse = { users: UserListItem[]; counts: StatusCounts }
 export type UserDetailResponse = {
@@ -57,6 +68,16 @@ export class AdminUsersController {
     const { isInstanceAdmin } = parseBody(roleBody, body)
 
     return this.admin.setInstanceAdmin(resourceId(id), isInstanceAdmin, principal.userId)
+  }
+
+  @RequirePermission('instance.users.manage')
+  @Patch(':id/profile')
+  changeProfile(
+    @CurrentPrincipal() principal: Principal,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<UserListItem> {
+    return this.admin.changeProfile(resourceId(id), parseBody(profileBody, body), principal.userId)
   }
 
   @RequirePermission('instance.users.manage')

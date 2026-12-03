@@ -25,6 +25,10 @@ const SELECTION = {
 
 const LIST_SELECTION = {
   ...SELECTION,
+  firstName: true,
+  lastName: true,
+  jobTitle: true,
+  avatarColor: true,
   createdAt: true,
   lastSignInAt: true,
   passwordCredential: { select: { userId: true } },
@@ -41,13 +45,15 @@ type ListRow = {
   passwordCredential: { userId: string } | null
   externalIdentities: { provider: 'gitlab' }[]
   invitations: UserListItem['openLink'][]
-} & Omit<UserListItem, 'signInProviders' | 'openLink' | 'isInstanceAdmin'>
+  avatarColor: string | null
+} & Omit<UserListItem, 'signInProviders' | 'openLink' | 'isInstanceAdmin' | 'avatarColor'>
 
 const toListItem = (
   { passwordCredential, externalIdentities, invitations, ...user }: ListRow,
   admins: ReadonlySet<string>,
 ): UserListItem => ({
   ...user,
+  avatarColor: user.avatarColor as UserListItem['avatarColor'],
   isInstanceAdmin: admins.has(user.id),
   signInProviders: [
     ...(passwordCredential === null ? [] : (['local'] as const)),
@@ -182,7 +188,7 @@ export class UserRepo {
   searchActive(
     text: string,
     limit: number,
-  ): Promise<{ id: string; displayName: string; email: string }[]> {
+  ): Promise<{ id: string; displayName: string; email: string; jobTitle: string | null }[]> {
     return this.prisma.user.findMany({
       where: {
         ...PERSON,
@@ -194,7 +200,7 @@ export class UserRepo {
       },
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
       take: limit,
-      select: { id: true, displayName: true, email: true },
+      select: { id: true, displayName: true, email: true, jobTitle: true },
     })
   }
 

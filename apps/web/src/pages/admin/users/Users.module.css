@@ -147,3 +147,28 @@
 .linkLead {
   margin: 0;
 }
+
+/* Section « Identité » : titre et bouton sur une ligne, formulaire en colonne. */
+.sectionHead {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.editForm {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
+.editActions {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+}

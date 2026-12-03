@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common'
 
 // -- Imports internes --
 import { AccountModule } from './account/account.module.js'
+import { ActivityModule } from './activity/activity.module.js'
 import { AdminModule } from './admin/admin.module.js'
 import { ApiV1Module } from './api-v1/api-v1.module.js'
 import { AttachmentsModule } from './attachments/attachments.module.js'
@@ -21,7 +22,9 @@ import { FieldsModule } from './fields/fields.module.js'
 import { FiltersModule } from './filters/filters.module.js'
 import { GitlabModule } from './gitlab/gitlab.module.js'
 import { HealthModule } from './health/health.module.js'
+import { HomeModule } from './home/home.module.js'
 import { IdentityModule } from './identity/identity.module.js'
+import { IssueActionsModule } from './issue-actions/issue-actions.module.js'
 import { IssuesModule } from './issues/issues.module.js'
 import { LinksModule } from './links/links.module.js'
 import { MailModule } from './mail/mail.module.js'
@@ -44,6 +47,7 @@ import { ProjectRefsModule } from './projects/project-refs.module.js'
 import { ProjectsModule } from './projects/projects.module.js'
 import { RateLimitModule } from './rate-limit/rate-limit.module.js'
 import { ReferencesModule } from './references/references.module.js'
+import { ReportsModule } from './reports/reports.module.js'
 import { SearchModule } from './search/search.module.js'
 import { SecretsModule } from './secrets/secrets.module.js'
 import { SecurityModule } from './security/security.module.js'
@@ -98,6 +102,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     WorkflowModule,
     FieldsModule,
     IssuesModule,
+    IssueActionsModule,
     PlanningModule,
     CommentsModule,
     AttachmentsModule,
@@ -106,6 +111,9 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     FiltersModule,
     SearchModule,
     NotificationsModule,
+    HomeModule,
+    ActivityModule,
+    ReportsModule,
     GitlabModule,
     ApiV1Module,
     McpModule,

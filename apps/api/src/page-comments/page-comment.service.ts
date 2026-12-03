@@ -17,6 +17,7 @@ import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { MENTIONS_MAX } from '../comments/comment.schemas.js'
 import { PageNotificationService } from '../notifications/page-notification.service.js'
+import type { PageRecipient } from '../notifications/page-notification.types.js'
 import { PageService } from '../pages/page.service.js'
 
 /**
@@ -148,7 +149,7 @@ export class PageCommentService {
   }
 
   private async deliver(
-    recipients: readonly string[],
+    recipients: readonly PageRecipient[],
     id: string,
     title: string,
     spaceId: string,

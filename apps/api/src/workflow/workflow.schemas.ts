@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { ISSUE_STATUS_CATEGORIES } from '@jalon/shared'
+import { ISSUE_STATUS_CATEGORIES, WIP_LIMIT_MAX } from '@jalon/shared'
 import { z } from 'zod'
 
 const name = z.string().trim().min(1).max(60)
@@ -12,10 +12,27 @@ const roleIds = z
 const nonEmpty = (body: object): boolean => Object.keys(body).length > 0
 
 export const createTypeBody = z
-  .object({ name, icon: token.optional(), color: token.optional(), isEpic: z.boolean().optional() })
+  .object({
+    name,
+    icon: token.optional(),
+    color: token.optional(),
+    isEpic: z.boolean().optional(),
+    isSubtask: z.boolean().optional(),
+  })
   .strict()
+  .refine((body) => !(body.isEpic === true && body.isSubtask === true))
 
-export const updateTypeBody = createTypeBody.partial().strict().refine(nonEmpty)
+export const updateTypeBody = z
+  .object({
+    name,
+    icon: token,
+    color: token,
+    isEpic: z.boolean(),
+    isSubtask: z.boolean(),
+  })
+  .partial()
+  .strict()
+  .refine(nonEmpty)
 
 const statusFields = {
   name,
@@ -27,7 +44,14 @@ export const createStatusBody = z
   .object({ name, category: statusFields.category, position: statusFields.position.optional() })
   .strict()
 
-export const updateStatusBody = z.object(statusFields).partial().strict().refine(nonEmpty)
+export const updateStatusBody = z
+  .object({ ...statusFields, wipLimit: z.number().int().min(1).max(WIP_LIMIT_MAX).nullable() })
+  .partial()
+  .strict()
+  .refine(nonEmpty)
+
+/** Les limites d'en-cours refusent un déplacement (vrai), ou le signalent seulement (faux). */
+export const wipBlockingBody = z.object({ blocking: z.boolean() }).strict()
 
 /** Statut de destination des tickets d'un statut supprimé. */
 export const deleteStatusQuery = z.object({ moveTo: z.uuid().optional() })

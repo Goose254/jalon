@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { PermissionKey } from '@jalon/shared'
+import type { AvatarColor, DisplayPreferences, PermissionKey } from '@jalon/shared'
 
 /** Personne connectée */
 export type AuthUser = {
@@ -13,6 +13,10 @@ export type AuthUser = {
   isInstanceAdmin: boolean
   /** Permissions accordées à l'échelle de l'instance */
   instancePermissions: readonly PermissionKey[]
+  /** Couleur d'avatar choisie, ou null : celle d'origine */
+  avatarColor?: AvatarColor | null
+  /** Préférences d'affichage du compte */
+  preferences?: DisplayPreferences | null
 }
 
 /** État d'authentification de l'interface */

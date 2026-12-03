@@ -250,7 +250,12 @@ test.describe('Mes tickets : filtres enregistrés', () => {
       {
         name: 'Mes urgences',
         projectId: null,
-        query: { assignee: ['me'], category: ['todo', 'in_progress'], priority: ['high'] },
+        query: {
+          assignee: ['me'],
+          category: ['todo', 'in_progress'],
+          priority: ['high'],
+          subtasks: true,
+        },
         shared: false,
       },
     ])

@@ -34,9 +34,17 @@ const notificationSchema = z.object({
   read: z.boolean(),
 })
 
+const channelSchema = z.object({ inApp: z.boolean(), email: z.boolean() })
+
 const preferencesSchema = z.object({
-  emailOnAssignment: z.boolean(),
-  emailOnMention: z.boolean(),
+  kinds: z.object({
+    assigned: channelSchema,
+    mentioned: channelSchema,
+    comment: channelSchema,
+    status_changed: channelSchema,
+    page_mentioned: channelSchema,
+  }),
+  digest: z.boolean(),
 })
 
 /** Lit GET /notifications. */

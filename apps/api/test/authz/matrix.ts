@@ -5,6 +5,7 @@ import { DOCUMENT_ROWS } from './matrix.documents.js'
 import { FIELD_ROWS } from './matrix.fields.js'
 import { GITLAB_ROWS } from './matrix.gitlab.js'
 import { OAUTH_ROWS } from './matrix.oauth.js'
+import { OVERVIEW_ROWS } from './matrix.overview.js'
 import { PLANNING_ROWS } from './matrix.planning.js'
 import { SEARCH_ROWS } from './matrix.search.js'
 import { SERVICE_ACCOUNT_ROWS } from './matrix.service-accounts.js'
@@ -39,6 +40,7 @@ type ProjectRouteKey =
   | 'issue.create'
   | 'issue.transition'
   | 'issue.delete'
+  | 'issue.move'
 
 /** Profils qui tiennent chaque clé d'instance. */
 const INSTANCE_HOLDERS: Record<InstanceKey, readonly Persona[]> = {
@@ -75,6 +77,7 @@ const PROJECT_HOLDERS: Record<ProjectRouteKey, readonly Persona[]> = {
   'issue.create': ['memberA', 'leadA', 'adminA', 'groupMemberA'],
   'issue.transition': ['memberA', 'leadA', 'adminA', 'groupMemberA'],
   'issue.delete': ['adminA'],
+  'issue.move': ['leadA', 'adminA'],
 }
 
 const expectation = (answer: (persona: Persona) => number): Expectation =>
@@ -179,10 +182,17 @@ export const MATRIX: Record<string, Row> = {
   'POST /api/account/passkeys/options': authenticated(400),
   'POST /api/account/passkeys/verify': authenticated(400),
   'DELETE /api/account/passkeys/:id': authenticated(400),
+  'PATCH /api/account/passkeys/:id': authenticated(400),
   'GET /api/account/identity': authenticated(200),
   'POST /api/account/identity/link': authenticated(400),
   'DELETE /api/account/identity': authenticated(400),
   'GET /api/account/security': authenticated(200),
+  'GET /api/account/profile': authenticated(200),
+  'PATCH /api/account/profile': authenticated(400),
+  'POST /api/account/email/change': authenticated(400),
+  'POST /api/account/email/confirm': authenticated(400),
+  'GET /api/account/preferences': authenticated(200),
+  'PATCH /api/account/preferences': authenticated(400),
   'POST /api/account/password': authenticated(400),
   'POST /api/account/totp/start': authenticated(400),
   'POST /api/account/totp/confirm': authenticated(400),
@@ -195,6 +205,7 @@ export const MATRIX: Record<string, Row> = {
   'GET /api/admin/users': instanceKey(USERS, 200),
   'GET /api/admin/users/:id': instanceKey(USERS, 404),
   'PATCH /api/admin/users/:id': instanceKey(USERS, 400),
+  'PATCH /api/admin/users/:id/profile': instanceKey(USERS, 400),
   'POST /api/admin/users/:id/deactivate': instanceKey(USERS, 404),
   'POST /api/admin/users/:id/reactivate': instanceKey(USERS, 404),
   'POST /api/admin/users/:id/reset-link': instanceKey(USERS, 404),
@@ -233,6 +244,11 @@ export const MATRIX: Record<string, Row> = {
   'GET /api/projects/:projectId/issues/:number': projectKey('project.read', 200),
   'PATCH /api/projects/:projectId/issues/:number': projectKey('project.read', 400),
   'DELETE /api/projects/:projectId/issues/:number': projectKey('issue.delete', 404),
+  'POST /api/projects/:projectId/issues/bulk': projectKey('project.read', 400),
+  'POST /api/projects/:projectId/issues/:number/clone': projectKey('issue.create', 400),
+  'POST /api/projects/:projectId/issues/:number/move': projectKey('issue.move', 400),
+  'POST /api/projects/:projectId/issues/:number/move/preview': projectKey('issue.move', 400),
+  'GET /api/projects/:projectId/exports/issues': projectKey('project.read', 200),
   'GET /api/projects/:projectId/issues/:number/transitions': projectKey('project.read', 200),
   'POST /api/projects/:projectId/issues/:number/transitions': projectKey('issue.transition', 400),
   'GET /api/projects/:projectId/issues/:number/history': projectKey('project.read', 200),
@@ -272,6 +288,7 @@ export const MATRIX: Record<string, Row> = {
   // Réglages de l'instance, installation et informations publiques : lignes dans matrix.settings.ts.
   ...SETTINGS_ROWS,
   ...OAUTH_ROWS,
+  ...OVERVIEW_ROWS,
 
   'GET /api/admin/projects': instanceKey(ADMINISTER, 200),
   'POST /api/admin/projects/:projectId/self-grant': instanceKey(ADMINISTER, 400),

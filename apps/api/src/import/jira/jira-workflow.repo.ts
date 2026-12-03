@@ -30,9 +30,10 @@ export const ensureWorkflow = async (
         data: {
           projectId,
           name: type.target,
-          icon: type.isEpic ? 'epic' : 'task',
-          color: type.isEpic ? 'violet' : 'blue',
+          icon: type.isEpic ? 'epic' : type.isSubtask ? 'subtask' : 'task',
+          color: type.isEpic ? 'violet' : type.isSubtask ? 'grey' : 'blue',
           isEpic: type.isEpic,
+          isSubtask: type.isSubtask,
           position: typePosition,
         },
         select: { id: true, name: true, position: true },

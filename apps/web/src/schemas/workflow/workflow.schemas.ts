@@ -11,6 +11,7 @@ const typeSchema = z.object({
   icon: z.string(),
   color: z.string(),
   isEpic: z.boolean(),
+  isSubtask: z.boolean().default(false),
   position: z.number(),
   issueCount: z.number(),
 })
@@ -21,6 +22,7 @@ const statusSchema = z.object({
   category: z.enum(ISSUE_STATUS_CATEGORIES),
   position: z.number(),
   issueCount: z.number(),
+  wipLimit: z.number().nullable().default(null),
 })
 
 const transitionSchema = z.object({
@@ -35,6 +37,7 @@ const workflowSchema = z.object({
   types: z.array(typeSchema),
   statuses: z.array(statusSchema),
   transitions: z.array(transitionSchema),
+  wipLimitsBlocking: z.boolean().default(false),
 })
 
 /** Longueur maximale d'un nom de statut, de transition ou de type, la même que côté serveur. */

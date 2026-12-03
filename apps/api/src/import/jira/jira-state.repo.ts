@@ -35,7 +35,12 @@ export class JiraStateRepo {
   /** Le workflow que reçoit un projet neuf : les types et statuts par défaut, pas encore créés. */
   defaultTargets(): Pick<ExistingTargets, 'types' | 'statuses'> {
     return {
-      types: DEFAULT_TYPES.map((type) => ({ id: null, name: type.name, isEpic: type.isEpic })),
+      types: DEFAULT_TYPES.map((type) => ({
+        id: null,
+        name: type.name,
+        isEpic: type.isEpic,
+        isSubtask: type.isSubtask,
+      })),
       statuses: DEFAULT_STATUSES.map((status) => ({
         id: null,
         name: status.name,
@@ -61,7 +66,7 @@ export class JiraStateRepo {
     const [types, statuses, issues, activeFields] = await Promise.all([
       this.prisma.issueType.findMany({
         where: { projectId: project.id },
-        select: { id: true, name: true, isEpic: true },
+        select: { id: true, name: true, isEpic: true, isSubtask: true },
       }),
       this.prisma.issueStatus.findMany({
         where: { projectId: project.id },

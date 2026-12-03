@@ -10,11 +10,11 @@ import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { PasswordField } from '@/components/ui/atoms/fields/PasswordField'
 import { Card } from '@/components/ui/molecules/cards/Card'
 import { CardBody } from '@/components/ui/molecules/cards/CardBody'
-import { PasswordStrengthMeter } from '@/components/ui/molecules/security/PasswordStrengthMeter'
-import { getPasswordStrength } from '@/components/ui/molecules/security/utils/passwordStrength.utils'
-import type { PasswordStrengthLevel } from '@/components/ui/molecules/types/security.types'
+import { RuleList } from '@/components/ui/molecules/security/RuleList'
+import type { RuleItem } from '@/components/ui/molecules/types/security.types'
 import { useAccountMutation } from '@/hooks/account/useAccountMutation'
 import classes from '@/pages/account/security/Security.module.css'
+import type { SummaryCardProps } from '@/pages/account/security/types'
 import { useFailureText } from '@/pages/account/security/useFailureText'
 import { focusElementById } from '@/pages/auth/utils/focus.utils'
 import { parsePasswordReason, passwordFormSchema } from '@/schemas/account/security.schemas'
@@ -23,22 +23,36 @@ import { changePassword } from '@/services/account/security.service'
 import { ApiClientError } from '@/services/api/client'
 import type { PasswordChangeReason } from '@/types/account/security.types'
 
-/** Changement du mot de passe, dans la carte : les deux mots de passe n'existent que dans ce formulaire. */
-export const PasswordCard = (): ReactElement => {
+/**
+ * Changement du mot de passe, dans la carte : les mots de passe n'existent que dans ce formulaire. Les règles de
+ * l'instance se cochent pendant la saisie ; la carte dit avant l'enregistrement que les autres sessions et les assistants
+ * sont déconnectés.
+ */
+export const PasswordCard = ({ summary }: SummaryCardProps): ReactElement => {
   const { t } = useTranslation('account')
   const currentId: string = useId()
   const newId: string = useId()
+  const confirmId: string = useId()
   const failureText = useFailureText()
   const [open, setOpen] = useState<boolean>(false)
   const [done, setDone] = useState<boolean>(false)
   const [current, setCurrent] = useState<string>('')
   const [next, setNext] = useState<string>('')
-  const [invalid, setInvalid] = useState<'currentRequired' | 'tooShort' | null>(null)
+  const [again, setAgain] = useState<string>('')
+  const [invalid, setInvalid] = useState<'currentRequired' | 'tooShort' | 'mismatch' | null>(null)
   const mutation = useAccountMutation(changePassword, { secret: true })
   const reason: PasswordChangeReason | null =
     mutation.error instanceof ApiClientError ? parsePasswordReason(mutation.error.payload) : null
   const refusedNew: boolean = classifyAccountFailure(mutation.error) === 'rejected'
-  const level: PasswordStrengthLevel = getPasswordStrength(next)
+  const { minLength, maxLength } = summary.passwordPolicy ?? { minLength: 12, maxLength: 200 }
+  const length: number = Array.from(next).length
+  const rules: RuleItem[] = [
+    { label: t('password.rules.min', { count: minLength }), met: length >= minLength },
+    {
+      label: t('password.rules.max', { count: maxLength }),
+      met: length > 0 && length <= maxLength,
+    },
+  ]
   const newError: string | null =
     invalid === 'tooShort'
       ? t('password.problems.tooShort')
@@ -55,6 +69,7 @@ export const PasswordCard = (): ReactElement => {
     setOpen(false)
     setCurrent('')
     setNext('')
+    setAgain('')
     setInvalid(null)
     mutation.reset()
   }
@@ -66,6 +81,12 @@ export const PasswordCard = (): ReactElement => {
       const code = parsed.error.issues[0]?.message === 'tooShort' ? 'tooShort' : 'currentRequired'
       setInvalid(code)
       focusElementById(code === 'tooShort' ? newId : currentId)
+
+      return
+    }
+    if (parsed.data.newPassword !== again) {
+      setInvalid('mismatch')
+      focusElementById(confirmId)
 
       return
     }
@@ -133,7 +154,7 @@ export const PasswordCard = (): ReactElement => {
                 id={newId}
                 autoComplete="new-password"
                 label={t('password.new')}
-                hint={t('password.hint')}
+                hint={t('password.hint', { count: minLength })}
                 value={next}
                 error={newError}
                 onChange={(event: ChangeEvent<HTMLInputElement>): void => {
@@ -142,12 +163,26 @@ export const PasswordCard = (): ReactElement => {
                   mutation.reset()
                 }}
               />
-              <PasswordStrengthMeter
-                level={level}
-                label={t(`password.strength.${level}`)}
-                meterLabel={t('password.strength.meter')}
-              />
+              <Box
+                role="group"
+                aria-label={t('password.rules.label')}
+              >
+                <RuleList items={rules} />
+                <p className={classes['note']}>{t('password.rules.common')}</p>
+              </Box>
             </Box>
+            <PasswordField
+              id={confirmId}
+              autoComplete="new-password"
+              label={t('password.rules.confirm')}
+              value={again}
+              error={invalid === 'mismatch' ? t('password.rules.mismatch') : null}
+              onChange={(event: ChangeEvent<HTMLInputElement>): void => {
+                setAgain(event.currentTarget.value)
+                setInvalid(null)
+              }}
+            />
+            <p className={classes['note']}>{t('password.rules.effects')}</p>
             <Box className={classes['formActions']}>
               <PrimaryButton
                 type="submit"

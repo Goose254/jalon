@@ -135,13 +135,21 @@ describe('AppRoutes avec session', () => {
     ).toBeInTheDocument()
   })
 
-  it('ouvre la sécurité du compte à toute personne connectée', async () => {
+  it("ouvre la sécurité du compte à toute personne connectée, à son adresse d'avant la zone", async () => {
     mockSessionFetch(USER_ME)
     renderWithProviders(<AppRoutes />, '/compte/securite')
 
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mon compte' })).toBeInTheDocument()
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Sécurité du compte' }),
+      await screen.findByRole('link', { name: 'Sécurité', current: 'page' }),
     ).toBeInTheDocument()
+  })
+
+  it("ouvre le profil à l'adresse nue de l'espace « Mon compte »", async () => {
+    mockSessionFetch(USER_ME)
+    renderWithProviders(<AppRoutes />, '/compte')
+
+    expect(await screen.findByRole('link', { name: 'Profil', current: 'page' })).toBeInTheDocument()
   })
 
   it('se déconnecte par le menu puis revient à la connexion', async () => {

@@ -10,6 +10,7 @@ import { useSearchQuery } from '@/hooks/search/useSearchQuery'
 import { ROUTES, spacePagePath, ticketPath, ticketShortPath } from '@/router/constants'
 import { SEARCH_MIN_LENGTH } from '@/services/search/search.service'
 import type { SearchHit } from '@/types/search/search.types'
+import { isTypingTarget } from '@/utils/typing.utils'
 
 /** Délai entre la dernière frappe et la requête, en millisecondes. */
 const SEARCH_DELAY_MS: number = 250
@@ -28,13 +29,6 @@ export type GlobalSearch = {
   /** Ferme la liste et vide le champ */
   reset: () => void
 }
-
-/** Vrai pour un élément où la frappe écrit du texte : le raccourci ne doit pas le lui prendre. */
-const isTyping = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
-    target.closest('[role="dialog"], [role="menu"]') !== null)
 
 /**
  * Recherche globale : texte différé, requête annulable, résultats gardés pendant qu'ils se rechargent, rang actif
@@ -75,7 +69,7 @@ export const useGlobalSearch = (
         !event.ctrlKey &&
         !event.metaKey &&
         !event.altKey &&
-        !isTyping(event.target)
+        !isTypingTarget(event.target)
       ) {
         event.preventDefault()
         summon()

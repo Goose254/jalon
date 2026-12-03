@@ -11,5 +11,6 @@ import { IssuesModule } from '../issues/issues.module.js'
   imports: [IssuesModule],
   providers: [WatcherRepo, WatcherService],
   controllers: [WatchersController],
+  exports: [WatcherRepo, WatcherService],
 })
 export class WatchersModule {}

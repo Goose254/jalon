@@ -106,7 +106,7 @@ describe('import Jira : écriture et règles de correspondance', () => {
     expect(task.priority).toBe('medium')
     expect((await issue(1)).priority).toBe('high')
     expect((await issue(3)).priority).toBe('lowest')
-    expect(sub.type).toMatchObject({ name: 'Sub-task', isEpic: false })
+    expect(sub.type).toMatchObject({ name: 'Sous-tâche', isEpic: false, isSubtask: true })
     expect(sub.status).toMatchObject({ name: 'Blocked', category: 'in_progress' })
     const transition = await h.prisma.workflowTransition.findFirst({
       where: { projectId: project.id, toStatusId: sub.statusId },
@@ -119,9 +119,9 @@ describe('import Jira : écriture et règles de correspondance', () => {
     expect(await h.prisma.issueStatus.count({ where: { projectId: project.id } })).toBe(5)
   })
 
-  it('garde le parent epic, laisse tomber un parent qui ne l est pas, lit le lien d epic', async () => {
+  it("garde le parent epic, rattache la sous-tâche à son ticket, lit le lien d'epic", async () => {
     expect((await issue(2)).parent?.number).toBe(1)
-    expect((await issue(5)).parentId).toBeNull()
+    expect((await issue(5)).parent?.number).toBe(2)
     expect((await issue(7)).parent?.number).toBe(1)
     expect((await issue(1)).type.isEpic).toBe(true)
   })

@@ -1,0 +1,103 @@
+/*
+ * Profil et préférences d'une personne : listes fermées, bornes et règles de validation partagées entre l'API et
+ * l'interface. Aucune valeur libre n'y circule pour la couleur, le thème ou la page de départ.
+ */
+
+// -- Imports bibliothèques --
+import { z } from 'zod'
+
+import { DATE_FORMATS, isTimeZone } from './settings.js'
+
+/** Couleurs d'avatar proposées : des noms de la palette du thème, jamais une valeur hexadécimale. */
+export const AVATAR_COLORS = ['info', 'accent', 'ok', 'warn', 'danger', 'neutral'] as const
+
+export type AvatarColor = (typeof AVATAR_COLORS)[number]
+
+/** Thème de l'interface : clair, sombre, ou celui du système. */
+export const THEME_PREFERENCES = ['light', 'dark', 'auto'] as const
+
+export type ThemePreference = (typeof THEME_PREFERENCES)[number]
+
+/** Page affichée après la connexion. */
+export const START_PAGES = ['home', 'projects', 'my_tickets', 'last_project'] as const
+
+export type StartPage = (typeof START_PAGES)[number]
+
+/** Événements qui peuvent notifier une personne, avec leur réglage d'origine : dans l'application, et par courriel. */
+export const NOTIFICATION_PREFERENCE_KINDS = [
+  'assigned',
+  'mentioned',
+  'comment',
+  'status_changed',
+  'page_mentioned',
+] as const
+
+export type NotificationPreferenceKind = (typeof NOTIFICATION_PREFERENCE_KINDS)[number]
+
+/** Réglage d'un événement : dans l'application et par courriel. */
+export type ChannelPreference = { inApp: boolean; email: boolean }
+
+/** Réglages d'origine : ceux d'avant les préférences (courriel pour une attribution et une mention seulement). */
+export const DEFAULT_NOTIFICATION_PREFERENCES: Record<
+  NotificationPreferenceKind,
+  ChannelPreference
+> = {
+  assigned: { inApp: true, email: true },
+  mentioned: { inApp: true, email: true },
+  comment: { inApp: true, email: false },
+  status_changed: { inApp: true, email: false },
+  page_mentioned: { inApp: true, email: true },
+}
+
+/** Heure locale de l'instance à laquelle part le résumé quotidien. */
+export const DIGEST_HOUR = 8
+
+/** Durée de validité du lien de confirmation d'un changement d'adresse, en minutes. */
+export const EMAIL_CHANGE_TTL_MINUTES = 60
+
+// Pas de caractère de contrôle, de séparateur de ligne ni de contrôle bidirectionnel : un nom s'affiche tel quel
+// partout (listes, courriels, journal) et ne doit pas pouvoir déguiser son voisinage.
+const FORBIDDEN_CHARACTERS: RegExp = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u
+
+/** Texte d'un nom ou d'un intitulé : rogné, sans caractère de contrôle ni bidirectionnel, de `max` caractères au plus. */
+const personText = (max: number): z.ZodString =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .refine((value: string): boolean => !FORBIDDEN_CHARACTERS.test(value))
+
+export const PROFILE_LIMITS = { name: 80, displayName: 100, jobTitle: 80 } as const
+
+export const firstNameSchema = personText(PROFILE_LIMITS.name).min(1)
+export const lastNameSchema = personText(PROFILE_LIMITS.name)
+export const preferredNameSchema = personText(PROFILE_LIMITS.displayName)
+export const jobTitleSchema = personText(PROFILE_LIMITS.jobTitle)
+
+/** Nom d'affichage : le nom choisi, sinon « prénom nom ». */
+export const composeDisplayName = (
+  firstName: string,
+  lastName: string,
+  preferredName: string | null,
+): string => {
+  const preferred: string = (preferredName ?? '').trim()
+
+  return preferred === '' ? `${firstName} ${lastName}`.trim() : preferred
+}
+
+export const avatarColorSchema = z.enum(AVATAR_COLORS)
+export const themeSchema = z.enum(THEME_PREFERENCES)
+export const startPageSchema = z.enum(START_PAGES)
+export const dateFormatSchema = z.enum(DATE_FORMATS)
+export const timeZoneSchema = z.string().trim().min(1).max(64).refine(isTimeZone)
+
+/**
+ * Préférences d'affichage d'une personne ; `null` reprend le réglage de l'instance, et pour le thème, le choix
+ * local du navigateur.
+ */
+export type DisplayPreferences = {
+  timeZone: string | null
+  dateFormat: (typeof DATE_FORMATS)[number] | null
+  theme: ThemePreference | null
+  startPage: StartPage
+}

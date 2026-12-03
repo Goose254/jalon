@@ -13,7 +13,7 @@ Everything below uses `https://jalon.example.com` as the address of your instanc
 
 ## The address and the transport
 
-- Address: `https://jalon.example.com/api/mcp` (shown under Account > Security, and at the bottom of a service account page).
+- Address: `https://jalon.example.com/api/mcp` (shown under Account > Security, in the card "Connected assistants", and at the bottom of a service account page).
 - Transport: Streamable HTTP, one `POST` per JSON-RPC message, answered with a JSON body. The server is stateless: no session to resume and no stream kept open, so it restarts and scales like the rest of the API. `GET` and `DELETE` answer `405`.
 - Protocol: the server negotiates the protocol versions of the official TypeScript SDK 1.32.2 (2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05). Its default is 2025-11-25.
 - Authentication: `Authorization: Bearer <token>`, where the prefix selects how the token is checked: `jlp_...` is the access token of an assistant a person connected (OAuth, see below), `jln_...` a service account token of `/api/v1`. The `401` answer carries `WWW-Authenticate: Bearer realm="jalon-mcp", resource_metadata="https://jalon.example.com/.well-known/oauth-protected-resource/api/mcp", scope="mcp:read mcp:write"`, which is where an MCP client starts the sign-in. The session cookie never authenticates here. A `jlp_` token works on `/api/mcp` only; a `jln_` token on `/api/v1` and `/api/mcp` only.
@@ -213,8 +213,8 @@ Names are stable and prefixed `jalon_`. The list is the same for every token: a 
 | `jalon_list_spaces`       | Document spaces (standalone and project knowledge bases) the token can read                                                                                          | none                                 |
 | `jalon_search`            | Full-text search over tickets and pages (at most 50 results)                                                                                                         | none                                 |
 | `jalon_list_tickets`      | Tickets with the filters of `GET /api/v1/tickets`, paginated by cursor                                                                                               | none                                 |
-| `jalon_get_ticket`        | A ticket with its Markdown description, parent, children, comment count and `version`                                                                                | `project.read`                       |
-| `jalon_create_ticket`     | Creates a ticket: type, title, Markdown description, parent epic, priority, points, labels, version, dates, assignee                                                 | `issue.create`                       |
+| `jalon_get_ticket`        | A ticket with its Markdown description, parent, children (the sub-tasks of a ticket, the tickets of an epic, with their status), comment count and `version`         | `project.read`                       |
+| `jalon_create_ticket`     | Creates a ticket: type, title, Markdown description, parent (an epic, or the parent ticket of a sub-task type), priority, points, labels, version, dates, assignee   | `issue.create`                       |
 | `jalon_update_ticket`     | Changes fields; reads the current `version` unless you pass one; reports a `stale` conflict clearly                                                                  | `issue.edit.own` or `issue.edit.any` |
 | `jalon_list_transitions`  | The status changes available now                                                                                                                                     | `project.read`                       |
 | `jalon_transition_ticket` | Moves a ticket to a status by name, or by transition id                                                                                                              | `issue.transition`                   |

@@ -20,7 +20,7 @@
     "notFound": "Ce ticket n'existe plus ou n'est plus accessible.",
     "stale": "Ce ticket a été modifié entre-temps.",
     "transition_not_allowed": "Ce changement de statut n'est pas possible depuis le statut actuel.",
-    "invalid_parent": "Le parent doit être un epic du projet qui n'a pas lui-même de parent.",
+    "invalid_parent": "Ce parent n'est pas possible : un ticket a pour parent un epic du projet qui n'a pas de parent, une sous-tâche un ticket du projet qui n'est ni un epic ni une sous-tâche.",
     "epic_has_children": "Ce ticket a des enfants : son type doit rester un epic.",
     "required_field_missing": "Des champs obligatoires n'ont pas de valeur.",
     "attachment_limit": "Ce ticket a déjà le nombre maximal de pièces jointes.",
@@ -34,7 +34,18 @@
     "version_archived": "Une version archivée ne reçoit plus de ticket.",
     "sprint_closed": "Un sprint clos ne change plus.",
     "epic_in_sprint": "Un epic ne se met pas dans un sprint.",
-    "sprints_disabled": "Les sprints ne sont pas activés sur ce projet."
+    "sprints_disabled": "Les sprints ne sont pas activés sur ce projet.",
+    "subtask_needs_parent": "Une sous-tâche a un parent : choisissez un ticket du projet.",
+    "subtask_has_children": "Ce ticket a des enfants : il ne peut pas devenir une sous-tâche.",
+    "has_subtasks": "Ce ticket a des sous-tâches : supprimez-les ou convertissez-les d'abord.",
+    "subtasks_not_done": "Des sous-tâches de ce ticket ne sont pas terminées.",
+    "move_unmapped": "Choisissez le type et le statut de destination pour tous les tickets.",
+    "move_drops_values": "Des valeurs de champs n'existent pas dans le projet de destination : confirmez pour les abandonner.",
+    "move_same_project": "Choisissez un autre projet que celui du ticket.",
+    "version_state": "Une version publiée ne change plus.",
+    "bulk_too_large": "Trop de tickets pour une seule action : affinez la sélection.",
+    "export_too_large": "L'export dépasse {{max}} tickets : affinez les filtres.",
+    "move_subtask": "Une sous-tâche se déplace avec son parent."
   },
   "notFound": {
     "title": "Ticket introuvable",
@@ -206,6 +217,19 @@
         "invalid": "Ce filtre contient une valeur refusée. Vérifiez les filtres et réessayez.",
         "generic": "L'opération a échoué. Veuillez réessayer."
       }
+    },
+    "subtasks": {
+      "show": "Afficher les sous-tâches",
+      "has": "Avec sous-tâches",
+      "hasNot": "Sans sous-tâche",
+      "filter": "Sous-tâches",
+      "count_one": "{{count}} sous-tâche",
+      "count_other": "{{count}} sous-tâches",
+      "expand": "Montrer les sous-tâches de {{key}}",
+      "collapse": "Masquer les sous-tâches de {{key}}",
+      "parentOf": "Sous-tâche de {{key}}",
+      "loading": "Chargement des sous-tâches",
+      "failed": "Impossible de charger les sous-tâches."
     }
   },
   "create": {
@@ -325,7 +349,9 @@
       "blocked_by": "Est bloqué par",
       "relates": "Est lié à",
       "duplicates": "Duplique",
-      "duplicated_by": "Est dupliqué par"
+      "duplicated_by": "Est dupliqué par",
+      "clones": "Est un clone de",
+      "cloned_by": "A pour clone"
     }
   },
   "history": {
@@ -357,13 +383,16 @@
       "startDate": "a changé la date de début",
       "points": "a changé les points",
       "sprint": "a changé le sprint",
-      "fixVersion": "a changé la version"
+      "fixVersion": "a changé la version",
+      "project": "a déplacé le ticket dans un autre projet"
     },
     "detail": {
       "change": "De « {{before}} » à « {{after}} »",
       "set": "Défini sur « {{after}} »",
       "cleared": "Retiré (c'était « {{before}} »)"
-    }
+    },
+    "moved": "de {{before}} à {{after}}",
+    "droppedValues": "Valeurs abandonnées : {{values}}"
   },
   "side": {
     "label": "Champs du ticket",
@@ -453,5 +482,169 @@
     "all": "Voir ces tickets dans la liste",
     "loading": "Chargement des tickets de l'epic",
     "failed": "Les tickets de l'epic n'ont pas pu être chargés."
+  },
+  "subtasks": {
+    "title": "Sous-tâches",
+    "progress": "{{done}} sur {{total}} terminées",
+    "caption": "Sous-tâches de {{key}}",
+    "none": "Aucune sous-tâche.",
+    "loading": "Chargement des sous-tâches...",
+    "failed": "Impossible de charger les sous-tâches.",
+    "add": "Ajouter une sous-tâche",
+    "titleLabel": "Titre de la sous-tâche",
+    "assigneeLabel": "Responsable",
+    "typeLabel": "Type",
+    "submit": "Ajouter",
+    "hint": "Entrée ajoute la sous-tâche et garde la saisie pour la suivante.",
+    "added": "Sous-tâche {{key}} ajoutée.",
+    "parent": "Sous-tâche de",
+    "unassigned": "Non assigné",
+    "all": "Voir dans la liste"
+  },
+  "confirmDone": {
+    "title": "Passer aussi les sous-tâches ?",
+    "text_one": "{{count}} sous-tâche n'est pas terminée. Passer aussi la sous-tâche à « {{status}} » ?",
+    "text_other": "{{count}} sous-tâches ne sont pas terminées. Passer aussi les {{count}} sous-tâches à « {{status}} » ?",
+    "confirm": "Passer les sous-tâches et le ticket",
+    "blockedTitle": "Des sous-tâches ne sont pas terminées",
+    "blocked_one": "{{count}} sous-tâche n'est pas terminée et le workflow ne vous permet pas de la passer à « {{status}} ». Terminez-la d'abord.",
+    "blocked_other": "{{count}} sous-tâches ne sont pas terminées et le workflow ne vous permet pas de toutes les passer à « {{status}} ». Terminez-les d'abord.",
+    "close": "Fermer"
+  },
+  "clone": {
+    "menu": "Dupliquer",
+    "title": "Dupliquer {{key}}",
+    "titleLabel": "Titre de la copie",
+    "prefix": "Copie de {{title}}",
+    "always": "La description, les champs et la priorité sont toujours repris. Les commentaires et l'historique ne le sont jamais.",
+    "options": "Reprendre aussi",
+    "copy": {
+      "labels": "Les étiquettes",
+      "assignee": "Le responsable",
+      "epic": "L'epic parent",
+      "sprint": "Le sprint",
+      "version": "La version",
+      "points": "Les points",
+      "subtasks": "Les sous-tâches",
+      "links": "Les liens",
+      "attachments": "Les pièces jointes",
+      "watchers": "Les observateurs"
+    },
+    "submit": "Dupliquer",
+    "done": "Copie créée : {{key}}.",
+    "skipped": "Non repris : {{what}}."
+  },
+  "move": {
+    "menu": "Déplacer vers un autre projet",
+    "title": "Déplacer {{key}}",
+    "target": "Projet de destination",
+    "choose": "Choisir un projet",
+    "intro": "Le ticket garde son historique, ses commentaires et ses pièces jointes. Il reçoit une clé du projet de destination ; l'ancienne clé continue de le désigner.",
+    "types": "Types",
+    "statuses": "Statuts",
+    "pick": "Choisir dans le projet de destination",
+    "auto": "Même nom",
+    "unmapped": "À choisir",
+    "typeFor": "Type de destination pour {{name}}",
+    "statusFor": "Statut de destination pour {{name}}",
+    "dropped": "Valeurs de champs abandonnées",
+    "droppedText": "Ces champs n'existent pas dans le projet de destination. Leurs valeurs sont notées dans l'historique du ticket.",
+    "dropValue": "{{ticket}} : {{name}} = « {{value}} »",
+    "confirmDrops": "J'accepte d'abandonner ces valeurs",
+    "cleared": "Ce que le déplacement vide",
+    "clearedSprint": "Sprint : {{name}}",
+    "clearedVersion": "Version : {{name}}",
+    "clearedEpic": "Epic parent : {{key}}",
+    "detached_other": "{{count}} tickets de l'epic restent dans le projet d'origine, sans parent.",
+    "subtasks": "Les sous-tâches suivent leur parent : {{count}}.",
+    "missing": "Champs obligatoires sans valeur dans le projet de destination : {{fields}}.",
+    "loading": "Calcul de la correspondance...",
+    "submit": "Déplacer",
+    "done": "Ticket déplacé : {{key}}.",
+    "detached_one": "{{count}} ticket de l'epic restent dans le projet d'origine, sans parent."
+  },
+  "bulk": {
+    "region": "Actions sur les tickets sélectionnés",
+    "selected_one": "{{count}} ticket sélectionné",
+    "selected_other": "{{count}} tickets sélectionnés",
+    "selectPage": "Tout sélectionner",
+    "selectAll": "Sélectionner tous les résultats du filtre",
+    "clear": "Tout désélectionner",
+    "row": "Sélectionner {{key}}",
+    "page": "Sélectionner tous les tickets de la page",
+    "modify": "Modifier",
+    "menu": "Actions en lot",
+    "actions": {
+      "status": "Changer le statut",
+      "assignee": "Changer le responsable",
+      "labels": "Étiquettes",
+      "priority": "Changer la priorité",
+      "sprint": "Mettre dans un sprint",
+      "version": "Mettre dans une version",
+      "epic": "Changer l'epic",
+      "delete": "Supprimer",
+      "watch": "Suivre",
+      "unwatch": "Ne plus suivre"
+    },
+    "title": "{{action}} : {{count}} tickets",
+    "status": "Nouveau statut",
+    "assignee": "Responsable",
+    "none": "Aucun",
+    "labelsAdd": "Étiquettes à ajouter",
+    "labelsRemove": "Étiquettes à retirer",
+    "labelsHint": "Séparées par des virgules.",
+    "priority": "Priorité",
+    "sprint": "Sprint",
+    "version": "Version",
+    "epic": "Epic",
+    "deleteText": "Les tickets sélectionnés seront supprimés définitivement. Un ticket qui a des sous-tâches est ignoré.",
+    "watchText": "Vous suivrez les tickets sélectionnés.",
+    "unwatchText": "Vous ne suivrez plus les tickets sélectionnés.",
+    "check": "Vérifier",
+    "checking": "Vérification...",
+    "apply": "Appliquer",
+    "applyCount": "Appliquer à {{count}} tickets",
+    "preview": "{{done}} tickets peuvent être changés, {{skipped}} seront ignorés.",
+    "confirmSubtasks": "Passer aussi les sous-tâches ouvertes des parents",
+    "result": "{{done}} faits, {{skipped}} ignorés, {{failed}} en échec.",
+    "skippedList": "Tickets non changés",
+    "close": "Fermer",
+    "reasons": {
+      "not_found": "introuvable",
+      "forbidden": "droit manquant",
+      "stale": "modifié entre-temps",
+      "unchanged": "déjà dans cet état",
+      "transition_not_allowed": "changement de statut impossible",
+      "subtasks_not_done": "sous-tâches non terminées",
+      "has_subtasks": "a des sous-tâches",
+      "invalid_parent": "parent impossible",
+      "invalid": "valeur refusée",
+      "sprint_closed": "sprint clos",
+      "version_archived": "version archivée",
+      "epic_in_sprint": "un epic ne va pas dans un sprint",
+      "sprints_disabled": "sprints désactivés",
+      "required_field_missing": "champ obligatoire manquant",
+      "error": "échec inattendu",
+      "conflict": "conflit"
+    },
+    "gathering": "Récupération des tickets du filtre..."
+  },
+  "export": {
+    "menu": "Exporter",
+    "label": "Exporter la liste",
+    "csv": "Fichier CSV",
+    "json": "Fichier JSON",
+    "hint": "L'export suit les filtres et le tri de la liste, sous-tâches comprises."
+  },
+  "convert": {
+    "toSubtask": "Convertir en sous-tâche",
+    "toTicket": "Convertir en ticket",
+    "toSubtaskTitle": "Convertir {{key}} en sous-tâche",
+    "toTicketTitle": "Convertir {{key}} en ticket",
+    "parent": "Clé du ticket parent",
+    "parentHint": "Un ticket du projet qui n'est ni un epic ni une sous-tâche, par exemple ABC-12.",
+    "parentInvalid": "Ce ticket n'existe pas dans le projet, ou ne peut pas être un parent.",
+    "type": "Type",
+    "submit": "Convertir"
   }
 }

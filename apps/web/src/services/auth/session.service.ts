@@ -12,6 +12,8 @@ const toAuthUser = (me: MeResponse): AuthUser => ({
   displayName: me.displayName,
   isInstanceAdmin: me.isInstanceAdmin,
   instancePermissions: me.instancePermissions,
+  avatarColor: me.avatarColor ?? null,
+  preferences: me.preferences ?? null,
 })
 
 /** Demande la session en cours ; un 401 est levé sans redirection : le garde de route décide. */

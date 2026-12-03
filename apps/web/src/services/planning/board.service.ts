@@ -18,6 +18,7 @@ export const fetchBoard = async (projectId: string, filters: BoardFilters): Prom
         type: filters.type,
         label: filters.label,
         q: filters.q,
+        subtasks: filters.subtasks === true ? 'true' : undefined,
       },
     }),
   )
@@ -29,6 +30,7 @@ export const moveCard = async (projectId: string, input: BoardMoveInput): Promis
       issueId: input.issueId,
       version: input.version,
       statusId: input.statusId,
+      ...(input.confirmSubtasks === true ? { confirmSubtasks: true } : {}),
       ...(input.placement === undefined ? {} : placementBody(input.placement)),
     }),
   )

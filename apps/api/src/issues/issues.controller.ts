@@ -62,7 +62,10 @@ export class IssuesController {
     @Param('projectId') projectId: string,
     @Param('number') number: string,
   ): Promise<IssueView> {
-    return this.viewer.mark(principal.userId, await this.issues.get(projectId, issueNumber(number)))
+    return this.viewer.mark(
+      principal.userId,
+      await this.issues.getOrMoved(principal, projectId, issueNumber(number)),
+    )
   }
 
   // Les droits dépendent du ticket et des champs changés : le service les décide, la route n'exige que la lecture.

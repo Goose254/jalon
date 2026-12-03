@@ -77,3 +77,4 @@ export type RevokeReason =
   | 'totp_replaced'
   | 'totp_removed'
   | 'passkey_removed'
+  | 'email_changed'

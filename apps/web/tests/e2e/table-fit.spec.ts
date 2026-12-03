@@ -36,6 +36,7 @@ test.describe('tableau des tickets selon la largeur de son cadre', () => {
     const table = await open(page, 1280)
 
     expect(await headers(page)).toEqual([
+      '',
       'Clé',
       'Type',
       'Titre',
@@ -64,6 +65,7 @@ test.describe('tableau des tickets selon la largeur de son cadre', () => {
     const table = await open(page, 1100)
 
     expect(await headers(page)).toEqual([
+      '',
       'Clé',
       'Type',
       'Titre',
@@ -100,7 +102,8 @@ test.describe('tableau des tickets selon la largeur de son cadre', () => {
       page
         .getByRole('table', { name: 'Tickets du projet' })
         .getByRole('cell')
-        .first()
+        // La première cellule est la case de sélection, aux marges fixes.
+        .nth(1)
         .evaluate((cell) => parseFloat(getComputedStyle(cell).paddingLeft))
     const wide = await padding()
 

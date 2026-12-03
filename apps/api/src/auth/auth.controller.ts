@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { PermissionKey } from '@jalon/shared'
+import type { AvatarColor, DisplayPreferences, PermissionKey } from '@jalon/shared'
 import {
   Controller,
   Get,
@@ -17,6 +17,7 @@ import { AuditService } from '../audit/audit.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
+import { UserProfileRepo } from '../identity/user-profile.repo.js'
 import { UserService } from '../identity/user.service.js'
 import { clientAddress } from '../security/client-address.js'
 import { CurrentPrincipal } from '../security/principal.js'
@@ -33,10 +34,14 @@ export type MeResponse = {
   isInstanceAdmin: boolean
 }
 
-/** Le compte connecté, la méthode par laquelle sa session a été ouverte et ses permissions d'instance. */
+/** Le compte connecté, la méthode par laquelle sa session a été ouverte, ses permissions d'instance et ses préférences. */
 export type SessionMeResponse = MeResponse & {
   signInMethod: SignInMethod
   instancePermissions: PermissionKey[]
+  /** Couleur d'avatar choisie, ou `null` : celle d'origine. */
+  avatarColor: AvatarColor | null
+  /** Préférences d'affichage : l'interface les applique au chargement, sur tous les navigateurs de la personne. */
+  preferences: DisplayPreferences
 }
 
 @Controller('auth')
@@ -44,6 +49,7 @@ export class AuthController {
   constructor(
     @Inject(APP_CONFIG) private readonly config: Env,
     private readonly users: UserService,
+    private readonly profiles: UserProfileRepo,
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
     private readonly authz: AuthzService,
@@ -52,12 +58,14 @@ export class AuthController {
   @Authenticated()
   @Get('me')
   async me(@CurrentPrincipal() principal: Principal): Promise<SessionMeResponse> {
-    const [user, session, instancePermissions] = await Promise.all([
+    const [user, session, instancePermissions, profile, preferences] = await Promise.all([
       this.users.findById(principal.userId),
       this.sessions.read(principal.sessionId),
       this.authz.instancePermissions(principal),
+      this.profiles.findProfile(principal.userId),
+      this.profiles.findPreferences(principal.userId),
     ])
-    if (user === null || session === null) {
+    if (user === null || session === null || profile === null || preferences === null) {
       throw new UnauthorizedException()
     }
 
@@ -68,6 +76,8 @@ export class AuthController {
       isInstanceAdmin: user.isInstanceAdmin,
       signInMethod: session.method,
       instancePermissions,
+      avatarColor: profile.avatarColor,
+      preferences,
     }
   }
 

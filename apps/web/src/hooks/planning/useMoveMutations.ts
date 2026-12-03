@@ -53,8 +53,19 @@ export const useMoveMutations = (projectId: string, handlers: MoveHandlers = {})
   const settle = (): Promise<void> => invalidatePlanning(client, projectId)
 
   const board = useMutation<PlanningIssue, Error, BoardMoveVariables, Snapshots<Board>>({
-    mutationFn: ({ issue, statusId, placement }: BoardMoveVariables): Promise<PlanningIssue> =>
-      moveCard(projectId, { issueId: issue.id, version: issue.version, statusId, placement }),
+    mutationFn: ({
+      issue,
+      statusId,
+      placement,
+      confirmSubtasks,
+    }: BoardMoveVariables): Promise<PlanningIssue> =>
+      moveCard(projectId, {
+        issueId: issue.id,
+        version: issue.version,
+        statusId,
+        placement,
+        confirmSubtasks,
+      }),
     onMutate: async ({ issue, statusId, index }: BoardMoveVariables): Promise<Snapshots<Board>> => {
       const snapshots: Snapshots<Board> = await snapshotOf<Board>(client, boardKey)
       client.setQueriesData<Board>(

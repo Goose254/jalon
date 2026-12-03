@@ -17,6 +17,7 @@ export const TYPE_ICON_KEYS = {
   story: 'workflow.types.icons.story',
   bug: 'workflow.types.icons.bug',
   epic: 'workflow.types.icons.epic',
+  subtask: 'workflow.types.icons.subtask',
   improvement: 'workflow.types.icons.improvement',
   question: 'workflow.types.icons.question',
 } as const
@@ -38,6 +39,7 @@ export const TYPE_ICON_PATHS: Record<string, string> = {
   story: 'M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z',
   task: 'M5 5h14v14H5zM9 12l2.5 2.5L15.5 10',
   bug: 'M12 8a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0v-3a4 4 0 0 1 4-4zM9 6l1.5 2M15 6l-1.5 2M4 12h4M16 12h4M5 18l3-2M19 18l-3-2',
+  subtask: 'M6 5v8a3 3 0 0 0 3 3h9M14 12l4 4-4 4',
   improvement: 'M12 20V6M6 12l6-6 6 6',
   question:
     'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01',

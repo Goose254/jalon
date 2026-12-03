@@ -90,7 +90,12 @@ export const updateIssueBody = z
 export type UpdateIssueBody = z.infer<typeof updateIssueBody>
 
 export const transitionBody = z
-  .object({ transitionId: z.uuid(), version: z.number().int().min(1) })
+  .object({
+    transitionId: z.uuid(),
+    version: z.number().int().min(1),
+    /** Confirme que les sous-tâches non terminées passent aussi au statut terminé du parent. */
+    confirmSubtasks: z.boolean().optional(),
+  })
   .strict()
 
 export const ISSUE_PAGE_DEFAULT = 50

@@ -2,12 +2,13 @@
 import type { IssueStatusCategory } from '@jalon/shared'
 
 /** Types de lien stockés : le sens se lit du côté `source` vers le côté `target`. */
-export const LINK_TYPES = ['blocks', 'relates', 'duplicates'] as const
+export const LINK_TYPES = ['blocks', 'relates', 'duplicates', 'clones'] as const
 
 export type LinkType = (typeof LINK_TYPES)[number]
 
 /** Le lien vu d'un de ses deux tickets : `blocks` du côté source, `blocked_by` du côté cible, etc. */
-export type LinkRelation = 'blocks' | 'blocked_by' | 'relates' | 'duplicates' | 'duplicated_by'
+export type LinkRelation =
+  'blocks' | 'blocked_by' | 'relates' | 'duplicates' | 'duplicated_by' | 'clones' | 'cloned_by'
 
 /** L'autre ticket d'un lien : ses champs seulement quand l'appelant lit son projet, rien d'autre sinon. */
 export type LinkedIssue =

@@ -1,12 +1,13 @@
 // -- Imports bibliothèques --
 import type { IssueStatusCategory } from '@jalon/shared'
 
-/** Types créés avec chaque projet : le premier est un epic, seul type qui peut être parent. */
+/** Types créés avec chaque projet : le premier est un epic, le dernier une sous-tâche, qui a toujours un parent. */
 export const DEFAULT_TYPES = [
-  { name: 'Epic', icon: 'epic', color: 'violet', isEpic: true },
-  { name: 'Story', icon: 'story', color: 'green', isEpic: false },
-  { name: 'Tâche', icon: 'task', color: 'blue', isEpic: false },
-  { name: 'Bug', icon: 'bug', color: 'red', isEpic: false },
+  { name: 'Epic', icon: 'epic', color: 'violet', isEpic: true, isSubtask: false },
+  { name: 'Story', icon: 'story', color: 'green', isEpic: false, isSubtask: false },
+  { name: 'Tâche', icon: 'task', color: 'blue', isEpic: false, isSubtask: false },
+  { name: 'Bug', icon: 'bug', color: 'red', isEpic: false, isSubtask: false },
+  { name: 'Sous-tâche', icon: 'subtask', color: 'grey', isEpic: false, isSubtask: true },
 ] as const
 
 /** Statuts créés avec chaque projet, dans l'ordre d'affichage. */

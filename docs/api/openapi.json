@@ -1776,7 +1776,7 @@
         "operationId": "createTicket",
         "tags": ["Tickets"],
         "summary": "Create a ticket",
-        "description": "The reporter is the service account. Naming another assignee needs `issue.assign`. Honours `Idempotency-Key`.",
+        "description": "The reporter is the service account. Naming another assignee needs `issue.assign`. `parentId` names the parent epic, or, for a ticket of a sub-task type, its parent ticket; a sub-task takes the sprint and version of its parent unless the body names others. Honours `Idempotency-Key`.",
         "x-required-permission": "issue.create",
         "parameters": [
           {
@@ -4154,6 +4154,9 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 9007199254740991
+                  },
+                  "confirmSubtasks": {
+                    "type": "boolean"
                   }
                 },
                 "required": ["transitionId", "version"],
@@ -5498,9 +5501,13 @@
               },
               "isEpic": {
                 "type": "boolean"
+              },
+              "isSubtask": {
+                "type": "boolean",
+                "description": "A sub-task always has a parent that is neither an epic nor a sub-task."
               }
             },
-            "required": ["id", "name", "isEpic"],
+            "required": ["id", "name", "isEpic", "isSubtask"],
             "additionalProperties": false
           },
           "status": {
@@ -5587,7 +5594,14 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The parent epic, or the parent ticket of a sub-task."
+          },
+          "subtaskCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Number of sub-tasks of the ticket."
           },
           "dueDate": {
             "anyOf": [
@@ -5728,6 +5742,7 @@
           "reporter",
           "assignee",
           "parent",
+          "subtaskCount",
           "dueDate",
           "startDate",
           "points",

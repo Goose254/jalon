@@ -396,6 +396,63 @@ describe('évaluation des droits : espaces et pages cachés', () => {
       expect((await get(grouped, `/api/pages/${p1a1}`)).status).toBe(404)
     })
 
+    it("la page cachée n'apparaît ni dans l'accueil (modifiées, favoris, consultations) ni dans la palette, et ne se note pas comme consultée", async () => {
+      const { p1, p1a1 } = await tree()
+      await context.prisma.page.update({ where: { id: p1a1 }, data: { lastEditorId: memberB.id } })
+      await send(context, memberB, 'put', `/api/pages/${p1a1}/favourite`)
+      for (const who of [memberB, member, instanceAdmin]) {
+        await context.prisma.recentView.upsert({
+          where: { userId_kind_targetId: { userId: who.id, kind: 'page', targetId: p1a1 } },
+          create: { userId: who.id, kind: 'page', targetId: p1a1 },
+          update: {},
+        })
+      }
+      if (
+        (await context.prisma.roleBinding.count({
+          where: { principalId: instanceAdmin.id, scopeId: spaceId },
+        })) === 0
+      ) {
+        await grantSpaceRole(
+          context.prisma,
+          { type: 'user', id: instanceAdmin.id },
+          'space-admin',
+          spaceId,
+        )
+      }
+      await context.valkey.client.incr('jalon:authz:version')
+      const visibleBefore = await get(memberB, '/api/home')
+
+      await restrict(context, owner, p1, 'view', [user(owner), user(member)])
+      const homes = await Promise.all(
+        [memberB, instanceAdmin, member].map((who) => get(who, '/api/home')),
+      )
+      const palette = await get(memberB, '/api/recents')
+      const record = await send(context, memberB, 'post', '/api/recents', {
+        kind: 'page',
+        id: p1a1,
+      })
+      const unknown = await send(context, memberB, 'post', '/api/recents', {
+        kind: 'page',
+        id: UNKNOWN,
+      })
+
+      expect(visibleBefore.body.pages.edited.map((page: { id: string }) => page.id)).toEqual([p1a1])
+      expect(visibleBefore.body.pages.starred.map((page: { id: string }) => page.id)).toEqual([
+        p1a1,
+      ])
+      expect(visibleBefore.body.recents.map((entry: { id: string }) => entry.id)).toEqual([p1a1])
+      for (const [index, label] of ['membre hors liste', 'administrateur'].entries()) {
+        const body = homes[index]?.body
+        expect(body.pages, label).toEqual({ edited: [], starred: [] })
+        expect(body.recents, label).toEqual([])
+        expect(JSON.stringify(body), label).not.toContain('P1a1')
+      }
+      expect(palette.body).toEqual({ items: [] })
+      expect([record.status, record.body]).toEqual([unknown.status, unknown.body])
+      // Un membre de la liste voit toujours ce qu'il a consulté.
+      expect(homes[2]?.body.recents.map((entry: { id: string }) => entry.id)).toEqual([p1a1])
+    })
+
     it('la page redevient visible partout quand la restriction est levée', async () => {
       const { p1, p1a1 } = await tree()
       await restrict(context, owner, p1, 'view', [user(owner)])

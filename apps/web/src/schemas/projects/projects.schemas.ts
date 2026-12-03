@@ -34,6 +34,7 @@ const memberSchema = z.object({
   principalId: z.string(),
   name: z.string(),
   email: z.string().nullable(),
+  jobTitle: z.string().nullable().optional(),
   active: z.boolean(),
   memberCount: z.number().nullable(),
   role: roleSchema,

@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { keysValidInScope } from '@jalon/shared'
+import { composeDisplayName, keysValidInScope } from '@jalon/shared'
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 
 // -- Imports internes --
@@ -11,6 +11,7 @@ import { CredentialSummaryService } from '../credentials/credential-summary.serv
 import type { CredentialSummary } from '../credentials/credential.types.js'
 import { InvitationError, InvitationService } from '../identity/invitation.service.js'
 import type { IssuedInvitation } from '../identity/invitation.types.js'
+import { UserProfileRepo } from '../identity/user-profile.repo.js'
 import { UserRepo } from '../identity/user.repo.js'
 import type {
   StatusCounts,
@@ -27,6 +28,14 @@ export type UserDetail = {
   user: UserListItem
   factors: CredentialSummary
   sessions: SessionSummary[]
+}
+
+/** Ce qu'un administrateur peut changer du profil d'une personne. */
+export type AdminProfileChange = {
+  firstName?: string
+  lastName?: string
+  jobTitle?: string | null
+  email?: string
 }
 
 /** Refus d'un changement incompatible avec l'état du compte ; le corps ne dit rien de plus. */
@@ -50,6 +59,7 @@ export class UserAdminService {
     private readonly policy: GrantPolicy,
     private readonly authzRepo: AuthzRepo,
     private readonly connections: ConnectionService,
+    private readonly profiles: UserProfileRepo,
   ) {}
 
   async list(filter: UserFilter): Promise<{ users: UserListItem[]; counts: StatusCounts }> {
@@ -150,6 +160,48 @@ export class UserAdminService {
     await this.record(actorId, 'user.session_revoked', id)
   }
 
+  /**
+   * Prénom, nom, intitulé et adresse d'une personne, par un administrateur. Un compte administrateur de l'instance n'est
+   * touché que par qui tient toutes les clés d'instance, son adresse comprise. Une nouvelle adresse est un nouvel
+   * identifiant : les sessions et les assistants du compte sont fermés, et une adresse prise par un autre compte est refusée.
+   */
+  async changeProfile(
+    id: string,
+    change: AdminProfileChange,
+    actorId: string,
+  ): Promise<UserListItem> {
+    await this.assertMayActOn(id, actorId)
+    const current = await this.profiles.findProfile(id)
+    if (current === null) {
+      throw new NotFoundException()
+    }
+    const firstName = change.firstName ?? current.firstName
+    const lastName = change.lastName ?? current.lastName
+    const { email, ...fields } = change
+    let revoked = 0
+    if (email !== undefined && email !== current.email) {
+      if ((await this.profiles.applyEmail(id, email)) !== 'changed') {
+        throw stateConflict()
+      }
+      revoked = await this.sessions.destroyAll(id)
+      await this.connections.revokeAll(id, { actorId, reason: 'sessions_revoked' })
+    }
+    await this.profiles.updateProfile(id, {
+      ...fields,
+      displayName: composeDisplayName(firstName, lastName, current.preferredName),
+    })
+    await this.record(actorId, 'user.profile_change', id, {
+      fields: Object.keys(change).sort().join(','),
+      revokedSessions: revoked,
+    })
+    const item = await this.users.findListItem(id)
+    if (item === null) {
+      throw new NotFoundException()
+    }
+
+    return item
+  }
+
   /** Seul qui tient toutes les clés d'instance fait d'un compte un administrateur : même règle que pour un rôle. */
   async assertHoldsEveryInstanceKey(actorId: string): Promise<void> {
     await this.policy.assertCanGrant({ userId: actorId }, keysValidInScope('instance'))
@@ -186,7 +238,7 @@ export class UserAdminService {
     actorId: string,
     action: string,
     targetId: string,
-    data?: Record<string, number | boolean>,
+    data?: Record<string, number | boolean | string>,
   ): Promise<void> {
     return this.audit.record({ actorId, action, targetType: 'user', targetId, data })
   }

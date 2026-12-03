@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { PermissionKey } from '@jalon/shared'
+import type { AvatarColor, DisplayPreferences, PermissionKey } from '@jalon/shared'
 
 /** Réponse de GET /api/auth/me */
 export type MeResponse = {
@@ -13,4 +13,8 @@ export type MeResponse = {
   isInstanceAdmin: boolean
   /** Permissions accordées à l'échelle de l'instance */
   instancePermissions: readonly PermissionKey[]
+  /** Couleur d'avatar choisie, ou null */
+  avatarColor?: AvatarColor | null
+  /** Préférences d'affichage du compte */
+  preferences?: DisplayPreferences | null
 }
