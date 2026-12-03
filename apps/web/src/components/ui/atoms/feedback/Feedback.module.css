@@ -128,25 +128,33 @@
 
 /* ==== Avatar ==== */
 
+/* Disque de taille fixe : la largeur minimale suit la taille choisie et le disque ne rétrécit ni ne coupe la ligne. */
 .avatar {
-  width: var(--jl-avatar-h);
-  height: var(--jl-avatar-h);
+  --jl-avatar-d: var(--jl-avatar-h);
+
+  display: inline-block;
+  flex: none;
+  width: var(--jl-avatar-d);
+  min-width: var(--jl-avatar-d);
+  height: var(--jl-avatar-d);
+  overflow: hidden;
   font-size: var(--jl-fs-badge);
   font-weight: 700;
+  vertical-align: middle;
   color: var(--jl-info-text);
   background: var(--jl-info-bg);
   border-radius: 50%;
 }
 
 .avatar[data-avatar-size='sm'] {
-  width: calc(var(--jl-avatar-h) * 0.65);
-  height: calc(var(--jl-avatar-h) * 0.65);
+  --jl-avatar-d: calc(var(--jl-avatar-h) * 0.65);
+
   font-size: calc(var(--jl-fs-badge) * 0.8);
 }
 
 .avatar[data-avatar-size='lg'] {
-  width: var(--jl-avatar-lg);
-  height: var(--jl-avatar-lg);
+  --jl-avatar-d: var(--jl-avatar-lg);
+
   font-family: var(--jl-font-display);
   font-size: var(--jl-fs-card);
 }
@@ -212,7 +220,6 @@
 
 .actor {
   display: inline-flex;
-  flex-wrap: wrap;
   gap: var(--jl-s2);
   align-items: center;
 }

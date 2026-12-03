@@ -50,6 +50,16 @@ export const openFilledPage = async (page: Page): Promise<void> => {
   await page.getByRole('button', { name: 'Encadré', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Information' }).click()
   await expect(area.locator('div[data-callout]')).toHaveCount(1)
+  // La commande rend le focus à la zone d'écriture à l'image suivante, et le menu se referme : on attend que le focus
+  // soit posé avant de rendre la main, sinon il reprend la place d'un focus donné par le test.
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await expect(area).toBeFocused()
+  await page.evaluate(
+    (): Promise<void> =>
+      new Promise<void>((resolve: () => void): void => {
+        requestAnimationFrame((): void => void requestAnimationFrame((): void => resolve()))
+      }),
+  )
 }
 
 /** Bords gauche et droit d'un élément, en pixels entiers. */
