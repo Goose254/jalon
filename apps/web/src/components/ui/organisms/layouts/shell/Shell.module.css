@@ -523,10 +523,8 @@
 
 /* Dans un espace documentaire, la zone ne défile pas : la page gère ses défilements et remplit la hauteur. */
 .shell[data-docs] .main {
-  --jl-page-pad: var(--jl-s4);
   --jl-page-pad-bottom: 0;
 
-  padding: var(--jl-s3) var(--jl-s4) 0;
   overflow: hidden;
 }
 

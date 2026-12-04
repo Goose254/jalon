@@ -271,6 +271,7 @@
     "required": "Ce champ est obligatoire.",
     "noChoice": "Aucun choix",
     "unassigned": "Non assigné",
+    "assignToMe": "M'assigner",
     "noParent": "Aucun epic",
     "noDueDate": "Aucune échéance",
     "noLabels": "Aucune étiquette",

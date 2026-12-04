@@ -89,7 +89,8 @@ test.describe("documents : la navigation porte l'arbre", () => {
 
     expect(widths.nav).toBeLessThanOrEqual(320)
     expect(widths.main).toBeGreaterThanOrEqual(1440 - widths.nav - 2)
-    expect(widths.frame).toBeGreaterThanOrEqual(widths.main - 48)
+    // Seul le retrait de page commun à toutes les sections (48 px de chaque côté) sépare le texte des bords.
+    expect(widths.frame).toBeGreaterThanOrEqual(widths.main - 96)
   })
 })
 

@@ -39,7 +39,7 @@ Prefer a dedicated account (a bot) to a person's token, so that what Jalon does 
 
 ## Connect Jalon to your GitLab
 
-Only an instance administrator (the `instance.integrations.manage` permission) manages connections. In the API: `POST /api/admin/integrations/gitlab/connections` with the name, the address of your GitLab and the token. Jalon calls GitLab to verify the token, stores it encrypted with `APP_ENCRYPTION_KEY`, and remembers the bot's user id (events caused by the bot never trigger automations).
+Only an instance administrator (the `instance.integrations.manage` permission) manages connections, in Administration > Intégrations, card "Connexions GitLab" ("Ajouter une connexion"), or through the API: `POST /api/admin/integrations/gitlab/connections` with the name, the address of your GitLab and the token. Jalon calls GitLab to verify the token, stores it encrypted with `APP_ENCRYPTION_KEY`, and remembers the bot's user id (events caused by the bot never trigger automations).
 
 - In production the address must be `https://`.
 - Loopback, link-local and private network addresses are refused in production. A self-hosted GitLab on a private network is common: set `OUTBOUND_ALLOW_PRIVATE_NETWORKS=true` (formerly `GITLAB_ALLOW_PRIVATE_NETWORKS`, still read; see [`configuration.md`](configuration.md)). Outside production it is allowed by default.
@@ -48,7 +48,7 @@ Only an instance administrator (the `instance.integrations.manage` permission) m
 
 ## Link a project
 
-A project administrator (`project.settings.manage`) links a Jalon project to a GitLab project of a connection, by its numeric id or its path (`group/project`): `POST /api/projects/:projectId/gitlab/links`, or **Settings > GitLab > Link a repository** in the project. Two modes:
+A project administrator (`project.settings.manage`) links a Jalon project to a GitLab project of a connection, by its numeric id or its path (`group/project`): `POST /api/projects/:projectId/gitlab/links`, or in the project's **Paramètres > GitLab**, "Lier un dépôt". Two modes:
 
 - **With a webhook** (default). Jalon registers the webhook on GitLab with a random secret kept encrypted; the webhook address is `APP_ORIGIN` followed by `/hooks/gitlab/<link id>`. GitLab calls Jalon on every push, merge request, pipeline, tag and release.
 - **Without a webhook** (`"webhook": false`, "manual sync"). Nothing is registered on GitLab and the link has no secret. See [Link without a webhook](#link-without-a-webhook).

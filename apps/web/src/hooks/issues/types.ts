@@ -3,7 +3,14 @@ import type { Document } from '@jalon/editor'
 import type { UseMutationResult } from '@tanstack/react-query'
 
 // -- Imports internes --
-import type { CreateIssueInput, Issue, IssueFilters, IssuePatch } from '@/types/issues/issues.types'
+import type { SelectOption } from '@/components/ui/atoms/types/select.types'
+import type {
+  CreateIssueInput,
+  Issue,
+  IssueFilters,
+  IssuePatch,
+  UserRef,
+} from '@/types/issues/issues.types'
 import type { Attachment, Comment, CreateLinkInput, IssueLink } from '@/types/issues/related.types'
 
 /** Création d'un ticket */
@@ -66,4 +73,12 @@ export type IssueFiltersState = {
   replace: (filters: IssueFilters, params?: Record<string, string | null>) => void
   /** Retire tous les filtres et tris ; les paramètres hors filtres sont gardés */
   clear: () => void
+}
+
+/** Raccourci « M'assigner » d'une liste de responsables */
+export type SelfAssignee = {
+  /** La personne connectée, quand elle est désignable et n'est pas déjà le responsable ; nul sinon */
+  person: UserRef | null
+  /** L'option à épingler en tête de la liste des responsables ; vide quand `person` est nul */
+  options: SelectOption[]
 }

@@ -2,7 +2,7 @@
 
 A project can tell other systems what happens in it. A project administrator registers a webhook (a URL and the events it wants); Jalon then sends a signed HTTP `POST` to that URL each time one of those events happens. Receivers are your own tools: a chat bridge, a build trigger, an internal dashboard.
 
-> The API is complete and tested. The screens that drive it are still to come: until they land, the steps below describe what an administrator does through the API.
+In the interface, an instance administrator keeps the allowlist in Administration > Intégrations ("Destinations des webhooks"), and a project administrator manages the project's webhooks, their deliveries and replays in the project's Paramètres > Webhooks. The steps below give the API routes behind those screens.
 
 ## Setting up
 

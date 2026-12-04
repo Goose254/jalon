@@ -1,55 +1,68 @@
 # Jalon
 
-Self-hosted project management for teams that ship: issues, boards, sprints, roadmaps and documents, on your own server.
+Self-hosted project management: tickets, boards, sprints, roadmaps and documents, on your own server.
 
 A _jalon_ is the surveyor's banded stake that marks a line across open ground, and the French word for a milestone. Jalon is the same idea for a project: plant the markers, see the line, know how far you are.
 
-![The sign-in page](docs/images/sign-in.png)
+Jalon is one web application backed by an API, PostgreSQL and Valkey, installed with a script as a Docker Compose stack. The interface is in French; its strings live in translation files, so other languages can be added.
 
 ## Status
 
-Jalon is at an early stage. The foundations are built and tested; the project features are next.
+No version has been released yet: the code base is at `0.1.0` and no tag exists. Everything listed below is built and covered by tests, but until the first signed release Jalon installs from a checkout of this repository. What the first release holds is tracked in [`CHANGELOG.md`](CHANGELOG.md), and what Jalon does not do (high availability, point-in-time recovery, object storage, languages other than French) is in [Limits](docs/operations.md#limits).
 
-| Area                                                                                                           | State   |
-| -------------------------------------------------------------------------------------------------------------- | ------- |
-| Accounts by invitation, sign-in with password and a second factor (authenticator app, passkey, recovery codes) | Working |
-| Sign-in through a GitLab instance (OpenID Connect)                                                             | Working |
-| User administration, sessions, access requests, audit log                                                      | Working |
-| Account security page (password, factors, sessions)                                                            | Working |
-| Install script and production stack                                                                            | Working |
-| One-command update with backup, migrations and automatic rollback | Working |
-| Signed release images and bundle (GitHub Actions, cosign) | Written, proven at the first release |
-| Roles and permissions per project                                                                              | Planned |
-| Projects, issues, workflows, backlog, sprints, boards, versions                                                | Planned |
-| Documents with real-time co-editing                                                                            | Planned |
-| Two-way GitLab integration ([guide](docs/gitlab.md)): branches, merge requests, pipelines, releases           | API built, screens to come |
-| Public API ([guide](docs/api.md)): tokens for service accounts, tickets and pages, OpenAPI description | API built, screens to come |
-| MCP server ([guide](docs/mcp.md)): AI assistants and agents read and write tickets and pages with a service account token | Working |
-| Outgoing webhooks ([guide](docs/webhooks.md)): signed, retried, per project, to allowlisted hosts | API built, screens to come |
-| Import from Jira Cloud ([guide](docs/import-jira.md)) and Confluence ([guide](docs/import-confluence.md)) | Working |
+## What it does
 
-The interface is in French for now. Its strings live in translation files, so other languages can be added.
+**Projects and tickets**
 
-![User administration](docs/images/users.png)
+- Projects with members, roles and private visibility; per project workflows (statuses, transitions, who may take them), issue types and custom fields.
+- Tickets with rich-text descriptions, comments with mentions, attachments, links (blocks, relates, duplicates, clones), watchers, history, labels, points and dates.
+- Sub-tasks, epics, cloning, moving a ticket to another project, converting to a sub-task, and bulk changes on a selection.
+- A ticket list with filters, saved filters and CSV or JSON export ([guide](docs/ticket-export.md)); search across tickets and pages, where a ticket is found by its number alone (`104`, `#104`, `PROJ 104`); short links `/t/PROJ-12`; a command palette (Ctrl or Cmd + K).
+- Archiving of finished tickets: one at a time, in bulk from the done column of the board ("Archiver les tickets terminés"), or automatically after a delay chosen per project (7, 14, 30 or 90 days). Archived tickets leave the board and lists but stay searchable and counted in reports.
 
-## Closed by default
+**Planning**
 
-Jalon is designed so that nothing is reachable or visible unless it was opened on purpose, and every opening is written down.
+- Backlog, sprints and a board with column limits.
+- The "Planification" tab: versions (with release), epics and a roadmap ("Feuille de route").
+- Reports: sprint burndown, velocity, cumulative flow, cycle time and version progress.
+- A home page ("Accueil") with what is assigned to you, mentions, changes on watched tickets, active sprints, recent pages and project activity; "Mes tickets" for assigned, created and watched tickets.
+- Notifications in the application and by mail, per event, with an optional daily digest.
 
-- Every API route declares how it is protected, and the API refuses to start if one does not.
-- The few routes reachable without a session are listed in the [exposure register](docs/security/exposure-register.md); a test fails when the register and the code disagree.
-- Accounts exist by invitation only: no self-registration, no self-service password reset, no public links.
-- Sign-in never reveals whether an account exists, and is rate limited per address and per account.
-- Secrets are stored hashed or encrypted, and the audit trail is append-only at the database level.
-- In production no container publishes a port except the reverse proxy; the database sits on a network with no outbound route.
+**Documents**
 
-See [`SECURITY.md`](SECURITY.md) to report a vulnerability.
+- Standalone spaces, and a knowledge base for each project.
+- Pages and folders in a tree, with icons, favourites, moving and duplicating across spaces, and archiving (purged after 30 days).
+- Real-time co-editing, page versions, comments, attachments, relations between pages and tickets, and Markdown export.
+- View and edit restrictions per page; a view restriction covers the subtree and binds instance administrators too ([details](docs/security/restricted-pages.md)).
+
+**Accounts and administration**
+
+- Accounts by invitation only; sign-in with a password and a second factor (authenticator app, passkey, recovery codes), and optional single sign-on through a GitLab instance (OpenID Connect).
+- An account area ("Mon compte"): profile with an avatar (initials, 16 built-in pictures or an own picture, cleaned of its metadata by the server), security (password, factors, passkeys, sessions, connected assistants, sensitive changes confirmed by the password or by a fresh sign-in at the provider), notifications, and preferences (time zone, date format, theme, start page, text size and density) ([guide](docs/account.md)).
+- Administration: users, invitations and access requests, roles, groups and grants per instance, project and space, all projects and spaces, restricted pages left without a reader, integrations, service accounts, instance settings and an append-only audit log.
+- A first-run screen that sets up the instance and its first administrator in the browser.
+
+**Integrations**
+
+- GitLab ([guide](docs/gitlab.md)): branches, commits, merge requests, pipelines and releases on tickets, rules that move tickets when a merge request changes, branch and merge request creation from a ticket, version release sync. A link works with a webhook, or without one through manual resynchronisation.
+- Public API `/api/v1` ([guide](docs/api.md)): service account tokens, tickets, links, comments, spaces and pages, idempotent creation, an [OpenAPI description](docs/api/openapi.json).
+- MCP server `/api/mcp` ([guide](docs/mcp.md)): AI assistants read and write tickets and pages, either with a service account token or under a person's own account after a browser sign-in (off unless `MCP_PERSONAL_ENABLED=true`).
+- Outgoing webhooks ([guide](docs/webhooks.md)): signed, retried, per project, to allowlisted hosts, written to a transactional outbox with the change they describe.
+- Importers for Jira Cloud ([guide](docs/import-jira.md)) and Confluence Cloud ([guide](docs/import-confluence.md)), with a [migration plan](docs/migrating-from-atlassian.md).
+
+**Interface**
+
+Light and dark themes, a side menu that collapses and resizes on a desktop and becomes a drawer on phones and tablets, motion reduced when the system asks for it, and fonts served by the instance itself (no outside resource).
+
+## Security
+
+Jalon is closed by default. Every API route declares how it is protected (a permission, a signed-in session, or an explicit public or internal marker) and the API refuses to start when one does not; the few routes reachable without a session are listed with their controls in the [exposure register](docs/security/exposure-register.md), and a test fails when the register and the code disagree. Permissions are checked on the server and the visibility filters live in the data access layer, so a project, space or page you cannot read answers as if it did not exist.
+
+More: what Jalon calls out to and the address policy ([outbound calls](docs/security/outbound.md)), which instance keys amount to administration ([administration keys](docs/security/administration.md)), and how to report a vulnerability ([`SECURITY.md`](SECURITY.md)).
 
 ## Install
 
-You need a Linux server with Docker and its compose plugin, and a host name pointing to it.
-
-Until the first signed release is published, install from a checkout of the repository:
+You need a Linux server with Docker and its compose plugin, and a host name pointing to it. Until the first signed release is published, install from a checkout:
 
 ```bash
 git clone https://github.com/Goose254/jalon.git
@@ -57,43 +70,71 @@ cd jalon
 ./install.sh --from-source
 ```
 
-The installer asks for the host name and the first administrator's address, generates every secret, starts the stack behind a bundled reverse proxy with automatic HTTPS, and prints the invitation link for the first administrator.
+The installer asks for the host name, generates every secret, starts the stack behind a bundled reverse proxy with automatic HTTPS and prints a one-time first-run address, where you finish the setup in the browser. The stack is then driven by the `jalon` control script (start, stop, logs, backup, restore, update with automatic rollback, doctor, maintenance, key rotation).
 
-The full guide, including how to run behind a reverse proxy you already have and how to enable GitLab sign-in, is in [`docs/install.md`](docs/install.md). Every setting is described in [`docs/configuration.md`](docs/configuration.md).
-
-Before opening an instance to its users, go through the [production checklist](docs/production-checklist.md). Running an instance (backups and how to verify them, restore, updates, monitoring, growth, recovering access) is covered in [`docs/operations.md`](docs/operations.md). Leaving Jira Cloud and Confluence Cloud is a step-by-step plan in [`docs/migrating-from-atlassian.md`](docs/migrating-from-atlassian.md).
+Read [`docs/install.md`](docs/install.md) for the options and for running behind a proxy you already have, then the [production checklist](docs/production-checklist.md) before opening the instance to its users.
 
 ## Development
 
-You need Node 22 or later, pnpm 11, and Docker with the compose plugin.
+You need Node 22 or later, pnpm 11 (pnpm only, never npm or yarn), and Docker with the compose plugin. The code runs on the host; Docker only runs PostgreSQL, Valkey and a mail catcher (Mailpit).
 
 ```bash
 make install   # dependencies, and a .env copied from .env.exemple
-make up        # PostgreSQL, Valkey and a local mail catcher in Docker
+make up        # PostgreSQL, Valkey and Mailpit in Docker; creates the jalon_test database
 make dev       # API on http://localhost:3100, web on http://localhost:5180
 ```
 
-Then create the first administrator and open the link it prints:
+On a fresh database the API prints a first-run address (`Première configuration : http://localhost:5180/installation#...`) in its log: open it to set up the instance and its first administrator. `pnpm --filter @jalon/api cli admin:invite you@example.com` creates an administrator invitation instead. Mail sent in development lands in Mailpit, at http://localhost:8028.
 
-```bash
-pnpm --filter @jalon/api cli admin:invite you@example.com
-```
+| Command                     | What it does                                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------------ |
+| `make tsc`                  | Typecheck every package (shared packages built first)                                            |
+| `make eslint`               | ESLint on the whole workspace                                                                    |
+| `make prettier`             | Formatting check (`make format` fixes it)                                                        |
+| `make vitest`               | Unit tests                                                                                       |
+| `make test`                 | API tests against a real PostgreSQL (`jalon_test`) and Valkey                                    |
+| `make e2e`                  | Browser tests with Playwright (Chromium: `pnpm --filter @jalon/web exec playwright install chromium`) |
+| `make build`                | Build the shared packages, the API and the web application                                       |
+| `make neutral`              | Refuse the forbidden terms listed in `NEUTRAL_FORBIDDEN` or a local `.neutral-forbidden`         |
+| `make qa`                   | Every gate in sequence, with a summary table (`E2E=1` adds the browser tests, `FAST=1` stops at the first failure) |
+| `make prod-up`, `prod-down` | Install and run the production stack locally from source, on http://localhost:8090               |
 
-`make qa E2E=1` runs every check: types, lint, formatting, unit tests, API tests against a real PostgreSQL and Valkey, build, and browser tests. `make help` lists the other targets.
+`make help` lists every target. Ports are set in `.env`: API 3100, web 5180, PostgreSQL 5440, Valkey 6390, Mailpit 8028. Contribution rules are in [`CONTRIBUTING.md`](CONTRIBUTING.md) and the code base rules in [`AGENTS.md`](AGENTS.md) (in French).
 
 ### Layout
 
-| Path              | Content                                                    |
-| ----------------- | ---------------------------------------------------------- |
-| `apps/api`        | NestJS API: PostgreSQL through Prisma, Valkey for sessions |
-| `apps/web`        | React single-page application                              |
-| `packages/shared` | Types and the permission catalogue shared by both          |
-| `deploy/`         | Production stack, reverse proxy configuration, control script |
-| `docs/`           | Installation, configuration, API, security                 |
+| Path                       | Content                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `apps/api`                 | NestJS API: PostgreSQL through Prisma, Valkey, configuration validated when it starts      |
+| `apps/web`                 | React single-page application (Mantine, TanStack Query, i18next)                           |
+| `packages/shared`          | The permission catalogue and the types shared by the API and the web application           |
+| `packages/editor`          | The document schema of the editor, and its Markdown conversion                             |
+| `docker/`, `compose*.yaml` | Development services, and the Dockerfiles of the production images                         |
+| `deploy/`, `install.sh`    | Production stack, reverse proxy configuration, the `jalon` control script and the installer |
+| `docs/`                    | The guides listed below                                                                    |
 
-## Contributing
+## Documentation
 
-Contributions are welcome: see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+| File                                                                         | What it covers                                                                                 |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [`docs/install.md`](docs/install.md)                                         | Installing, the first-run screen, serving behind another proxy, the `jalon` commands, updates  |
+| [`docs/configuration.md`](docs/configuration.md)                             | Every setting of `.env`, its default and meaning, and what the interface can set instead       |
+| [`docs/operations.md`](docs/operations.md)                                   | Running an instance: backups, restore, monitoring, the doctor, maintenance jobs, key rotation  |
+| [`docs/production-checklist.md`](docs/production-checklist.md)               | What to check before opening an instance, and what a proxy in front must forward               |
+| [`docs/account.md`](docs/account.md)                                         | The account area: profile and avatar, security, notifications, preferences                     |
+| [`docs/api.md`](docs/api.md)                                                 | The public API `/api/v1`: service accounts, tokens, routes, errors, limits                      |
+| [`docs/mcp.md`](docs/mcp.md)                                                 | The MCP server for AI assistants: personal connections, service account tokens, tools          |
+| [`docs/webhooks.md`](docs/webhooks.md)                                       | Outgoing webhooks: events, payloads, signatures, retries, guarantees                           |
+| [`docs/gitlab.md`](docs/gitlab.md)                                           | The GitLab link: bot token, connections, project links with or without webhook, rules          |
+| [`docs/ticket-export.md`](docs/ticket-export.md)                             | Exporting a ticket list as CSV or JSON                                                         |
+| [`docs/import-jira.md`](docs/import-jira.md)                                 | The Jira Cloud importer                                                                        |
+| [`docs/import-confluence.md`](docs/import-confluence.md)                     | The Confluence Cloud importer                                                                  |
+| [`docs/migrating-from-atlassian.md`](docs/migrating-from-atlassian.md)       | A step-by-step plan for leaving Jira and Confluence                                            |
+| [`docs/releasing.md`](docs/releasing.md)                                     | How a maintainer cuts and checks a signed release                                              |
+| [`docs/security/exposure-register.md`](docs/security/exposure-register.md)   | Every route reachable without a session, and its control (in French, read by a test)           |
+| [`docs/security/outbound.md`](docs/security/outbound.md)                     | Everything Jalon calls out to, and the address policy                                          |
+| [`docs/security/administration.md`](docs/security/administration.md)         | Which instance keys amount to administration, and which can be delegated                       |
+| [`docs/security/restricted-pages.md`](docs/security/restricted-pages.md)     | Restricted pages, pages left without a reader, archived spaces                                 |
 
 ## Licence
 

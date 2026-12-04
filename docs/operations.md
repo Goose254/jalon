@@ -36,7 +36,7 @@ Volumes:
 | Volume          | Mounted in                             | Holds                                                               |
 | --------------- | -------------------------------------- | ------------------------------------------------------------------- |
 | `postgres_data` | `postgres`                             | The database: all tickets, pages, accounts, history, the audit log  |
-| `attachments`   | `api`, at `/var/lib/jalon/attachments` | One file per ticket attachment and per page attachment              |
+| `attachments`   | `api`, at `/var/lib/jalon/attachments` | One file per ticket attachment, page attachment and profile picture |
 | `valkey_data`   | `valkey`                               | The append-only file of Valkey                                      |
 | `caddy_data`    | `proxy`                                | Certificates and the proxy's account with the certificate authority |
 

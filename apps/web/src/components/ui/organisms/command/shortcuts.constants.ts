@@ -9,6 +9,7 @@ export const SHORTCUTS: readonly ShortcutDefinition[] = [
   { id: 'goProjects', keys: ['g', 'p'], sequence: true, single: true },
   { id: 'goMine', keys: ['g', 't'], sequence: true, single: true },
   { id: 'create', keys: ['c'], sequence: false, single: true },
+  { id: 'assignToMe', keys: ['i'], sequence: false, single: true },
   { id: 'help', keys: ['?'], sequence: false, single: true },
 ]
 

@@ -160,6 +160,15 @@ export type FieldRowProps = {
   renderEditor: (close: () => void) => ReactNode
   /** Nom de l'action de modification pour les lecteurs d'écran */
   editLabel: string
+  /** Action directe affichée avant « Modifier », toujours visible ; absente, rien */
+  action?: FieldRowAction
+}
+
+/** Action directe d'une ligne de la colonne latérale, sans passer par l'éditeur */
+export type FieldRowAction = {
+  label: string
+  onClick: () => void
+  disabled?: boolean
 }
 
 /** Ligne d'historique rédigée */
@@ -191,6 +200,8 @@ export type SelectRowProps = {
   saving: boolean
   /** Enregistre la valeur choisie ; vrai quand le serveur l'a acceptée */
   onSave: (value: string) => Promise<boolean>
+  /** Action directe affichée avant « Modifier » */
+  action?: FieldRowAction
 }
 
 /** Propriétés de la ligne d'une date de la colonne latérale */

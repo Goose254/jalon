@@ -218,8 +218,19 @@
   height: 60%;
 }
 
+/*
+ * Dans une phrase, le nom partage la ligne de base du texte voisin : un premier élément vide, de même hauteur de
+ * ligne que le nom et centré comme lui, donne sa ligne de base au bloc, à la place du bas de l'avatar.
+ */
 .actor {
   display: inline-flex;
   gap: var(--jl-s2);
   align-items: center;
+}
+
+.actor::before {
+  flex: none;
+  width: 0;
+  margin-inline-end: calc(-1 * var(--jl-s2));
+  content: '\200b';
 }

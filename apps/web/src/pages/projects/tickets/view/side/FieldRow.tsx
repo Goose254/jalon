@@ -8,7 +8,8 @@ import type { FieldRowProps } from '@/pages/projects/tickets/view/view.types'
 
 /**
  * Ligne de la colonne latérale : le libellé, la valeur, et pour qui peut modifier un bouton « Modifier » qui
- * la remplace par son éditeur. À la fermeture le focus revient sur ce bouton.
+ * la remplace par son éditeur. À la fermeture le focus revient sur ce bouton. Une action directe facultative
+ * (« M'assigner ») reste visible à côté.
  */
 export const FieldRow = ({
   label,
@@ -16,6 +17,7 @@ export const FieldRow = ({
   display,
   renderEditor,
   editLabel,
+  action,
 }: FieldRowProps): ReactElement => {
   const { t } = useTranslation('tickets')
   const [open, setOpen] = useState<boolean>(false)
@@ -41,6 +43,16 @@ export const FieldRow = ({
         ) : (
           <>
             <span className={classes['fieldDisplay']}>{display}</span>
+            {action !== undefined && (
+              <button
+                type="button"
+                className={classes['fieldAction']}
+                disabled={action.disabled}
+                onClick={action.onClick}
+              >
+                {action.label}
+              </button>
+            )}
             {editable && (
               <button
                 ref={trigger}

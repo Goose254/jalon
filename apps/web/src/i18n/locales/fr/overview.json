@@ -293,6 +293,7 @@
       "goProjects": "Aller aux projets",
       "goMine": "Aller à mes tickets",
       "create": "Créer un ticket",
+      "assignToMe": "M'assigner le ticket ouvert",
       "help": "Afficher cette aide"
     }
   }

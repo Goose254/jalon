@@ -9,6 +9,7 @@ import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import { useEpicsQuery } from '@/hooks/issues/useEpicsQuery'
+import { useSelfAssignee } from '@/hooks/issues/useSelfAssignee'
 import type { BulkFieldsProps } from '@/pages/projects/tickets/bulk/bulk.types'
 import { usePlanningChoices } from '@/pages/projects/tickets/shared/usePlanningChoices'
 import type { IssueStatus } from '@/types/issues/definitions.types'
@@ -31,6 +32,8 @@ export const BulkFields = ({
     isEpic: false,
   })
   const epics = useEpicsQuery(project.id, scope.workflow?.types ?? [], kind === 'epic')
+  // Plusieurs tickets à la fois : la personne connectée est proposée dès qu'elle est désignable.
+  const self = useSelfAssignee(scope.people, null)
   const choose = (label: string, options: SelectOption[]): ReactElement => (
     <SelectField
       label={label}
@@ -63,6 +66,7 @@ export const BulkFields = ({
       )
     case 'assignee':
       return choose(t('bulk.assignee'), [
+        ...self.options,
         none,
         ...scope.people.map((person: UserRef): SelectOption => ({
           value: person.id,

@@ -56,7 +56,7 @@ export type QuickCreateDialogProps = {
 
 /** Un raccourci documenté : ses touches et ce qu'il fait. */
 export type ShortcutDefinition = {
-  id: 'palette' | 'search' | 'goHome' | 'goProjects' | 'goMine' | 'create' | 'help'
+  id: 'palette' | 'search' | 'goHome' | 'goProjects' | 'goMine' | 'create' | 'assignToMe' | 'help'
   /** Touches dans l'ordre, séparées par « puis » quand c'est une séquence */
   keys: readonly string[]
   /** Vrai pour une séquence de touches successives (g puis a) */

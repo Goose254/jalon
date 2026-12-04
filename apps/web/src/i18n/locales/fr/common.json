@@ -265,6 +265,9 @@
       "clear": "Retirer le groupe choisi",
       "members_one": "{{count}} membre",
       "members_other": "{{count}} membres"
+    },
+    "self": {
+      "option": "M'assigner : {{name}} (moi)"
     }
   }
 }

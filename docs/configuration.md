@@ -111,7 +111,7 @@ These are set by `compose.yaml` and not meant to change: `API_PORT` (3000), `DAT
 | --------------- | ------------------------------------------------------------------- |
 | `postgres_data` | The database                                                        |
 | `valkey_data`   | Sessions and queues                                                 |
-| `attachments`   | File attachments (reserved; `jalon backup` already archives it)     |
+| `attachments`   | Ticket and page attachments, and profile pictures                   |
 | `caddy_data`    | Certificates and the proxy's account with the certificate authority |
 
 Docker prefixes each name with the project name. `jalon backup` covers the database and the attachments; keep `.env` with them.

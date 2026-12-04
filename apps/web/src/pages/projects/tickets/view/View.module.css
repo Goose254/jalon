@@ -548,6 +548,28 @@
   text-decoration: underline;
 }
 
+/* Action directe : visible au repos, collée à « Modifier » à droite de la valeur. */
+.fieldAction {
+  flex: none;
+  padding: var(--jl-s1) var(--jl-s2);
+  margin-left: auto;
+  font-family: inherit;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-link);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--jl-s1);
+}
+
+.fieldAction:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.fieldAction:disabled {
+  cursor: progress;
+}
+
 .inlineForm {
   display: grid;
   flex: 1;

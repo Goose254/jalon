@@ -11,6 +11,18 @@
   gap: var(--jl-s4);
 }
 
+/* Le raccourci « M'assigner » se range sous la liste des responsables, aligné à gauche. */
+.assignee {
+  display: grid;
+  gap: var(--jl-s1);
+  align-content: start;
+}
+
+.assignSelf {
+  justify-self: start;
+  padding-inline: var(--jl-s1);
+}
+
 .editorBlock {
   display: grid;
   gap: var(--jl-s2);

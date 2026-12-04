@@ -2,7 +2,7 @@
 
 Jalon has an HTTP API for your own tools: scripts, CI jobs and internal applications. It reads and writes tickets and pages. It is version 1, served under `/api/v1`, and described by an OpenAPI 3.1 document.
 
-> The API is complete and tested. The screens that manage service accounts and tokens are still to come: until they land, the steps below use the administration API.
+Service accounts and their tokens are managed in Administration > **Comptes de service**. The steps below do the same through the administration API, for scripted setups.
 
 Everything below uses `https://jalon.example.com` as the address of your instance.
 
@@ -17,7 +17,7 @@ AI assistants and agent workflows do not need to call this API by hand: the same
 
 ## Create a service account and a token
 
-An instance administrator (the `instance.service_accounts.manage` permission) manages service accounts. The administration routes belong to the web interface: they take the browser session cookie and the CSRF header, not a token. Replace `$SESSION` by the value of your `jalon_sid` cookie.
+An instance administrator (the `instance.service_accounts.manage` permission) manages service accounts. The administration routes belong to the web interface: they take the browser session cookie and the CSRF header, not a token. Replace `$SESSION` by the value of your session cookie, and `jalon_sid` by its name (`__Host-jalon_sid` in production, see [configuration](configuration.md)).
 
 ```sh
 BASE=https://jalon.example.com

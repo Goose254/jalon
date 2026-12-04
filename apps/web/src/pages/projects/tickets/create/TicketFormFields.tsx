@@ -5,11 +5,13 @@ import { ISSUE_PRIORITIES, ISSUE_TITLE_MAX, type IssuePriority } from '@jalon/sh
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import { RichTextEditor } from '@/components/ui/organisms/editor/RichTextEditor'
 import type { EditorSnapshot } from '@/components/ui/organisms/types/editor.types'
+import { useSelfAssignee } from '@/hooks/issues/useSelfAssignee'
 import { usePageRefOptions } from '@/hooks/spaces/usePageRefOptions'
 import classes from '@/pages/projects/tickets/create/Create.module.css'
 import { PlanningFormFields } from '@/pages/projects/tickets/create/PlanningFormFields'
@@ -40,6 +42,7 @@ export const TicketFormFields = ({
     (candidate: IssueType): boolean => candidate.id === form.typeId,
   )
   const custom: FieldDefinition[] = applicableFields(fields, form.typeId)
+  const self = useSelfAssignee(people, form.assigneeId === '' ? null : form.assigneeId)
 
   const typeOptions: SelectOption[] = workflow.types.map((candidate: IssueType): SelectOption => ({
     value: candidate.id,
@@ -52,6 +55,7 @@ export const TicketFormFields = ({
     }),
   )
   const assigneeOptions: SelectOption[] = [
+    ...self.options,
     { value: '', label: t('fields.unassigned') },
     ...people.map((person: UserRef): SelectOption => ({
       value: person.id,
@@ -119,14 +123,25 @@ export const TicketFormFields = ({
             onChange({ priority: event.currentTarget.value })
           }
         />
-        <SelectField
-          label={t('fields.assignee')}
-          options={assigneeOptions}
-          value={form.assigneeId}
-          onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
-            onChange({ assigneeId: event.currentTarget.value })
-          }
-        />
+        <Box className={classes['assignee']}>
+          <SelectField
+            label={t('fields.assignee')}
+            options={assigneeOptions}
+            value={form.assigneeId}
+            onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
+              onChange({ assigneeId: event.currentTarget.value })
+            }
+          />
+          {self.person !== null && (
+            <SecondaryButton
+              size="sm"
+              className={classes['assignSelf']}
+              onClick={(): void => onChange({ assigneeId: self.person?.id ?? '' })}
+            >
+              {t('fields.assignToMe')}
+            </SecondaryButton>
+          )}
+        </Box>
         {type?.isEpic !== true && epics.length > 0 && (
           <SelectField
             label={t('fields.parent')}

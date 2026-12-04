@@ -61,12 +61,14 @@ export const SelectRow = ({
   value,
   saving,
   onSave,
+  action,
 }: SelectRowProps): ReactElement => (
   <FieldRow
     label={label}
     editLabel={editLabel}
     editable={editable}
     display={display}
+    action={action}
     renderEditor={(close: () => void): ReactElement => (
       <SelectEditor
         label={label}

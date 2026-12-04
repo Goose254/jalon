@@ -1,6 +1,6 @@
 # Account pages
 
-Each signed-in person has an area under **Account** (`/compte`) with four sections. Everything in it is the person's own: no route of `/api/account` takes an account identifier, so a person can only ever read or change their own profile, preferences and sessions.
+Each signed-in person has an area **Mon compte** (`/compte`) with four sections: Profil, Sécurité, Notifications and Préférences. Everything in it is the person's own: no route of `/api/account` takes an account identifier, so a person can only ever read or change their own profile, preferences and sessions.
 
 ## Profile
 
@@ -40,4 +40,9 @@ A preference only narrows. Who may receive an event is decided first, by the rig
 
 ## Preferences
 
-Time zone and date format (default: the instance's), used by the interface and by the person's mails; theme (light, dark, follow the system), stored on the account so it follows the person across browsers; start page after sign-in. The interface is French only: the language is shown as a fixed line.
+- **Dates et heures.** Time zone and date format (long, medium or short; default: the instance's), used by the interface and by the person's mails.
+- **Apparence et démarrage.** Theme ("Clair", "Sombre", "Selon le système") and the start page after sign-in ("Accueil", the list of projects, "Mes tickets", or the last project opened).
+- **Taille du texte et densité.** Text size ("Petit", "Normal", "Grand", "Très grand") and density ("Compacte", "Normale", "Aérée"), with a live preview. The command palette (Ctrl or Cmd + K) also offers "Aérer l'affichage" and "Resserrer l'affichage".
+- **Langue.** The interface is French only: the language is shown as a fixed line.
+
+Preferences are stored on the account, so theme, text size and density follow the person from one browser to another; text size and density apply at once.

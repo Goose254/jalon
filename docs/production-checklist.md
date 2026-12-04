@@ -24,12 +24,15 @@ Go through this list before you open an instance to its users. Each line points 
 
 Everything below is what the bundled proxy (`deploy/Caddyfile`) does and what the API relies on.
 
-| Path            | Goes to          | Notes                                                                                                                           |
-| --------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `/api/*`        | `api`, port 3000 | Large request bodies: attachments are up to 25 MB (`ATTACHMENT_MAX_BYTES`), so allow about 26 MB                                |
-| `/hooks/*`      | `api`, port 3000 | GitLab webhooks. Reachable from your GitLab without a session                                                                   |
-| `/collab`       | `api`, port 3000 | The co-editing WebSocket: pass `Upgrade` and `Connection`, keep the path, do not buffer, keep idle connections open for minutes |
-| everything else | `web`, port 8080 | The static application. `/healthz` is not routed to the API and must stay unreachable from outside                              |
+| Path                                                                                                                                | Goes to          | Notes                                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/*`                                                                                                                            | `api`, port 3000 | Large request bodies: attachments are up to 25 MB (`ATTACHMENT_MAX_BYTES`), so allow about 26 MB                                               |
+| `/hooks/*`                                                                                                                          | `api`, port 3000 | GitLab webhooks. Reachable from your GitLab without a session                                                                                  |
+| `/collab`                                                                                                                           | `api`, port 3000 | The co-editing WebSocket: pass `Upgrade` and `Connection`, keep the path, do not buffer, keep idle connections open for minutes                |
+| `/.well-known/oauth-protected-resource/api/mcp`, `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server` | `api`, port 3000 | These three exact paths only, and only needed when people connect their own AI assistant (`MCP_PERSONAL_ENABLED=true`, see [`mcp.md`](mcp.md)) |
+| everything else                                                                                                                     | `web`, port 8080 | The static application. `/healthz` is not routed to the API and must stay unreachable from outside                                             |
+
+The Traefik labels of `deploy/compose.behind-proxy.yaml` route these three paths. The nginx block below routes `/api`, `/hooks` and `/collab` only: with `MCP_PERSONAL_ENABLED=true`, add a `location =` block to `jalon_api` for each of the three discovery paths, or assistants cannot find how to sign in. Service account tokens on `/api/mcp` work without them.
 
 For every request: keep the `Host` header, and the `Origin` and `Cookie` headers unchanged (state-changing requests are refused when `Origin` is not exactly `APP_ORIGIN`), and set `X-Forwarded-For` to the client address. `TRUSTED_PROXY_HOPS` is the number of proxies between the browser and the API: with one proxy that sets the header itself (the example below), the API reads the last entry. A wrong value makes every user appear to come from one address and trips the sign-in limits (see [Troubleshooting](operations.md#troubleshooting)).
 

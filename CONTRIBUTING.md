@@ -1,6 +1,6 @@
 # Contributing to Jalon
 
-Thank you for considering a contribution. Jalon is young: the foundations (accounts, sign-in, administration) exist, and the project features are still to be built. Issues, ideas and pull requests are welcome.
+Thank you for considering a contribution. Jalon is young and has no release yet, but its features (tickets, planning, documents, administration, integrations) are built and tested; the [README](README.md) gives the overview. Issues, ideas and pull requests are welcome.
 
 ## Before you start
 
@@ -17,13 +17,13 @@ make up        # PostgreSQL, Valkey and a local mail catcher in Docker
 make dev       # API on http://localhost:3100, web on http://localhost:5180
 ```
 
-Create your first administrator account:
+On a fresh database the API prints a first-run address in its log (`Première configuration : http://localhost:5180/installation#...`): open it to set up the instance and your administrator account. Or create an administrator invitation and open the link it prints:
 
 ```bash
 pnpm --filter @jalon/api cli admin:invite you@example.com
 ```
 
-Open the link it prints. `make help` lists every target.
+`make help` lists every target.
 
 ## Before you open a pull request
 

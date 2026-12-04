@@ -121,10 +121,11 @@ services:
       - 'traefik.enable=true'
       - 'traefik.docker.network=traefik-public'
 
-      # /api, /hooks and /collab (the co-editing WebSocket), and only those, go to the api. /healthz has no rule to the api: it falls into the web rule,
-      # which answers 404, and the api refuses it off the loopback interface anyway.
+      # /api, /hooks, /collab (the co-editing WebSocket) and the three exact OAuth discovery paths that AI assistants read
+      # before a person signs in, and only those, go to the api. /healthz has no rule to the api: it falls into the web
+      # rule, which answers 404, and the api refuses it off the loopback interface anyway.
       # High explicit priority: it must beat the web router (priority 1) whatever the rule lengths.
-      - 'traefik.http.routers.jalon-api.rule=Host(`${JALON_HOST:?JALON_HOST is required}`) && (PathPrefix(`/api`) || PathPrefix(`/hooks`) || PathPrefix(`/collab`))'
+      - 'traefik.http.routers.jalon-api.rule=Host(`${JALON_HOST:?JALON_HOST is required}`) && (PathPrefix(`/api`) || PathPrefix(`/hooks`) || PathPrefix(`/collab`) || Path(`/.well-known/oauth-protected-resource/api/mcp`) || Path(`/.well-known/oauth-protected-resource`) || Path(`/.well-known/oauth-authorization-server`))'
       - 'traefik.http.routers.jalon-api.entrypoints=websecure'
       - 'traefik.http.routers.jalon-api.tls=true'
       - 'traefik.http.routers.jalon-api.tls.certresolver=letsencrypt'

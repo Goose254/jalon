@@ -9,6 +9,7 @@ import { ShellKeyboard } from '@/components/ui/organisms/command/ShellKeyboard'
 import classes from '@/components/ui/organisms/layouts/shell/Shell.module.css'
 import { Sidebar } from '@/components/ui/organisms/layouts/shell/Sidebar'
 import { Topbar } from '@/components/ui/organisms/layouts/shell/Topbar'
+import { pageKeyOf } from '@/components/ui/organisms/layouts/shell/pageKey.utils'
 import { useShellCrumbs } from '@/components/ui/organisms/layouts/shell/useShellCrumbs'
 import type { AppShellProps, BreadcrumbItem } from '@/components/ui/organisms/types/layout.types'
 import { useApplyPreferences } from '@/hooks/useApplyPreferences'
@@ -49,8 +50,7 @@ export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
   )
   const focus: boolean = docs && focusMode
 
-  // Les onglets d'une même page (projet) gardent la page montée : la clé s'arrête au deuxième segment.
-  const pageKey: string = pathname.split('/').slice(0, 3).join('/')
+  const pageKey: string = pageKeyOf(pathname)
   const crumbs: BreadcrumbItem[] = useShellCrumbs(pathname)
   useDocumentTitle(
     crumbs
