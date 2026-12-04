@@ -10,6 +10,7 @@ import classes from '@/components/ui/organisms/layouts/shell/Shell.module.css'
 import { Sidebar } from '@/components/ui/organisms/layouts/shell/Sidebar'
 import { Topbar } from '@/components/ui/organisms/layouts/shell/Topbar'
 import { pageKeyOf } from '@/components/ui/organisms/layouts/shell/pageKey.utils'
+import { useNavMotion } from '@/components/ui/organisms/layouts/shell/useNavMotion'
 import { useShellCrumbs } from '@/components/ui/organisms/layouts/shell/useShellCrumbs'
 import type { AppShellProps, BreadcrumbItem } from '@/components/ui/organisms/types/layout.types'
 import { useApplyPreferences } from '@/hooks/useApplyPreferences'
@@ -49,6 +50,7 @@ export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
     (state: DocsLayoutState): boolean => state.drawerOpen,
   )
   const focus: boolean = docs && focusMode
+  const navMoving: boolean = useNavMotion(collapsed)
 
   const pageKey: string = pageKeyOf(pathname)
   const crumbs: BreadcrumbItem[] = useShellCrumbs(pathname)
@@ -122,6 +124,7 @@ export const AppShell = ({ sidebarSection }: AppShellProps): ReactElement => {
       data-docs={docs ? '' : undefined}
       data-focus={focus ? '' : undefined}
       data-drawer={drawerOpen ? '' : undefined}
+      data-nav-moving={navMoving ? '' : undefined}
       style={{
         // La largeur choisie vaut pour tous les écrans et suit la taille du texte : les libellés gardent leur place.
         ['--jl-nav-w' as string]: `calc(${collapsed ? RAIL_WIDTH : width}px * var(--jl-text-scale, 1))`,

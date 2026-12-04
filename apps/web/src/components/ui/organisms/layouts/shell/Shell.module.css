@@ -8,6 +8,11 @@
   height: 100dvh;
 }
 
+/* La colonne ne glisse que quand on la replie ou qu'on l'ouvre : ni au chargement ni sous la poignée de largeur. */
+.shell[data-nav-moving] {
+  transition: grid-template-columns var(--jl-dur) var(--jl-ease);
+}
+
 /* ==== Navigation latérale ==== */
 
 /* Mode concentration : ni navigation ni barre du haut, la zone principale prend toute la fenêtre. */
@@ -113,6 +118,14 @@
 .nav[data-rail] {
   align-items: center;
   padding: 0;
+}
+
+/*
+ * Pendant que la colonne s'ouvre ou se replie, le contenu garde sa largeur finale et la colonne le découvre : rien ne
+ * se remet en ligne en cours de route.
+ */
+.nav:not([data-rail]) > :not([role='separator']) {
+  min-width: calc(var(--jl-nav-w) - 2 * var(--jl-s4) - 1px);
 }
 
 /* Pousse le groupe Administration au bas de la navigation. */
@@ -260,6 +273,10 @@
     width: min(20rem, 88vw);
     transform: translateX(-100%);
     transition: transform var(--jl-dur) var(--jl-ease);
+  }
+
+  .shell .nav > * {
+    min-width: 0;
   }
 
   /* Fermé, le tiroir sort de l'ordre de tabulation et de l'arbre d'accessibilité une fois replié. */

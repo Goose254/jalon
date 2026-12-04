@@ -224,6 +224,8 @@ test.describe('éditeur de page : les trois boutons de vue', () => {
     await page.getByRole('button', { name: 'Replier la navigation' }).click()
     await panelButton(page).click()
     await fullWidth(page).click()
+    // La colonne glisse en se repliant : on attend la fin du mouvement avant de mesurer le rail.
+    await expect(page.locator('[data-nav-moving]')).toHaveCount(0)
     const railWidth: number = (await nav(page).boundingBox())!.width
 
     await focusButton(page).click()

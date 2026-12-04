@@ -15,3 +15,6 @@ export const MOTION_CLASS = {
 
 /** Durée pendant laquelle la révélation du premier affichage reste active, en millisecondes. */
 export const FIRST_REVEAL_MS: number = 1600
+
+/** Durée pendant laquelle la navigation latérale glisse quand on la replie ou qu'on l'ouvre, en millisecondes. */
+export const NAV_MOVE_MS: number = 300
