@@ -1,7 +1,6 @@
 // -- Imports bibliothèques --
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
@@ -15,12 +14,13 @@ import { usePageMutations, useSetFavourite } from '@/hooks/spaces/usePageMutatio
 import { useFavouritesQuery } from '@/hooks/spaces/usePageQueries'
 import { ConnectionBadge } from '@/pages/spaces/page/ConnectionBadge'
 import classes from '@/pages/spaces/page/Page.module.css'
+import { PageSlimPath } from '@/pages/spaces/page/PageSlimPath'
 import { PageTitleEditor } from '@/pages/spaces/page/PageTitleEditor'
 import { PresenceAvatars } from '@/pages/spaces/page/PresenceAvatars'
 import type { PageSlimBarProps } from '@/pages/spaces/page/page.types'
 import { useDocsLayoutStore } from '@/store/useDocsLayoutStore'
 import type { DocsLayoutState } from '@/types/shell/docsLayout.types'
-import type { PageAncestor, PersonRef, ReferenceItem } from '@/types/spaces/spaces.types'
+import type { PersonRef, ReferenceItem } from '@/types/spaces/spaces.types'
 import { formatRelative } from '@/utils/date.utils'
 
 /**
@@ -58,32 +58,12 @@ export const PageSlimBar = ({
       component="header"
       className={classes['slimBar']}
     >
-      <nav
-        aria-label={t('page.path.label')}
-        className={classes['slimPath']}
-      >
-        <ol>
-          <li>
-            <Link to={rootPath}>{space.name}</Link>
-          </li>
-          {page.ancestors.map((ancestor: PageAncestor): ReactElement => (
-            <li key={ancestor.id}>
-              <Link
-                to={pagePath(ancestor.id)}
-                className={classes['slimCrumb']}
-              >
-                <PageIcon
-                  kind={ancestor.kind}
-                  icon={ancestor.icon}
-                  color={ancestor.iconColor}
-                  className={classes['crumbIcon']}
-                />
-                {ancestor.title}
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <PageSlimPath
+        space={space}
+        page={page}
+        pagePath={pagePath}
+        rootPath={rootPath}
+      />
       <Box className={classes['slimTitle']}>
         <IconPicker
           kind={page.kind}

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { pickAssignee } from '@tests/e2e/support/assigneePicker'
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { expect, test } from '@tests/e2e/support/test'
 import { installActionScreens } from '@tests/e2e/support/ticketActionsApi'
@@ -108,7 +109,7 @@ test.describe('actions en lot', () => {
 
     await bar.getByRole('button', { name: 'Changer le responsable' }).click()
     let dialog = page.getByRole('dialog', { name: 'Changer le responsable : 2 tickets' })
-    await dialog.getByLabel('Responsable').selectOption({ label: 'Sam Durand' })
+    await pickAssignee(dialog, 'Responsable', /Sam Durand/)
     await dialog.getByRole('button', { name: 'Appliquer', exact: true }).click()
     await expect(dialog.getByRole('status')).toHaveText('1 faits, 1 ignorés, 0 en échec.')
     await expect(dialog).toContainText('ALP-6 Ticket de masse 6 : droit manquant')

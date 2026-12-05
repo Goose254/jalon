@@ -189,15 +189,14 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
             )}
           </Box>
         </Box>
-        {panelOpen && (
-          <PageSidePanel
-            space={space}
-            page={page}
-            access={access}
-            onRestored={(): void => setRestoreCount((count: number): number => count + 1)}
-            onClose={closePanel}
-          />
-        )}
+        <PageSidePanel
+          opened={panelOpen}
+          space={space}
+          page={page}
+          access={access}
+          onRestored={(): void => setRestoreCount((count: number): number => count + 1)}
+          onClose={closePanel}
+        />
       </Box>
     </Box>
   )

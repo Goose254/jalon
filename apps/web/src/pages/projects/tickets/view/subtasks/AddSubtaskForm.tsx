@@ -8,6 +8,7 @@ import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
+import { AssigneePicker } from '@/components/ui/molecules/pickers/AssigneePicker'
 import { useCreateIssue } from '@/hooks/issues/useIssueMutations'
 import { useSelfAssignee } from '@/hooks/issues/useSelfAssignee'
 import { TicketError } from '@/pages/projects/tickets/shared/TicketError'
@@ -22,14 +23,14 @@ import type { Issue, UserRef } from '@/types/issues/issues.types'
  */
 export const AddSubtaskForm = ({ context }: AddSubtaskFormProps): ReactElement | null => {
   const { t } = useTranslation('tickets')
-  const { project, issue, workflow, people } = context
+  const { project, issue, workflow } = context
   const create = useCreateIssue(project.id)
   const types: IssueType[] = workflow.types.filter((type: IssueType): boolean => type.isSubtask)
   const [title, setTitle] = useState<string>('')
   const [assigneeId, setAssigneeId] = useState<string>('')
   const [typeId, setTypeId] = useState<string>('')
   const [added, setAdded] = useState<string>('')
-  const self = useSelfAssignee(people, assigneeId === '' ? null : assigneeId)
+  const self = useSelfAssignee(project.permissions, assigneeId === '' ? null : assigneeId)
   if (types.length === 0) {
     return null
   }
@@ -54,15 +55,6 @@ export const AddSubtaskForm = ({ context }: AddSubtaskFormProps): ReactElement |
       },
     )
   }
-
-  const assignees: SelectOption[] = [
-    ...self.options,
-    { value: '', label: t('subtasks.unassigned') },
-    ...people.map((person: UserRef): SelectOption => ({
-      value: person.id,
-      label: person.displayName,
-    })),
-  ]
 
   return (
     <Box
@@ -99,13 +91,13 @@ export const AddSubtaskForm = ({ context }: AddSubtaskFormProps): ReactElement |
           }
         />
       )}
-      <SelectField
+      <AssigneePicker
+        projectId={project.id}
         label={t('subtasks.assigneeLabel')}
-        options={assignees}
-        value={assigneeId}
-        onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
-          setAssigneeId(event.currentTarget.value)
-        }
+        value={assigneeId === '' ? null : assigneeId}
+        self={self.person}
+        unassignedLabel={t('subtasks.unassigned')}
+        onChange={(person: UserRef | null): void => setAssigneeId(person?.id ?? '')}
       />
       <Box className="jl-field-row-end">
         <PrimaryButton

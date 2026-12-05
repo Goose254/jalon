@@ -43,7 +43,10 @@
       "labelHint": "Séparées par des virgules : le ticket les porte toutes.",
       "search": "Titre",
       "searchPlaceholder": "Rechercher",
-      "clear": "Effacer les filtres"
+      "clear": "Effacer les filtres",
+      "open": "Filtres",
+      "openCount_one": "Filtres ({{count}})",
+      "openCount_other": "Filtres ({{count}})"
     },
     "lanes": {
       "label": "Regrouper les cartes",

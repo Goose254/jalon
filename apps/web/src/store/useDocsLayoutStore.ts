@@ -2,6 +2,7 @@
 import { create, type StoreApi, type UseBoundStore } from 'zustand'
 
 // -- Imports internes --
+import { DRAWER_QUERY } from '@/theme/breakpoints'
 import { SIZES } from '@/theme/themeTokens'
 import type {
   DocsFocusSnapshot,
@@ -32,6 +33,13 @@ const DEFAULTS: DocsLayoutPrefs = {
 export const clampSidebarWidth = (width: number): number =>
   Math.min(SIDEBAR_WIDTH_MAX, Math.max(SIDEBAR_WIDTH_MIN, Math.round(width)))
 
+/**
+ * Vrai sur un écran où le panneau de détails s'ouvre en feuille par-dessus la page : il n'y est jamais rouvert tout
+ * seul au chargement, seulement à la demande.
+ */
+const sheetScreen = (): boolean =>
+  typeof window.matchMedia === 'function' && window.matchMedia(DRAWER_QUERY).matches
+
 /** Lit les réglages gardés ; un stockage absent ou une valeur illisible redonnent ceux de départ. */
 const readPrefs = (userId: string): DocsLayoutPrefs => {
   try {
@@ -45,7 +53,7 @@ const readPrefs = (userId: string): DocsLayoutPrefs => {
           ? clampSidebarWidth(parsed.sidebarWidth)
           : DEFAULTS.sidebarWidth,
       sidebarCollapsed: parsed.sidebarCollapsed === true,
-      panelOpen: parsed.panelOpen === true,
+      panelOpen: parsed.panelOpen === true && !sheetScreen(),
       fullWidth: parsed.fullWidth === true,
       panelTab: typeof parsed.panelTab === 'string' ? parsed.panelTab : DEFAULTS.panelTab,
     }

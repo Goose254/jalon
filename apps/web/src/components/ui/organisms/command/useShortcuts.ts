@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react'
 
 // -- Imports internes --
+import { pageShortcut } from '@/components/ui/organisms/command/pageShortcuts'
 import { SEQUENCE_TIMEOUT_MS } from '@/components/ui/organisms/command/shortcuts.constants'
 import { isTypingTarget } from '@/utils/typing.utils'
 
@@ -27,9 +28,10 @@ const hasModifier = (event: KeyboardEvent): boolean =>
 
 /**
  * Raccourcis clavier de la coque. Ctrl ou Cmd + K ouvre la palette où que soit le focus, sauf dans un éditeur de texte
- * riche. Les raccourcis d'une touche (`g` puis `a`, `p` ou `t`, `c`, `?`) ne se déclenchent jamais pendant la frappe
- * dans un champ ou un éditeur, ni dans une boîte de dialogue ou un menu, ni avec une touche de modification ; `enabled`
- * faux les coupe, Ctrl+K reste actif.
+ * riche. Les raccourcis d'une touche (`g` puis `a`, `p` ou `t`, `c`, `?`, et ceux que la page inscrit) ne se
+ * déclenchent jamais pendant la frappe dans un champ ou un éditeur, ni dans une boîte de dialogue ou un menu, ni avec
+ * une touche de modification ; `enabled` faux les coupe, Ctrl+K reste actif. La touche qui suit `g` appartient à la
+ * séquence : elle ne déclenche jamais un raccourci d'une touche.
  */
 export const useShortcuts = (actions: ShortcutActions, enabled: boolean): void => {
   const latest = useRef<ShortcutActions>(actions)
@@ -86,6 +88,12 @@ export const useShortcuts = (actions: ShortcutActions, enabled: boolean): void =
       } else if (event.key === '?') {
         event.preventDefault()
         latest.current.openHelp()
+      } else {
+        const page: (() => void) | undefined = pageShortcut(event.key)
+        if (page !== undefined) {
+          event.preventDefault()
+          page()
+        }
       }
     }
     window.addEventListener('keydown', onKeyDown)

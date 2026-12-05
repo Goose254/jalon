@@ -38,6 +38,8 @@ export type TabsFitOptions = {
   ghost: RefObject<HTMLElement | null>
   /** Nombre total d'onglets */
   count: number
+  /** Rang de l'onglet actif, qui garde toujours sa place dans la barre ; -1 quand aucun ne l'est */
+  active: number
 }
 
 /** Réglages de la mesure qui replie la recherche en bouton quand le fil d'Ariane manque de place */

@@ -6,6 +6,8 @@ import { readIssue } from './issue-claim.repo.js'
 import type { IssueView } from './issue.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
+import { OutboxWriter } from '../outbox/outbox-writer.repo.js'
+import type { IssueEventBuilder } from '../outbox/outbox.types.js'
 import {
   doneBefore,
   inProject,
@@ -40,10 +42,16 @@ const rows = (ids: readonly string[], actorId: string | null, archived: boolean)
     after: archived,
   }))
 
-/** Archivage et restauration des tickets ; chaque écriture pose l'historique avec elle. */
+/**
+ * Archivage et restauration des tickets ; chaque écriture pose l'historique avec elle. À la main, l'événement du
+ * ticket s'écrit dans l'outbox dans la même transaction.
+ */
 @Injectable()
 export class IssueArchiveRepo {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly outbox: OutboxWriter,
+  ) {}
 
   /**
    * Archive les tickets `ids` et leurs sous-tâches terminées, dans la transaction `tx`. Rend le nombre de tickets
@@ -81,8 +89,9 @@ export class IssueArchiveRepo {
     actorId: string,
     version: number | undefined,
     now: Date,
+    event: IssueEventBuilder,
   ): Promise<ArchiveResult> {
-    return this.prisma.$transaction(async (tx): Promise<ArchiveResult> => {
+    return this.outbox.transaction(async (tx): Promise<ArchiveResult> => {
       const issue = await tx.issue.findFirst({
         where: { id, projectId },
         select: {
@@ -117,7 +126,7 @@ export class IssueArchiveRepo {
       }
       await this.mark(tx, [id], actorId, now)
 
-      return { kind: 'done', issue: await readIssue(tx, id) }
+      return this.done(tx, id, event)
     })
   }
 
@@ -127,8 +136,9 @@ export class IssueArchiveRepo {
     id: string,
     actorId: string,
     version: number | undefined,
+    event: IssueEventBuilder,
   ): Promise<ArchiveResult> {
-    return this.prisma.$transaction(async (tx): Promise<ArchiveResult> => {
+    return this.outbox.transaction(async (tx): Promise<ArchiveResult> => {
       const issue = await tx.issue.findFirst({
         where: { id, projectId },
         select: {
@@ -161,8 +171,20 @@ export class IssueArchiveRepo {
       })
       await tx.issueChange.createMany({ data: rows(all, actorId, false) })
 
-      return { kind: 'done', issue: await readIssue(tx, id) }
+      return this.done(tx, id, event)
     })
+  }
+
+  /** Relit le ticket écrit et pose son événement dans l'outbox, dans la transaction `tx`. */
+  private async done(
+    tx: Prisma.TransactionClient,
+    id: string,
+    event: IssueEventBuilder,
+  ): Promise<ArchiveResult> {
+    const issue = await readIssue(tx, id)
+    await this.outbox.write(tx, event(issue))
+
+    return { kind: 'done', issue }
   }
 
   /**

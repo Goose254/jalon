@@ -42,30 +42,35 @@ const RowActionsView = ({
 
   return (
     <Box className={classes['rowActions']}>
-      {canRank &&
-        ACTIONS.map(({ action, icon }: RowActionButton): ReactElement => (
-          <button
-            key={action}
-            type="button"
-            id={`rowact-${issue.id}-${action}`}
-            className={classes['iconButton']}
-            disabled={disabledFor(action)}
-            aria-label={t(`backlog.row.${action}Named`, { key: issue.key })}
-            title={t(`backlog.row.${action}`)}
-            onClick={(): void => onRank(issue, action)}
-          >
-            <Icon name={icon} />
-          </button>
-        ))}
+      {canRank && (
+        <Box className={classes['rowRank']}>
+          {ACTIONS.map(({ action, icon }: RowActionButton): ReactElement => (
+            <button
+              key={action}
+              type="button"
+              id={`rowact-${issue.id}-${action}`}
+              className={classes['iconButton']}
+              disabled={disabledFor(action)}
+              aria-label={t(`backlog.row.${action}Named`, { key: issue.key })}
+              title={t(`backlog.row.${action}`)}
+              onClick={(): void => onRank(issue, action)}
+            >
+              <Icon name={icon} />
+            </button>
+          ))}
+        </Box>
+      )}
       {targets.length > 0 && (
-        <ActionMenu
-          label={t('backlog.row.moveTo', { key: issue.key })}
-          items={targets.map((target: MoveTarget): ActionMenuItem => ({
-            key: target.key,
-            label: t('backlog.row.moveToTarget', { name: target.label }),
-            onSelect: (): void => onMoveTo(issue, target.key),
-          }))}
-        />
+        <Box className={classes['rowMenu']}>
+          <ActionMenu
+            label={t('backlog.row.moveTo', { key: issue.key })}
+            items={targets.map((target: MoveTarget): ActionMenuItem => ({
+              key: target.key,
+              label: t('backlog.row.moveToTarget', { name: target.label }),
+              onSelect: (): void => onMoveTo(issue, target.key),
+            }))}
+          />
+        </Box>
       )}
     </Box>
   )

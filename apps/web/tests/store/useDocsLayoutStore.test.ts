@@ -62,6 +62,17 @@ describe('useDocsLayoutStore', () => {
     expect(useDocsLayoutStore.getState().sidebarWidth).toBe(SIDEBAR_WIDTH_MAX)
   })
 
+  it("ne rouvre pas le panneau au chargement sur un écran où il s'ouvre en feuille", () => {
+    window.localStorage.setItem('jalon.docs.layout.u5', JSON.stringify({ panelOpen: true }))
+    const matchMedia = vi
+      .spyOn(window, 'matchMedia')
+      .mockReturnValue({ matches: true } as MediaQueryList)
+    useDocsLayoutStore.getState().load('u5')
+    matchMedia.mockRestore()
+
+    expect(useDocsLayoutStore.getState().panelOpen).toBe(false)
+  })
+
   it('garde le mode concentration pour la session seulement', () => {
     useDocsLayoutStore.getState().setFocus(true)
 

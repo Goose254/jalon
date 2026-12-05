@@ -5,6 +5,7 @@ import {
   readShortcutsEnabled,
   writeShortcutsEnabled,
 } from '@/components/ui/organisms/command/shortcutPreference'
+import { usePageShortcut } from '@/components/ui/organisms/command/usePageShortcut'
 import { useShortcuts, type ShortcutActions } from '@/components/ui/organisms/command/useShortcuts'
 import { isTypingTarget } from '@/utils/typing.utils'
 
@@ -89,6 +90,36 @@ describe('raccourcis clavier', () => {
     press('a')
 
     expect(handlers.goHome).not.toHaveBeenCalled()
+  })
+
+  it("une touche inscrite par la page se déclenche seule, jamais en deuxième touche d'une séquence g", () => {
+    const handlers = actions()
+    const assign = vi.fn()
+    renderHook(() => useShortcuts(handlers, true))
+    const page = renderHook(() => usePageShortcut('i', assign))
+
+    press('g')
+    press('i')
+    expect(assign).not.toHaveBeenCalled()
+
+    press('i')
+    expect(assign).toHaveBeenCalledTimes(1)
+
+    page.unmount()
+    press('i')
+    expect(assign).toHaveBeenCalledTimes(1)
+  })
+
+  it('une touche de page nulle ou coupée par l interrupteur ne fait rien', () => {
+    const assign = vi.fn()
+    renderHook(() => useShortcuts(actions(), false))
+    renderHook(() => usePageShortcut('i', assign))
+    renderHook(() => usePageShortcut('j', null))
+
+    press('i')
+    press('j')
+
+    expect(assign).not.toHaveBeenCalled()
   })
 
   it.each(['input', 'textarea', 'select'])(

@@ -48,12 +48,20 @@
 }
 
 .slimPath li {
-  min-width: 2rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  flex: 0 3 auto;
+  align-items: center;
+  min-width: 1.5rem;
+}
+
+/* Le parent direct cède sa place en dernier : les ancêtres lointains se coupent avant lui. */
+.slimPath li:last-child {
+  flex-shrink: 1;
+  min-width: 3rem;
 }
 
 .slimPath li::after {
+  flex: none;
   margin-left: var(--jl-s1);
   content: '/';
 }
@@ -62,9 +70,34 @@
   display: inline-flex;
   gap: var(--jl-s1);
   align-items: center;
+  min-width: 0;
+}
+
+.crumbLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Barre étroite : l'entrée « ... » remplace les ancêtres intermédiaires et les liste. */
+.slimPath .crumbMore {
+  display: none;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+@container (width < 56rem) {
+  .slimPath .crumbMore {
+    display: flex;
+  }
+
+  .slimPath .crumbMiddle {
+    display: none;
+  }
 }
 
 .crumbIcon {
+  flex: none;
   width: 0.875rem;
   height: 0.875rem;
 }
@@ -193,6 +226,11 @@
   min-height: 0;
   padding: 0 var(--jl-s3) var(--jl-s4);
   overflow: auto;
+}
+
+/* Dans le panneau latéral commun, les sections prennent la largeur du panneau, jamais celle de leurs onglets. */
+.sheetBody {
+  min-width: 0;
 }
 
 /* Zone étroite : le panneau recouvre la colonne au lieu de la rétrécir ; la place se mesure sur la zone, pas sur la fenêtre. */

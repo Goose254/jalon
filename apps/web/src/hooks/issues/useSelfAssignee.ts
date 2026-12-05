@@ -1,46 +1,42 @@
 // -- Imports bibliothèques --
-import { useTranslation } from 'react-i18next'
+import type { PermissionKey } from '@jalon/shared'
 
 // -- Imports internes --
-import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import type { SelfAssignee } from '@/hooks/issues/types'
 import { useAuthStore } from '@/store/useAuthStore'
-import type { AuthState } from '@/types/auth/auth.types'
+import type { AuthState, AuthUser } from '@/types/auth/auth.types'
 import type { UserRef } from '@/types/issues/issues.types'
 
+/** La personne connectée sous la forme d'une référence de compte. */
+export const userRefOf = (user: AuthUser): UserRef => ({
+  id: user.id,
+  displayName: user.displayName,
+  ...(user.avatar === undefined ? {} : { avatar: user.avatar }),
+})
+
 /**
- * La personne connectée telle que la liste des personnes désignables la porte, quand elle y figure et n'est pas déjà
- * `currentId` ; nul sinon. Ne propose donc jamais quelqu'un que le serveur refuserait comme responsable.
+ * La personne connectée quand le serveur l'accepterait comme responsable et qu'elle n'est pas déjà `currentId` ; nulle
+ * sinon. Le serveur accepte tout compte actif qui lit le projet : les permissions qu'il sert pour le projet le disent,
+ * sans dépendre de la page de personnes chargée.
  */
 export const selfCandidate = (
-  people: readonly UserRef[],
-  userId: string | null,
+  user: AuthUser | null,
+  permissions: readonly PermissionKey[],
   currentId: string | null,
 ): UserRef | null => {
-  if (userId === null || userId === currentId) {
+  if (user === null || user.id === currentId || !permissions.includes('project.read')) {
     return null
   }
 
-  return people.find((person: UserRef): boolean => person.id === userId) ?? null
+  return userRefOf(user)
 }
 
-/**
- * Raccourci « M'assigner » d'une liste de responsables : la personne connectée quand elle est désignable et pas déjà
- * choisie, et l'option à épingler en tête de la liste, vide sinon.
- */
+/** Raccourci « M'assigner » d'un choix de responsable : la personne connectée quand elle est désignable et pas déjà choisie. */
 export const useSelfAssignee = (
-  people: readonly UserRef[],
+  permissions: readonly PermissionKey[],
   currentId: string | null,
 ): SelfAssignee => {
-  const { t } = useTranslation()
-  const userId: string | null = useAuthStore(
-    (state: AuthState): string | null => state.user?.id ?? null,
-  )
-  const person: UserRef | null = selfCandidate(people, userId, currentId)
-  const options: SelectOption[] =
-    person === null
-      ? []
-      : [{ value: person.id, label: t('pickers.self.option', { name: person.displayName }) }]
+  const user: AuthUser | null = useAuthStore((state: AuthState): AuthUser | null => state.user)
 
-  return { person, options }
+  return { person: selfCandidate(user, permissions, currentId) }
 }

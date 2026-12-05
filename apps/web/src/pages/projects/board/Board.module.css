@@ -25,6 +25,23 @@
   flex: none;
 }
 
+/* Téléphone : la recherche et le bouton « Filtres » sur une ligne, le bouton au pied du champ. */
+.phoneToolbar {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: flex-end;
+}
+
+.phoneSearch {
+  flex: 1;
+  min-width: 0;
+}
+
+.sheetFields {
+  display: grid;
+  gap: var(--jl-s4);
+}
+
 .notice {
   display: flex;
   gap: var(--jl-s3);

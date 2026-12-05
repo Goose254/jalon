@@ -78,6 +78,7 @@ export const BacklogRow = ({
       {/* La case ne prend pas la ligne : ni le glisser à la souris, ni les touches du glisser-déposer. */}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
       <span
+        className={classes['rowSelect']}
         onPointerDown={(event: PointerEvent<HTMLSpanElement>): void => event.stopPropagation()}
         onKeyDown={(event: KeyboardEvent<HTMLSpanElement>): void => event.stopPropagation()}
       >

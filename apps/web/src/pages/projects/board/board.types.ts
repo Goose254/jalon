@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 // -- Imports bibliothèques --
+import type { ReactNode } from 'react'
 import type {
   Announcements,
   DragCancelEvent,
@@ -56,6 +57,14 @@ export type BoardToolbarProps = {
   types: readonly IssueType[]
   people: readonly UserRef[]
   epics: readonly { id: string; key: string; title: string }[]
+}
+
+/** Propriétés du bouton « Filtres » d'un téléphone et du panneau qu'il ouvre */
+export type BoardFiltersSheetProps = {
+  /** Nombre de filtres actifs, hors recherche */
+  count: number
+  /** Champs du panneau */
+  children: ReactNode
 }
 
 /** Propriétés de l'en-tête du sprint actif */

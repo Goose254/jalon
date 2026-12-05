@@ -9,6 +9,7 @@ import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
+import { AssigneePicker } from '@/components/ui/molecules/pickers/AssigneePicker'
 import { RichTextEditor } from '@/components/ui/organisms/editor/RichTextEditor'
 import type { EditorSnapshot } from '@/components/ui/organisms/types/editor.types'
 import { useSelfAssignee } from '@/hooks/issues/useSelfAssignee'
@@ -42,7 +43,7 @@ export const TicketFormFields = ({
     (candidate: IssueType): boolean => candidate.id === form.typeId,
   )
   const custom: FieldDefinition[] = applicableFields(fields, form.typeId)
-  const self = useSelfAssignee(people, form.assigneeId === '' ? null : form.assigneeId)
+  const self = useSelfAssignee(project.permissions, form.assigneeId === '' ? null : form.assigneeId)
 
   const typeOptions: SelectOption[] = workflow.types.map((candidate: IssueType): SelectOption => ({
     value: candidate.id,
@@ -54,14 +55,6 @@ export const TicketFormFields = ({
       label: t(`priority.${priority}`),
     }),
   )
-  const assigneeOptions: SelectOption[] = [
-    ...self.options,
-    { value: '', label: t('fields.unassigned') },
-    ...people.map((person: UserRef): SelectOption => ({
-      value: person.id,
-      label: person.displayName,
-    })),
-  ]
   const parentOptions: SelectOption[] = [
     { value: '', label: t('fields.noParent') },
     ...epics.map((epic: Issue): SelectOption => ({
@@ -124,13 +117,13 @@ export const TicketFormFields = ({
           }
         />
         <Box className={classes['assignee']}>
-          <SelectField
+          <AssigneePicker
+            projectId={project.id}
             label={t('fields.assignee')}
-            options={assigneeOptions}
-            value={form.assigneeId}
-            onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
-              onChange({ assigneeId: event.currentTarget.value })
-            }
+            value={form.assigneeId === '' ? null : form.assigneeId}
+            self={self.person}
+            unassignedLabel={t('fields.unassigned')}
+            onChange={(person: UserRef | null): void => onChange({ assigneeId: person?.id ?? '' })}
           />
           {self.person !== null && (
             <SecondaryButton

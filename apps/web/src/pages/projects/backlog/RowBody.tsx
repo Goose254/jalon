@@ -22,15 +22,17 @@ const RowBodyView = ({ issue, projectId, pending }: RowBodyProps): ReactElement 
 
   return (
     <>
-      <span className={classes['rowKey']}>{issue.key}</span>
-      <p className={classes['rowTitle']}>
-        <Link
-          to={ticketPath(projectId, issue.number)}
-          draggable={false}
-        >
-          {issue.title}
-        </Link>
-      </p>
+      <Box className={classes['rowLead']}>
+        <span className={classes['rowKey']}>{issue.key}</span>
+        <p className={classes['rowTitle']}>
+          <Link
+            to={ticketPath(projectId, issue.number)}
+            draggable={false}
+          >
+            {issue.title}
+          </Link>
+        </p>
+      </Box>
       <Box className={classes['rowMeta']}>
         <TypeIcon type={issue.type} />
         <PriorityMark priority={issue.priority} />

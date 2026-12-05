@@ -194,6 +194,13 @@
   bottom: calc(var(--jl-s1) * -1.5);
 }
 
+/* Les enveloppes de la clé et du titre, des boutons de classement et du menu ne comptent qu'en liste étroite. */
+.rowLead,
+.rowRank,
+.rowMenu {
+  display: contents;
+}
+
 .rowOverlay {
   box-shadow: var(--jl-shadow);
 }
@@ -293,7 +300,7 @@
 }
 
 @media (hover: none) {
-  .rowActions .iconButton {
+  .rowActions .iconButton:not(:disabled) {
     opacity: 1;
   }
 }
@@ -393,8 +400,9 @@
 /* ==== Liste étroite ==== */
 
 /*
- * La largeur se mesure sur la liste : faute de place, la clé et les actions gardent la première ligne, le titre prend
- * la deuxième en entier, le type, la priorité, les points et le responsable la troisième.
+ * La largeur se mesure sur la liste. Faute de place, la ligne passe en grille : la clé puis le titre forment le
+ * premier bloc, le type, la priorité, les points et le responsable le second. La poignée, la case, les boutons et le
+ * menu se centrent sur la première ligne de texte, dans une bande de la hauteur d'une cible tactile.
  */
 .list {
   container-type: inline-size;
@@ -402,23 +410,99 @@
 
 @container (width < 56rem) {
   .row {
-    flex-wrap: wrap;
-    row-gap: var(--jl-s1);
+    --row-line: max(2.75rem, var(--jl-btn-h));
+
+    display: grid;
+    grid-template-areas:
+      'handle select lead rank menu'
+      '. . meta meta meta';
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    gap: 0 var(--jl-s2);
+    align-items: start;
+    padding-block: 0 var(--jl-s2);
+  }
+
+  .handle {
+    grid-area: handle;
+    height: var(--row-line);
+  }
+
+  .rowSelect {
+    display: inline-flex;
+    grid-area: select;
+    align-items: center;
+    height: var(--row-line);
+  }
+
+  .rowLead {
+    display: block;
+    grid-area: lead;
+    min-width: 0;
+    padding-block: calc((var(--row-line) - var(--jl-fs-small) * var(--jl-label-lh)) / 2);
+    font-size: var(--jl-fs-small);
+    line-height: var(--jl-label-lh);
+    overflow-wrap: anywhere;
+  }
+
+  .rowKey {
+    margin-inline-end: var(--jl-s2);
+    white-space: nowrap;
   }
 
   .rowTitle {
-    flex: 1 1 100%;
-    order: 1;
-    padding-inline-start: var(--jl-s2);
+    display: inline;
     white-space: normal;
   }
 
   .rowMeta {
-    order: 2;
-    padding-inline-start: var(--jl-s2);
+    grid-area: meta;
+    justify-self: start;
   }
 
   .rowActions {
-    margin-inline-start: auto;
+    display: contents;
+  }
+
+  .rowRank {
+    display: flex;
+    grid-area: rank;
+    align-items: center;
+    height: var(--row-line);
+  }
+
+  .rowMenu {
+    display: flex;
+    grid-area: menu;
+    align-items: center;
+  }
+
+  .rowMenu button {
+    width: var(--row-line);
+    height: var(--row-line);
+  }
+}
+
+/* Sur un téléphone, les boutons de classement descendent sous le reste, à droite, et restent visibles. */
+@container (width < 40rem) {
+  .row {
+    grid-template-areas:
+      'handle select lead menu'
+      '. . meta meta'
+      '. . rank rank';
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  }
+
+  .rowMeta {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .rowRank {
+    justify-self: end;
+    height: auto;
+  }
+
+  .rowActions .iconButton:not(:disabled) {
+    opacity: 1;
   }
 }

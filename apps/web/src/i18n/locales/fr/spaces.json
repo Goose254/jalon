@@ -184,7 +184,8 @@
       "text": "Vos droits ont changé ou la page a été archivée : vous ne pouvez plus l'ouvrir."
     },
     "path": {
-      "label": "Chemin de la page"
+      "label": "Chemin de la page",
+      "more": "Pages intermédiaires du chemin"
     },
     "presence": {
       "label_one": "{{count}} autre personne connectée",

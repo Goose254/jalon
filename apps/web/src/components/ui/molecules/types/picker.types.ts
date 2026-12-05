@@ -3,7 +3,9 @@ import type { AvatarColor, AvatarPreset, PageIcon, PageIconColor, PageKind } fro
 
 // -- Imports internes --
 import type { AvatarPerson } from '@/components/ui/atoms/types/avatar.types'
+import type { IconName } from '@/components/ui/atoms/types/icon.types'
 import type { DirectoryGroup, DirectoryUser } from '@/types/directory/directory.types'
+import type { UserRef } from '@/types/issues/issues.types'
 
 /** Ligne proposée par un sélecteur */
 export type PickerItem = {
@@ -13,14 +15,27 @@ export type PickerItem = {
   primary: string
   /** Texte secondaire (adresse, effectif) */
   secondary?: string
+  /** Mention discrète qui suit le texte principal (« (moi) ») */
+  hint?: string
   /** Le compte, pour son avatar ; absent (un groupe), les initiales du texte principal */
   person?: AvatarPerson
+  /** Détermine si la ligne s'affiche sans avatar (« Non assigné ») */
+  plain?: boolean
+}
+
+/** Propriétés d'une partie de ligne d'un sélecteur */
+export type PickerItemPartProps = {
+  /** Ligne affichée */
+  item: PickerItem
+  /** Détermine si une ligne sans compte montre les initiales de son texte principal */
+  initials?: boolean
 }
 
 /** Textes d'un sélecteur */
 export type PickerTexts = {
   placeholder: string
-  hint: string
+  /** Aide sous le champ ; absente, rien */
+  hint?: string
   empty: string
   loading: string
   error: string
@@ -34,10 +49,14 @@ export type PickerStatus = 'idle' | 'loading' | 'error' | 'ready'
 export type EntityPickerProps = {
   /** Étiquette du champ */
   label: string
+  /** Détermine si l'étiquette n'est lue que par les lecteurs d'écran (la ligne qui l'entoure l'affiche déjà) */
+  hideLabel?: boolean
   /** Textes d'aide et d'état */
   texts: PickerTexts
   /** Résultats de la recherche */
   items: readonly PickerItem[]
+  /** Lignes proposées devant les résultats tant que rien n'est saisi (« Non assigné », la personne connectée) */
+  pinned?: readonly PickerItem[]
   /** État de la recherche */
   status: PickerStatus
   /** Élément choisi ; nul tant que rien n'est choisi */
@@ -50,6 +69,10 @@ export type EntityPickerProps = {
   onSelect: (id: string) => void
   /** Appelé au retrait de l'élément choisi */
   onClear: () => void
+  /** Appelé quand la liste se ferme sans choix (Échap, focus parti) */
+  onDismiss?: () => void
+  /** Icône du bouton de la ligne choisie ; la croix par défaut */
+  clearIcon?: IconName
   /** Message d'erreur du champ */
   error?: string
   /** Détermine si le champ est désactivé */
@@ -72,6 +95,32 @@ export type UserPickerProps = {
   disabled?: boolean
   /** Détermine si le champ reçoit le focus à l'affichage */
   autoFocus?: boolean
+}
+
+/** Propriétés du sélecteur de responsable d'un projet */
+export type AssigneePickerProps = {
+  /** Projet dont on cherche les personnes désignables */
+  projectId: string
+  /** Étiquette du champ */
+  label: string
+  /** Détermine si l'étiquette n'est lue que par les lecteurs d'écran */
+  hideLabel?: boolean
+  /** Identifiant du responsable choisi ; nul : personne */
+  value: string | null
+  /** Le responsable tel que la donnée le porte, pour l'afficher même hors de la page de personnes chargée */
+  current?: UserRef | null
+  /** La personne connectée à épingler en tête (« (moi) ») ; nulle quand elle n'est pas proposée */
+  self: UserRef | null
+  /** Libellé du choix « personne » ; absent, ce choix n'est pas proposé */
+  unassignedLabel?: string
+  /** Appelé au choix : la personne, ou nul pour personne */
+  onChange: (person: UserRef | null) => void
+  /** Détermine si le sélecteur s'ouvre directement sur la recherche (éditeur sur place) */
+  startOpen?: boolean
+  /** Message d'erreur du champ */
+  error?: string
+  /** Détermine si le champ est désactivé */
+  disabled?: boolean
 }
 
 /** Propriétés du sélecteur de groupe */

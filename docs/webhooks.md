@@ -182,7 +182,7 @@ A change and the event that describes it are written in **the same database tran
 - **What is in the outbox.** The identifiers, keys and names of the payload, written when the change happens (so a payload shows the ticket as it was at that moment, even if it was changed again before the delivery). Never a content body, a secret or an email address. Rows handed over are deleted after 3 days.
 - **Rules checked late.** A page that is under a view restriction when the event is handed over produces nothing, and one restricted after its delivery was queued is skipped (`page_restricted`), as described above. `page.updated` is still coalesced.
 
-These changes do not write their event in their own transaction; they append it to the outbox just after they commit, so a stop in that gap loses that one event: a `page.updated` for a request that changes nothing, and `issue.updated` for archiving or restoring a ticket. After a stop, a coalesced `page.updated` can also be delivered twice once (the second one is the same page with its latest title).
+These changes do not write their event in their own transaction; they append it to the outbox just after they commit, so a stop in that gap loses that one event: a `page.updated` for a request that changes nothing. After a stop, a coalesced `page.updated` can also be delivered twice once (the second one is the same page with its latest title).
 
 ## Addresses
 

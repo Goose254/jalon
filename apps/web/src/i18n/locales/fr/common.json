@@ -266,8 +266,15 @@
       "members_one": "{{count}} membre",
       "members_other": "{{count}} membres"
     },
+    "assignee": {
+      "placeholder": "Rechercher une personne",
+      "empty": "Aucune personne trouvée.",
+      "loading": "Recherche en cours",
+      "error": "La recherche a échoué. Veuillez réessayer.",
+      "change": "Changer : {{field}}"
+    },
     "self": {
-      "option": "M'assigner : {{name}} (moi)"
+      "hint": "(moi)"
     }
   }
 }

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { pickAssignee } from '@tests/e2e/support/assigneePicker'
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { project } from '@tests/e2e/support/projectsData'
 import { expect, test } from '@tests/e2e/support/test'
@@ -94,8 +95,7 @@ test.describe('fiche du ticket : en-tête et champs', () => {
     await page.goto(`${BASE}/3`)
 
     await page.getByRole('button', { name: 'Modifier : Responsable' }).click()
-    await page.getByLabel('Responsable', { exact: true }).selectOption({ label: 'Sam Durand' })
-    await page.getByRole('button', { name: 'Enregistrer' }).click()
+    await pickAssignee(page, 'Responsable', /Sam Durand/)
     await expect(page.locator('dd').filter({ hasText: 'Sam Durand' })).toBeVisible()
     expect(state.sent[`PATCH ${API}/3`]?.at(-1)).toEqual({ assigneeId: PEOPLE.sam.id, version: 1 })
 

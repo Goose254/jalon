@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { pickAssignee } from '@tests/e2e/support/assigneePicker'
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { expect, test } from '@tests/e2e/support/test'
 import { installTicketScreens } from '@tests/e2e/support/ticketsApi'
@@ -21,7 +22,7 @@ test.describe('création', () => {
     await dialog.getByRole('textbox', { name: 'Description' }).click()
     await page.keyboard.type('Cliquer deux fois sur Enregistrer.')
     await dialog.getByLabel('Priorité').selectOption({ label: 'Haute' })
-    await dialog.getByLabel('Responsable').selectOption({ label: 'Sam Durand' })
+    await pickAssignee(dialog, 'Responsable', /Sam Durand/)
     await dialog.getByLabel('Étiquettes').fill('front, urgent')
     await dialog.getByLabel('Environnement').selectOption({ label: 'Recette' })
 

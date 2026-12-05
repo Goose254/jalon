@@ -3,7 +3,6 @@ import type { Document } from '@jalon/editor'
 import type { UseMutationResult } from '@tanstack/react-query'
 
 // -- Imports internes --
-import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import type {
   CreateIssueInput,
   Issue,
@@ -75,10 +74,20 @@ export type IssueFiltersState = {
   clear: () => void
 }
 
-/** Raccourci « M'assigner » d'une liste de responsables */
+/** Raccourci « M'assigner » d'un choix de responsable */
 export type SelfAssignee = {
   /** La personne connectée, quand elle est désignable et n'est pas déjà le responsable ; nul sinon */
   person: UserRef | null
-  /** L'option à épingler en tête de la liste des responsables ; vide quand `person` est nul */
-  options: SelectOption[]
+}
+
+/** Personnes désignables d'un projet pour un texte donné */
+export type ProjectPeople = {
+  /** Personnes servies, cinquante au plus */
+  people: UserRef[]
+  /** Détermine si une liste a déjà été reçue */
+  ready: boolean
+  /** Détermine si la liste servie n'est pas encore celle du texte demandé */
+  searching: boolean
+  /** Détermine si la dernière requête a échoué */
+  failed: boolean
 }

@@ -65,6 +65,14 @@ export type PageSlimBarProps = {
   panelToggle?: ReactNode
 }
 
+/** Propriétés du chemin des ancêtres dans la barre fine */
+export type PageSlimPathProps = {
+  space: SpaceView
+  page: PageView
+  pagePath: (pageId: string) => string
+  rootPath: string
+}
+
 /** Propriétés de la liste des personnes connectées */
 export type PresenceAvatarsProps = {
   users: readonly CollabUser[]
@@ -139,6 +147,8 @@ export type PageActionsProps = {
 
 /** Propriétés du panneau latéral d'une page */
 export type PageSidePanelProps = PageSectionsProps & {
+  /** Vrai quand le panneau est ouvert */
+  opened: boolean
   onClose: () => void
 }
 

@@ -188,6 +188,20 @@ export type InlineFormProps = {
   onCancel: () => void
 }
 
+/** Propriétés de l'éditeur sur place du responsable */
+export type AssigneeEditorProps = {
+  projectId: string
+  label: string
+  /** Responsable actuel ; nul sans responsable */
+  current: UserRef | null
+  /** La personne connectée à épingler, quand elle est proposée */
+  self: UserRef | null
+  saving: boolean
+  /** Enregistre le responsable choisi (nul : personne) ; vrai quand le serveur l'a accepté */
+  onSave: (assigneeId: string | null) => Promise<boolean>
+  close: () => void
+}
+
 /** Propriétés d'une ligne à choix unique */
 export type SelectRowProps = {
   label: string

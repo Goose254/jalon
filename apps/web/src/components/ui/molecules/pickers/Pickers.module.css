@@ -27,17 +27,16 @@
   border-color: var(--jl-danger-text);
 }
 
-.item {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-
 .primary {
   overflow: hidden;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.hint {
+  font-weight: 400;
+  color: var(--jl-muted);
 }
 
 .secondary {
@@ -87,12 +86,25 @@
   box-shadow: var(--jl-shadow);
 }
 
+.options {
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
 .option {
   display: flex;
   gap: var(--jl-s3);
   align-items: center;
+  min-width: 0;
   padding: var(--jl-s2) var(--jl-s3);
   border-radius: var(--jl-radius);
+}
+
+/* Pointeur grossier : chaque option garde au moins 44 px de haut. */
+@media (pointer: coarse) {
+  .option {
+    min-height: 2.75rem;
+  }
 }
 
 .optionText {

@@ -12,6 +12,7 @@ import { AuthzService } from '../authz/authz.service.js'
 import { conflict, conflictWith } from '../authz/conflict.js'
 import { DomainEvents } from '../domain-events/domain-events.service.js'
 import { toIssueEventData } from '../domain-events/issue-event-data.js'
+import type { IssueEventBuilder } from '../outbox/outbox.types.js'
 
 /**
  * Archivage et restauration à la main : `issue.archive` et le droit de modifier le ticket. Un membre n'a pas
@@ -38,7 +39,14 @@ export class IssueArchiveService {
       caller,
       projectId,
       issue,
-      await this.repo.archive(projectId, issue.id, caller.userId, version, new Date()),
+      await this.repo.archive(
+        projectId,
+        issue.id,
+        caller.userId,
+        version,
+        new Date(),
+        this.event(caller, projectId),
+      ),
     )
   }
 
@@ -54,7 +62,13 @@ export class IssueArchiveService {
       caller,
       projectId,
       issue,
-      await this.repo.restore(projectId, issue.id, caller.userId, version),
+      await this.repo.restore(
+        projectId,
+        issue.id,
+        caller.userId,
+        version,
+        this.event(caller, projectId),
+      ),
     )
   }
 
@@ -76,6 +90,17 @@ export class IssueArchiveService {
     return issue
   }
 
+  /** `issue.updated` sur le champ `archived`, écrit dans l'outbox avec l'archivage ou la restauration. */
+  private event(caller: AuthzCaller, projectId: string): IssueEventBuilder {
+    return (issue) => ({
+      name: 'issue.updated',
+      projectId,
+      actor: { kind: 'user', id: caller.userId },
+      issue: toIssueEventData(issue),
+      changedFields: ['archived'],
+    })
+  }
+
   private async finish(
     caller: AuthzCaller,
     projectId: string,
@@ -84,13 +109,7 @@ export class IssueArchiveService {
   ): Promise<IssueView> {
     switch (result.kind) {
       case 'done':
-        await this.events.emit({
-          name: 'issue.updated',
-          projectId,
-          actor: { kind: 'user', id: caller.userId },
-          issue: toIssueEventData(result.issue),
-          changedFields: ['archived'],
-        })
+        await this.events.emit(this.event(caller, projectId)(result.issue), { recorded: true })
 
         return result.issue
       case 'not_found':

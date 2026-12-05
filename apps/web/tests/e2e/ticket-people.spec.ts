@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { pickAssignee } from '@tests/e2e/support/assigneePicker'
 import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { expect, test } from '@tests/e2e/support/test'
 import { installTicketScreens } from '@tests/e2e/support/ticketsApi'
@@ -14,10 +15,8 @@ test.describe('personnes à désigner et à mentionner', () => {
     await page.goto(`${BASE}/3`)
 
     await page.getByRole('button', { name: 'Modifier : Responsable' }).click()
-    const select = page.getByLabel('Responsable', { exact: true })
-    await expect(select.getByRole('option', { name: 'Léa Bernard' })).toHaveCount(1)
-    await select.selectOption({ label: 'Léa Bernard' })
-    await page.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(page.getByRole('option', { name: 'Léa Bernard' })).toHaveCount(1)
+    await pickAssignee(page, 'Responsable', 'Léa Bernard')
 
     await expect(page.locator('dd').filter({ hasText: 'Léa Bernard' })).toBeVisible()
     expect(state.sent[`PATCH ${API}/3`]?.at(-1)).toEqual({ assigneeId: PEOPLE.lea.id, version: 1 })
@@ -49,7 +48,7 @@ test.describe('personnes à désigner et à mentionner', () => {
     await page.getByRole('button', { name: 'Nouveau ticket' }).first().click()
     const dialog = page.getByRole('dialog', { name: 'Nouveau ticket' })
     await dialog.getByLabel('Titre (obligatoire)').fill('Ticket pour Léa')
-    await dialog.getByLabel('Responsable', { exact: true }).selectOption({ label: 'Léa Bernard' })
+    await pickAssignee(dialog, 'Responsable', 'Léa Bernard')
     await dialog.getByRole('button', { name: 'Créer le ticket' }).click()
 
     await expect(dialog).toHaveCount(0)
