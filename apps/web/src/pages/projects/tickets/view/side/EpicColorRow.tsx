@@ -1,7 +1,7 @@
 // -- Imports bibliothèques --
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { EpicColor } from '@jalon/shared'
+import { EPIC_COLORS, type EpicColor } from '@jalon/shared'
 
 // -- Imports internes --
 import { EpicBadge } from '@/components/ui/atoms/feedback/EpicBadge'
@@ -27,6 +27,7 @@ export const EpicColorRow = ({ context }: TicketSectionProps): ReactElement => {
           <ToneSwatches
             label={label}
             noneLabel={t('fields.noEpicColor')}
+            colors={EPIC_COLORS}
             value={issue.epicColor}
             onChange={(color: EpicColor | null): void => {
               // Actives pendant l'écriture pour garder le focus : un choix fait entre-temps est ignoré.

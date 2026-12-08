@@ -2,10 +2,10 @@
 import type {
   AvatarColor,
   AvatarPreset,
+  EpicColor,
   PageIcon,
   PageIconColor,
   PageKind,
-  ToneColor,
 } from '@jalon/shared'
 
 // -- Imports internes --
@@ -166,20 +166,26 @@ export type IconPickerProps = {
   disabled?: boolean
 }
 
-/** Propriétés de la rangée de pastilles de couleur de la palette commune */
-export type ToneSwatchesProps = {
+/** Propriétés de la grille de pastilles d'une palette nommée */
+export type ToneSwatchesProps<Color extends EpicColor> = {
   /** Nom du groupe, lu par les lecteurs d'écran */
   label: string
   /** Nom du choix sans couleur */
   noneLabel: string
+  /** Couleurs proposées, dans l'ordre affiché après le choix sans couleur */
+  colors: readonly Color[]
   /** Couleur choisie ; nulle pour aucune */
-  value: ToneColor | null
+  value: Color | null
   /** Appelé au choix d'une pastille */
-  onChange: (color: ToneColor | null) => void
+  onChange: (color: Color | null) => void
   /** Détermine si le choix est figé */
   disabled?: boolean
-  /** Détermine si les pastilles se rangent sur deux lignes de quatre, pour une cellule de tableau */
-  compact?: boolean
+}
+
+/** Propriétés du bouton qui montre une couleur et ouvre la grille de ses pastilles */
+export type ToneSwatchButtonProps<Color extends EpicColor> = ToneSwatchesProps<Color> & {
+  /** Nom du bouton, lu par les lecteurs d'écran ; la grille ouverte porte le même */
+  buttonLabel: string
 }
 
 /** Une couleur d'avatar proposée, avec son nom lisible */

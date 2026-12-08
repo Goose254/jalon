@@ -119,6 +119,36 @@
   background: var(--jl-neutral-bg);
 }
 
+.badge[data-epic-color='orange'] {
+  color: var(--jl-orange-text);
+  background: var(--jl-orange-bg);
+}
+
+.badge[data-epic-color='olive'] {
+  color: var(--jl-olive-text);
+  background: var(--jl-olive-bg);
+}
+
+.badge[data-epic-color='teal'] {
+  color: var(--jl-teal-text);
+  background: var(--jl-teal-bg);
+}
+
+.badge[data-epic-color='sky'] {
+  color: var(--jl-sky-text);
+  background: var(--jl-sky-bg);
+}
+
+.badge[data-epic-color='violet'] {
+  color: var(--jl-violet-text);
+  background: var(--jl-violet-bg);
+}
+
+.badge[data-epic-color='magenta'] {
+  color: var(--jl-magenta-text);
+  background: var(--jl-magenta-bg);
+}
+
 /* Le nom d'un epic en lien garde la couleur de sa pastille. */
 .badge[data-epic] a {
   color: inherit;

@@ -13,6 +13,14 @@ describe('EpicBadge', () => {
     expect(badge).not.toHaveAttribute('data-tone')
   })
 
+  it('porte aussi une couleur propre aux epics', () => {
+    renderWithProviders(<EpicBadge color="teal">Portail</EpicBadge>)
+
+    const badge = screen.getByText('Portail').closest('[data-epic]')
+    expect(badge).toHaveAttribute('data-epic-color', 'teal')
+    expect(badge).not.toHaveAttribute('data-tone')
+  })
+
   it('sans couleur, reste la pastille cernée sans fond', () => {
     renderWithProviders(<EpicBadge color={null}>Portail</EpicBadge>)
 

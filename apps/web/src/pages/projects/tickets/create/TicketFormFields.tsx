@@ -2,6 +2,7 @@
 import type { ChangeEvent, KeyboardEvent, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  EPIC_COLORS,
   ISSUE_PRIORITIES,
   ISSUE_TITLE_MAX,
   type EpicColor,
@@ -171,6 +172,7 @@ export const TicketFormFields = ({
           <ToneSwatches
             label={t('fields.epicColor')}
             noneLabel={t('fields.noEpicColor')}
+            colors={EPIC_COLORS}
             value={form.epicColor}
             onChange={(epicColor: EpicColor | null): void => onChange({ epicColor })}
           />

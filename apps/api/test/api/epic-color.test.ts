@@ -100,7 +100,7 @@ describe("couleur d'un epic", () => {
       title: 'Tâche colorée',
       epicColor: 'ok',
     })
-    const unknown = await patch(world.admin, created.number, { epicColor: 'violet', version: 1 })
+    const unknown = await patch(world.admin, created.number, { epicColor: 'purple', version: 1 })
     const hex = await createIssue(context, world, world.admin, {
       title: 'Epic',
       typeId: world.types.Epic,
@@ -111,6 +111,16 @@ describe("couleur d'un epic", () => {
       400, 400, 400, 400,
     ])
     expect((await readTicket(context, world, story.number)).epicColor).toBeNull()
+  })
+
+  it('accepte les teintes propres aux epics, au-delà de la palette commune', async () => {
+    const created = await epic({ epicColor: 'orange' })
+    expect(created).toMatchObject({ epicColor: 'orange', version: 1 })
+
+    const changed = await patch(world.admin, created.number, { epicColor: 'teal', version: 1 })
+
+    expect(changed.status).toBe(200)
+    expect(changed.body).toMatchObject({ epicColor: 'teal', version: 2 })
   })
 
   it("passer l'epic à un autre type retire sa couleur, avec sa ligne d'historique", async () => {
@@ -214,10 +224,10 @@ describe("couleur d'un epic", () => {
       const created = await v1(context, 'post', '/projects/ECL/tickets', token).send({
         title: 'Epic public',
         typeId: world.types.Epic,
-        epicColor: 'info',
+        epicColor: 'sky',
       })
       expect(created.status).toBe(201)
-      expect(created.body.epicColor).toBe('info')
+      expect(created.body.epicColor).toBe('sky')
       const child = await v1(context, 'post', '/projects/ECL/tickets', token).send({
         title: 'Enfant',
         typeId: world.types.Story,
@@ -227,22 +237,22 @@ describe("couleur d'un epic", () => {
         id: created.body.id,
         key: created.body.key,
         title: 'Epic public',
-        epicColor: 'info',
+        epicColor: 'sky',
       })
 
       const updated = await call(client, 'jalon_update_ticket', {
         ticket: created.body.key,
-        epicColor: 'warn',
+        epicColor: 'magenta',
       })
       expect(updated.isError).not.toBe(true)
-      expect(updated.structuredContent?.['epicColor']).toBe('warn')
+      expect(updated.structuredContent?.['epicColor']).toBe('magenta')
       const refused = await call(client, 'jalon_update_ticket', {
         ticket: child.body.key,
         epicColor: 'warn',
       })
       expect(refused.isError).toBe(true)
       const read = await call(client, 'jalon_get_ticket', { ticket: child.body.key })
-      expect(read.structuredContent?.['parent']).toMatchObject({ epicColor: 'warn' })
+      expect(read.structuredContent?.['parent']).toMatchObject({ epicColor: 'magenta' })
     } finally {
       await client.close()
     }

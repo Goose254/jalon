@@ -1884,7 +1884,20 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+                        "enum": [
+                          "accent",
+                          "info",
+                          "ok",
+                          "warn",
+                          "danger",
+                          "neutral",
+                          "orange",
+                          "olive",
+                          "teal",
+                          "sky",
+                          "violet",
+                          "magenta"
+                        ]
                       },
                       {
                         "type": "null"
@@ -3392,7 +3405,20 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+                        "enum": [
+                          "accent",
+                          "info",
+                          "ok",
+                          "warn",
+                          "danger",
+                          "neutral",
+                          "orange",
+                          "olive",
+                          "teal",
+                          "sky",
+                          "violet",
+                          "magenta"
+                        ]
                       },
                       {
                         "type": "null"
@@ -6024,7 +6050,20 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+                        "enum": [
+                          "accent",
+                          "info",
+                          "ok",
+                          "warn",
+                          "danger",
+                          "neutral",
+                          "orange",
+                          "olive",
+                          "teal",
+                          "sky",
+                          "violet",
+                          "magenta"
+                        ]
                       },
                       {
                         "type": "null"
@@ -6081,7 +6120,20 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+                "enum": [
+                  "accent",
+                  "info",
+                  "ok",
+                  "warn",
+                  "danger",
+                  "neutral",
+                  "orange",
+                  "olive",
+                  "teal",
+                  "sky",
+                  "violet",
+                  "magenta"
+                ]
               },
               {
                 "type": "null"

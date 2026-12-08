@@ -1,7 +1,7 @@
 // -- Imports bibliothèques --
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PAGE_ICONS } from '@jalon/shared'
+import { PAGE_ICON_COLORS, PAGE_ICONS } from '@jalon/shared'
 import type { PageIcon as PageIconName, PageIconColor } from '@jalon/shared'
 import { Box, Popover } from '@mantine/core'
 
@@ -175,6 +175,7 @@ export const IconPicker = ({
         <ToneSwatches
           label={t('ui.iconPicker.colors')}
           noneLabel={t('ui.pageIconColors.none')}
+          colors={PAGE_ICON_COLORS}
           value={value.color}
           onChange={(color: PageIconColor | null): void => onChange({ icon: value.icon, color })}
         />

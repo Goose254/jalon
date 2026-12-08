@@ -1,16 +1,11 @@
 /* ==== Pastilles de couleur ==== */
 
+/* Sept colonnes : six ou douze couleurs et le choix sans couleur remplissent des lignes sans pastille isolée. */
 .swatches {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(7, max-content);
   gap: var(--jl-s2);
   align-items: center;
-}
-
-/* Deux lignes de quatre : la rangée tient dans une colonne de tableau. */
-.swatches[data-compact] {
-  display: grid;
-  grid-template-columns: repeat(4, max-content);
 }
 
 /* Pastille : un jeton du thème ; le choix se voit par l'anneau, pas par la seule teinte. */
@@ -74,8 +69,38 @@
   background-color: var(--jl-neutral-text);
 }
 
+.swatch[data-tone='orange'] {
+  background-color: var(--jl-orange-text);
+}
+
+.swatch[data-tone='olive'] {
+  background-color: var(--jl-olive-text);
+}
+
+.swatch[data-tone='teal'] {
+  background-color: var(--jl-teal-text);
+}
+
+.swatch[data-tone='sky'] {
+  background-color: var(--jl-sky-text);
+}
+
+.swatch[data-tone='violet'] {
+  background-color: var(--jl-violet-text);
+}
+
+.swatch[data-tone='magenta'] {
+  background-color: var(--jl-magenta-text);
+}
+
 /* Au doigt, chaque pastille offre une cible de 44 px ; la teinte reste au centre. */
 @media (pointer: coarse) {
+  /* Cinq colonnes de cibles de 44 px tiennent sur un écran de 360 px ; la dernière ligne garde deux ou trois pastilles. */
+  .swatches {
+    grid-template-columns: repeat(5, max-content);
+    gap: var(--jl-s1);
+  }
+
   .swatch {
     width: 2.75rem;
     height: 2.75rem;

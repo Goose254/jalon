@@ -1,6 +1,7 @@
 /*
- * La palette nommée commune : l'icône d'une page ou d'un dossier, la pastille d'un epic. Des noms seulement ; le serveur
- * valide contre cette liste et l'interface associe chaque nom à un couple de jetons du thème (texte et fond teinté).
+ * La palette nommée commune : l'icône d'une page ou d'un dossier, et le début de la palette des epics (`EPIC_COLORS`).
+ * Des noms seulement ; le serveur valide contre cette liste et l'interface associe chaque nom à un couple de jetons du
+ * thème (texte et fond teinté).
  */
 
 /** Les noms de couleurs, dans l'ordre où les sélecteurs les proposent. */

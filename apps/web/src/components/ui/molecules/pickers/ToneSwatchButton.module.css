@@ -1,0 +1,104 @@
+/* ==== Bouton de couleur ==== */
+
+/* Le bouton garde la hauteur d'une pastille d'epic ; au doigt, il offre une cible de 44 px. */
+.trigger {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  transition: background-color var(--jl-dur-fast) var(--jl-ease);
+}
+
+.trigger:hover:not(:disabled) {
+  background: var(--jl-hover);
+}
+
+.trigger:disabled {
+  cursor: default;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 2px;
+}
+
+.dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--jl-neutral-text);
+  border-radius: 50%;
+}
+
+.dot[data-tone='none'] {
+  background: transparent;
+  border: 2px solid var(--jl-border-strong);
+}
+
+.dot[data-tone='accent'] {
+  background: var(--jl-accent-text);
+}
+
+.dot[data-tone='info'] {
+  background: var(--jl-info-text);
+}
+
+.dot[data-tone='ok'] {
+  background: var(--jl-ok-text);
+}
+
+.dot[data-tone='warn'] {
+  background: var(--jl-warn-text);
+}
+
+.dot[data-tone='danger'] {
+  background: var(--jl-danger-text);
+}
+
+.dot[data-tone='neutral'] {
+  background: var(--jl-neutral-text);
+}
+
+.dot[data-tone='orange'] {
+  background: var(--jl-orange-text);
+}
+
+.dot[data-tone='olive'] {
+  background: var(--jl-olive-text);
+}
+
+.dot[data-tone='teal'] {
+  background: var(--jl-teal-text);
+}
+
+.dot[data-tone='sky'] {
+  background: var(--jl-sky-text);
+}
+
+.dot[data-tone='violet'] {
+  background: var(--jl-violet-text);
+}
+
+.dot[data-tone='magenta'] {
+  background: var(--jl-magenta-text);
+}
+
+.dropdown {
+  padding: var(--jl-s3);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: 14px;
+  box-shadow: var(--jl-shadow);
+}
+
+@media (pointer: coarse) {
+  .trigger {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}

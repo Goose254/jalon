@@ -19,7 +19,7 @@ import type { Epic } from '@/types/releases/releases.types'
 
 /**
  * Tableau des epics : clé et pastille du titre, statut, responsable, dates et avancement ; une ligne ouvre le ticket de
- * l'epic. Avec `colorEditable`, des pastilles sous le titre changent la couleur de chacun, sans élargir le tableau.
+ * l'epic. Avec `colorEditable`, un bouton à côté de la pastille ouvre le choix de sa couleur.
  */
 export const EpicsTable = ({
   projectId,
@@ -37,28 +37,30 @@ export const EpicsTable = ({
       render: (epic: Epic): ReactElement => (
         <span className={classes['epic']}>
           <span className={classes['key']}>{epic.key}</span>
-          <span className={classes['badge']}>
-            <EpicBadge
-              color={epic.epicColor}
-              title={epic.title}
-            >
-              <Link
-                to={ticketPath(projectId, epic.number)}
-                onClick={(event: MouseEvent<HTMLAnchorElement>): void => event.stopPropagation()}
-                onKeyDown={(event: KeyboardEvent<HTMLAnchorElement>): void =>
-                  event.stopPropagation()
-                }
+          <span className={classes['titleRow']}>
+            <span className={classes['badge']}>
+              <EpicBadge
+                color={epic.epicColor}
+                title={epic.title}
               >
-                {epic.title}
-              </Link>
-            </EpicBadge>
+                <Link
+                  to={ticketPath(projectId, epic.number)}
+                  onClick={(event: MouseEvent<HTMLAnchorElement>): void => event.stopPropagation()}
+                  onKeyDown={(event: KeyboardEvent<HTMLAnchorElement>): void =>
+                    event.stopPropagation()
+                  }
+                >
+                  {epic.title}
+                </Link>
+              </EpicBadge>
+            </span>
+            {colorEditable && (
+              <EpicColorCell
+                projectId={projectId}
+                epic={epic}
+              />
+            )}
           </span>
-          {colorEditable && (
-            <EpicColorCell
-              projectId={projectId}
-              epic={epic}
-            />
-          )}
         </span>
       ),
     },

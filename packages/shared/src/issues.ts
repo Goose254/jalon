@@ -4,8 +4,7 @@
  */
 
 // -- Imports internes --
-import { TONE_COLORS, isToneColor } from './colors.js'
-import type { ToneColor } from './colors.js'
+import { TONE_COLORS } from './colors.js'
 import { PROJECT_KEY_PATTERN } from './projects.js'
 
 /** Catégories d'un statut : elles regroupent les statuts pour les tableaux et les filtres. */
@@ -140,9 +139,21 @@ export const ISSUE_EXPORT_COLUMNS = [
 export const neutralizeCell = (value: string): string =>
   /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
 
-/** Couleurs d'un epic : la palette commune ; un epic sans couleur garde la pastille neutre. */
-export const EPIC_COLORS = TONE_COLORS
+/**
+ * Couleurs d'un epic : la palette commune, puis des teintes propres aux epics. Les noms déjà enregistrés gardent leur
+ * place en tête ; une couleur nouvelle s'ajoute à la fin. Un epic sans couleur garde la pastille neutre.
+ */
+export const EPIC_COLORS = [
+  ...TONE_COLORS,
+  'orange',
+  'olive',
+  'teal',
+  'sky',
+  'violet',
+  'magenta',
+] as const
 
-export type EpicColor = ToneColor
+export type EpicColor = (typeof EPIC_COLORS)[number]
 
-export const isEpicColor = isToneColor
+export const isEpicColor = (value: unknown): value is EpicColor =>
+  typeof value === 'string' && (EPIC_COLORS as readonly string[]).includes(value)

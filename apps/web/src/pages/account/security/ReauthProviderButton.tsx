@@ -20,9 +20,13 @@ export const ReauthProviderButton = (): ReactElement => {
   return (
     <SecondaryButton
       loading={start.isPending || start.isSuccess}
-      onClick={(): void =>
-        start.mutate(undefined, { onSuccess: (url: string): void => goToProvider(url) })
-      }
+      onClick={(): void => {
+        // La promesse aboutit même si la carte se redessine entre-temps et retire ce bouton : le départ a toujours lieu.
+        void start
+          .mutateAsync(undefined)
+          .then(goToProvider)
+          .catch((): void => undefined)
+      }}
     >
       {t('reauth.provider', { label: methods.data?.ssoLabel ?? '' })}
     </SecondaryButton>

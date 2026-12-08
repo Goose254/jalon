@@ -167,6 +167,7 @@
       "progress": "Avancement"
     },
     "color": {
+      "button": "Couleur de l'epic {{key}}",
       "label": "Couleur de {{key}}",
       "none": "Aucune couleur",
       "failed": "Couleur non enregistrée."

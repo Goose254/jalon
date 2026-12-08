@@ -116,7 +116,13 @@
       "ok": "Vert",
       "warn": "Ambre",
       "danger": "Rouge",
-      "neutral": "Gris"
+      "neutral": "Gris",
+      "orange": "Orange",
+      "olive": "Olive",
+      "teal": "Sarcelle",
+      "sky": "Bleu ciel",
+      "violet": "Violet",
+      "magenta": "Magenta"
     }
   },
   "authLayout": {

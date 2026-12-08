@@ -1,23 +1,21 @@
 import { type Locator, type Page } from '@playwright/test'
 
-import { snap } from '@tests/e2e/support/evidence'
-import { EPIC, installPlanningApi, type PlanningApiState } from '@tests/e2e/support/planningApi'
-import { PLANNING_KEYS } from '@tests/e2e/support/planningScreens'
-import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
-import { project } from '@tests/e2e/support/projectsData'
-import type { ReleasesApiState } from '@tests/e2e/support/releasesApi'
-import { expect, test } from '@tests/e2e/support/test'
 import {
-  installPlanningScreens,
-  installTicketsApi,
-  type TicketsApiState,
-} from '@tests/e2e/support/ticketsApi'
-import { issue, seedIssues, TYPE_IDS, typeRef } from '@tests/e2e/support/ticketsData'
+  BOARD,
+  EPIC_TICKET,
+  EPICS,
+  installBoardAndEpic,
+  mirrorToReleases,
+  noPageOverflow,
+  shoot,
+} from '@tests/e2e/support/epicColorScreens'
+import { snap } from '@tests/e2e/support/evidence'
+import { EPIC } from '@tests/e2e/support/planningApi'
+import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { expect, test } from '@tests/e2e/support/test'
+import { installPlanningScreens } from '@tests/e2e/support/ticketsApi'
 
 const ALPHA = PROJECT_IDS.alpha
-const BOARD = `/projets/${ALPHA}/tableau`
-const EPICS = `/projets/${ALPHA}/epics`
-const EPIC_TICKET = `/projets/${ALPHA}/tickets/${EPIC.number}`
 
 /** Couples texte et fond attendus des jetons `--jl-ok-*`, `--jl-warn-*` et `--jl-info-*`, par thème. */
 const TOKENS = {
@@ -47,53 +45,6 @@ const expectTone = async (badge: Locator, theme: Theme, tone: Tone): Promise<voi
   await expect(badge).toHaveAttribute('data-epic-color', tone)
   // Le thème suit le système : après un changement de préférence, la teinte se lit une fois appliquée.
   await expect.poll(() => colorsOf(badge)).toEqual([...TOKENS[theme][tone]])
-}
-
-const noPageOverflow = async (page: Page): Promise<void> => {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  )
-}
-
-/** Le tableau et l'epic ALP-9 de ses cartes : les faux serveurs des tickets et de la planification. */
-const installBoardAndEpic = async (
-  page: Page,
-): Promise<{ tickets: TicketsApiState; planning: PlanningApiState }> => {
-  await installProjectsApi(page, {
-    projects: [project(ALPHA, 'ALP', 'Refonte du portail', { permissions: PLANNING_KEYS })],
-  })
-  const tickets = await installTicketsApi(page, {
-    issues: [
-      ...seedIssues(ALPHA, 'ALP'),
-      issue(ALPHA, EPIC.key, EPIC.number, EPIC.title, {
-        id: EPIC.id,
-        type: typeRef(TYPE_IDS.epic),
-        childCount: 2,
-      }),
-    ],
-  })
-  const planning = await installPlanningApi(page)
-  // Le vrai serveur sert la couleur de l'epic sur chaque enfant : le faux tableau la reprend à l'écriture.
-  await page.route(`**/api/projects/${ALPHA}/issues/${EPIC.number}`, async (route) => {
-    const body = route.request().postDataJSON() as Record<string, unknown> | null
-    if (route.request().method() === 'PATCH' && body !== null && 'epicColor' in body) {
-      for (const entry of planning.issues) {
-        if (entry.parent?.id === EPIC.id) {
-          entry.parent = { ...entry.parent, epicColor: body['epicColor'] as string | null }
-        }
-      }
-    }
-    await route.fallback()
-  })
-
-  return { tickets, planning }
-}
-
-/** Capture la page une fois `target` à l'écran et les apparitions finies. */
-const shoot = async (page: Page, target: Locator, name: string): Promise<void> => {
-  await target.evaluate((element: Element) => element.scrollIntoView({ block: 'center' }))
-  await page.waitForTimeout(600)
-  await snap(page, name)
 }
 
 const firstEpicBadge = (page: Page): Locator =>
@@ -140,11 +91,11 @@ test.describe("couleur d'un epic", () => {
     await swatches.getByRole('radio', { name: 'Aucune couleur' }).focus()
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('ArrowRight')
-    await expect(swatches.getByRole('radio', { name: 'Bleu' })).toBeFocused()
+    await expect(swatches.getByRole('radio', { name: 'Bleu', exact: true })).toBeFocused()
     expect(tickets.sent[`PATCH /projects/${ALPHA}/issues/${EPIC.number}`]).toBeUndefined()
     await page.keyboard.press('Enter')
 
-    await expect(swatches.getByRole('radio', { name: 'Bleu' })).toHaveAttribute(
+    await expect(swatches.getByRole('radio', { name: 'Bleu', exact: true })).toHaveAttribute(
       'aria-checked',
       'true',
     )
@@ -181,7 +132,8 @@ test.describe("couleur d'un epic", () => {
     await expect(colored.locator('[data-epic]')).toHaveText('Migration des données')
 
     const row = table.getByRole('row').filter({ hasText: 'ALP-1' })
-    await row
+    await row.getByRole('button', { name: "Couleur de l'epic ALP-1" }).click()
+    await page
       .getByRole('radiogroup', { name: 'Couleur de ALP-1' })
       .getByRole('radio', { name: 'Ambre' })
       .click()
@@ -257,17 +209,3 @@ test.describe("couleur d'un epic", () => {
     await snap(page, 'epic-color-epics-390')
   })
 })
-
-/** Le vrai serveur sert la nouvelle couleur dans la liste des epics : le faux la reprend à l'écriture. */
-const mirrorToReleases = async (page: Page, releases: ReleasesApiState): Promise<void> => {
-  await page.route(`**/api/projects/${ALPHA}/issues/*`, async (route) => {
-    const body = route.request().postDataJSON() as Record<string, unknown> | null
-    const number = Number(new URL(route.request().url()).pathname.split('/').at(-1))
-    const target = releases.epics.find((epic) => epic.number === number)
-    if (route.request().method() === 'PATCH' && body !== null && target !== undefined) {
-      target.epicColor = (body['epicColor'] as string | null | undefined) ?? target.epicColor
-      target.version += 1
-    }
-    await route.fallback()
-  })
-}

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { TONE_COLORS, type ToneColor } from '@jalon/shared'
+import { EPIC_COLORS, type EpicColor } from '@jalon/shared'
 import { describe, expect, it } from 'vitest'
 
 import { DARK_COLORS, LIGHT_COLORS } from '@/theme/themeTokens'
@@ -17,7 +17,7 @@ const toCamel = (name: string): string =>
   name.replace(/-([a-z])/g, (_match: string, letter: string): string => letter.toUpperCase())
 
 /** Les jetons de texte et de fond que la pastille d'un epic emploie pour une couleur, lus dans sa feuille. */
-const pairOf = (color: ToneColor): { text: string; background: string } => {
+const pairOf = (color: EpicColor): { text: string; background: string } => {
   const rule = new RegExp(
     `\\.badge\\[data-epic-color='${color}'\\]\\s*\\{\\s*color: var\\(--jl-([a-z-]+)\\);\\s*background: var\\(--jl-([a-z-]+)\\);`,
   ).exec(FEEDBACK)
@@ -53,15 +53,30 @@ const token = (colors: SemanticColors, name: string): string => {
   return value
 }
 
+/** Les fonds sur lesquels une pastille de couleur, une barre ou un repère se posent : la page, le panneau, la carte. */
+const SURFACES: readonly string[] = ['bg', 'surface', 'raised']
+
 describe("contraste des pastilles d'epic", () => {
   for (const [theme, colors] of [
     ['clair', LIGHT_COLORS],
     ['sombre', DARK_COLORS],
   ] as const) {
-    it.each([...TONE_COLORS])(`thème ${theme} : %s atteint 4,5:1`, (color: ToneColor) => {
+    it.each([...EPIC_COLORS])(`thème ${theme} : %s atteint 4,5:1`, (color: EpicColor) => {
       const { text, background } = pairOf(color)
 
       expect(contrast(token(colors, text), token(colors, background))).toBeGreaterThanOrEqual(4.5)
     })
+
+    // La pastille d'un sélecteur, la barre et le repère de la feuille de route prennent la couleur du texte.
+    it.each([...EPIC_COLORS])(
+      `thème ${theme} : la teinte pleine de %s atteint 3:1 sur chaque fond`,
+      (color: EpicColor) => {
+        const { text } = pairOf(color)
+
+        SURFACES.forEach((surface: string): void => {
+          expect(contrast(token(colors, text), token(colors, surface))).toBeGreaterThanOrEqual(3)
+        })
+      },
+    )
   }
 })

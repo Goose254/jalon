@@ -14,6 +14,16 @@
   letter-spacing: 0.02em;
 }
 
+/* La pastille et le bouton de couleur sur une ligne ; l'erreur d'enregistrement passe dessous. */
+.titleRow {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto;
+  gap: var(--jl-s1) var(--jl-s2);
+  align-items: center;
+  justify-content: start;
+  min-width: 0;
+}
+
 /* La pastille du titre se rogne dans la largeur de sa cellule. */
 .badge {
   display: flex;
@@ -22,12 +32,11 @@
 }
 
 .color {
-  display: grid;
-  gap: var(--jl-s1);
-  margin-top: var(--jl-s1);
+  display: contents;
 }
 
 .colorError {
+  grid-column: 1 / -1;
   margin: 0;
   font-size: var(--jl-fs-caption);
   color: var(--jl-danger-text);

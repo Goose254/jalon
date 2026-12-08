@@ -236,6 +236,36 @@
   border-color: var(--jl-neutral-text);
 }
 
+.bar[data-epic-color='orange'] {
+  background: var(--jl-orange-bg);
+  border-color: var(--jl-orange-text);
+}
+
+.bar[data-epic-color='olive'] {
+  background: var(--jl-olive-bg);
+  border-color: var(--jl-olive-text);
+}
+
+.bar[data-epic-color='teal'] {
+  background: var(--jl-teal-bg);
+  border-color: var(--jl-teal-text);
+}
+
+.bar[data-epic-color='sky'] {
+  background: var(--jl-sky-bg);
+  border-color: var(--jl-sky-text);
+}
+
+.bar[data-epic-color='violet'] {
+  background: var(--jl-violet-bg);
+  border-color: var(--jl-violet-text);
+}
+
+.bar[data-epic-color='magenta'] {
+  background: var(--jl-magenta-bg);
+  border-color: var(--jl-magenta-text);
+}
+
 .bar[data-epic-color='accent'] .barFill {
   background: var(--jl-accent-text);
 }
@@ -258,6 +288,30 @@
 
 .bar[data-epic-color='neutral'] .barFill {
   background: var(--jl-neutral-text);
+}
+
+.bar[data-epic-color='orange'] .barFill {
+  background: var(--jl-orange-text);
+}
+
+.bar[data-epic-color='olive'] .barFill {
+  background: var(--jl-olive-text);
+}
+
+.bar[data-epic-color='teal'] .barFill {
+  background: var(--jl-teal-text);
+}
+
+.bar[data-epic-color='sky'] .barFill {
+  background: var(--jl-sky-text);
+}
+
+.bar[data-epic-color='violet'] .barFill {
+  background: var(--jl-violet-text);
+}
+
+.bar[data-epic-color='magenta'] .barFill {
+  background: var(--jl-magenta-text);
 }
 
 /* Dates contradictoires : barre hachurée et en pointillé, en plus du texte d'alerte de la ligne. */
@@ -315,6 +369,36 @@
 .marker[data-epic-color='neutral'] {
   background: var(--jl-neutral-text);
   outline-color: var(--jl-neutral-text);
+}
+
+.marker[data-epic-color='orange'] {
+  background: var(--jl-orange-text);
+  outline-color: var(--jl-orange-text);
+}
+
+.marker[data-epic-color='olive'] {
+  background: var(--jl-olive-text);
+  outline-color: var(--jl-olive-text);
+}
+
+.marker[data-epic-color='teal'] {
+  background: var(--jl-teal-text);
+  outline-color: var(--jl-teal-text);
+}
+
+.marker[data-epic-color='sky'] {
+  background: var(--jl-sky-text);
+  outline-color: var(--jl-sky-text);
+}
+
+.marker[data-epic-color='violet'] {
+  background: var(--jl-violet-text);
+  outline-color: var(--jl-violet-text);
+}
+
+.marker[data-epic-color='magenta'] {
+  background: var(--jl-magenta-text);
+  outline-color: var(--jl-magenta-text);
 }
 
 .marker:hover,

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { TONE_COLORS } from '../src/colors.js'
 import {
+  EPIC_COLORS,
   formatIssueKey,
+  isEpicColor,
   neutralizeCell,
   parseIssueKey,
   parseTicketReference,
@@ -66,5 +69,22 @@ describe('référence de ticket saisie', () => {
     for (const value of ['', '0', '007', 'plan', 'bsn', '12 plan', 'x1']) {
       expect(parseTicketReference(value)).toBeNull()
     }
+  })
+})
+
+describe("couleurs d'un epic", () => {
+  it('garde la palette commune en tête, dans le même ordre', () => {
+    expect(EPIC_COLORS.slice(0, TONE_COLORS.length)).toEqual([...TONE_COLORS])
+  })
+
+  it('propose douze noms distincts', () => {
+    expect(new Set(EPIC_COLORS).size).toBe(12)
+  })
+
+  it('reconnaît un nom de la palette et refuse le reste', () => {
+    expect(isEpicColor('teal')).toBe(true)
+    expect(isEpicColor('warn')).toBe(true)
+    expect(isEpicColor('purple')).toBe(false)
+    expect(isEpicColor(null)).toBe(false)
   })
 })

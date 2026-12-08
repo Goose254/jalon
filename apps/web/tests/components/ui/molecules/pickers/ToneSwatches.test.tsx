@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react'
-import type { ToneColor } from '@jalon/shared'
+import { EPIC_COLORS, TONE_COLORS, type EpicColor } from '@jalon/shared'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -10,18 +10,21 @@ import { renderWithProviders } from '@tests/utils/renderWithProviders'
 const Harness = ({
   initial,
   onChange,
+  colors = TONE_COLORS,
 }: {
-  initial: ToneColor | null
-  onChange: (color: ToneColor | null) => void
+  initial: EpicColor | null
+  onChange: (color: EpicColor | null) => void
+  colors?: readonly EpicColor[]
 }): ReactElement => {
-  const [value, setValue] = useState<ToneColor | null>(initial)
+  const [value, setValue] = useState<EpicColor | null>(initial)
 
   return (
     <ToneSwatches
       label="Couleur"
       noneLabel="Aucune couleur"
+      colors={colors}
       value={value}
-      onChange={(color: ToneColor | null): void => {
+      onChange={(color: EpicColor | null): void => {
         setValue(color)
         onChange(color)
       }}
@@ -110,6 +113,7 @@ describe('ToneSwatches', () => {
       <ToneSwatches
         label="Couleur"
         noneLabel="Aucune couleur"
+        colors={TONE_COLORS}
         value="ok"
         disabled
         onChange={onChange}
@@ -119,5 +123,55 @@ describe('ToneSwatches', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Rouge' }))
 
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('propose la liste reçue, dans son ordre', () => {
+    renderWithProviders(
+      <Harness
+        initial="teal"
+        colors={['teal', 'warn']}
+        onChange={vi.fn()}
+      />,
+    )
+
+    expect(names()).toEqual(['Aucune couleur', 'Sarcelle', 'Ambre'])
+    expect(screen.getByRole('radio', { name: 'Sarcelle' })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it("nomme les douze couleurs d'un epic et passe d'une ligne de la grille à la suivante", async () => {
+    const onChange = vi.fn()
+    renderWithProviders(
+      <Harness
+        initial="neutral"
+        colors={EPIC_COLORS}
+        onChange={onChange}
+      />,
+    )
+
+    expect(names()).toEqual([
+      'Aucune couleur',
+      'Vermillon',
+      'Bleu',
+      'Vert',
+      'Ambre',
+      'Rouge',
+      'Gris',
+      'Orange',
+      'Olive',
+      'Sarcelle',
+      'Bleu ciel',
+      'Violet',
+      'Magenta',
+    ])
+
+    // Gris ferme la première ligne de sept ; la flèche continue sur la seconde.
+    await userEvent.tab()
+    expect(screen.getByRole('radio', { name: 'Gris' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(screen.getByRole('radio', { name: 'Orange' })).toHaveFocus()
+    await userEvent.keyboard('{End}{Enter}')
+    expect(onChange).toHaveBeenLastCalledWith('magenta')
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    expect(onChange).toHaveBeenLastCalledWith(null)
   })
 })
