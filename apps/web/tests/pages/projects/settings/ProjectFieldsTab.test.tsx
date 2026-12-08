@@ -90,6 +90,10 @@ const renderTab = (
         element={<ProjectPage />}
       >
         <Route
+          index
+          element={<p>Entrée du projet</p>}
+        />
+        <Route
           path="tickets"
           element={<p>Écran des tickets</p>}
         />
@@ -151,9 +155,9 @@ describe('ProjectFieldsTab', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Archivez-le plutôt')
   })
 
-  it('renvoie au premier onglet sans le droit de gérer les champs', async () => {
+  it("renvoie à l'entrée du projet sans le droit de gérer les champs", async () => {
     renderTab({}, ['project.read'])
 
-    expect(await screen.findByText('Écran des tickets')).toBeInTheDocument()
+    expect(await screen.findByText('Entrée du projet')).toBeInTheDocument()
   })
 })

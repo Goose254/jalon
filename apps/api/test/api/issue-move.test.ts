@@ -228,7 +228,7 @@ describe('déplacement d un ticket dans un autre projet', () => {
       expect(response.body.subtasks).toEqual([
         expect.objectContaining({
           key: 'MVB-2',
-          parent: { id: story.id, key: 'MVB-1', number: 1, title: 'Un ticket' },
+          parent: { id: story.id, key: 'MVB-1', number: 1, title: 'Un ticket', epicColor: null },
           sprint: null,
         }),
       ])

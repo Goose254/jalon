@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { isToneColor } from '@jalon/shared'
 import type { TFunction } from 'i18next'
 
 // -- Imports internes --
@@ -43,6 +44,9 @@ const valueOf = (t: TFunction<'tickets'>, field: string, value: unknown): string
   if (field === 'points' && typeof value === 'number') {
     return formatPoints(value)
   }
+  if (field === 'epicColor' && isToneColor(value)) {
+    return t(`ui.toneColors.${value}`, { ns: 'common' })
+  }
 
   return plain(value)
 }
@@ -58,6 +62,7 @@ const KNOWN: readonly string[] = [
   'points',
   'sprint',
   'fixVersion',
+  'epicColor',
   'labels',
   'status',
 ]

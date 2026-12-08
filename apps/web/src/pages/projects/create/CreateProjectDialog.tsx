@@ -16,7 +16,7 @@ import type {
 } from '@/pages/projects/create/create.types'
 import { useCreateProjectForm } from '@/pages/projects/create/useCreateProjectForm'
 import classes from '@/pages/projects/shared/Projects.module.css'
-import { projectPath } from '@/router/constants'
+import { projectHomePath } from '@/router/constants'
 import type { Project } from '@/types/projects/projects.types'
 
 /** Création d'un projet : nom, clé suggérée et modifiable, catégorie, description et responsable. */
@@ -29,7 +29,7 @@ export const CreateProjectDialog = ({
 
   const form: CreateProjectForm = useCreateProjectForm((project: Project): void => {
     onClose()
-    void navigate(projectPath(project.id))
+    void navigate(projectHomePath(project.id))
   })
 
   const close = (): void => {

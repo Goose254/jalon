@@ -14,14 +14,23 @@
   letter-spacing: 0.02em;
 }
 
-.titleLink {
-  font-weight: 600;
-  color: var(--jl-text);
-  text-decoration: none;
+/* La pastille du titre se rogne dans la largeur de sa cellule. */
+.badge {
+  display: flex;
+  min-width: 0;
+  max-width: 20rem;
 }
 
-.titleLink:hover {
-  text-decoration: underline;
+.color {
+  display: grid;
+  gap: var(--jl-s1);
+  margin-top: var(--jl-s1);
+}
+
+.colorError {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-danger-text);
 }
 
 .dates {

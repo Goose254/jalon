@@ -1,5 +1,11 @@
 // -- Imports bibliothèques --
-import type { IssuePriority, IssueStatusCategory, SprintState, VersionState } from '@jalon/shared'
+import type {
+  EpicColor,
+  IssuePriority,
+  IssueStatusCategory,
+  SprintState,
+  VersionState,
+} from '@jalon/shared'
 
 // -- Imports internes --
 import type { IssueCursor } from './issue-cursor.js'
@@ -34,7 +40,14 @@ export type IssueView = {
   description: JsonObject | null
   reporter: UserRef | null
   assignee: UserRef | null
-  parent: { id: string; key: string; number: number; title: string } | null
+  /** Le parent, avec sa couleur quand c'est un epic qui en porte une. */
+  parent: {
+    id: string
+    key: string
+    number: number
+    title: string
+    epicColor: EpicColor | null
+  } | null
   /** Date au format `AAAA-MM-JJ`. */
   dueDate: string | null
   /** Début prévu, au même format ; l'échéance et le début bornent un epic sur la feuille de route. */
@@ -43,6 +56,8 @@ export type IssueView = {
   rank: string
   /** Points d'histoire, de 0 à 999 avec une décimale au plus. */
   points: number | null
+  /** Couleur de la pastille d'un epic ; toujours nulle pour un autre type. */
+  epicColor: EpicColor | null
   sprint: { id: string; name: string; state: SprintState } | null
   /** Version corrigée : la version livrée qui contient le ticket (`version` est déjà le compteur d'écritures). */
   fixVersion: { id: string; name: string; state: VersionState } | null
@@ -80,6 +95,7 @@ export type NewIssue = {
   dueDate: string | null
   startDate?: string | null
   points?: number | null
+  epicColor?: EpicColor | null
   sprintId?: string | null
   fixVersionId?: string | null
   labels: string[]
@@ -99,6 +115,7 @@ export type IssueFields = {
   dueDate?: string | null
   startDate?: string | null
   points?: number | null
+  epicColor?: EpicColor | null
   sprintId?: string | null
   fixVersionId?: string | null
 }
@@ -147,6 +164,7 @@ export type WriteRejection =
   | 'epic_in_sprint'
   | 'version_archived'
   | 'issue_archived'
+  | 'not_epic'
 
 export type CreateResult =
   { kind: 'created'; issue: IssueView } | { kind: 'rejected'; reason: WriteRejection }

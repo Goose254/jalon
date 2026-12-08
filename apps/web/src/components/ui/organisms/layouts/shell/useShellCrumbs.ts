@@ -13,11 +13,12 @@ import { usePageQuery } from '@/hooks/spaces/usePageQueries'
 import { useSpaceByKey } from '@/hooks/spaces/useSpaceQueries'
 import {
   PROJECT_TABS,
-  ROUTES,
-  SPACE_SETTINGS,
   projectDocumentsPath,
+  projectHomePath,
   projectPath,
   projectSettingsPath,
+  ROUTES,
+  SPACE_SETTINGS,
   spacePath,
   spaceSettingsPath,
 } from '@/router/constants'
@@ -94,7 +95,7 @@ export const useShellCrumbs = (pathname: string): BreadcrumbItem[] => {
   if (project === undefined) {
     return crumbs
   }
-  crumbs.push({ label: project.name, to: projectPath(project.id) })
+  crumbs.push({ label: project.name, to: projectHomePath(project.id) })
   const tabKey: string | undefined = PROJECT_CRUMB_KEYS[tab ?? PROJECT_TABS.tickets]
   if (tabKey !== undefined) {
     crumbs.push({

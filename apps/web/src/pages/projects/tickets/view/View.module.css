@@ -591,6 +591,20 @@
   text-decoration: underline;
 }
 
+/* Epic parent : la clé, puis la pastille du nom, qui se rogne dans la place de la colonne. */
+.parentEpic {
+  display: inline-flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.eyebrowEpic {
+  display: flex;
+  min-width: 0;
+}
+
 .pre {
   white-space: pre-wrap;
 }

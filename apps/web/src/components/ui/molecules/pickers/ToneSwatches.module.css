@@ -1,0 +1,88 @@
+/* ==== Pastilles de couleur ==== */
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+/* Deux lignes de quatre : la rangée tient dans une colonne de tableau. */
+.swatches[data-compact] {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+}
+
+/* Pastille : un jeton du thème ; le choix se voit par l'anneau, pas par la seule teinte. */
+.swatch {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  cursor: pointer;
+  background-color: var(--jl-neutral-bg);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+
+.swatch:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.swatch:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 2px;
+}
+
+.swatch[aria-checked='true'] {
+  border-color: var(--jl-ink);
+  box-shadow: 0 0 0 2px var(--jl-raised) inset;
+}
+
+.swatch[data-tone='none'] {
+  background-color: var(--jl-surface);
+  border-color: var(--jl-border-strong);
+}
+
+.swatch[data-tone='none'][aria-checked='true'] {
+  border-color: var(--jl-ink);
+}
+
+.swatch[data-tone='accent'] {
+  background-color: var(--jl-accent-text);
+}
+
+.swatch[data-tone='info'] {
+  background-color: var(--jl-info-text);
+}
+
+.swatch[data-tone='ok'] {
+  background-color: var(--jl-ok-text);
+}
+
+.swatch[data-tone='warn'] {
+  background-color: var(--jl-warn-text);
+}
+
+.swatch[data-tone='danger'] {
+  background-color: var(--jl-danger-text);
+}
+
+.swatch[data-tone='neutral'] {
+  background-color: var(--jl-neutral-text);
+}
+
+/* Au doigt, chaque pastille offre une cible de 44 px ; la teinte reste au centre. */
+@media (pointer: coarse) {
+  .swatch {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.5rem;
+  }
+
+  .swatch[aria-checked='true'] {
+    box-shadow: 0 0 0 0.4375rem var(--jl-raised) inset;
+  }
+}

@@ -77,6 +77,58 @@
   border: 1px solid var(--jl-border-strong);
 }
 
+/* Pastille d'un epic : elle se rogne d'une ellipse quand la place manque, à la hauteur de la pastille cernée. */
+.badge[data-epic] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.badge[data-epic-color] {
+  height: 1.375rem;
+  border: 1px solid transparent;
+}
+
+/* Un couple texte et fond teinté par couleur, lisible dans les deux thèmes. */
+.badge[data-epic-color='accent'] {
+  color: var(--jl-accent-text);
+  background: var(--jl-accent-soft);
+}
+
+.badge[data-epic-color='info'] {
+  color: var(--jl-info-text);
+  background: var(--jl-info-bg);
+}
+
+.badge[data-epic-color='ok'] {
+  color: var(--jl-ok-text);
+  background: var(--jl-ok-bg);
+}
+
+.badge[data-epic-color='warn'] {
+  color: var(--jl-warn-text);
+  background: var(--jl-warn-bg);
+}
+
+.badge[data-epic-color='danger'] {
+  color: var(--jl-danger-text);
+  background: var(--jl-danger-bg);
+}
+
+.badge[data-epic-color='neutral'] {
+  color: var(--jl-neutral-text);
+  background: var(--jl-neutral-bg);
+}
+
+/* Le nom d'un epic en lien garde la couleur de sa pastille. */
+.badge[data-epic] a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.badge[data-epic] a:hover {
+  text-decoration: underline;
+}
+
 /* ==== Alertes ==== */
 
 .alert {

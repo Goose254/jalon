@@ -6,7 +6,7 @@ import { CardBody } from '@/pages/projects/board/CardBody'
 import { card } from '@tests/utils/planningFixtures'
 import { renderWithProviders } from '@tests/utils/renderWithProviders'
 
-const epic = { id: 'e1', key: 'ALP-9', number: 9, title: 'Portail' }
+const epic = { id: 'e1', key: 'ALP-9', number: 9, title: 'Portail', epicColor: 'ok' as const }
 
 describe('CardBody', () => {
   it("montre la clé, le titre, le type, la priorité, les points, le responsable et l'epic", () => {
@@ -32,6 +32,10 @@ describe('CardBody', () => {
     expect(screen.getByLabelText('3 points')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Assigné à Ada Admin' })).toBeInTheDocument()
     expect(screen.getByText('Portail')).toBeInTheDocument()
+    expect(screen.getByText('Portail').closest('[data-epic]')).toHaveAttribute(
+      'data-epic-color',
+      'ok',
+    )
   })
 
   it("montre l'avancement des sous-tâches sur la carte du parent, et rien sans sous-tâche", () => {

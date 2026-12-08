@@ -1,6 +1,7 @@
 // -- Imports bibliothèques --
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DEFAULT_PROJECT_ENTRY_TAB } from '@jalon/shared'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
@@ -23,6 +24,7 @@ const DEFAULTS: AccountPreferences = {
   dateFormat: null,
   theme: null,
   startPage: 'home',
+  projectEntryTab: DEFAULT_PROJECT_ENTRY_TAB,
   fontScale: null,
   density: null,
   shortcutsEnabled: null,
@@ -49,7 +51,8 @@ export const PreferencesPage = (): ReactElement => {
       </Box>
     )
   }
-  const stored: AccountPreferences = session.data.preferences ?? DEFAULTS
+  // Une préférence que la session ne porte pas encore prend sa valeur d'origine.
+  const stored: AccountPreferences = { ...DEFAULTS, ...session.data.preferences }
   const preferences: AccountPreferences = {
     ...stored,
     ...(update.isPending ? update.variables : {}),

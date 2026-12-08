@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { EpicColor } from '@jalon/shared'
+
 // -- Imports internes --
 import type { EditorSnapshot, IssueSuggestion } from '@/components/ui/organisms/types/editor.types'
 import type { CustomInput } from '@/pages/projects/tickets/shared/shared.types'
@@ -18,6 +21,8 @@ export type TicketForm = {
   points: string
   fixVersionId: string
   sprintId: string
+  /** Couleur de la pastille, quand le type choisi est un epic */
+  epicColor: EpicColor | null
   labels: string[]
   custom: Record<string, CustomInput>
 }

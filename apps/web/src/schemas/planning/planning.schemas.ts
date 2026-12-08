@@ -3,7 +3,7 @@ import { ISSUE_PRIORITIES, SPRINT_STATES } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
-import { statusRef } from '@/schemas/issues/issues.schemas'
+import { parentRef, statusRef } from '@/schemas/issues/issues.schemas'
 import { userRefSchema } from '@/schemas/shared/userRef.schemas'
 import type { PlanningIssue } from '@/types/planning/planning.types'
 
@@ -31,9 +31,7 @@ export const planningIssueSchema = z.object({
   priority: z.enum(ISSUE_PRIORITIES),
   title: z.string(),
   assignee: userRefSchema.nullable(),
-  parent: z
-    .object({ id: z.string(), key: z.string(), number: z.number(), title: z.string() })
-    .nullable(),
+  parent: parentRef.nullable(),
   labels: z.array(z.string()),
   version: z.number(),
   rank: z.string(),

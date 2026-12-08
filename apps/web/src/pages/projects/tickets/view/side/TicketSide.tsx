@@ -11,6 +11,7 @@ import classes from '@/pages/projects/tickets/view/View.module.css'
 import { AssigneeRow } from '@/pages/projects/tickets/view/side/AssigneeRow'
 import { CustomFieldRow } from '@/pages/projects/tickets/view/side/CustomFieldRow'
 import { DueDateRow } from '@/pages/projects/tickets/view/side/DueDateRow'
+import { EpicColorRow } from '@/pages/projects/tickets/view/side/EpicColorRow'
 import { LabelsRow } from '@/pages/projects/tickets/view/side/LabelsRow'
 import { ParentRow } from '@/pages/projects/tickets/view/side/ParentRow'
 import { PointsRow } from '@/pages/projects/tickets/view/side/PointsRow'
@@ -49,6 +50,7 @@ export const TicketSide = ({ context }: TicketSectionProps): ReactElement => {
         <PriorityRow context={context} />
         <TypeRow context={context} />
         <ParentRow context={context} />
+        {issue.type.isEpic && <EpicColorRow context={context} />}
         {issue.type.isEpic && <StartDateRow context={context} />}
         <DueDateRow context={context} />
         <PointsRow context={context} />

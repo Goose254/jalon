@@ -63,6 +63,10 @@ const renderTab = (
         element={<ProjectPage />}
       >
         <Route
+          index
+          element={<p>Entrée du projet</p>}
+        />
+        <Route
           path="tickets"
           element={<p>Écran des tickets</p>}
         />
@@ -158,10 +162,10 @@ describe('ProjectWorkflowTab', () => {
     )
   })
 
-  it('renvoie au premier onglet sans le droit de gérer le workflow', async () => {
+  it("renvoie à l'entrée du projet sans le droit de gérer le workflow", async () => {
     renderTab({}, ['project.read'])
 
-    expect(await screen.findByText('Écran des tickets')).toBeInTheDocument()
+    expect(await screen.findByText('Entrée du projet')).toBeInTheDocument()
     expect(screen.queryByRole('table', { name: 'Statuts du projet' })).not.toBeInTheDocument()
   })
 

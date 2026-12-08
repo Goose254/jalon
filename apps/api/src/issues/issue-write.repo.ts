@@ -8,6 +8,7 @@ import { toChangeData, toData, toDate } from './issue-data.repo.js'
 import { replaceLabels } from './issue-labels.repo.js'
 import {
   RejectedError,
+  assertEpicColor,
   assertFixVersion,
   assertNotEpicInSprint,
   assertShape,
@@ -95,6 +96,7 @@ export class IssueWriteRepo {
             ...(input.dueDate === null ? {} : { dueDate: toDate(input.dueDate) }),
             ...(input.startDate == null ? {} : { startDate: toDate(input.startDate) }),
             ...(input.points == null ? {} : { points: input.points }),
+            ...(input.epicColor == null ? {} : { epicColor: input.epicColor }),
             sprintId: placement.sprintId,
             fixVersionId: placement.fixVersionId,
             rank: await nextRank(tx, projectId),
@@ -103,6 +105,9 @@ export class IssueWriteRepo {
           select: { id: true },
         })
         await assertNotEpicInSprint(tx, created.id)
+        if (input.epicColor != null) {
+          await assertEpicColor(tx, created.id)
+        }
         if (input.parentId !== null || type.isSubtask) {
           await assertShape(tx, projectId, created.id)
         }
@@ -194,6 +199,9 @@ export class IssueWriteRepo {
         }
         if (fields.typeId !== undefined || fields.sprintId != null) {
           await assertNotEpicInSprint(tx, id)
+        }
+        if (fields.typeId !== undefined || fields.epicColor != null) {
+          await assertEpicColor(tx, id)
         }
         if (fields.typeId !== undefined || fields.parentId !== undefined) {
           await assertShape(tx, projectId, id)

@@ -9,7 +9,7 @@ import classes from '@/pages/projects/settings/gitlab/Gitlab.module.css'
 import { AutomationsSection } from '@/pages/projects/settings/gitlab/automations/AutomationsSection'
 import { DeadEventsSection } from '@/pages/projects/settings/gitlab/events/DeadEventsSection'
 import { LinksSection } from '@/pages/projects/settings/gitlab/links/LinksSection'
-import { projectPath } from '@/router/constants'
+import { projectHomePath } from '@/router/constants'
 
 /**
  * Lien avec GitLab : les dépôts liés et les événements en échec pour qui gère les réglages, les règles
@@ -23,7 +23,7 @@ export const ProjectGitlabTab = (): ReactElement => {
   if (!canSettings && !canWorkflow) {
     return (
       <Navigate
-        to={projectPath(project.id)}
+        to={projectHomePath(project.id)}
         replace
       />
     )

@@ -10,6 +10,7 @@ import type {
   SensorDescriptor,
   SensorOptions,
 } from '@dnd-kit/core'
+import type { EpicColor } from '@jalon/shared'
 
 // -- Imports internes --
 import type { BoardFiltersState, BoardMoveVariables } from '@/hooks/planning/types'
@@ -24,6 +25,8 @@ export type BoardLane = {
   key: string
   /** Titre de la ligne ; vide pour l'ensemble sans regroupement */
   label: string
+  /** Couleur de l'epic d'une ligne par epic ; absente pour les autres lignes */
+  epicColor?: EpicColor | null
   /** Cartes de la ligne par identifiant de statut, dans l'ordre du rang */
   cards: Record<string, PlanningIssue[]>
   count: number

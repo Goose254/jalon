@@ -166,6 +166,11 @@
       "dates": "Dates",
       "progress": "Avancement"
     },
+    "color": {
+      "label": "Couleur de {{key}}",
+      "none": "Aucune couleur",
+      "failed": "Couleur non enregistrée."
+    },
     "empty": {
       "title": "Aucun epic",
       "text": "Créez un ticket de type epic pour suivre un grand chantier ici."

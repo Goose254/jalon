@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { EpicBadge } from '@/components/ui/atoms/feedback/EpicBadge'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
 import classes from '@/pages/projects/board/Board.module.css'
 import { LaneCell } from '@/pages/projects/board/LaneCell'
@@ -40,7 +41,13 @@ export const BoardLaneView = ({
           <span className={classes['laneChevron']}>
             <Icon name="chevD" />
           </span>
-          <span>{lane.label}</span>
+          {lane.epicColor === undefined ? (
+            <span>{lane.label}</span>
+          ) : (
+            <span className={classes['laneEpic']}>
+              <EpicBadge color={lane.epicColor}>{lane.label}</EpicBadge>
+            </span>
+          )}
           <span className={classes['laneCount']}>
             {t('board.lane.count', { count: lane.count })}
           </span>

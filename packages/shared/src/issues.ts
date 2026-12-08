@@ -4,6 +4,8 @@
  */
 
 // -- Imports internes --
+import { TONE_COLORS, isToneColor } from './colors.js'
+import type { ToneColor } from './colors.js'
 import { PROJECT_KEY_PATTERN } from './projects.js'
 
 /** Catégories d'un statut : elles regroupent les statuts pour les tableaux et les filtres. */
@@ -137,3 +139,10 @@ export const ISSUE_EXPORT_COLUMNS = [
  */
 export const neutralizeCell = (value: string): string =>
   /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+
+/** Couleurs d'un epic : la palette commune ; un epic sans couleur garde la pastille neutre. */
+export const EPIC_COLORS = TONE_COLORS
+
+export type EpicColor = ToneColor
+
+export const isEpicColor = isToneColor

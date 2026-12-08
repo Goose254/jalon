@@ -93,11 +93,11 @@
   color: var(--jl-muted);
 }
 
-.labelTitle {
+/* La pastille de l'epic se rogne dans la largeur de la colonne des noms. */
+.labelBadge {
+  display: flex;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 .labelLink {
@@ -205,6 +205,61 @@
   opacity: 0.55;
 }
 
+/* Barre d'un epic coloré : le fond teinté et le trait de sa couleur. */
+.bar[data-epic-color='accent'] {
+  background: var(--jl-accent-soft);
+  border-color: var(--jl-accent-text);
+}
+
+.bar[data-epic-color='info'] {
+  background: var(--jl-info-bg);
+  border-color: var(--jl-info-text);
+}
+
+.bar[data-epic-color='ok'] {
+  background: var(--jl-ok-bg);
+  border-color: var(--jl-ok-text);
+}
+
+.bar[data-epic-color='warn'] {
+  background: var(--jl-warn-bg);
+  border-color: var(--jl-warn-text);
+}
+
+.bar[data-epic-color='danger'] {
+  background: var(--jl-danger-bg);
+  border-color: var(--jl-danger-text);
+}
+
+.bar[data-epic-color='neutral'] {
+  background: var(--jl-neutral-bg);
+  border-color: var(--jl-neutral-text);
+}
+
+.bar[data-epic-color='accent'] .barFill {
+  background: var(--jl-accent-text);
+}
+
+.bar[data-epic-color='info'] .barFill {
+  background: var(--jl-info-text);
+}
+
+.bar[data-epic-color='ok'] .barFill {
+  background: var(--jl-ok-text);
+}
+
+.bar[data-epic-color='warn'] .barFill {
+  background: var(--jl-warn-text);
+}
+
+.bar[data-epic-color='danger'] .barFill {
+  background: var(--jl-danger-text);
+}
+
+.bar[data-epic-color='neutral'] .barFill {
+  background: var(--jl-neutral-text);
+}
+
 /* Dates contradictoires : barre hachurée et en pointillé, en plus du texte d'alerte de la ligne. */
 .bar[data-inverted] {
   background: repeating-linear-gradient(
@@ -229,6 +284,37 @@
   border-radius: 0.125rem;
   outline: 1px solid var(--jl-link);
   transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Repère d'un epic coloré : le losange de sa couleur. */
+.marker[data-epic-color='accent'] {
+  background: var(--jl-accent-text);
+  outline-color: var(--jl-accent-text);
+}
+
+.marker[data-epic-color='info'] {
+  background: var(--jl-info-text);
+  outline-color: var(--jl-info-text);
+}
+
+.marker[data-epic-color='ok'] {
+  background: var(--jl-ok-text);
+  outline-color: var(--jl-ok-text);
+}
+
+.marker[data-epic-color='warn'] {
+  background: var(--jl-warn-text);
+  outline-color: var(--jl-warn-text);
+}
+
+.marker[data-epic-color='danger'] {
+  background: var(--jl-danger-text);
+  outline-color: var(--jl-danger-text);
+}
+
+.marker[data-epic-color='neutral'] {
+  background: var(--jl-neutral-text);
+  outline-color: var(--jl-neutral-text);
 }
 
 .marker:hover,

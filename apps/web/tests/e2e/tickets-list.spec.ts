@@ -9,12 +9,11 @@ import { issue, TYPE_IDS } from '@tests/e2e/support/ticketsData'
 const table = (page: Page) => page.getByRole('table', { name: 'Tickets du projet' })
 
 test.describe('liste des tickets', () => {
-  test("l'ouverture d'un projet mène aux tickets, premier onglet", async ({ page }) => {
+  test("l'onglet Tickets, premier de la barre, liste les tickets du projet", async ({ page }) => {
     await installProjectsApi(page)
     await installTicketsApi(page)
-    await page.goto(`/projets/${PROJECT_IDS.alpha}`)
+    await page.goto(`/projets/${PROJECT_IDS.alpha}/tickets`)
 
-    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.alpha}/tickets$`))
     const tabs = page.getByRole('tab')
     await expect(tabs.first()).toHaveText('Tickets')
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')

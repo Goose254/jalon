@@ -23,8 +23,7 @@
 }
 
 .trigger:focus-visible,
-.cell:focus-visible,
-.swatch:focus-visible {
+.cell:focus-visible {
   outline: 2px solid var(--jl-accent);
   outline-offset: 2px;
 }
@@ -73,57 +72,4 @@
   margin: 0;
   font-size: var(--jl-fs-small);
   color: var(--jl-muted);
-}
-
-.colors {
-  display: flex;
-  gap: var(--jl-s2);
-}
-
-/* Pastille de couleur : un jeton du thème ; le choix se voit par l'anneau, pas par la seule teinte. */
-.swatch {
-  width: 1.5rem;
-  height: 1.5rem;
-  cursor: pointer;
-  background: var(--jl-neutral-bg);
-  border: 2px solid transparent;
-  border-radius: 50%;
-}
-
-.swatch[aria-checked='true'] {
-  border-color: var(--jl-ink);
-  box-shadow: 0 0 0 2px var(--jl-raised) inset;
-}
-
-.swatch[data-tone='none'] {
-  background: var(--jl-surface);
-  border-color: var(--jl-border-strong);
-}
-
-.swatch[data-tone='none'][aria-checked='true'] {
-  border-color: var(--jl-ink);
-}
-
-.swatch[data-tone='accent'] {
-  background: var(--jl-accent-text);
-}
-
-.swatch[data-tone='info'] {
-  background: var(--jl-info-text);
-}
-
-.swatch[data-tone='ok'] {
-  background: var(--jl-ok-text);
-}
-
-.swatch[data-tone='warn'] {
-  background: var(--jl-warn-text);
-}
-
-.swatch[data-tone='danger'] {
-  background: var(--jl-danger-text);
-}
-
-.swatch[data-tone='neutral'] {
-  background: var(--jl-neutral-text);
 }

@@ -18,6 +18,8 @@ const epic = (number: number, startDate: string | null, dueDate: string | null):
   key: `ALP-${number}`,
   number,
   title: `Epic ${number}`,
+  epicColor: null,
+  version: 1,
   status: { id: 's', name: 'À faire', category: 'todo' },
   assignee: null,
   startDate,

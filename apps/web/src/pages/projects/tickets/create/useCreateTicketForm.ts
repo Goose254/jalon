@@ -42,6 +42,7 @@ const initialForm = (types: readonly IssueType[]): TicketForm => ({
   points: '',
   fixVersionId: '',
   sprintId: '',
+  epicColor: null,
   labels: [],
   custom: {},
 })
@@ -120,6 +121,7 @@ export const useCreateTicketForm = ({
       ...(points.value === null ? {} : { points: points.value }),
       ...(form.fixVersionId === '' ? {} : { fixVersionId: form.fixVersionId }),
       ...(form.sprintId === '' || isEpic ? {} : { sprintId: form.sprintId }),
+      ...(isEpic && form.epicColor !== null ? { epicColor: form.epicColor } : {}),
       ...(form.labels.length === 0 ? {} : { labels: form.labels }),
       custom: customBody(applicable, form.custom),
     }

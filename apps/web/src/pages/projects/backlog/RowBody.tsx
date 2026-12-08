@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { EpicBadge } from '@/components/ui/atoms/feedback/EpicBadge'
 import { UserAvatar } from '@/components/ui/atoms/feedback/UserAvatar'
 import classes from '@/pages/projects/backlog/Backlog.module.css'
 import type { RowBodyProps } from '@/pages/projects/backlog/backlog.types'
@@ -14,7 +15,7 @@ import { TypeIcon } from '@/pages/projects/tickets/shared/TypeIcon'
 import { ticketPath } from '@/router/constants'
 
 /**
- * Contenu d'une ligne : clé, titre, type, priorité, points et responsable. Les points et le responsable gardent leur
+ * Contenu d'une ligne : clé, titre, epic, type, priorité, points et responsable. Les points et le responsable gardent leur
  * place quand ils manquent : les colonnes s'alignent d'une ligne à l'autre. Mémorisé : un glisser ne le redessine pas.
  */
 const RowBodyView = ({ issue, projectId, pending }: RowBodyProps): ReactElement => {
@@ -32,6 +33,16 @@ const RowBodyView = ({ issue, projectId, pending }: RowBodyProps): ReactElement 
             {issue.title}
           </Link>
         </p>
+        {issue.parent !== null && !issue.type.isSubtask && (
+          <span className={classes['rowEpic']}>
+            <EpicBadge
+              color={issue.parent.epicColor}
+              title={`${issue.parent.key} ${issue.parent.title}`}
+            >
+              {issue.parent.title}
+            </EpicBadge>
+          </span>
+        )}
       </Box>
       <Box className={classes['rowMeta']}>
         <TypeIcon type={issue.type} />

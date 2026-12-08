@@ -37,7 +37,7 @@ describe('startPage.utils', () => {
     expect(startPagePath('home', null)).toBe('/accueil')
     expect(startPagePath('projects', null)).toBe('/projets')
     expect(startPagePath('my_tickets', null)).toBe('/mes-tickets')
-    expect(startPagePath('last_project', 'abc')).toBe('/projets/abc/tickets')
+    expect(startPagePath('last_project', 'abc')).toBe('/projets/abc')
     expect(startPagePath('last_project', null)).toBe('/projets')
   })
 })

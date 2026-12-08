@@ -13,6 +13,8 @@ export type Ticket = {
   status: { id: string; name: string }
   sprint: { id: string; name: string; state: string } | null
   fixVersion: { id: string; name: string; state: string } | null
+  epicColor: string | null
+  parent: { id: string; key: string; epicColor: string | null } | null
 }
 
 /** Crée un ticket par l'API, par l'administrateur du projet ; `Tâche` par défaut. */

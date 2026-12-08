@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/molecules/cards/Card'
 import classes from '@/pages/home/Home.module.css'
 import type { AssignedBlockProps } from '@/pages/home/home.types'
 import { StatusPill } from '@/pages/projects/tickets/shared/StatusPill'
-import { projectPath, ROUTES, ticketPath } from '@/router/constants'
+import { projectHomePath, ROUTES, ticketPath } from '@/router/constants'
 import type { HomeIssue } from '@/types/overview/home.types'
 import { formatShortDate } from '@/utils/date.utils'
 
@@ -47,7 +47,7 @@ export const AssignedBlock = ({ total, issues }: AssignedBlockProps): ReactEleme
               className={classes['group']}
             >
               <h3 className={classes['groupHead']}>
-                <Link to={projectPath(projectId)}>{group[0]?.projectKey}</Link>
+                <Link to={projectHomePath(projectId)}>{group[0]?.projectKey}</Link>
                 <span>{group[0]?.projectName}</span>
               </h3>
               <ul className={classes['list']}>

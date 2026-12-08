@@ -91,6 +91,7 @@ describe('routes /api/auth', () => {
           dateFormat: null,
           theme: null,
           startPage: 'home',
+          projectEntryTab: 'board',
           fontScale: null,
           density: null,
           shortcutsEnabled: null,

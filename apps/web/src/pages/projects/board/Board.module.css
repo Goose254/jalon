@@ -163,6 +163,11 @@
   background: var(--jl-hover);
 }
 
+.laneEpic {
+  display: flex;
+  min-width: 0;
+}
+
 .laneChevron {
   display: inline-flex;
   color: var(--jl-muted);
@@ -397,16 +402,17 @@
   color: var(--jl-muted);
 }
 
+/* L'epic prend la place qui reste sur la ligne et s'y coupe : une pastille ne sort jamais de la carte. */
 .cardEpic {
+  display: flex;
+  flex: 0 1 auto;
   min-width: 0;
   margin-left: var(--jl-s1);
 }
 
-.cardEpic > * {
-  max-width: 9rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.cardEpic > :first-child {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cardTools {

@@ -2,6 +2,7 @@
 import type { Document } from '@jalon/editor'
 import type {
   AvatarRef,
+  EpicColor,
   IssuePriority,
   IssueStatusCategory,
   SprintState,
@@ -46,6 +47,8 @@ export type IssueParentRef = {
   key: string
   number: number
   title: string
+  /** Couleur de la pastille de l'epic parent ; nulle pour la pastille neutre */
+  epicColor: EpicColor | null
 }
 
 /** Sprint d'un ticket */
@@ -94,6 +97,8 @@ export type Issue = {
   rank: string
   /** Points d'histoire ; nuls tant que le ticket n'est pas estimé */
   points: number | null
+  /** Couleur de la pastille d'un epic ; toujours nulle pour un autre type */
+  epicColor: EpicColor | null
   sprint: IssueSprintRef | null
   fixVersion: IssueVersionRef | null
   labels: string[]
@@ -189,6 +194,7 @@ export type CreateIssueInput = {
   dueDate?: string | null
   startDate?: string | null
   points?: number | null
+  epicColor?: EpicColor | null
   sprintId?: string | null
   fixVersionId?: string | null
   labels?: string[]
@@ -206,6 +212,7 @@ export type IssuePatch = {
   dueDate?: string | null
   startDate?: string | null
   points?: number | null
+  epicColor?: EpicColor | null
   sprintId?: string | null
   fixVersionId?: string | null
   labels?: string[]

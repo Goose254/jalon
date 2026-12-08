@@ -50,7 +50,7 @@ test.describe('liste des projets', () => {
 
     await page.getByRole('row', { name: /Refonte du portail/ }).focus()
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.alpha}/tickets$`))
+    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.alpha}/tableau$`))
     await expect(page.getByRole('heading', { level: 1, name: 'Refonte du portail' })).toBeVisible()
   })
 
@@ -187,6 +187,6 @@ test.describe('page du projet', () => {
     await expect(sections.getByRole('link')).toHaveText(['Membres'])
 
     await page.goto(`/projets/${PROJECT_IDS.beta}/parametres/general`)
-    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.beta}/tickets$`))
+    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.beta}/tableau$`))
   })
 })

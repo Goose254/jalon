@@ -8,7 +8,7 @@
 import type { StartPage } from '@jalon/shared'
 
 // -- Imports internes --
-import { ROUTES, projectPath } from '@/router/constants'
+import { projectHomePath, ROUTES } from '@/router/constants'
 
 const STORAGE_KEY: string = 'jalon.lastProject'
 
@@ -56,7 +56,7 @@ export const startPagePath = (
     return ROUTES.myTickets
   }
   if (startPage === 'last_project' && lastProject !== null) {
-    return projectPath(lastProject)
+    return projectHomePath(lastProject)
   }
 
   return ROUTES.projects

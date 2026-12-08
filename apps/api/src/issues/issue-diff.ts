@@ -12,6 +12,7 @@ export type FieldName =
   | 'dueDate'
   | 'startDate'
   | 'points'
+  | 'epicColor'
   | 'sprint'
   | 'fixVersion'
   | 'labels'
@@ -64,6 +65,9 @@ export const changedFields = (current: IssueView, body: UpdateIssueBody): FieldN
   if (body.points !== undefined && body.points !== current.points) {
     changed.push('points')
   }
+  if (body.epicColor !== undefined && body.epicColor !== current.epicColor) {
+    changed.push('epicColor')
+  }
   if (body.sprintId !== undefined && body.sprintId !== (current.sprint?.id ?? null)) {
     changed.push('sprint')
   }
@@ -96,6 +100,9 @@ export const toFields = (body: UpdateIssueBody, changed: readonly FieldName[]): 
     ? { startDate: body.startDate }
     : {}),
   ...(changed.includes('points') && body.points !== undefined ? { points: body.points } : {}),
+  ...(changed.includes('epicColor') && body.epicColor !== undefined
+    ? { epicColor: body.epicColor }
+    : {}),
   ...(changed.includes('sprint') && body.sprintId !== undefined ? { sprintId: body.sprintId } : {}),
   ...(changed.includes('fixVersion') && body.fixVersionId !== undefined
     ? { fixVersionId: body.fixVersionId }
@@ -144,6 +151,8 @@ export const buildChanges = (
         return { field, before: current.startDate, after: body.startDate ?? null }
       case 'points':
         return { field, before: current.points, after: body.points ?? null }
+      case 'epicColor':
+        return { field, before: current.epicColor, after: body.epicColor ?? null }
       case 'sprint':
         return {
           field,

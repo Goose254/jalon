@@ -6,7 +6,7 @@ import { Injectable } from '@nestjs/common'
 import type { EpicPage, EpicProgress, EpicView } from './epic.types.js'
 import { PrismaService } from '../../database/prisma.service.js'
 import { USER_REF_SELECT, toUserRef } from '../../identity/user-ref.js'
-import { dateOnly } from '../../issues/issue-record.js'
+import { dateOnly, toEpicColor } from '../../issues/issue-record.js'
 
 /** Epics servis au plus par lecture ; le reste est compté. */
 export const EPICS_MAX = 200
@@ -46,6 +46,8 @@ export class EpicRepo {
           id: true,
           number: true,
           title: true,
+          epicColor: true,
+          version: true,
           startDate: true,
           dueDate: true,
           status: { select: { id: true, name: true, category: true } },
@@ -94,6 +96,8 @@ export class EpicRepo {
       key: formatIssueKey(project.key, row.number),
       number: row.number,
       title: row.title,
+      epicColor: toEpicColor(row.epicColor),
+      version: row.version,
       status: row.status,
       assignee:
         row.assignee === null

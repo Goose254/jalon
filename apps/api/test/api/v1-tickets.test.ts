@@ -28,6 +28,7 @@ const TICKET_KEYS = [
   'custom',
   'description',
   'dueDate',
+  'epicColor',
   'fixVersion',
   'id',
   'key',

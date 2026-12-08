@@ -27,6 +27,9 @@ export type MockEpic = {
   key: string
   number: number
   title: string
+  /** Couleur de la pastille ; nulle pour la pastille cernée */
+  epicColor: string | null
+  version: number
   status: { id: string; name: string; category: 'todo' | 'in_progress' | 'done' }
   assignee: { id: string; displayName: string } | null
   startDate: string | null
@@ -134,6 +137,8 @@ export const seedReleases = (): ReleasesApiState => ({
       key: 'ALP-1',
       number: 1,
       title: "Refonte de l'accueil",
+      epicColor: null,
+      version: 1,
       status: { id: STATUS_IDS.doing, name: 'En cours', category: 'in_progress' },
       assignee: PEOPLE.sam,
       startDate: '2026-10-05',
@@ -150,6 +155,8 @@ export const seedReleases = (): ReleasesApiState => ({
       key: 'ALP-20',
       number: 20,
       title: 'Migration des données',
+      epicColor: 'info',
+      version: 1,
       status: { id: STATUS_IDS.todo, name: 'À faire', category: 'todo' },
       assignee: null,
       startDate: null,
@@ -161,6 +168,8 @@ export const seedReleases = (): ReleasesApiState => ({
       key: 'ALP-21',
       number: 21,
       title: 'Documentation',
+      epicColor: null,
+      version: 1,
       status: { id: STATUS_IDS.todo, name: 'À faire', category: 'todo' },
       assignee: null,
       startDate: null,

@@ -26,11 +26,12 @@ const current: IssueView = {
     kind: 'person' as const,
     avatar: { kind: 'initials' as const },
   },
-  parent: { id: 'e1', key: 'AB-9', number: 9, title: 'Epic' },
+  parent: { id: 'e1', key: 'AB-9', number: 9, title: 'Epic', epicColor: 'ok' },
   dueDate: '2027-01-01',
   startDate: null,
   rank: 'a0',
   points: 5,
+  epicColor: null,
   sprint: { id: 'sp1', name: 'Sprint 1', state: 'planned' },
   fixVersion: null,
   labels: ['Front', 'api'],
@@ -146,6 +147,18 @@ describe('différences entre un ticket et une écriture', () => {
         { field: 'fixVersion', before: null, after: { id: 'v1', name: '1.0' } },
       ],
     )
+  })
+
+  it("la couleur d'un epic est un champ comme les autres", () => {
+    const body: UpdateIssueBody = { version: 3, epicColor: 'warn' }
+    const changed = changedFields(current, body)
+
+    expect(changed).toEqual(['epicColor'])
+    expect(toFields(body, changed)).toEqual({ epicColor: 'warn' })
+    expect(buildChanges(current, body, {}, changed)).toEqual([
+      { field: 'epicColor', before: null, after: 'warn' },
+    ])
+    expect(changedFields(current, { version: 3, epicColor: null })).toEqual([])
   })
 
   it('ne retient pas des valeurs inchangées', () => {

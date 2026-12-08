@@ -17,7 +17,7 @@ import {
 } from '@/pages/admin/projects/projects.constants'
 import type { SelfGrantDialogProps } from '@/pages/admin/projects/projects.types'
 import { AccessError } from '@/pages/admin/shared/AccessError'
-import { projectPath } from '@/router/constants'
+import { projectHomePath } from '@/router/constants'
 import { conflictReasonOf } from '@/services/admin/authzFailure.utils'
 import { roleLabel } from '@/utils/roleLabels'
 
@@ -41,7 +41,7 @@ export const SelfGrantDialog = ({ project, onClose }: SelfGrantDialogProps): Rea
     project !== null && (granted || alreadyHeld) ? (
       <Link
         className={classes['link']}
-        to={projectPath(project.id)}
+        to={projectHomePath(project.id)}
       >
         {t('adminProjects.grant.openProject', { key: project.key })}
       </Link>

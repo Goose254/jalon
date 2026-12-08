@@ -137,6 +137,8 @@ model User {
   /// Nul : la personne n'a rien choisi, le navigateur garde son thème local.
   theme             String?
   startPage         String      @default("home") @map("start_page")
+  /// Onglet qui s'ouvre à l'entrée d'un projet, sans onglet dans l'adresse.
+  projectEntryTab   String      @default("board") @map("project_entry_tab")
   /// Taille du texte, densité et raccourcis clavier ; nuls : le choix local du navigateur.
   fontScale         String?     @map("font_scale")
   density           String?
@@ -556,6 +558,8 @@ model Issue {
   sprintId     String?       @map("sprint_id") @db.Uuid
   /// Version corrigée : la version livrée qui contient ce ticket.
   fixVersionId String?       @map("version_id") @db.Uuid
+  /// Couleur d'un epic : un nom de la palette partagée (`EPIC_COLORS`) ; nulle pour aucune, et toujours pour un autre type.
+  epicColor    String?       @map("epic_color")
   /// Valeurs des champs personnalisés, par identifiant de champ.
   custom       Json          @default("{}")
   /// Compteur d'écritures : une écriture qui porte une version périmée est refusée.

@@ -33,6 +33,22 @@ export const START_PAGES = ['home', 'projects', 'my_tickets', 'last_project'] as
 
 export type StartPage = (typeof START_PAGES)[number]
 
+/** Onglet qui s'ouvre à l'entrée d'un projet, dans l'ordre de la barre des onglets. */
+export const PROJECT_ENTRY_TABS = [
+  'tickets',
+  'board',
+  'backlog',
+  'planning',
+  'documents',
+  'reports',
+  'overview',
+] as const
+
+export type ProjectEntryTab = (typeof PROJECT_ENTRY_TABS)[number]
+
+/** Onglet d'ouverture d'un compte qui n'a rien choisi : le tableau, la vue de ce qui reste à faire. */
+export const DEFAULT_PROJECT_ENTRY_TAB: ProjectEntryTab = 'board'
+
 /** Événements qui peuvent notifier une personne, avec leur réglage d'origine : dans l'application, et par courriel. */
 export const NOTIFICATION_PREFERENCE_KINDS = [
   'assigned',
@@ -98,6 +114,7 @@ export const composeDisplayName = (
 export const avatarColorSchema = z.enum(AVATAR_COLORS)
 export const themeSchema = z.enum(THEME_PREFERENCES)
 export const startPageSchema = z.enum(START_PAGES)
+export const projectEntryTabSchema = z.enum(PROJECT_ENTRY_TABS)
 export const fontScaleSchema = z.enum(FONT_SCALES)
 export const densitySchema = z.enum(DENSITIES)
 export const dateFormatSchema = z.enum(DATE_FORMATS)
@@ -112,6 +129,7 @@ export type DisplayPreferences = {
   dateFormat: (typeof DATE_FORMATS)[number] | null
   theme: ThemePreference | null
   startPage: StartPage
+  projectEntryTab: ProjectEntryTab
   fontScale: FontScale | null
   density: Density | null
   shortcutsEnabled: boolean | null

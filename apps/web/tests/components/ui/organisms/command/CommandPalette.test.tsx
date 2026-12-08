@@ -115,7 +115,7 @@ describe('palette de commandes', () => {
     expect(input).toHaveAttribute('aria-activedescendant', screen.getByRole('option').id)
     await userEvent.keyboard('{Enter}')
 
-    expect(screen.getByTestId('where')).toHaveTextContent('/projets/p1/tickets')
+    expect(screen.getByTestId('where').textContent).toBe('/projets/p1')
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 

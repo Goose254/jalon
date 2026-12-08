@@ -202,7 +202,7 @@ test.describe("fil d'Ariane et titre du navigateur", () => {
     ])
     await expect(crumbs.getByRole('link', { name: 'Refonte du portail' })).toHaveAttribute(
       'href',
-      BASE + '/tickets',
+      BASE,
     )
     await expect(page).toHaveTitle('Backlog - Refonte du portail - Projets - Jalon')
 

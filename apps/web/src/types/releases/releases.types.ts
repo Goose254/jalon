@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import type {
+  EpicColor,
   IssueStatusCategory,
   SprintState,
   VersionReleaseTreatment,
@@ -116,6 +117,10 @@ export type Epic = {
   key: string
   number: number
   title: string
+  /** Couleur de la pastille ; nulle pour la pastille neutre */
+  epicColor: EpicColor | null
+  /** Compteur d'écritures ; une modification depuis la liste le reprend */
+  version: number
   status: { id: string; name: string; category: IssueStatusCategory }
   assignee: UserRef | null
   startDate: string | null

@@ -14,7 +14,10 @@ import shared from '@/pages/projects/releases/shared/Releases.module.css'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
 import projectClasses from '@/pages/projects/shared/Projects.module.css'
 
-/** Onglet des epics : le titre, le statut, le responsable, les dates et l'avancement de chacun ; une ligne ouvre l'epic. */
+/**
+ * Onglet des epics : le titre, le statut, le responsable, les dates et l'avancement de chacun ; une ligne ouvre l'epic.
+ * Qui peut modifier des tickets y change aussi leur couleur ; le serveur juge chaque epic.
+ */
 export const ProjectEpicsTab = (): ReactElement => {
   const { t } = useTranslation('releases')
   const { project } = useProjectContext()
@@ -44,6 +47,10 @@ export const ProjectEpicsTab = (): ReactElement => {
           projectId={project.id}
           epics={epics.data.epics}
           caption={t('epics.caption')}
+          colorEditable={
+            project.permissions.includes('issue.edit.any') ||
+            project.permissions.includes('issue.edit.own')
+          }
         />
         {epics.data.beyond > 0 && (
           <p className={projectClasses['foot']}>

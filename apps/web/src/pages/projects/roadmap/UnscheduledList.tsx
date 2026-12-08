@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { EpicBadge } from '@/components/ui/atoms/feedback/EpicBadge'
 import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import classes from '@/pages/projects/roadmap/Roadmap.module.css'
 import type { UnscheduledListProps } from '@/pages/projects/roadmap/roadmap.types'
@@ -40,12 +41,14 @@ export const UnscheduledList = ({
             {epics.map((epic: Epic): ReactElement => (
               <li key={epic.id}>
                 <span className={classes['labelKey']}>{epic.key}</span>
-                <Link
-                  to={ticketPath(projectId, epic.number)}
-                  className={classes['labelLink']}
-                >
-                  {epic.title}
-                </Link>
+                <span className={classes['labelBadge']}>
+                  <EpicBadge
+                    color={epic.epicColor}
+                    title={epic.title}
+                  >
+                    <Link to={ticketPath(projectId, epic.number)}>{epic.title}</Link>
+                  </EpicBadge>
+                </span>
               </li>
             ))}
           </ul>

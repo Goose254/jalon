@@ -3,7 +3,7 @@ import { ISSUE_STATUS_CATEGORIES, SPRINT_STATES, VERSION_STATES } from '@jalon/s
 import { z } from 'zod'
 
 // -- Imports internes --
-import { issueSchema, statusRef } from '@/schemas/issues/issues.schemas'
+import { epicColorSchema, issueSchema, statusRef } from '@/schemas/issues/issues.schemas'
 import { userRefSchema } from '@/schemas/shared/userRef.schemas'
 import type { Issue } from '@/types/issues/issues.types'
 import type {
@@ -47,6 +47,8 @@ const epicSchema = z.object({
   key: z.string(),
   number: z.number(),
   title: z.string(),
+  epicColor: epicColorSchema,
+  version: z.number().default(1),
   status: z.object({
     id: z.string(),
     name: z.string(),

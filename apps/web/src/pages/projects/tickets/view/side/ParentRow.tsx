@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 // -- Imports internes --
+import { EpicBadge } from '@/components/ui/atoms/feedback/EpicBadge'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import { useEpicsQuery } from '@/hooks/issues/useEpicsQuery'
 import classes from '@/pages/projects/tickets/shared/Tickets.module.css'
@@ -68,12 +69,15 @@ export const ParentRow = ({ context }: TicketSectionProps): ReactElement => {
         issue.parent === null ? (
           <span className={classes['muted']}>{t('fields.noParent')}</span>
         ) : (
-          <Link
-            to={ticketPath(project.id, issue.parent.number)}
-            className={viewClasses['parentLink']}
-          >
-            <span className={classes['keyText']}>{issue.parent.key}</span> {issue.parent.title}
-          </Link>
+          <span className={viewClasses['parentEpic']}>
+            <span className={classes['keyText']}>{issue.parent.key}</span>
+            <EpicBadge
+              color={issue.parent.epicColor}
+              title={`${issue.parent.key} ${issue.parent.title}`}
+            >
+              <Link to={ticketPath(project.id, issue.parent.number)}>{issue.parent.title}</Link>
+            </EpicBadge>
+          </span>
         )
       }
       options={options}

@@ -9,11 +9,13 @@ import { CounterTabs } from '@/components/ui/molecules/navigation/CounterTabs'
 import { SegmentedFilter } from '@/components/ui/molecules/navigation/SegmentedFilter'
 import type { CounterTabItem } from '@/components/ui/molecules/types/navigation.types'
 import { useReportsIndexQuery } from '@/hooks/overview/useReportQueries'
+import { useProjectTabLabel } from '@/hooks/projects/useProjectTabLabel'
 import type { ProjectTabsProps } from '@/pages/projects/project/project.types'
 import { visibleSettingsSections } from '@/pages/projects/settings/settingsSections.utils'
 import classes from '@/pages/projects/shared/Projects.module.css'
 import { PROJECT_TABS, projectPath } from '@/router/constants'
 import { MOTION_CLASS } from '@/theme/motion'
+import { projectTabSegment, visibleProjectTabs } from '@/utils/projectTabs.utils'
 
 /** Sections regroupées sous l'onglet « Planification », dans l'ordre de leur sélecteur. */
 const PLANNING_SECTIONS: readonly string[] = [
@@ -26,7 +28,7 @@ const PLANNING_SECTIONS: readonly string[] = [
  * Onglets du projet, un par chemin, et le panneau de l'onglet courant. L'onglet « Paramètres » regroupe les
  * réglages, les membres, le workflow et les champs : il n'existe que si au moins une de ces sections est ouverte
  * à la personne. Les versions, les epics et la feuille de route vivent sous « Planification », avec un sélecteur
- * au-dessus de leur contenu ; leurs adresses ne changent pas. Ajouter un onglet tient en une ligne de `items`. Quand l'en-tête est réduit (`compact`), la clé et le nom
+ * au-dessus de leur contenu ; leurs adresses ne changent pas. Ajouter un onglet tient en une ligne de `visibleProjectTabs`. Quand l'en-tête est réduit (`compact`), la clé et le nom
  * du projet passent en petit à gauche des onglets, sur la même ligne.
  */
 export const ProjectTabs = ({
@@ -34,35 +36,25 @@ export const ProjectTabs = ({
   children,
   compact = false,
 }: ProjectTabsProps): ReactElement => {
-  const { t } = useTranslation('projects')
-  const { t: tPlanning } = useTranslation('planning')
   const { t: tReleases } = useTranslation('releases')
-  const { t: tOverview } = useTranslation('overview')
+  const tabLabel: (tab: string) => string = useProjectTabLabel()
   const reports = useReportsIndexQuery(project.id)
   const { pathname } = useLocation()
   const navigate: NavigateFunction = useNavigate()
-  const segment: string = pathname.split('/')[3] ?? PROJECT_TABS.tickets
+  // Vide sur l'adresse nue du projet : aucun onglet n'est actif le temps que l'entrée ouvre le sien.
+  const segment: string = pathname.split('/')[3] ?? ''
 
-  const items: CounterTabItem[] = [
-    { value: PROJECT_TABS.tickets, label: t('tabs.tickets') },
-    { value: PROJECT_TABS.board, label: tPlanning('tabs.board') },
-    { value: PROJECT_TABS.backlog, label: tPlanning('tabs.backlog') },
-    { value: PROJECT_TABS.planning, label: tReleases('tabs.planning') },
-    { value: PROJECT_TABS.documents, label: t('tabs.documents') },
-    ...(reports.data?.available === true
-      ? [{ value: PROJECT_TABS.reports, label: tOverview('tabs.reports') }]
-      : []),
-    { value: PROJECT_TABS.overview, label: t('tabs.overview') },
-    ...(visibleSettingsSections(project).length > 0
-      ? [{ value: PROJECT_TABS.settings, label: t('tabs.settings') }]
-      : []),
-  ]
+  const items: CounterTabItem[] = visibleProjectTabs({
+    reports: reports.data?.available === true,
+    settings: visibleSettingsSections(project).length > 0,
+  }).map((value: string): CounterTabItem => ({ value, label: tabLabel(value) }))
 
   const planning: boolean = PLANNING_SECTIONS.includes(segment)
   const tab: string = planning ? PROJECT_TABS.planning : segment
-  const active: string = items.some((item: CounterTabItem): boolean => item.value === tab)
-    ? tab
-    : PROJECT_TABS.tickets
+  const active: string =
+    segment === '' || items.some((item: CounterTabItem): boolean => item.value === tab)
+      ? tab
+      : PROJECT_TABS.tickets
 
   return (
     <>
@@ -82,12 +74,7 @@ export const ProjectTabs = ({
             items={items}
             value={active}
             onChange={(value: string): void =>
-              void navigate(
-                projectPath(
-                  project.id,
-                  value === PROJECT_TABS.planning ? PROJECT_TABS.versions : value,
-                ),
-              )
+              void navigate(projectPath(project.id, projectTabSegment(value)))
             }
           />
         </Box>

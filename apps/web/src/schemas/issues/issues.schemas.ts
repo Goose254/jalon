@@ -1,6 +1,7 @@
 // -- Imports bibliothèques --
 import { documentSchema } from '@jalon/editor'
 import {
+  EPIC_COLORS,
   ISSUE_PRIORITIES,
   ISSUE_STATUS_CATEGORIES,
   SPRINT_STATES,
@@ -16,6 +17,18 @@ export const statusRef = z.object({
   id: z.string(),
   name: z.string(),
   category: z.enum(ISSUE_STATUS_CATEGORIES),
+})
+
+/** Couleur d'un epic ; un nom inconnu de cette version de l'interface vaut la pastille neutre. */
+export const epicColorSchema = z.enum(EPIC_COLORS).nullable().catch(null)
+
+/** Parent d'un ticket : son epic avec sa couleur, ou le ticket dont il est une sous-tâche. */
+export const parentRef = z.object({
+  id: z.string(),
+  key: z.string(),
+  number: z.number(),
+  title: z.string(),
+  epicColor: epicColorSchema,
 })
 
 const choice = z.object({ id: z.string(), label: z.string() })
@@ -42,13 +55,12 @@ export const issueSchema = z.object({
   description: documentSchema.nullable(),
   reporter: userRefSchema.nullable(),
   assignee: userRefSchema.nullable(),
-  parent: z
-    .object({ id: z.string(), key: z.string(), number: z.number(), title: z.string() })
-    .nullable(),
+  parent: parentRef.nullable(),
   dueDate: z.string().nullable(),
   startDate: z.string().nullable(),
   rank: z.string(),
   points: z.number().nullable(),
+  epicColor: epicColorSchema,
   sprint: z.object({ id: z.string(), name: z.string(), state: z.enum(SPRINT_STATES) }).nullable(),
   fixVersion: z
     .object({ id: z.string(), name: z.string(), state: z.enum(VERSION_STATES) })

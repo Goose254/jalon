@@ -11,6 +11,8 @@ import classes from '@/pages/spaces/page/Page.module.css'
 import { RestoredNotice } from '@/pages/spaces/page/RestoredNotice'
 import type { PageBannersProps } from '@/pages/spaces/page/page.types'
 import { ROUTES } from '@/router/constants'
+import { useAuthStore } from '@/store/useAuthStore'
+import { rememberReturnTo } from '@/utils/returnTo.utils'
 
 /**
  * Bandeaux au-dessus de l'éditeur : page archivée, contenu à vérifier, droit d'écriture retiré, connexion coupée,
@@ -68,7 +70,10 @@ export const PageBanners = ({
             {t('page.stop.signin')}
             <PrimaryButton
               size="sm"
-              onClick={(): void => window.location.assign(ROUTES.signIn)}
+              onClick={(): void => {
+                rememberReturnTo(window.location, useAuthStore.getState().user?.id)
+                window.location.assign(ROUTES.signIn)
+              }}
             >
               {t('page.stop.signinAction')}
             </PrimaryButton>

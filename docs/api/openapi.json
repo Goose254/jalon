@@ -1880,6 +1880,17 @@
                   "points": {
                     "type": ["number", "null"]
                   },
+                  "epicColor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "sprintId": {
                     "anyOf": [
                       {
@@ -3376,6 +3387,17 @@
                   },
                   "points": {
                     "type": ["number", "null"]
+                  },
+                  "epicColor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "sprintId": {
                     "anyOf": [
@@ -5997,9 +6019,21 @@
                   },
                   "title": {
                     "type": "string"
+                  },
+                  "epicColor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Badge colour of an epic, a name from a fixed palette; null for none."
                   }
                 },
-                "required": ["id", "key", "title"],
+                "required": ["id", "key", "title", "epicColor"],
                 "additionalProperties": false
               },
               {
@@ -6042,6 +6076,18 @@
           },
           "points": {
             "type": ["number", "null"]
+          },
+          "epicColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["accent", "info", "ok", "warn", "danger", "neutral"]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Badge colour of an epic, a name from a fixed palette; always null for another type."
           },
           "sprint": {
             "anyOf": [
@@ -6171,6 +6217,7 @@
           "dueDate",
           "startDate",
           "points",
+          "epicColor",
           "sprint",
           "fixVersion",
           "labels",

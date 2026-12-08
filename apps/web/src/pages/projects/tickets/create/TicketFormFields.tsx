@@ -1,7 +1,12 @@
 // -- Imports bibliothèques --
 import type { ChangeEvent, KeyboardEvent, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ISSUE_PRIORITIES, ISSUE_TITLE_MAX, type IssuePriority } from '@jalon/shared'
+import {
+  ISSUE_PRIORITIES,
+  ISSUE_TITLE_MAX,
+  type EpicColor,
+  type IssuePriority,
+} from '@jalon/shared'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
@@ -10,6 +15,7 @@ import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import { AssigneePicker } from '@/components/ui/molecules/pickers/AssigneePicker'
+import { ToneSwatches } from '@/components/ui/molecules/pickers/ToneSwatches'
 import { RichTextEditor } from '@/components/ui/organisms/editor/RichTextEditor'
 import type { EditorSnapshot } from '@/components/ui/organisms/types/editor.types'
 import { useSelfAssignee } from '@/hooks/issues/useSelfAssignee'
@@ -154,6 +160,22 @@ export const TicketFormFields = ({
           }
         />
       </Box>
+      {type?.isEpic === true && (
+        <Box className={classes['editorBlock']}>
+          <span
+            className={classes['editorLabel']}
+            aria-hidden="true"
+          >
+            {t('fields.epicColor')}
+          </span>
+          <ToneSwatches
+            label={t('fields.epicColor')}
+            noneLabel={t('fields.noEpicColor')}
+            value={form.epicColor}
+            onChange={(epicColor: EpicColor | null): void => onChange({ epicColor })}
+          />
+        </Box>
+      )}
       <PlanningFormFields
         project={project}
         isEpic={type?.isEpic === true}

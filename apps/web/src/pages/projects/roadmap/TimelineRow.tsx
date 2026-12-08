@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { EpicBadge } from '@/components/ui/atoms/feedback/EpicBadge'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { percentOf } from '@/pages/projects/releases/shared/releases.utils'
 import classes from '@/pages/projects/roadmap/Roadmap.module.css'
@@ -13,8 +14,8 @@ import { ticketPath } from '@/router/constants'
 import { formatCalendarDate } from '@/utils/calendarDate.utils'
 
 /**
- * Rangée d'un epic : son nom à gauche, sa barre ou son repère sur la ligne de temps. La barre (ou le repère) est le
- * lien qui ouvre l'epic ; un epic que la période n'atteint pas garde un lien dans son nom.
+ * Rangée d'un epic : sa pastille à gauche, sa barre ou son repère sur la ligne de temps, teintés par sa couleur. La
+ * barre (ou le repère) est le lien qui ouvre l'epic ; un epic que la période n'atteint pas garde un lien dans son nom.
  */
 export const TimelineRow = ({ projectId, placement }: TimelineRowProps): ReactElement => {
   const { t } = useTranslation('releases')
@@ -31,6 +32,7 @@ export const TimelineRow = ({ projectId, placement }: TimelineRowProps): ReactEl
         to={href}
         className={classes['bar']}
         data-inverted={placement.inverted ? '' : undefined}
+        data-epic-color={epic.epicColor ?? undefined}
         style={{ '--jl-x': placement.x, '--jl-w': placement.width } as CSSProperties}
         aria-label={t('roadmap.bar', {
           key: epic.key,
@@ -53,6 +55,7 @@ export const TimelineRow = ({ projectId, placement }: TimelineRowProps): ReactEl
           to={href}
           className={classes['marker']}
           data-which={placement.which}
+          data-epic-color={epic.epicColor ?? undefined}
           style={{ '--jl-x': placement.x } as CSSProperties}
           aria-label={t(placement.which === 'start' ? 'roadmap.markerStart' : 'roadmap.markerDue', {
             key: epic.key,
@@ -75,16 +78,14 @@ export const TimelineRow = ({ projectId, placement }: TimelineRowProps): ReactEl
     <Box className={classes['row']}>
       <Box className={classes['label']}>
         <span className={classes['labelKey']}>{epic.key}</span>
-        {placement.kind === 'outside' ? (
-          <Link
-            to={href}
-            className={classes['labelLink']}
+        <span className={classes['labelBadge']}>
+          <EpicBadge
+            color={epic.epicColor}
+            title={epic.title}
           >
-            {epic.title}
-          </Link>
-        ) : (
-          <span className={classes['labelTitle']}>{epic.title}</span>
-        )}
+            {placement.kind === 'outside' ? <Link to={href}>{epic.title}</Link> : epic.title}
+          </EpicBadge>
+        </span>
         {placement.kind === 'bar' && placement.inverted && (
           <span className={classes['rowWarn']}>
             <Icon name="warn" />

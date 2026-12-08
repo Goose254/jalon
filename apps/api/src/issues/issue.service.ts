@@ -128,6 +128,7 @@ export class IssueService {
         dueDate: body.dueDate ?? null,
         startDate: body.startDate ?? null,
         points: body.points ?? null,
+        epicColor: body.epicColor ?? null,
         ...(body.sprintId === undefined ? {} : { sprintId: body.sprintId }),
         ...(body.fixVersionId === undefined ? {} : { fixVersionId: body.fixVersionId }),
         labels: body.labels ?? [],

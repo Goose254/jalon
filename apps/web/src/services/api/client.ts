@@ -1,7 +1,9 @@
 // -- Imports internes --
 import i18n from '@/i18n'
 import { ROUTES } from '@/router/constants'
+import { useAuthStore } from '@/store/useAuthStore'
 import type { ApiClientConfig, ApiClientParams } from '@/types/api/client.types'
+import { rememberReturnTo } from '@/utils/returnTo.utils'
 
 const API_BASE_URL: string = '/api'
 
@@ -77,9 +79,11 @@ const parsePayload = async (response: Response): Promise<unknown> => {
   return response.json()
 }
 
-// Un 401 hors de la page de connexion renvoie vers celle-ci : la session a expiré ou n'existe pas.
+// Un 401 hors de la page de connexion renvoie vers celle-ci : la session a expiré ou n'existe pas. La page quittée est
+// retenue pour la personne qui l'occupait, et reprise une fois reconnectée.
 const redirectToSignIn = (): void => {
   if (window.location.pathname !== ROUTES.signIn) {
+    rememberReturnTo(window.location, useAuthStore.getState().user?.id)
     window.location.assign(ROUTES.signIn)
   }
 }

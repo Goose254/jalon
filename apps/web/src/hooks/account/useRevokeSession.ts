@@ -15,6 +15,7 @@ import { SESSION_QUERY_KEY } from '@/services/auth/session.service'
 import { useAuthStore } from '@/store/useAuthStore'
 import type { AccountSession } from '@/types/account/sessions.types'
 import type { AuthState } from '@/types/auth/auth.types'
+import { clearReturnTo } from '@/utils/returnTo.utils'
 
 /**
  * Ferme une session de la liste. Fermer la session courante est une déconnexion : la personne est oubliée
@@ -36,6 +37,7 @@ export const useRevokeSession = (): UseMutationResult<void, Error, AccountSessio
       clear()
       queryClient.removeQueries({ queryKey: SESSION_QUERY_KEY })
       queryClient.removeQueries({ queryKey: ACCOUNT_KEYS.all })
+      clearReturnTo()
       await navigate(ROUTES.signIn, { replace: true })
     },
   })

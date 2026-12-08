@@ -47,6 +47,16 @@ export class IssueRefsService {
     return { id: type.id, name: type.name }
   }
 
+  /** Vrai quand `typeId` est un type epic du projet ; un type inconnu est une requête invalide. */
+  async isEpicType(projectId: string, typeId: string): Promise<boolean> {
+    const type = await this.types.find(projectId, typeId)
+    if (type === null) {
+      throw invalid()
+    }
+
+    return type.isEpic
+  }
+
   /** Le parent est désigné par son identifiant ; son nom d'historique est sa clé (`PROJ-12`). */
   async parent(projectId: string, parentId: string): Promise<Ref> {
     const parent = await this.issues.findById(projectId, parentId)

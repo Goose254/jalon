@@ -31,6 +31,7 @@ export const toData = (
     ? {}
     : { startDate: fields.startDate === null ? null : toDate(fields.startDate) }),
   ...(fields.points === undefined ? {} : { points: fields.points }),
+  ...(fields.epicColor === undefined ? {} : { epicColor: fields.epicColor }),
   ...(fields.sprintId === undefined ? {} : { sprintId: fields.sprintId }),
   ...(fields.fixVersionId === undefined ? {} : { fixVersionId: fields.fixVersionId }),
 })

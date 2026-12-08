@@ -1,6 +1,6 @@
 // -- Imports bibliothèques --
 import type { ReactNode } from 'react'
-import type { AvatarRef } from '@jalon/shared'
+import type { AvatarRef, EpicColor } from '@jalon/shared'
 
 // -- Imports internes --
 import type { AvatarPerson } from '@/components/ui/atoms/types/avatar.types'
@@ -14,6 +14,16 @@ export type StatusBadgeProps = {
   /** Ton de la pastille ; `outline` donne une pastille cernée sans fond */
   tone: StatusTone | 'outline'
   /** Texte de la pastille */
+  children: ReactNode
+}
+
+/** Propriétés de la pastille d'un epic */
+export type EpicBadgeProps = {
+  /** Couleur de l'epic ; nulle, la pastille cernée sans fond */
+  color: EpicColor | null
+  /** Infobulle : le nom complet quand la pastille le rogne */
+  title?: string
+  /** Nom de l'epic, en texte ou en lien */
   children: ReactNode
 }
 

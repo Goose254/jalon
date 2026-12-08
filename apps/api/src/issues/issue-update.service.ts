@@ -48,11 +48,12 @@ export class IssueUpdateService {
     if (current === null) {
       throw new NotFoundException()
     }
-    const changed = changedFields(current, body)
+    const patch = await this.withoutStaleColor(projectId, current, body)
+    const changed = changedFields(current, patch)
     const keys = await this.authz.keysAt(caller, { projectId })
-    const touchesCustom = body.custom !== undefined && Object.keys(body.custom).length > 0
+    const touchesCustom = patch.custom !== undefined && Object.keys(patch.custom).length > 0
     if (
-      !mayChange(keys, caller.userId, current, changed, body.assigneeId) ||
+      !mayChange(keys, caller.userId, current, changed, patch.assigneeId) ||
       (touchesCustom && !mayEdit(keys, caller.userId, current))
     ) {
       throw new ForbiddenException()
@@ -60,31 +61,31 @@ export class IssueUpdateService {
     if (current.archivedAt !== null) {
       throw conflict('issue_archived')
     }
-    if (body.version !== current.version) {
+    if (patch.version !== current.version) {
       throw conflictWith('stale', { current })
     }
-    const resolved = await this.resolve(projectId, body, changed)
+    const resolved = await this.resolve(projectId, patch, changed)
     const custom = await this.values.forUpdate(
       projectId,
       current.id,
-      body.typeId ?? current.type.id,
+      patch.typeId ?? current.type.id,
       changed.includes('type'),
-      body.custom,
+      patch.custom,
     )
     if (changed.length === 0 && (custom === null || custom.rows.length === 0)) {
       return current
     }
     const plan = changed.includes('assignee')
       ? coalescePlan(
-          await this.notifications.forAssignment(projectId, caller.userId, body.assigneeId),
+          await this.notifications.forAssignment(projectId, caller.userId, patch.assigneeId),
           coalesce,
         )
       : EMPTY_PLAN
-    const result = await this.writes.update(projectId, current.id, body.version, {
-      fields: toFields(body, changed),
-      ...(changed.includes('labels') && body.labels !== undefined ? { labels: body.labels } : {}),
+    const result = await this.writes.update(projectId, current.id, patch.version, {
+      fields: toFields(patch, changed),
+      ...(changed.includes('labels') && patch.labels !== undefined ? { labels: patch.labels } : {}),
       ...(custom === null || custom.rows.length === 0 ? {} : { custom: custom.stored }),
-      rows: [...buildChanges(current, body, resolved, changed), ...(custom?.rows ?? [])],
+      rows: [...buildChanges(current, patch, resolved, changed), ...(custom?.rows ?? [])],
       actorId: caller.userId,
       notifications: plan,
       event: (issue) => ({
@@ -107,6 +108,28 @@ export class IssueUpdateService {
       default:
         throw rejection(result.reason)
     }
+  }
+
+  /**
+   * Un epic qui passe à un type qui n'en est pas un perd sa couleur, avec sa ligne d'historique ; un corps qui pose
+   * lui-même une couleur est gardé tel quel, et l'écriture le refuse si le type n'est pas un epic.
+   */
+  private async withoutStaleColor(
+    projectId: string,
+    current: IssueView,
+    body: UpdateIssueBody,
+  ): Promise<UpdateIssueBody> {
+    if (
+      body.typeId === undefined ||
+      body.typeId === current.type.id ||
+      body.epicColor !== undefined ||
+      current.epicColor === null ||
+      (await this.refs.isEpicType(projectId, body.typeId))
+    ) {
+      return body
+    }
+
+    return { ...body, epicColor: null }
   }
 
   private async resolve(

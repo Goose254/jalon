@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, type NavigateFunction } from 'react-router'
 
 // -- Imports internes --
+import { EpicBadge } from '@/components/ui/atoms/feedback/EpicBadge'
 import { DataTable } from '@/components/ui/molecules/tables/DataTable'
 import type { DataTableColumn } from '@/components/ui/molecules/types/table.types'
+import { EpicColorCell } from '@/pages/projects/epics/EpicColorCell'
 import { EpicDates } from '@/pages/projects/epics/EpicDates'
 import { EpicProgress } from '@/pages/projects/epics/EpicProgress'
 import classes from '@/pages/projects/epics/Epics.module.css'
@@ -15,8 +17,16 @@ import { StatusPill } from '@/pages/projects/tickets/shared/StatusPill'
 import { ticketPath } from '@/router/constants'
 import type { Epic } from '@/types/releases/releases.types'
 
-/** Tableau des epics : clé et titre, statut, responsable, dates et avancement ; une ligne ouvre le ticket de l'epic. */
-export const EpicsTable = ({ projectId, epics, caption }: EpicsTableProps): ReactElement => {
+/**
+ * Tableau des epics : clé et pastille du titre, statut, responsable, dates et avancement ; une ligne ouvre le ticket de
+ * l'epic. Avec `colorEditable`, des pastilles sous le titre changent la couleur de chacun, sans élargir le tableau.
+ */
+export const EpicsTable = ({
+  projectId,
+  epics,
+  caption,
+  colorEditable = false,
+}: EpicsTableProps): ReactElement => {
   const { t } = useTranslation('releases')
   const navigate: NavigateFunction = useNavigate()
 
@@ -27,14 +37,28 @@ export const EpicsTable = ({ projectId, epics, caption }: EpicsTableProps): Reac
       render: (epic: Epic): ReactElement => (
         <span className={classes['epic']}>
           <span className={classes['key']}>{epic.key}</span>
-          <Link
-            to={ticketPath(projectId, epic.number)}
-            className={classes['titleLink']}
-            onClick={(event: MouseEvent<HTMLAnchorElement>): void => event.stopPropagation()}
-            onKeyDown={(event: KeyboardEvent<HTMLAnchorElement>): void => event.stopPropagation()}
-          >
-            {epic.title}
-          </Link>
+          <span className={classes['badge']}>
+            <EpicBadge
+              color={epic.epicColor}
+              title={epic.title}
+            >
+              <Link
+                to={ticketPath(projectId, epic.number)}
+                onClick={(event: MouseEvent<HTMLAnchorElement>): void => event.stopPropagation()}
+                onKeyDown={(event: KeyboardEvent<HTMLAnchorElement>): void =>
+                  event.stopPropagation()
+                }
+              >
+                {epic.title}
+              </Link>
+            </EpicBadge>
+          </span>
+          {colorEditable && (
+            <EpicColorCell
+              projectId={projectId}
+              epic={epic}
+            />
+          )}
         </span>
       ),
     },

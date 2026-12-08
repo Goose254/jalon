@@ -1,7 +1,7 @@
 // -- Imports bibliothèques --
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PAGE_ICON_COLORS, PAGE_ICONS } from '@jalon/shared'
+import { PAGE_ICONS } from '@jalon/shared'
 import type { PageIcon as PageIconName, PageIconColor } from '@jalon/shared'
 import { Box, Popover } from '@mantine/core'
 
@@ -10,6 +10,7 @@ import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
 import { PageIcon } from '@/components/ui/atoms/icons/PageIcon'
 import classes from '@/components/ui/molecules/pickers/IconPicker.module.css'
+import { ToneSwatches } from '@/components/ui/molecules/pickers/ToneSwatches'
 import type { IconPickerProps } from '@/components/ui/molecules/types/picker.types'
 
 /** Nombre d'icônes par ligne de la grille, pour les flèches haut et bas. */
@@ -171,35 +172,12 @@ export const IconPicker = ({
           ))}
         </Box>
         {shown.length === 0 && <p className={classes['none']}>{t('ui.iconPicker.none')}</p>}
-        <Box
-          role="radiogroup"
-          aria-label={t('ui.iconPicker.colors')}
-          className={classes['colors']}
-        >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={value.color === null}
-            aria-label={t('ui.pageIconColors.none')}
-            title={t('ui.pageIconColors.none')}
-            className={classes['swatch']}
-            data-tone="none"
-            onClick={(): void => onChange({ icon: value.icon, color: null })}
-          />
-          {PAGE_ICON_COLORS.map((color: PageIconColor): ReactElement => (
-            <button
-              key={color}
-              type="button"
-              role="radio"
-              aria-checked={value.color === color}
-              aria-label={t(`ui.pageIconColors.${color}`)}
-              title={t(`ui.pageIconColors.${color}`)}
-              className={classes['swatch']}
-              data-tone={color}
-              onClick={(): void => onChange({ icon: value.icon, color })}
-            />
-          ))}
-        </Box>
+        <ToneSwatches
+          label={t('ui.iconPicker.colors')}
+          noneLabel={t('ui.pageIconColors.none')}
+          value={value.color}
+          onChange={(color: PageIconColor | null): void => onChange({ icon: value.icon, color })}
+        />
         <DefaultButton
           size="sm"
           onClick={(): void => {

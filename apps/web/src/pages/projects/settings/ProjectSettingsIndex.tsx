@@ -5,7 +5,7 @@ import { Navigate } from 'react-router'
 // -- Imports internes --
 import { useProjectContext } from '@/pages/projects/project/useProjectContext'
 import { visibleSettingsSections } from '@/pages/projects/settings/settingsSections.utils'
-import { projectPath, projectSettingsPath } from '@/router/constants'
+import { projectHomePath, projectSettingsPath } from '@/router/constants'
 
 /** Adresse nue des paramètres : renvoie vers la première section que la personne peut ouvrir. */
 export const ProjectSettingsIndex = (): ReactElement => {
@@ -15,7 +15,9 @@ export const ProjectSettingsIndex = (): ReactElement => {
   return (
     <Navigate
       to={
-        first === undefined ? projectPath(project.id) : projectSettingsPath(project.id, first.value)
+        first === undefined
+          ? projectHomePath(project.id)
+          : projectSettingsPath(project.id, first.value)
       }
       replace
     />

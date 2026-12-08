@@ -20,7 +20,14 @@ import { useProjectsQuery } from '@/hooks/projects/useProjectQueries'
 import { useSearchQuery } from '@/hooks/search/useSearchQuery'
 import { usePermissions } from '@/hooks/usePermissions'
 import { useSession } from '@/hooks/useSession'
-import { projectPath, ROUTES, spacePagePath, ticketPath, ticketShortPath } from '@/router/constants'
+import {
+  projectHomePath,
+  projectPath,
+  ROUTES,
+  spacePagePath,
+  ticketPath,
+  ticketShortPath,
+} from '@/router/constants'
 import { ISSUE_KEYS } from '@/services/issues/issueKeys'
 import { fetchTransitions } from '@/services/issues/issues.service'
 import { isSearchable } from '@/services/search/search.service'
@@ -218,7 +225,7 @@ export const usePaletteItems = (
       hint: project.key,
       icon: 'folder',
       keywords: project.key,
-      run: (): void => go(projectPath(project.id)),
+      run: (): void => go(projectHomePath(project.id)),
     }),
   )
   const recentItems: PaletteItem[] = (recents.data ?? []).map((recent: HomeRecent): PaletteItem =>

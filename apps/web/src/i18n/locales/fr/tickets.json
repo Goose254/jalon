@@ -261,6 +261,8 @@
     "priority": "Priorité",
     "type": "Type",
     "parent": "Epic parent",
+    "epicColor": "Couleur",
+    "noEpicColor": "Aucune couleur",
     "title": "Titre",
     "description": "Description",
     "dueDate": "Échéance",
@@ -400,6 +402,7 @@
       "points": "a changé les points",
       "sprint": "a changé le sprint",
       "fixVersion": "a changé la version",
+      "epicColor": "a changé la couleur",
       "project": "a déplacé le ticket dans un autre projet"
     },
     "detail": {

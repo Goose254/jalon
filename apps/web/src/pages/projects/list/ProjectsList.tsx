@@ -16,7 +16,7 @@ import type { ProjectsListProps } from '@/pages/projects/list/list.types'
 import { matchesSearch } from '@/pages/projects/list/list.utils'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
 import classes from '@/pages/projects/shared/Projects.module.css'
-import { projectPath } from '@/router/constants'
+import { projectHomePath } from '@/router/constants'
 import type { Project, ProjectStateFilter } from '@/types/projects/projects.types'
 
 const FILTERS: readonly ProjectStateFilter[] = ['active', 'archived', 'all']
@@ -60,7 +60,7 @@ export const ProjectsList = ({ canCreate, onCreate }: ProjectsListProps): ReactE
           filtered={state !== 'active' || search.trim() !== ''}
           canCreate={canCreate}
           onCreate={onCreate}
-          onOpen={(project: Project): void => void navigate(projectPath(project.id))}
+          onOpen={(project: Project): void => void navigate(projectHomePath(project.id))}
         />
       </Box>
     )

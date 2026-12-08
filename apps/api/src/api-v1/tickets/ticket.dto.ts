@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import {
+  EPIC_COLORS,
   ISSUE_PRIORITIES,
   ISSUE_STATUS_CATEGORIES,
   SPRINT_STATES,
@@ -12,6 +13,11 @@ import type { AvailableTransition } from '../../issues/issue-transition.service.
 import type { IssueView } from '../../issues/issue.types.js'
 import { actorSchema, dateOnly, dateTime, documentJson, toActor } from '../core/dto.js'
 import { pageOf } from '../core/pagination.js'
+
+const epicColorSchema = z
+  .enum(EPIC_COLORS)
+  .nullable()
+  .describe('Badge colour of an epic, a name from a fixed palette; null for none.')
 
 const statusSchema = z.object({
   id: z.uuid(),
@@ -40,13 +46,16 @@ export const ticketSchema = z
     reporter: actorSchema.nullable(),
     assignee: actorSchema.nullable(),
     parent: z
-      .object({ id: z.uuid(), key: z.string(), title: z.string() })
+      .object({ id: z.uuid(), key: z.string(), title: z.string(), epicColor: epicColorSchema })
       .nullable()
       .describe('The parent epic, or the parent ticket of a sub-task.'),
     subtaskCount: z.number().int().describe('Number of sub-tasks of the ticket.'),
     dueDate: dateOnly.nullable(),
     startDate: dateOnly.nullable(),
     points: z.number().nullable(),
+    epicColor: epicColorSchema.describe(
+      'Badge colour of an epic, a name from a fixed palette; always null for another type.',
+    ),
     sprint: z.object({ id: z.uuid(), name: z.string(), state: z.enum(SPRINT_STATES) }).nullable(),
     fixVersion: z
       .object({ id: z.uuid(), name: z.string(), state: z.enum(VERSION_STATES) })
@@ -94,11 +103,17 @@ export const toTicket = (issue: IssueView): TicketDto => ({
   parent:
     issue.parent === null
       ? null
-      : { id: issue.parent.id, key: issue.parent.key, title: issue.parent.title },
+      : {
+          id: issue.parent.id,
+          key: issue.parent.key,
+          title: issue.parent.title,
+          epicColor: issue.parent.epicColor,
+        },
   subtaskCount: issue.subtaskCount,
   dueDate: issue.dueDate,
   startDate: issue.startDate,
   points: issue.points,
+  epicColor: issue.epicColor,
   sprint:
     issue.sprint === null
       ? null

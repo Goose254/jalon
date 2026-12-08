@@ -152,3 +152,12 @@ export const assertNotEpicInSprint = async (
     throw new RejectedError('epic_in_sprint')
   }
 }
+
+/** Seul un epic porte une couleur : à appeler une fois le type et la couleur du ticket écrits. */
+export const assertEpicColor = async (tx: Prisma.TransactionClient, id: string): Promise<void> => {
+  if (
+    (await tx.issue.count({ where: { id, epicColor: { not: null }, type: { isEpic: false } } })) > 0
+  ) {
+    throw new RejectedError('not_epic')
+  }
+}

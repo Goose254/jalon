@@ -22,7 +22,7 @@ import { SettingsSection } from '@/pages/projects/settings/shared/SettingsSectio
 import { neighbourOf, swapIds } from '@/pages/projects/settings/shared/order.utils'
 import { useDialogTarget } from '@/pages/projects/settings/shared/useDialogTarget'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
-import { projectPath } from '@/router/constants'
+import { projectHomePath } from '@/router/constants'
 import type { CustomField } from '@/types/fields/fields.types'
 
 /** Champs personnalisés : définitions dans l'ordre, archivés à part, options des champs à choix. Sans le droit de les gérer, retour à l'aperçu. */
@@ -40,7 +40,7 @@ export const ProjectFieldsTab = (): ReactElement => {
   if (!canManage) {
     return (
       <Navigate
-        to={projectPath(project.id)}
+        to={projectHomePath(project.id)}
         replace
       />
     )

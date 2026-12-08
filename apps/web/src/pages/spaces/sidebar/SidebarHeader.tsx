@@ -7,7 +7,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import type { SidebarHeaderProps } from '@/pages/spaces/sidebar/sidebar.types'
 import classes from '@/pages/spaces/tree/Tree.module.css'
-import { ROUTES, projectPath } from '@/router/constants'
+import { projectHomePath, ROUTES } from '@/router/constants'
 
 /** En-tête de la section : le nom de l'espace (lien vers sa racine), la liste des espaces et le projet ou les réglages. */
 export const SidebarHeader = ({ space, frame }: SidebarHeaderProps): ReactElement => {
@@ -31,7 +31,7 @@ export const SidebarHeader = ({ space, frame }: SidebarHeaderProps): ReactElemen
         </Link>
         {space.projectId !== null && (
           <Link
-            to={projectPath(space.projectId)}
+            to={projectHomePath(space.projectId)}
             className={classes['headLink']}
           >
             {t('sidebar.project')}

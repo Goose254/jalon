@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
-import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
+import { EpicBadge } from '@/components/ui/atoms/feedback/EpicBadge'
 import { UserAvatar } from '@/components/ui/atoms/feedback/UserAvatar'
 import { Icon } from '@/components/ui/atoms/icons/Icon'
 import classes from '@/pages/projects/board/Board.module.css'
@@ -31,7 +31,7 @@ const CardBodyView = ({ issue, projectId, pending, onMove }: CardBodyProps): Rea
             className={classes['cardEpic']}
             title={`${issue.parent.key} ${issue.parent.title}`}
           >
-            <StatusBadge tone="outline">{issue.parent.title}</StatusBadge>
+            <EpicBadge color={issue.parent.epicColor}>{issue.parent.title}</EpicBadge>
           </span>
         )}
         {onMove !== undefined && (

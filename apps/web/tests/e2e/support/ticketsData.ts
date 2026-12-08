@@ -58,11 +58,19 @@ export type MockIssue = {
   description: MockDoc | null
   reporter: MockPerson | null
   assignee: MockPerson | null
-  parent: { id: string; key: string; number: number; title: string } | null
+  parent: {
+    id: string
+    key: string
+    number: number
+    title: string
+    epicColor?: string | null
+  } | null
   dueDate: string | null
   startDate: string | null
   rank: string
   points: number | null
+  /** Couleur de la pastille d'un epic ; nulle pour les autres types */
+  epicColor: string | null
   sprint: { id: string; name: string; state: 'planned' | 'active' | 'closed' } | null
   fixVersion: { id: string; name: string; state: 'unreleased' | 'released' | 'archived' } | null
   labels: string[]
@@ -221,6 +229,7 @@ export const issue = (
   startDate: null,
   rank: `0|${String(number).padStart(6, '0')}`,
   points: null,
+  epicColor: null,
   sprint: null,
   fixVersion: null,
   labels: [],
@@ -258,6 +267,7 @@ export const seedIssues = (projectId: string, key: string): MockIssue[] => [
       key: `${key}-1`,
       number: 1,
       title: "Refonte de l'accueil",
+      epicColor: null,
     },
     description: paragraph('Reprendre le formulaire de connexion.'),
     labels: ['ux'],

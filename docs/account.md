@@ -41,7 +41,7 @@ A preference only narrows. Who may receive an event is decided first, by the rig
 ## Preferences
 
 - **Dates et heures.** Time zone and date format (long, medium or short; default: the instance's), used by the interface and by the person's mails.
-- **Apparence et démarrage.** Theme ("Clair", "Sombre", "Selon le système") and the start page after sign-in ("Accueil", the list of projects, "Mes tickets", or the last project opened).
+- **Apparence et démarrage.** Theme ("Clair", "Sombre", "Selon le système") and the start page after sign-in ("Accueil", the list of projects, "Mes tickets", or the last project opened), and the "Onglet d'ouverture d'un projet": the tab a project opens on when it is entered without a tab in the address (project list, home page, palette, last project opened), "Tableau" by default, or "Tickets", "Backlog", "Planification", "Documents", "Rapports" or "Aperçu"; a tab the project does not offer to the person gives way to the first tab of the bar.
 - **Taille du texte et densité.** Text size ("Petit", "Normal", "Grand", "Très grand") and density ("Compacte", "Normale", "Aérée"), with a live preview. The command palette (Ctrl or Cmd + K) also offers "Aérer l'affichage" and "Resserrer l'affichage".
 - **Langue.** The interface is French only: the language is shown as a fixed line.
 

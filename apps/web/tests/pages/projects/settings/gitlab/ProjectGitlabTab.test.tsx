@@ -49,6 +49,10 @@ const render = (
         element={<ProjectPage />}
       >
         <Route
+          index
+          element={<p>Entrée du projet</p>}
+        />
+        <Route
           path="tickets"
           element={<p>Écran des tickets</p>}
         />
@@ -106,10 +110,10 @@ describe('ProjectGitlabTab', () => {
     expect(callsTo(fetchMock, `GET ${GITLAB}/events/dead`)).toHaveLength(0)
   })
 
-  it('renvoie aux tickets du projet sans aucun des deux droits', async () => {
+  it("renvoie à l'entrée du projet sans aucun des deux droits", async () => {
     render({}, ['project.read'])
 
-    expect(await screen.findByText('Écran des tickets')).toBeInTheDocument()
+    expect(await screen.findByText('Entrée du projet')).toBeInTheDocument()
   })
 
   it('lit la santé de chaque lien, avec une explication quand elle est mauvaise', async () => {

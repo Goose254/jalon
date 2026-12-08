@@ -11,6 +11,8 @@ await loadSettingsNamespace()
 
 afterEach((): void => {
   cleanup()
+  // Chaque test part d'un onglet neuf : une page retenue pour la reconnexion ne passe pas au suivant.
+  window.sessionStorage.clear()
 })
 
 // Mantine lit matchMedia et ResizeObserver, absents de jsdom.

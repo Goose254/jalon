@@ -4,7 +4,7 @@ import { buildLanes, cellId, statusOfCell } from '@/pages/projects/board/board.u
 import { card, column } from '@tests/utils/planningFixtures'
 
 const LABELS = { noEpic: 'Sans epic', unassigned: 'Non assigné' }
-const epic = { id: 'e1', key: 'ALP-1', number: 1, title: 'Portail' }
+const epic = { id: 'e1', key: 'ALP-1', number: 1, title: 'Portail', epicColor: null }
 const ada = { id: 'u1', displayName: 'Ada' }
 
 describe('cellId', () => {

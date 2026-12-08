@@ -230,6 +230,14 @@
   color: var(--jl-text);
 }
 
+/* L'epic suit le titre et se rogne avant lui. */
+.rowEpic {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 14rem;
+}
+
 /*
  * Type, priorité, points et responsable en colonnes de largeur fixe : la priorité la plus longue tient dans la sienne,
  * et une case vide garde la place des points ou de l'avatar absents.
@@ -452,6 +460,13 @@
   .rowTitle {
     display: inline;
     white-space: normal;
+  }
+
+  .rowEpic {
+    display: inline-flex;
+    max-width: 100%;
+    margin-inline-start: var(--jl-s2);
+    vertical-align: middle;
   }
 
   .rowMeta {

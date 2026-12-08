@@ -1,5 +1,12 @@
 // -- Imports bibliothèques --
-import type { AvatarColor, AvatarPreset, PageIcon, PageIconColor, PageKind } from '@jalon/shared'
+import type {
+  AvatarColor,
+  AvatarPreset,
+  PageIcon,
+  PageIconColor,
+  PageKind,
+  ToneColor,
+} from '@jalon/shared'
 
 // -- Imports internes --
 import type { AvatarPerson } from '@/components/ui/atoms/types/avatar.types'
@@ -157,6 +164,22 @@ export type IconPickerProps = {
   label: string
   /** Détermine si le choix est désactivé : le bouton montre l'icône sans ouvrir le sélecteur */
   disabled?: boolean
+}
+
+/** Propriétés de la rangée de pastilles de couleur de la palette commune */
+export type ToneSwatchesProps = {
+  /** Nom du groupe, lu par les lecteurs d'écran */
+  label: string
+  /** Nom du choix sans couleur */
+  noneLabel: string
+  /** Couleur choisie ; nulle pour aucune */
+  value: ToneColor | null
+  /** Appelé au choix d'une pastille */
+  onChange: (color: ToneColor | null) => void
+  /** Détermine si le choix est figé */
+  disabled?: boolean
+  /** Détermine si les pastilles se rangent sur deux lignes de quatre, pour une cellule de tableau */
+  compact?: boolean
 }
 
 /** Une couleur d'avatar proposée, avec son nom lisible */

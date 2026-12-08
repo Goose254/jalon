@@ -1,6 +1,7 @@
 // -- Imports bibliothèques --
 import { documentSchema } from '@jalon/editor'
 import {
+  EPIC_COLORS,
   ISSUE_LABELS_MAX,
   ISSUE_LABEL_MAX_LENGTH,
   ISSUE_PRIORITIES,
@@ -53,6 +54,7 @@ const fields = {
   dueDate: dueDate.nullable(),
   startDate: dueDate.nullable(),
   points: points.nullable(),
+  epicColor: z.enum(EPIC_COLORS).nullable(),
   sprintId: z.uuid().nullable(),
   fixVersionId: z.uuid().nullable(),
   labels,
@@ -70,6 +72,7 @@ export const createIssueBody = z
     dueDate: fields.dueDate.optional(),
     startDate: fields.startDate.optional(),
     points: fields.points.optional(),
+    epicColor: fields.epicColor.optional(),
     sprintId: fields.sprintId.optional(),
     fixVersionId: fields.fixVersionId.optional(),
     labels: fields.labels.optional(),

@@ -5,7 +5,7 @@ import { Navigate } from 'react-router'
 // -- Imports internes --
 import { useProjectContext } from '@/pages/projects/project/useProjectContext'
 import { WebhooksSection } from '@/pages/projects/settings/webhooks/WebhooksSection'
-import { projectPath } from '@/router/constants'
+import { projectHomePath } from '@/router/constants'
 
 /** Webhooks du projet, pour qui les gère ; sans le droit, retour à l'aperçu. */
 export const ProjectWebhooksTab = (): ReactElement => {
@@ -14,7 +14,7 @@ export const ProjectWebhooksTab = (): ReactElement => {
   if (!project.permissions.includes('project.webhooks.manage')) {
     return (
       <Navigate
-        to={projectPath(project.id)}
+        to={projectHomePath(project.id)}
         replace
       />
     )

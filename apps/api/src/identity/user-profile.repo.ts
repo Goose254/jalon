@@ -33,6 +33,7 @@ const PREFERENCES_SELECT = {
   dateFormat: true,
   theme: true,
   startPage: true,
+  projectEntryTab: true,
   fontScale: true,
   density: true,
   shortcutsEnabled: true,
@@ -45,6 +46,7 @@ type PreferenceRow = {
   dateFormat: string | null
   theme: string | null
   startPage: string
+  projectEntryTab: string
   fontScale: string | null
   density: string | null
   shortcutsEnabled: boolean | null
@@ -67,6 +69,7 @@ const toPreferences = (row: PreferenceRow): UserPreferences => ({
   dateFormat: row.dateFormat as DisplayPreferences['dateFormat'],
   theme: row.theme as DisplayPreferences['theme'],
   startPage: row.startPage as DisplayPreferences['startPage'],
+  projectEntryTab: row.projectEntryTab as DisplayPreferences['projectEntryTab'],
   fontScale: row.fontScale as DisplayPreferences['fontScale'],
   density: row.density as DisplayPreferences['density'],
   shortcutsEnabled: row.shortcutsEnabled,

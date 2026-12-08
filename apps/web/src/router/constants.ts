@@ -95,7 +95,10 @@ export const LEGACY_PROJECT_TABS: Record<string, string> = {
   champs: PROJECT_SETTINGS.fields,
 }
 
-/** Chemin de la page d'un projet : par défaut son onglet des tickets, éventuellement un autre onglet. */
+/** Adresse nue d'un projet : l'entrée ouvre l'onglet que la personne a choisi dans ses préférences. */
+export const projectHomePath = (projectId: string): string => `/projets/${projectId}`
+
+/** Chemin d'un onglet d'un projet : par défaut son onglet des tickets. */
 export const projectPath = (projectId: string, tab: string = PROJECT_TABS.tickets): string =>
   `/projets/${projectId}/${tab}`
 

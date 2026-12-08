@@ -417,7 +417,7 @@ test.describe('champs', () => {
 })
 
 test.describe('droits', () => {
-  test('sans les clés, aucun des deux onglets, et les adresses renvoient au premier onglet', async ({
+  test("sans les clés, aucun des deux onglets, et les adresses renvoient à l'entrée du projet", async ({
     page,
   }) => {
     await installSettingsApi(page, {
@@ -428,14 +428,14 @@ test.describe('droits', () => {
     })
     await page.goto(WORKFLOW)
 
-    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.alpha}/tickets$`))
+    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.alpha}/tableau$`))
     await page.goto(`/projets/${PROJECT_IDS.alpha}/parametres/membres`)
     const sections = page.getByRole('navigation', { name: 'Sections des paramètres' })
     await expect(sections.getByRole('link', { name: 'Workflow' })).toHaveCount(0)
     await expect(sections.getByRole('link', { name: 'Champs' })).toHaveCount(0)
 
     await page.goto(FIELDS)
-    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.alpha}/tickets$`))
+    await expect(page).toHaveURL(new RegExp(`/projets/${PROJECT_IDS.alpha}/tableau$`))
   })
 
   test('avec les clés, les deux sections mènent à leur écran', async ({ page }) => {

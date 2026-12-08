@@ -27,6 +27,8 @@ const epic = (number: number, start: string | null, due: string | null): MockEpi
   key: `ALP-${number}`,
   number,
   title: `Epic numéro ${number}`,
+  epicColor: null,
+  version: 1,
   status: { id: STATUS_IDS.todo, name: 'À faire', category: 'todo' },
   assignee: null,
   startDate: start,
@@ -73,15 +75,23 @@ test.describe('feuille de route', () => {
     await page.clock.install({ time: new Date('2027-01-04T10:00:00') })
     await open(page, () => [epic(60, '2026-11-02', '2027-02-26')])
 
-    const tag = await region(page).getByText("Aujourd'hui", { exact: true }).boundingBox()
-    const years = region(page).locator('[class*="year"]')
-    expect(tag).not.toBeNull()
-    for (const year of await years.all()) {
-      const box = await year.boundingBox()
-      const apart =
-        box === null || tag === null || tag.y >= box.y + box.height || tag.y + tag.height <= box.y
-      expect(apart).toBe(true)
-    }
+    const tag = region(page).getByText("Aujourd'hui", { exact: true })
+    await expect(tag).toBeAttached()
+    // Une seule mesure pour l'étiquette et les années : la page finit son entrée, deux mesures séparées se décalent.
+    const overlaps: number = await region(page).evaluate((node: Element): number => {
+      const label = [...node.querySelectorAll('*')].find(
+        (element: Element): boolean =>
+          element.children.length === 0 && element.textContent === "Aujourd'hui",
+      )
+      const box = label?.getBoundingClientRect()
+
+      return [...node.querySelectorAll('[class*="year"]')].filter((year: Element): boolean => {
+        const rect = year.getBoundingClientRect()
+
+        return box !== undefined && box.top < rect.bottom && box.bottom > rect.top
+      }).length
+    })
+    expect(overlaps).toBe(0)
   })
 
   test('met les epics sans date dans « À planifier », à côté de la ligne de temps', async ({

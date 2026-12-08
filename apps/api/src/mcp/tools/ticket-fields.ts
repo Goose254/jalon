@@ -28,6 +28,8 @@ export const sharedFields = {
 
 export const descriptionField = markdownText('Description')
 
+const epicColorHelp = 'Badge colour of an epic, from a fixed palette; refused on another type.'
+
 /** À la création : les champs ne sont pas annulables par `null`, sauf ceux que l'API annule. */
 export const createFields = {
   type: z
@@ -48,6 +50,7 @@ export const createFields = {
     .max(100)
     .optional()
     .describe('Version name or id: see jalon_get_project.'),
+  epicColor: create.epicColor.describe(epicColorHelp),
   ...sharedFields,
 }
 
@@ -67,6 +70,7 @@ export const updateFields = {
   points: update.points,
   dueDate: update.dueDate,
   startDate: update.startDate,
+  epicColor: update.epicColor.describe(`${epicColorHelp} null for none.`),
 }
 
 const matches = (reference: string, item: { id: string; name: string }): boolean =>

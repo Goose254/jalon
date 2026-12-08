@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { AvatarRef, IssueStatusCategory } from '@jalon/shared'
+import type { AvatarRef, EpicColor, IssueStatusCategory } from '@jalon/shared'
 
 // -- Imports internes --
 import type { VersionView } from '../versions/version.types.js'
@@ -18,6 +18,10 @@ export type EpicView = {
   key: string
   number: number
   title: string
+  /** Couleur de la pastille de l'epic ; nulle pour la pastille neutre. */
+  epicColor: EpicColor | null
+  /** Compteur d'écritures de l'epic : une modification depuis la liste le reprend. */
+  version: number
   status: { id: string; name: string; category: IssueStatusCategory }
   assignee: { id: string; displayName: string; avatar: AvatarRef } | null
   /** Dates au format `AAAA-MM-JJ`. */

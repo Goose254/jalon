@@ -1,6 +1,6 @@
 // -- Imports bibliothèques --
-import { formatIssueKey } from '@jalon/shared'
-import type { IssuePriority, IssueStatusCategory } from '@jalon/shared'
+import { formatIssueKey, isEpicColor } from '@jalon/shared'
+import type { EpicColor, IssuePriority, IssueStatusCategory } from '@jalon/shared'
 
 // -- Imports internes --
 import type { IssueView, JsonObject } from './issue.types.js'
@@ -21,6 +21,7 @@ export const ISSUE_SELECT = {
   startDate: true,
   rank: true,
   points: true,
+  epicColor: true,
   custom: true,
   version: true,
   archivedAt: true,
@@ -34,7 +35,7 @@ export const ISSUE_SELECT = {
   status: { select: { id: true, name: true, category: true } },
   reporter: { select: USER_REF_SELECT },
   assignee: { select: USER_REF_SELECT },
-  parent: { select: { id: true, number: true, title: true } },
+  parent: { select: { id: true, number: true, title: true, epicColor: true } },
   sprint: { select: { id: true, name: true, state: true } },
   fixVersion: { select: { id: true, name: true, state: true } },
   labels: { select: { label: { select: { name: true } } } },
@@ -66,6 +67,7 @@ type IssueRow = {
   rank: string
   /** Décimal de la base : `toNumber` le rend en nombre. */
   points: { toNumber: () => number } | null
+  epicColor: string | null
   custom: unknown
   version: number
   archivedAt: Date | null
@@ -77,7 +79,7 @@ type IssueRow = {
   status: { id: string; name: string; category: IssueStatusCategory }
   reporter: UserRefRow | null
   assignee: UserRefRow | null
-  parent: { id: string; number: number; title: string } | null
+  parent: { id: string; number: number; title: string; epicColor: string | null } | null
   sprint: IssueView['sprint']
   fixVersion: IssueView['fixVersion']
   labels: { label: { name: string } }[]
@@ -92,6 +94,10 @@ type IssueRow = {
     linksTo: number
   }
 }
+
+/** Une couleur d'epic lue en base : un nom hors de la palette (retiré depuis) vaut aucune couleur. */
+export const toEpicColor = (value: string | null): EpicColor | null =>
+  isEpicColor(value) ? value : null
 
 /** Date seule au format `AAAA-MM-JJ` (la colonne est une date, sans fuseau). */
 export const dateOnly = (value: Date): string => value.toISOString().slice(0, 10)
@@ -115,11 +121,18 @@ export const toIssueView = (row: IssueRow, fields: readonly CustomFieldView[]): 
   parent:
     row.parent === null
       ? null
-      : { ...row.parent, key: formatIssueKey(row.project.key, row.parent.number) },
+      : {
+          id: row.parent.id,
+          key: formatIssueKey(row.project.key, row.parent.number),
+          number: row.parent.number,
+          title: row.parent.title,
+          epicColor: toEpicColor(row.parent.epicColor),
+        },
   dueDate: row.dueDate === null ? null : dateOnly(row.dueDate),
   startDate: row.startDate === null ? null : dateOnly(row.startDate),
   rank: row.rank,
   points: row.points === null ? null : row.points.toNumber(),
+  epicColor: toEpicColor(row.epicColor),
   sprint: row.sprint,
   fixVersion: row.fixVersion,
   labels: row.labels

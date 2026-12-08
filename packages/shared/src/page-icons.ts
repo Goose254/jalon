@@ -3,6 +3,10 @@
  * Le serveur valide contre ces listes ; l'interface associe chaque nom à un tracé et chaque couleur à un jeton du thème.
  */
 
+// -- Imports internes --
+import { TONE_COLORS, isToneColor } from './colors.js'
+import type { ToneColor } from './colors.js'
+
 /** Les genres de page : un document qui s'ouvre dans l'éditeur, ou un dossier qui range d'autres pages. */
 export const PAGE_KINDS = ['page', 'folder'] as const
 
@@ -54,13 +58,12 @@ export const PAGE_ICONS = [
 
 export type PageIcon = (typeof PAGE_ICONS)[number]
 
-/** Les noms de couleurs autorisés : chacun désigne un jeton du thème. */
-export const PAGE_ICON_COLORS = ['accent', 'info', 'ok', 'warn', 'danger', 'neutral'] as const
+/** Les noms de couleurs autorisés : la palette commune (`TONE_COLORS`). */
+export const PAGE_ICON_COLORS = TONE_COLORS
 
-export type PageIconColor = (typeof PAGE_ICON_COLORS)[number]
+export type PageIconColor = ToneColor
 
 export const isPageIcon = (value: unknown): value is PageIcon =>
   typeof value === 'string' && (PAGE_ICONS as readonly string[]).includes(value)
 
-export const isPageIconColor = (value: unknown): value is PageIconColor =>
-  typeof value === 'string' && (PAGE_ICON_COLORS as readonly string[]).includes(value)
+export const isPageIconColor = isToneColor

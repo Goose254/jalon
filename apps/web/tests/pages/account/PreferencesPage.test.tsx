@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -57,6 +57,27 @@ describe('page Préférences', () => {
       { dateFormat: 'short' },
       { startPage: 'my_tickets' },
     ])
+  })
+
+  it("propose l'onglet d'ouverture d'un projet sous les noms de la barre, le tableau par défaut", async () => {
+    const { sent } = mockAuthApi({
+      'GET /api/auth/me': ME(DEFAULTS),
+      'PATCH /api/account/preferences': { body: { ...DEFAULTS, projectEntryTab: 'backlog' } },
+    })
+    renderWithProviders(<PreferencesPage />)
+
+    const field = await screen.findByLabelText("Onglet d'ouverture d'un projet")
+    expect(field).toHaveValue('board')
+    expect(
+      within(field)
+        .getAllByRole('option')
+        .map((option: HTMLElement) => option.textContent),
+    ).toEqual(['Tickets', 'Tableau', 'Backlog', 'Planification', 'Documents', 'Rapports', 'Aperçu'])
+
+    await userEvent.selectOptions(field, 'backlog')
+
+    await screen.findByText('Préférences enregistrées.')
+    expect(sent['PATCH /api/account/preferences']).toEqual([{ projectEntryTab: 'backlog' }])
   })
 
   it('enregistre le thème sur le compte', async () => {

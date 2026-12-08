@@ -108,7 +108,9 @@
       "bolt": "Éclair"
     },
     "pageIconColors": {
-      "none": "Sans couleur",
+      "none": "Sans couleur"
+    },
+    "toneColors": {
       "accent": "Vermillon",
       "info": "Bleu",
       "ok": "Vert",

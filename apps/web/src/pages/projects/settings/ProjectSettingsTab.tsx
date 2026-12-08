@@ -8,7 +8,7 @@ import { useProjectContext } from '@/pages/projects/project/useProjectContext'
 import { ArchiveCard } from '@/pages/projects/settings/ArchiveCard'
 import { SettingsForm } from '@/pages/projects/settings/SettingsForm'
 import classes from '@/pages/projects/shared/Projects.module.css'
-import { projectPath } from '@/router/constants'
+import { projectHomePath } from '@/router/constants'
 
 /** Paramètres : réglages et, avec le droit d'archiver, l'archivage. Sans le droit de réglage, retour à l'aperçu. */
 export const ProjectSettingsTab = (): ReactElement => {
@@ -17,7 +17,7 @@ export const ProjectSettingsTab = (): ReactElement => {
   if (!project.permissions.includes('project.settings.manage')) {
     return (
       <Navigate
-        to={projectPath(project.id)}
+        to={projectHomePath(project.id)}
         replace
       />
     )

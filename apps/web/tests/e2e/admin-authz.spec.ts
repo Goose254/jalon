@@ -168,7 +168,7 @@ test.describe("projets de l'instance", () => {
     await expect(dialog.getByText(/vous tenez maintenant le rôle Membre/)).toBeVisible()
     await expect(dialog.getByRole('link', { name: 'Ouvrir le projet ALPHA' })).toHaveAttribute(
       'href',
-      `/projets/${AUTHZ_IDS.project}/tickets`,
+      `/projets/${AUTHZ_IDS.project}`,
     )
   })
 })

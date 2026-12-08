@@ -15,6 +15,7 @@ import { ProjectEpicsTab } from '@/pages/projects/epics/ProjectEpicsTab'
 import { ProjectMembersTab } from '@/pages/projects/members/ProjectMembersTab'
 import { ProjectOverviewTab } from '@/pages/projects/overview/ProjectOverviewTab'
 import { LazyBacklogTab, LazyBoardTab } from '@/pages/projects/planning/LazyPlanningTabs'
+import { ProjectEntry } from '@/pages/projects/project/ProjectEntry'
 import { LazyReportsTab } from '@/pages/projects/reports/LazyReportsTab'
 import { ProjectRoadmapTab } from '@/pages/projects/roadmap/ProjectRoadmapTab'
 import { ProjectSettingsArea } from '@/pages/projects/settings/ProjectSettingsArea'
@@ -102,12 +103,7 @@ export const AppRoutes = (): ReactElement => {
             >
               <Route
                 index
-                element={
-                  <Navigate
-                    to={PROJECT_TABS.tickets}
-                    replace
-                  />
-                }
+                element={<ProjectEntry />}
               />
               <Route
                 path={PROJECT_TABS.tickets}

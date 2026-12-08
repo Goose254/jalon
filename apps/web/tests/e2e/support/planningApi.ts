@@ -64,6 +64,7 @@ export const EPIC = {
   key: 'ALP-9',
   number: 9,
   title: 'Refonte du portail',
+  epicColor: null as string | null,
 }
 
 export const SPRINT_IDS = {

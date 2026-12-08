@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { EpicColor } from '@jalon/shared'
+
 // -- Imports internes --
 import type { BoardLane, LaneLabels } from '@/pages/projects/board/board.types'
 import type { BoardColumn, BoardLaneMode } from '@/types/planning/board.types'
@@ -13,17 +16,19 @@ export const statusOfCell = (id: string): string | null => {
   return parts[0] === 'cell' && parts.length === 3 ? (parts[2] ?? null) : null
 }
 
-type Group = { key: string; label: string; issues: PlanningIssue[] }
+type Lane = { key: string; label: string; epicColor?: EpicColor | null }
 
-const groupOf = (
-  issue: PlanningIssue,
-  mode: BoardLaneMode,
-  labels: LaneLabels,
-): { key: string; label: string } => {
+type Group = Lane & { issues: PlanningIssue[] }
+
+const groupOf = (issue: PlanningIssue, mode: BoardLaneMode, labels: LaneLabels): Lane => {
   if (mode === 'epic') {
     return issue.parent === null
       ? { key: 'none', label: labels.noEpic }
-      : { key: issue.parent.id, label: `${issue.parent.key} ${issue.parent.title}` }
+      : {
+          key: issue.parent.id,
+          label: `${issue.parent.key} ${issue.parent.title}`,
+          epicColor: issue.parent.epicColor,
+        }
   }
 
   return issue.assignee === null
@@ -32,8 +37,7 @@ const groupOf = (
 }
 
 const toLane = (
-  key: string,
-  label: string,
+  { key, label, epicColor }: Lane,
   columns: readonly BoardColumn[],
   issues: readonly PlanningIssue[],
 ): BoardLane => {
@@ -44,7 +48,13 @@ const toLane = (
     )
   })
 
-  return { key, label, cards, count: issues.length }
+  return {
+    key,
+    label,
+    ...(epicColor === undefined ? {} : { epicColor }),
+    cards,
+    count: issues.length,
+  }
 }
 
 /**
@@ -60,19 +70,19 @@ export const buildLanes = (
     (column: BoardColumn): PlanningIssue[] => column.issues,
   )
   if (mode === 'none') {
-    return [toLane('all', '', columns, all)]
+    return [toLane({ key: 'all', label: '' }, columns, all)]
   }
   const groups: Map<string, Group> = new Map()
   for (const issue of all) {
-    const { key, label } = groupOf(issue, mode, labels)
-    const group: Group = groups.get(key) ?? { key, label, issues: [] }
+    const lane: Lane = groupOf(issue, mode, labels)
+    const group: Group = groups.get(lane.key) ?? { ...lane, issues: [] }
     group.issues.push(issue)
-    groups.set(key, group)
+    groups.set(lane.key, group)
   }
 
   return [...groups.values()]
     .sort((a: Group, b: Group): number =>
       a.key === 'none' ? 1 : b.key === 'none' ? -1 : a.label.localeCompare(b.label, 'fr'),
     )
-    .map((group: Group): BoardLane => toLane(group.key, group.label, columns, group.issues))
+    .map((group: Group): BoardLane => toLane(group, columns, group.issues))
 }

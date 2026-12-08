@@ -16,7 +16,7 @@ import { StatusesSection } from '@/pages/projects/settings/workflow/StatusesSect
 import { TransitionsSection } from '@/pages/projects/settings/workflow/TransitionsSection'
 import { TypesSection } from '@/pages/projects/settings/workflow/TypesSection'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
-import { projectPath } from '@/router/constants'
+import { projectHomePath } from '@/router/constants'
 
 /** Workflow : statuts, transitions et types de ticket. Sans le droit de le gérer, retour à l'aperçu. */
 export const ProjectWorkflowTab = (): ReactElement => {
@@ -30,7 +30,7 @@ export const ProjectWorkflowTab = (): ReactElement => {
   if (!canManage) {
     return (
       <Navigate
-        to={projectPath(project.id)}
+        to={projectHomePath(project.id)}
         replace
       />
     )
