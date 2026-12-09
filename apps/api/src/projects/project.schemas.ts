@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { PROJECT_KEY_PATTERN } from '@jalon/shared'
+import { PROJECT_KEY_PATTERN, projectEntryTabSchema } from '@jalon/shared'
 import { z } from 'zod'
 
 const name = z.string().trim().min(1).max(120)
@@ -23,6 +23,7 @@ export const updateProjectBody = z
     description: description.optional(),
     category: category.optional(),
     leadId: z.uuid().nullable().optional(),
+    entryTab: projectEntryTabSchema.optional(),
   })
   .strict()
   .refine((body) => Object.keys(body).length > 0)

@@ -20,9 +20,10 @@ import { PageService } from './page.service.js'
 import { PagesController } from './pages.controller.js'
 import { AttachmentStorageModule } from '../attachments/attachment-storage.module.js'
 import { CollabModule } from '../collab/collab.module.js'
+import { MarkdownBridgeModule } from '../mcp/markdown-bridge.module.js'
 
 @Module({
-  imports: [CollabModule, AttachmentStorageModule],
+  imports: [CollabModule, AttachmentStorageModule, MarkdownBridgeModule],
   providers: [
     PageReadRepo,
     PageWriteRepo,

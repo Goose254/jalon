@@ -11,6 +11,13 @@
   animation: appear var(--jl-dur) var(--jl-ease) 300ms backwards;
 }
 
+/* Sous mouvement réduit, le délai tient encore : l'état apparaît d'un coup, sans fondu, mais pas avant. */
+@media (prefers-reduced-motion: reduce) {
+  .state {
+    animation: appear 1ms step-end 300ms backwards !important;
+  }
+}
+
 @keyframes appear {
   from {
     opacity: 0;

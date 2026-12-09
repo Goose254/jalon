@@ -137,8 +137,8 @@ model User {
   /// Nul : la personne n'a rien choisi, le navigateur garde son thème local.
   theme             String?
   startPage         String      @default("home") @map("start_page")
-  /// Onglet qui s'ouvre à l'entrée d'un projet, sans onglet dans l'adresse.
-  projectEntryTab   String      @default("board") @map("project_entry_tab")
+  /// Onglet qui s'ouvre à l'entrée d'un projet, sans onglet dans l'adresse ; `project` : celui choisi par le projet.
+  projectEntryTab   String      @default("project") @map("project_entry_tab")
   /// Taille du texte, densité et raccourcis clavier ; nuls : le choix local du navigateur.
   fontScale         String?     @map("font_scale")
   density           String?
@@ -401,6 +401,8 @@ model Project {
   wipLimitsBlocking Boolean   @default(false) @map("wip_limits_blocking")
   /// Jours après lesquels un ticket terminé est archivé seul ; nul pour ne jamais archiver. 30 pour un projet neuf.
   autoArchiveDays   Int?      @default(30) @map("auto_archive_days")
+  /// Onglet qui s'ouvre à l'entrée du projet pour qui suit le choix du projet dans ses préférences.
+  entryTab          String    @default("board") @map("entry_tab")
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 

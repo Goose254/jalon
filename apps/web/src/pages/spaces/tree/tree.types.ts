@@ -56,6 +56,8 @@ export type TreeContextValue = {
   /** Retient la page dont le lien a le focus */
   setRoving: (pageId: string) => void
   onNewChild: (parentId: string, kind: PageKind) => void
+  /** Ouvre l'import de fichiers Markdown sous la page */
+  onImport: (parent: PageNode) => void
   onMoveDialog: (page: PageNode) => void
   onShift: (page: PageNode, siblings: readonly PageNode[], direction: -1 | 1) => void
 }
@@ -71,6 +73,14 @@ export type PageTreePaneProps = {
   rootPath: string
   /** Adresse des paramètres de l'espace ; nulle quand l'espace n'en a pas en propre */
   settingsPath: string | null
+}
+
+/** Propriétés des actions de création en tête de l'arbre */
+export type TreeActionsProps = {
+  /** Crée une page ou un dossier à la racine */
+  onNew: (kind: PageKind) => void
+  /** Ouvre l'import de fichiers Markdown à la racine */
+  onImport: () => void
 }
 
 /** Propriétés d'un embranchement de l'arbre */

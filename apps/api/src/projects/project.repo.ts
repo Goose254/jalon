@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import { PROJECT_ADMIN_ROLE } from '@jalon/shared'
+import type { ProjectEntryTab } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -32,6 +33,7 @@ export type ProjectRow = Omit<ProjectRecord, 'leadId'> & {
   lead: UserRef | null
   createdAt: Date
   sprintsEnabled: boolean
+  entryTab: ProjectEntryTab
 }
 
 export type ProjectChange = {
@@ -39,6 +41,7 @@ export type ProjectChange = {
   description?: string
   category?: string | null
   leadId?: string | null
+  entryTab?: ProjectEntryTab
 }
 
 /** Ligne de la liste d'administration : de quoi reconnaître un projet, rien de son contenu. */
@@ -70,13 +73,22 @@ const ROW_SELECTION = {
   archivedAt: true,
   createdAt: true,
   sprintsEnabled: true,
+  entryTab: true,
   lead: { select: USER_REF_SELECT },
 } as const
 
 /** Une ligne de projet telle que `ROW_SELECTION` la sélectionne, avec son responsable en colonnes. */
-type SelectedRow = Omit<ProjectRow, 'lead'> & { lead: UserRefRow | null }
+type SelectedRow = Omit<ProjectRow, 'lead' | 'entryTab'> & {
+  lead: UserRefRow | null
+  entryTab: string
+}
 
-const toProjectRow = (row: SelectedRow): ProjectRow => ({ ...row, lead: toUserRefOrNull(row.lead) })
+// La colonne de l'onglet est du texte : sa validité est tenue à l'écriture, par le schéma de `@jalon/shared`.
+const toProjectRow = (row: SelectedRow): ProjectRow => ({
+  ...row,
+  entryTab: row.entryTab as ProjectEntryTab,
+  lead: toUserRefOrNull(row.lead),
+})
 
 const isUniqueViolation = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002'

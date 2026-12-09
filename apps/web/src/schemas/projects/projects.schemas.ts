@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { PROJECT_KEY_PATTERN } from '@jalon/shared'
+import { DEFAULT_PROJECT_ENTRY_TAB, PROJECT_ENTRY_TABS, PROJECT_KEY_PATTERN } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -19,6 +19,7 @@ const projectSchema = z.object({
   archivedAt: z.string().nullable(),
   createdAt: z.string(),
   sprintsEnabled: z.boolean(),
+  entryTab: z.enum(PROJECT_ENTRY_TABS).default(DEFAULT_PROJECT_ENTRY_TAB),
   permissions: permissionKeys,
 })
 

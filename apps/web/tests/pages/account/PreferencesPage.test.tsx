@@ -59,7 +59,7 @@ describe('page Préférences', () => {
     ])
   })
 
-  it("propose l'onglet d'ouverture d'un projet sous les noms de la barre, le tableau par défaut", async () => {
+  it("propose l'onglet d'ouverture d'un projet sous les noms de la barre, celui du projet par défaut", async () => {
     const { sent } = mockAuthApi({
       'GET /api/auth/me': ME(DEFAULTS),
       'PATCH /api/account/preferences': { body: { ...DEFAULTS, projectEntryTab: 'backlog' } },
@@ -67,12 +67,21 @@ describe('page Préférences', () => {
     renderWithProviders(<PreferencesPage />)
 
     const field = await screen.findByLabelText("Onglet d'ouverture d'un projet")
-    expect(field).toHaveValue('board')
+    expect(field).toHaveValue('project')
     expect(
       within(field)
         .getAllByRole('option')
         .map((option: HTMLElement) => option.textContent),
-    ).toEqual(['Tickets', 'Tableau', 'Backlog', 'Planification', 'Documents', 'Rapports', 'Aperçu'])
+    ).toEqual([
+      'Celui choisi par le projet',
+      'Tickets',
+      'Tableau',
+      'Backlog',
+      'Planification',
+      'Documents',
+      'Rapports',
+      'Aperçu',
+    ])
 
     await userEvent.selectOptions(field, 'backlog')
 

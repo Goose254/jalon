@@ -126,6 +126,8 @@ export type CreatePageInput = {
   kind?: PageKind
   icon?: PageIcon | null
   iconColor?: PageIconColor | null
+  /** Texte d'un fichier Markdown importé, converti par le serveur en contenu de la page */
+  markdown?: string
 } & Partial<PagePlacement>
 
 /** Corps de modification d'une page : une clé absente ne change rien, `null` efface l'icône ou la couleur */

@@ -1,0 +1,57 @@
+/*
+ * Avant que l'application ne soit chargée : le fond du thème et le piquet de la marque, immobile. Ces couleurs
+ * recopient les jetons du thème (`bg`, `ink`, `accent`) ; un test refuse qu'elles s'en écartent. Le piquet
+ * n'apparaît qu'après un court délai : un chargement rapide ne laisse rien voir.
+ */
+html {
+  background: #fbf9f5;
+}
+
+.jl-boot {
+  display: grid;
+  place-content: center;
+  min-height: 100dvh;
+  color: #1b2f58;
+  animation: jl-boot-in 1ms step-end 400ms backwards;
+}
+
+.jl-boot svg {
+  width: 3rem;
+  height: 3rem;
+}
+
+.jl-boot .jl-boot-signal {
+  fill: #e2501f;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-boot-scheme='light']) {
+    background: #12151c;
+  }
+
+  html:not([data-boot-scheme='light']) .jl-boot {
+    color: #e9ebf1;
+  }
+
+  html:not([data-boot-scheme='light']) .jl-boot .jl-boot-signal {
+    fill: #ff6a3d;
+  }
+}
+
+html[data-boot-scheme='dark'] {
+  background: #12151c;
+}
+
+html[data-boot-scheme='dark'] .jl-boot {
+  color: #e9ebf1;
+}
+
+html[data-boot-scheme='dark'] .jl-boot .jl-boot-signal {
+  fill: #ff6a3d;
+}
+
+@keyframes jl-boot-in {
+  from {
+    opacity: 0;
+  }
+}

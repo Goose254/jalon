@@ -112,6 +112,8 @@
     "leadHint": "Le responsable est la personne à contacter. Il ne donne aucun droit.",
     "key": "Clé",
     "keyNote": "La clé identifie le projet dans les liens et les tickets : elle ne change jamais.",
+    "entryTab": "Onglet d'ouverture par défaut",
+    "entryTabHint": "L'onglet affiché quand on entre dans le projet. Chacun peut choisir un autre onglet dans ses préférences.",
     "save": "Enregistrer",
     "saved": "Les réglages sont enregistrés.",
     "archive": {

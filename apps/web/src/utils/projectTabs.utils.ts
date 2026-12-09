@@ -1,11 +1,12 @@
 /*
  * Onglets de la page d'un projet : leur ordre dans la barre, ceux qui existent pour la personne, et l'onglet qui s'ouvre
- * quand l'adresse n'en nomme aucun. La barre et l'entrée d'un projet lisent la même liste : l'entrée ne mène jamais à un
+ * quand l'adresse n'en nomme aucun (le choix de la personne, sinon celui du projet). La barre et l'entrée d'un projet lisent la même liste : l'entrée ne mène jamais à un
  * onglet que la barre ne montre pas.
  */
 
 // -- Imports bibliothèques --
-import { DEFAULT_PROJECT_ENTRY_TAB, type ProjectEntryTab } from '@jalon/shared'
+import { DEFAULT_PROJECT_ENTRY_TAB } from '@jalon/shared'
+import type { ProjectEntryPreference, ProjectEntryTab } from '@jalon/shared'
 
 // -- Imports internes --
 import { PROJECT_TABS } from '@/router/constants'
@@ -27,16 +28,22 @@ export const visibleProjectTabs = ({ reports, settings }: ProjectTabAvailability
 export const projectTabSegment = (tab: string): string =>
   tab === PROJECT_TABS.planning ? PROJECT_TABS.versions : tab
 
+/** Onglet voulu à l'entrée d'un projet : le choix de la personne, sinon celui du projet quand elle le suit. */
+export const wantedEntryTab = (
+  preferred: ProjectEntryPreference | undefined,
+  projectTab: ProjectEntryTab | undefined,
+): ProjectEntryTab =>
+  preferred === undefined || preferred === 'project'
+    ? (projectTab ?? DEFAULT_PROJECT_ENTRY_TAB)
+    : preferred
+
 /**
- * Segment de l'onglet qui s'ouvre à l'entrée d'un projet : l'onglet choisi quand la barre le montre, sinon le premier
+ * Segment de l'onglet qui s'ouvre à l'entrée d'un projet : l'onglet voulu quand la barre le montre, sinon le premier
  * onglet de la barre.
  */
-export const entryTabSegment = (
-  preferred: ProjectEntryTab | undefined,
-  visible: readonly string[],
-): string => {
-  const wanted: string = PROJECT_TABS[preferred ?? DEFAULT_PROJECT_ENTRY_TAB]
-  const tab: string = visible.includes(wanted) ? wanted : (visible[0] ?? PROJECT_TABS.tickets)
+export const entryTabSegment = (wanted: ProjectEntryTab, visible: readonly string[]): string => {
+  const segment: string = PROJECT_TABS[wanted]
+  const tab: string = visible.includes(segment) ? segment : (visible[0] ?? PROJECT_TABS.tickets)
 
   return projectTabSegment(tab)
 }

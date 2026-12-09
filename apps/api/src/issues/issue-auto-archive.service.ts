@@ -1,14 +1,16 @@
 // -- Imports internes --
 import { Injectable } from '@nestjs/common'
 
+import { archivedEvent } from './issue-archive-event.js'
 import { IssueArchiveRepo } from './issue-archive.repo.js'
 import { AuditService } from '../audit/audit.service.js'
 import { doneCutoff } from '../planning/shared/done-window.js'
 
 /**
  * L'archivage automatique : pour chaque projet qui l'a choisi, les tickets terminés depuis plus longtemps que sa durée
- * s'archivent, par lots bornés. Aucune notification et aucun événement par ticket : un seul événement d'audit par
- * passage et par projet, avec le nombre de tickets.
+ * s'archivent, par lots bornés. Chaque ticket archivé a son événement dans l'outbox, sans auteur ; aucune notification
+ * et les écouteurs du processus ne sont pas prévenus. Un seul événement d'audit par passage et par projet, avec le
+ * nombre de tickets.
  */
 @Injectable()
 export class IssueAutoArchiveService {
@@ -26,6 +28,7 @@ export class IssueAutoArchiveService {
         doneCutoff(now, project.days),
         null,
         now,
+        archivedEvent(project.id, null),
       )
       if (count > 0) {
         await this.audit.record({

@@ -171,6 +171,27 @@ test.describe("palette d'un epic", () => {
     expect(await rowsOf(grid)).toEqual([7, 6])
     await shoot(page, grid, 'palette-create-light')
   })
+
+  test("un epic créé avec une couleur l'envoie au serveur ; un autre type n'en propose pas", async ({
+    page,
+  }) => {
+    const state = await installPlanningScreens(page)
+    await page.goto(`/projets/${ALPHA}/tickets`)
+    await page.getByRole('button', { name: 'Nouveau ticket' }).first().click()
+    const dialog = page.getByRole('dialog', { name: 'Nouveau ticket' })
+    await expect(dialog.getByRole('radiogroup', { name: 'Couleur' })).toHaveCount(0)
+
+    await dialog.getByLabel('Type').selectOption({ label: 'Epic' })
+    await dialog.getByRole('radio', { name: 'Sarcelle' }).click()
+    await dialog.getByLabel('Titre (obligatoire)').fill('Refonte des exports')
+    await dialog.getByRole('button', { name: 'Créer le ticket' }).click()
+
+    await expect(dialog).toHaveCount(0)
+    expect(state.tickets.sent[`POST /projects/${ALPHA}/issues`]!.at(-1)).toMatchObject({
+      title: 'Refonte des exports',
+      epicColor: 'teal',
+    })
+  })
 })
 
 test.describe("palette d'un epic au doigt", () => {

@@ -200,7 +200,7 @@ describe('profil et préférences du compte connecté', () => {
         dateFormat: null,
         theme: null,
         startPage: 'home',
-        projectEntryTab: 'board',
+        projectEntryTab: 'project',
         fontScale: null,
         density: null,
         shortcutsEnabled: null,
@@ -239,6 +239,15 @@ describe('profil et préférences du compte connecté', () => {
         shortcutsEnabled: null,
       })
       expect(back.body).toMatchObject({ fontScale: null, density: null, shortcutsEnabled: null })
+    })
+
+    it("suivent l'onglet du projet ou un onglet précis, au choix", async () => {
+      const who = await person(context, `entry${SUFFIX}`)
+      const set = (projectEntryTab: string) =>
+        call(context, 'patch', '/api/account/preferences', who.cookie).send({ projectEntryTab })
+
+      expect((await set('board')).body).toMatchObject({ projectEntryTab: 'board' })
+      expect((await set('project')).body).toMatchObject({ projectEntryTab: 'project' })
     })
 
     it.each([

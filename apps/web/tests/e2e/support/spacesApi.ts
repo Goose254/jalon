@@ -548,6 +548,7 @@ export const installSpacesApi = async (
             parentId?: string | null
             kind?: 'page' | 'folder'
             icon?: string | null
+            markdown?: string
           }
           const created: MockPage = {
             ...SEED_PAGES()[0]!,
@@ -555,9 +556,11 @@ export const installSpacesApi = async (
             spaceId: current.id,
             parentId: input.parentId ?? null,
             title: input.title,
-            rank: 'z',
+            rank: `z${String(counter).padStart(4, '0')}`,
             kind: input.kind ?? 'page',
             icon: input.icon ?? null,
+            // Un fichier importé : le texte devient le contenu, sans conversion.
+            ...(input.markdown === undefined ? {} : { content: doc(input.markdown) }),
           }
           state.pages.push(created)
 

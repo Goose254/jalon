@@ -1,4 +1,6 @@
 // -- Imports bibliothèques --
+import { splitMarkdownFile } from '@jalon/editor'
+import type { PageDocument } from '@jalon/editor'
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Put, Query } from '@nestjs/common'
 
 // -- Imports internes --
@@ -8,7 +10,7 @@ import { PageDuplicateService } from './page-duplicate.service.js'
 import { PageMoveService } from './page-move.service.js'
 import {
   archivePageBody,
-  createPageBody,
+  createPageFromWebBody,
   listingQuery,
   movePageBody,
   placementOfBody,
@@ -25,6 +27,7 @@ import type {
   PageView,
 } from './page.types.js'
 import { parseBody } from '../auth/request-context.js'
+import { MarkdownBridge } from '../mcp/markdown-bridge.js'
 import { CurrentPrincipal } from '../security/principal.js'
 import type { Principal } from '../security/principal.js'
 import { RequirePermission } from '../security/route-markers.js'
@@ -53,6 +56,7 @@ export class PagesController {
     private readonly archives: PageArchiveService,
     private readonly contents: PageContentService,
     private readonly duplicates: PageDuplicateService,
+    private readonly markdown: MarkdownBridge,
   ) {}
 
   @RequirePermission('page.read', SPACE)
@@ -92,14 +96,20 @@ export class PagesController {
     return { pages: await this.archives.list(principal, spaceId) }
   }
 
+  /**
+   * Une page vide, avec son contenu, ou tirée d'un fichier Markdown : l'en-tête du fichier et son titre de niveau 1 en
+   * tête sont écartés, le reste est converti comme par le serveur MCP.
+   */
   @RequirePermission('page.create', SPACE)
   @Post('spaces/:spaceId/pages')
-  create(
+  async create(
     @CurrentPrincipal() principal: Principal,
     @Param('spaceId') spaceId: string,
     @Body() body: unknown,
   ): Promise<PageView> {
-    const input = parseBody(createPageBody, body)
+    const input = parseBody(createPageFromWebBody, body)
+    const content =
+      input.markdown === undefined ? input.content : await this.imported(principal, input.markdown)
 
     return this.pages.create(
       principal,
@@ -110,7 +120,7 @@ export class PagesController {
         ...(input.kind === undefined ? {} : { kind: input.kind }),
         ...(input.icon === undefined ? {} : { icon: input.icon }),
         ...(input.iconColor === undefined ? {} : { iconColor: input.iconColor }),
-        ...(input.content === undefined ? {} : { content: input.content }),
+        ...(content === undefined ? {} : { content }),
       },
       placementOfBody(input),
     )
@@ -226,5 +236,15 @@ export class PagesController {
     @Param('pageId') pageId: string,
   ): Promise<PageView> {
     return this.archives.restore(principal, pageId)
+  }
+
+  /** Le contenu d'un fichier Markdown ; aucun quand le fichier n'a que son titre. */
+  private async imported(
+    principal: Principal,
+    markdown: string,
+  ): Promise<PageDocument | undefined> {
+    const { body } = splitMarkdownFile(markdown)
+
+    return body.trim() === '' ? undefined : this.markdown.pageDocument(principal, 'markdown', body)
   }
 }

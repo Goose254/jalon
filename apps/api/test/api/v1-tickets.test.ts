@@ -107,6 +107,7 @@ describe('API publique : projets, tickets, planification et recherche', () => {
       'category',
       'createdAt',
       'description',
+      'entryTab',
       'id',
       'key',
       'lead',

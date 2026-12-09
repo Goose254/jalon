@@ -46,8 +46,16 @@ export const PROJECT_ENTRY_TABS = [
 
 export type ProjectEntryTab = (typeof PROJECT_ENTRY_TABS)[number]
 
-/** Onglet d'ouverture d'un compte qui n'a rien choisi : le tableau, la vue de ce qui reste à faire. */
+/** Onglet d'ouverture d'un projet qui n'en a pas choisi : le tableau, la vue de ce qui reste à faire. */
 export const DEFAULT_PROJECT_ENTRY_TAB: ProjectEntryTab = 'board'
+
+/** Préférence d'une personne : un onglet précis, ou `project` pour suivre l'onglet choisi par chaque projet. */
+export const PROJECT_ENTRY_PREFERENCES = ['project', ...PROJECT_ENTRY_TABS] as const
+
+export type ProjectEntryPreference = (typeof PROJECT_ENTRY_PREFERENCES)[number]
+
+/** Préférence d'un compte qui n'a rien choisi : l'onglet du projet. */
+export const DEFAULT_PROJECT_ENTRY_PREFERENCE: ProjectEntryPreference = 'project'
 
 /** Événements qui peuvent notifier une personne, avec leur réglage d'origine : dans l'application, et par courriel. */
 export const NOTIFICATION_PREFERENCE_KINDS = [
@@ -115,6 +123,7 @@ export const avatarColorSchema = z.enum(AVATAR_COLORS)
 export const themeSchema = z.enum(THEME_PREFERENCES)
 export const startPageSchema = z.enum(START_PAGES)
 export const projectEntryTabSchema = z.enum(PROJECT_ENTRY_TABS)
+export const projectEntryPreferenceSchema = z.enum(PROJECT_ENTRY_PREFERENCES)
 export const fontScaleSchema = z.enum(FONT_SCALES)
 export const densitySchema = z.enum(DENSITIES)
 export const dateFormatSchema = z.enum(DATE_FORMATS)
@@ -129,7 +138,7 @@ export type DisplayPreferences = {
   dateFormat: (typeof DATE_FORMATS)[number] | null
   theme: ThemePreference | null
   startPage: StartPage
-  projectEntryTab: ProjectEntryTab
+  projectEntryTab: ProjectEntryPreference
   fontScale: FontScale | null
   density: Density | null
   shortcutsEnabled: boolean | null

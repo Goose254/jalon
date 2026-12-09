@@ -40,3 +40,22 @@ export const readIssue = async (tx: Prisma.TransactionClient, id: string): Promi
 
   return toIssueView(row, await loadDefinitions(tx, row.projectId))
 }
+
+/** Les tickets `where` du projet, lus en une requête dans la transaction, dans l'ordre de leur identifiant. */
+export const readIssues = async (
+  tx: Prisma.TransactionClient,
+  projectId: string,
+  where: Prisma.IssueWhereInput,
+): Promise<IssueView[]> => {
+  const rows = await tx.issue.findMany({
+    where: { ...where, projectId },
+    select: ISSUE_SELECT,
+    orderBy: { id: 'asc' },
+  })
+  if (rows.length === 0) {
+    return []
+  }
+  const definitions = await loadDefinitions(tx, projectId)
+
+  return rows.map((row) => toIssueView(row, definitions))
+}

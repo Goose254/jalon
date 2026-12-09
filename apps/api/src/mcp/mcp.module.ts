@@ -2,7 +2,7 @@
 import { Module } from '@nestjs/common'
 
 // -- Imports internes --
-import { MarkdownBridge } from './markdown-bridge.js'
+import { MarkdownBridgeModule } from './markdown-bridge.module.js'
 import { McpKit } from './mcp-kit.js'
 import { McpRequestHandler } from './mcp-request.handler.js'
 import { McpServerFactory } from './mcp-server.factory.js'
@@ -37,8 +37,9 @@ import { WorkflowModule } from '../workflow/workflow.module.js'
     PagesModule,
     PageCommentsModule,
     PageExportModule,
+    MarkdownBridgeModule,
   ],
-  providers: [MarkdownBridge, McpKit, McpServerFactory, McpRequestHandler],
+  providers: [McpKit, McpServerFactory, McpRequestHandler],
   controllers: [McpHttpController],
 })
 export class McpModule {}

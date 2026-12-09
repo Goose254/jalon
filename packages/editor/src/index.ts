@@ -16,4 +16,6 @@ export {
 export { withImageIds, withoutImages } from './images.js'
 export { toMarkdown } from './markdown.js'
 export type { MarkdownOptions } from './markdown.js'
+export { isPlainText, splitMarkdownFile } from './markdown-file.js'
+export type { MarkdownFile } from './markdown-file.js'
 export { emptyDocument, isEmptyDocument } from './blank.js'

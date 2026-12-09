@@ -121,7 +121,8 @@
       "viewRestricted": "Page dont la lecture est restreinte",
       "editRestricted": "Page dont la modification est restreinte",
       "newInFolder": "Nouvelle page ici",
-      "newFolder": "Nouveau sous-dossier"
+      "newFolder": "Nouveau sous-dossier",
+      "importHere": "Importer ici"
     },
     "new": {
       "titleRoot": "Nouvelle page",
@@ -168,7 +169,8 @@
       "dropped": "{{title}} a été déposée hors de l'arbre.",
       "cancel": "Déplacement de {{title}} annulé."
     },
-    "newFolder": "Nouveau dossier"
+    "newFolder": "Nouveau dossier",
+    "importButton": "Importer du Markdown"
   },
   "page": {
     "connecting": "Connexion à la page en cours",
@@ -219,7 +221,8 @@
       "toPage": "Convertir en page",
       "convertRefused": "Conversion impossible",
       "duplicateRefused": "Copie impossible",
-      "convertClose": "Compris"
+      "convertClose": "Compris",
+      "importHere": "Importer ici"
     },
     "archive": {
       "title": "Archiver {{title}} ?",
@@ -615,5 +618,41 @@
     "submit": "Lier",
     "remove": "Retirer le lien vers {{title}}",
     "removeShort": "Retirer"
+  },
+  "import": {
+    "titleRoot": "Importer du Markdown",
+    "titleChild": "Importer dans {{title}}",
+    "files": "Fichiers Markdown à importer",
+    "drop": "Déposez des fichiers .md, .markdown ou .txt ici, ou cliquez pour les choisir.",
+    "rules": "Chaque fichier devient une page : son titre de niveau 1 en tête, ou son nom, donne le titre. 20 fichiers au plus ; les images ne sont pas importées.",
+    "submit_one": "Importer {{count}} fichier",
+    "submit_other": "Importer {{count}} fichiers",
+    "open": "Ouvrir la première page",
+    "close": "Fermer",
+    "list": "Fichiers choisis",
+    "pageTitle": "Titre de la page",
+    "pageTitleOf": "Titre de la page tirée de {{name}}",
+    "titleRequired": "Donnez un titre à la page.",
+    "remove": "Retirer",
+    "removeOf": "Retirer {{name}}",
+    "progress": "{{done}} sur {{total}} traités",
+    "summary_one": "{{count}} page importée.",
+    "summary_other": "{{count}} pages importées.",
+    "failedCount_one": "{{count}} fichier refusé.",
+    "failedCount_other": "{{count}} fichiers refusés.",
+    "status": {
+      "waiting": "À importer",
+      "sending": "Envoi en cours",
+      "done": "Importée",
+      "failed": "Refusée"
+    },
+    "refusal": {
+      "type": "Seuls les fichiers .md, .markdown et .txt sont importés.",
+      "tooLarge": "Ce fichier est trop volumineux pour une page.",
+      "binary": "Ce fichier n'est pas du texte.",
+      "empty": "Ce fichier est vide.",
+      "tooMany": "Un import compte 20 fichiers au plus."
+    },
+    "invalid": "Le contenu n'a pas pu être converti : il est trop long ou trop imbriqué pour une page."
   }
 }

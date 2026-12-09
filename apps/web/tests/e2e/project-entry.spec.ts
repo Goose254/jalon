@@ -1,12 +1,18 @@
 import { type Locator, type Page, type Route } from '@playwright/test'
 
 import { installOverviewApi, installReportsApi } from '@tests/e2e/support/overviewApi'
-import { PROJECT_IDS } from '@tests/e2e/support/projectsApi'
-import { ME_ID } from '@tests/e2e/support/projectsData'
+import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
+import { ME_ID, project } from '@tests/e2e/support/projectsData'
+import { installReleasesApi } from '@tests/e2e/support/releasesApi'
 import { expect, test } from '@tests/e2e/support/test'
-import { installPlanningScreens, PLANNER_PERMISSIONS } from '@tests/e2e/support/ticketsApi'
+import {
+  installPlanningScreens,
+  installTicketsApi,
+  PLANNER_PERMISSIONS,
+} from '@tests/e2e/support/ticketsApi'
 
 const BASE = `/projets/${PROJECT_IDS.alpha}`
+const BETA = `/projets/${PROJECT_IDS.beta}`
 
 /** Préférences de la personne connectée, modifiables pendant le test comme sur le serveur. */
 type Preferences = Record<string, unknown>
@@ -53,6 +59,30 @@ const installPreferences = async (page: Page, projectEntryTab?: string): Promise
 }
 
 const selectedTab = (page: Page): Locator => page.getByRole('tab', { selected: true })
+
+/** Deux projets planifiés : « Refonte du portail » ouvre l'onglet donné, « Application mobile » garde le tableau. */
+const installTwoProjects = async (page: Page, alphaTab: string): Promise<void> => {
+  await installProjectsApi(page, {
+    projects: [
+      project(PROJECT_IDS.alpha, 'ALP', 'Refonte du portail', {
+        permissions: PLANNER_PERMISSIONS,
+        sprintsEnabled: true,
+        entryTab: alphaTab,
+      }),
+      project(PROJECT_IDS.beta, 'BET', 'Application mobile', {
+        permissions: PLANNER_PERMISSIONS,
+        sprintsEnabled: true,
+      }),
+    ],
+  })
+  const releases = await installReleasesApi(page)
+  await installTicketsApi(page, {
+    planningRefs: {
+      versions: releases.versions.map(({ id, name, state }) => ({ id, name, state })),
+      sprints: releases.sprints,
+    },
+  })
+}
 
 test.describe("onglet d'ouverture d'un projet", () => {
   test("l'adresse nue d'un projet ouvre le tableau sans préférence enregistrée", async ({
@@ -150,7 +180,8 @@ test.describe("onglet d'ouverture d'un projet", () => {
     await page.goto('/compte/preferences')
 
     const field = page.getByLabel("Onglet d'ouverture d'un projet")
-    await expect(field).toHaveValue('board')
+    await expect(field).toHaveValue('project')
+    await expect(field.locator('option:checked')).toHaveText('Celui choisi par le projet')
     await field.selectOption('backlog')
     await expect(page.getByText('Préférences enregistrées.')).toBeVisible()
     expect(preferences['projectEntryTab']).toBe('backlog')
@@ -159,6 +190,53 @@ test.describe("onglet d'ouverture d'un projet", () => {
     await page.getByRole('row', { name: /Refonte du portail/ }).focus()
     await page.keyboard.press('Enter')
 
+    await expect(page).toHaveURL(new RegExp(`${BASE}/backlog$`))
+  })
+
+  test("en suivant le projet, chaque projet ouvre l'onglet qu'il a choisi", async ({ page }) => {
+    await installTwoProjects(page, 'backlog')
+    await installPreferences(page, 'project')
+    await page.goto(BASE)
+
+    await expect(page).toHaveURL(new RegExp(`${BASE}/backlog$`))
+    await expect(selectedTab(page)).toHaveText('Backlog')
+
+    await page.goto(BETA)
+    await expect(page).toHaveURL(new RegExp(`${BETA}/tableau$`))
+    await expect(selectedTab(page)).toHaveText('Tableau')
+  })
+
+  test("un choix personnel l'emporte sur celui du projet", async ({ page }) => {
+    await installTwoProjects(page, 'backlog')
+    await installPreferences(page, 'overview')
+    await page.goto(BASE)
+
+    await expect(page).toHaveURL(new RegExp(`${BASE}/apercu$`))
+    await expect(selectedTab(page)).toHaveText('Aperçu')
+  })
+
+  test("l'onglet choisi dans les paramètres du projet vaut à l'entrée suivante", async ({
+    page,
+  }) => {
+    await installTwoProjects(page, 'board')
+    await installPreferences(page, 'project')
+    await page.goto(`${BASE}/parametres`)
+
+    const field = page.getByLabel("Onglet d'ouverture par défaut")
+    await expect(field).toHaveValue('board')
+    await expect(
+      page.getByText('Chacun peut choisir un autre onglet dans ses préférences.'),
+    ).toBeVisible()
+    await field.selectOption('backlog')
+    await page.getByRole('button', { name: 'Enregistrer' }).click()
+    await expect(page.getByText('Les réglages sont enregistrés.')).toBeVisible()
+
+    await page
+      .getByRole('navigation', { name: 'Navigation principale' })
+      .getByRole('link', { name: 'Projets', exact: true })
+      .click()
+    await page.getByRole('row', { name: /Refonte du portail/ }).focus()
+    await page.keyboard.press('Enter')
     await expect(page).toHaveURL(new RegExp(`${BASE}/backlog$`))
   })
 })

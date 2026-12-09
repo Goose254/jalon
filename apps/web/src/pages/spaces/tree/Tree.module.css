@@ -59,6 +59,10 @@
   white-space: nowrap;
 }
 
+.actions > .actionIcon {
+  flex: none;
+}
+
 .actions button[data-size] {
   padding-inline: var(--jl-s2);
   font-size: var(--jl-fs-caption);

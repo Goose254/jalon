@@ -439,7 +439,10 @@
         "last_project": "Le dernier projet ouvert"
       },
       "projectEntryTab": "Onglet d'ouverture d'un projet",
-      "projectEntryTabHint": "L'onglet affiché quand vous entrez dans un projet. S'il n'existe pas dans ce projet, le premier onglet s'ouvre."
+      "projectEntryTabHint": "L'onglet affiché quand vous entrez dans un projet. S'il n'existe pas dans ce projet, le premier onglet s'ouvre.",
+      "projectEntryTabs": {
+        "project": "Celui choisi par le projet"
+      }
     },
     "scale": {
       "title": "Taille du texte et densité",

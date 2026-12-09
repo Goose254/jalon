@@ -2,7 +2,7 @@
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
-import { readIssue } from './issue-claim.repo.js'
+import { readIssue, readIssues } from './issue-claim.repo.js'
 import type { IssueView } from './issue.types.js'
 import { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
@@ -43,8 +43,8 @@ const rows = (ids: readonly string[], actorId: string | null, archived: boolean)
   }))
 
 /**
- * Archivage et restauration des tickets ; chaque écriture pose l'historique avec elle. À la main, l'événement du
- * ticket s'écrit dans l'outbox dans la même transaction.
+ * Archivage et restauration des tickets ; chaque écriture pose l'historique avec elle, et l'événement de chaque ticket
+ * s'écrit dans l'outbox dans la même transaction.
  */
 @Injectable()
 export class IssueArchiveRepo {
@@ -190,19 +190,21 @@ export class IssueArchiveRepo {
   /**
    * Archive les tickets du projet terminés avant `cutoff`, `AUTO_ARCHIVE_BATCH` au plus par transaction et
    * `AUTO_ARCHIVE_MAX_BATCHES` transactions au plus. Ni un epic, ni un ticket du sprint actif, ni un ticket dont une
-   * sous-tâche n'est pas terminée ; les sous-tâches suivent leur parent. `statusId` limite à une colonne. Rend le
-   * nombre de tickets archivés.
+   * sous-tâche n'est pas terminée ; les sous-tâches suivent leur parent. `statusId` limite à une colonne. Comme à la
+   * main, chaque ticket retenu a son événement, écrit dans la transaction de son lot ; ses sous-tâches n'en ont pas.
+   * Rend le nombre de tickets archivés, sous-tâches comprises.
    */
   async archiveDone(
     projectId: string,
     cutoff: Date,
     actorId: string | null,
     now: Date,
+    event: IssueEventBuilder,
     statusId?: string,
   ): Promise<number> {
     let total = 0
     for (let round = 0; round < AUTO_ARCHIVE_MAX_BATCHES; round += 1) {
-      const count = await this.prisma.$transaction(async (tx) => {
+      const count = await this.outbox.transaction(async (tx) => {
         const ids = await tx.$queryRaw<{ id: string }[]>`
           SELECT i."id" ${TICKETS_FROM}
           WHERE ${inProject(projectId)} AND ${notArchived} AND ${doneBefore(cutoff)}
@@ -215,14 +217,18 @@ export class IssueArchiveRepo {
               WHERE c."parent_id" = i."id" AND ct."is_subtask" AND cs."category" <> 'done')
           ORDER BY i."id" LIMIT ${AUTO_ARCHIVE_BATCH}`
 
-        return ids.length === 0
-          ? 0
-          : this.mark(
-              tx,
-              ids.map((row) => row.id),
-              actorId,
-              now,
-            )
+        if (ids.length === 0) {
+          return 0
+        }
+        const batch = ids.map((row) => row.id)
+        const marked = await this.mark(tx, batch, actorId, now)
+        // `archivedAt` à `now` écarte un ticket qu'un autre archivage a pris entre la lecture et l'écriture.
+        const archived = await readIssues(tx, projectId, { id: { in: batch }, archivedAt: now })
+        for (const issue of archived) {
+          await this.outbox.write(tx, event(issue))
+        }
+
+        return marked
       })
       total += count
       if (count < AUTO_ARCHIVE_BATCH) {

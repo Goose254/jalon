@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
-import { pageDocumentSchema } from '@jalon/editor'
+import { isPlainText, pageDocumentSchema } from '@jalon/editor'
+import { MARKDOWN_MAX_LENGTH } from '@jalon/editor/from-markdown'
 import { PAGE_ICON_COLORS, PAGE_ICONS, PAGE_KINDS } from '@jalon/shared'
 import { z } from 'zod'
 
@@ -12,23 +13,41 @@ const kind = z.enum(PAGE_KINDS)
 const icon = z.enum(PAGE_ICONS)
 const iconColor = z.enum(PAGE_ICON_COLORS)
 
+const createPageFields = {
+  title,
+  kind: kind.optional(),
+  icon: icon.nullable().optional(),
+  iconColor: iconColor.nullable().optional(),
+  parentId: z.uuid().nullable().optional(),
+  content: pageDocumentSchema.optional(),
+  ...placementFields,
+}
+
 /**
  * Créer une page : son titre, son parent (la racine par défaut), son contenu (vide par défaut) et, au choix, sa place
  * parmi ses sœurs (en dernier par défaut).
  */
 export const createPageBody = z
-  .object({
-    title,
-    kind: kind.optional(),
-    icon: icon.nullable().optional(),
-    iconColor: iconColor.nullable().optional(),
-    parentId: z.uuid().nullable().optional(),
-    content: pageDocumentSchema.optional(),
-    ...placementFields,
-  })
+  .object(createPageFields)
   .strict()
   .refine(atMostOnePlacement)
   .refine((body) => body.kind !== 'folder' || body.content === undefined)
+
+/**
+ * Créer une page depuis l'interface : en plus, le texte d'un fichier Markdown importé, que le serveur convertit, à la
+ * place du contenu. Un texte binaire est refusé.
+ */
+export const createPageFromWebBody = z
+  .object({
+    ...createPageFields,
+    markdown: z.string().min(1).max(MARKDOWN_MAX_LENGTH).refine(isPlainText).optional(),
+  })
+  .strict()
+  .refine(atMostOnePlacement)
+  .refine((body) => body.content === undefined || body.markdown === undefined)
+  .refine(
+    (body) => body.kind !== 'folder' || (body.content === undefined && body.markdown === undefined),
+  )
 
 /** Remplacer le contenu d'une page ; `baseUpdatedAt` (la date lue avec la page) refuse l'écriture si la page a changé depuis. */
 export const writeContentBody = z

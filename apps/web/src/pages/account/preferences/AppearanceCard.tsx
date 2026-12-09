@@ -1,8 +1,8 @@
 // -- Imports bibliothèques --
 import type { ChangeEvent, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PROJECT_ENTRY_TABS, START_PAGES, THEME_PREFERENCES } from '@jalon/shared'
-import type { ProjectEntryTab, StartPage, ThemePreference } from '@jalon/shared'
+import { PROJECT_ENTRY_PREFERENCES, START_PAGES, THEME_PREFERENCES } from '@jalon/shared'
+import type { ProjectEntryPreference, StartPage, ThemePreference } from '@jalon/shared'
 import { Box, useMantineColorScheme } from '@mantine/core'
 
 // -- Imports internes --
@@ -16,7 +16,8 @@ import type { PreferencesCardProps } from '@/pages/account/preferences/types'
 import { PROJECT_TABS } from '@/router/constants'
 
 /**
- * Thème, page de départ et onglet d'ouverture d'un projet, nommé comme dans la barre des onglets. Le thème est enregistré sur le compte, il suit la personne d'un navigateur à l'autre ; tant
+ * Thème, page de départ et onglet d'ouverture d'un projet, nommé comme dans la barre des onglets, ou celui que chaque
+ * projet choisit. Le thème est enregistré sur le compte, il suit la personne d'un navigateur à l'autre ; tant
  * que rien n'est enregistré, le choix local de ce navigateur fait foi.
  */
 export const AppearanceCard = ({ preferences, onChange }: PreferencesCardProps): ReactElement => {
@@ -31,8 +32,14 @@ export const AppearanceCard = ({ preferences, onChange }: PreferencesCardProps):
     label: t(`preferences.appearance.startPages.${page}`),
   }))
   const tabLabel: (tab: string) => string = useProjectTabLabel()
-  const entryTabs: SelectOption[] = PROJECT_ENTRY_TABS.map(
-    (tab: ProjectEntryTab): SelectOption => ({ value: tab, label: tabLabel(PROJECT_TABS[tab]) }),
+  const entryTabs: SelectOption[] = PROJECT_ENTRY_PREFERENCES.map(
+    (tab: ProjectEntryPreference): SelectOption => ({
+      value: tab,
+      label:
+        tab === 'project'
+          ? t('preferences.appearance.projectEntryTabs.project')
+          : tabLabel(PROJECT_TABS[tab]),
+    }),
   )
 
   return (
@@ -66,7 +73,7 @@ export const AppearanceCard = ({ preferences, onChange }: PreferencesCardProps):
             options={entryTabs}
             value={preferences.projectEntryTab}
             onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
-              onChange({ projectEntryTab: event.currentTarget.value as ProjectEntryTab })
+              onChange({ projectEntryTab: event.currentTarget.value as ProjectEntryPreference })
             }
           />
         </Box>

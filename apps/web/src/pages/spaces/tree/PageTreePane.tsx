@@ -8,13 +8,13 @@ import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
-import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
-import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useFavouritesQuery } from '@/hooks/spaces/usePageQueries'
 import { useRecentPages } from '@/hooks/spaces/useRecentPages'
 import { dropCollision } from '@/pages/projects/planning/dropCollision'
+import { MarkdownImportDialog } from '@/pages/spaces/import/MarkdownImportDialog'
+import type { ImportParent } from '@/pages/spaces/import/import.types'
 import { openNewPage } from '@/pages/spaces/page/newPage.utils'
 import { SpaceError } from '@/pages/spaces/shared/SpaceError'
 import { SpaceFailure } from '@/pages/spaces/shared/SpaceFailure'
@@ -30,6 +30,7 @@ import { MovePageDialog } from '@/pages/spaces/tree/MovePageDialog'
 import { NewPageDialog } from '@/pages/spaces/tree/NewPageDialog'
 import { RestrictionLostDialog } from '@/pages/spaces/tree/RestrictionLostDialog'
 import classes from '@/pages/spaces/tree/Tree.module.css'
+import { TreeActions } from '@/pages/spaces/tree/TreeActions'
 import { TreeBranch } from '@/pages/spaces/tree/TreeBranch'
 import type { PageTreePaneProps, TreeContextValue, TreeData } from '@/pages/spaces/tree/tree.types'
 import { ancestorIdsOf, shiftOf } from '@/pages/spaces/tree/tree.utils'
@@ -41,7 +42,8 @@ import { useTreeKeys } from '@/pages/spaces/tree/useTreeKeys'
 import type { MovePageInput, PageNode, ReferenceItem } from '@/types/spaces/spaces.types'
 
 /**
- * Section « Pages » de la navigation : l'espace, « Nouvelle page » et « Nouveau dossier », le filtre par titre, les
+ * Section « Pages » de la navigation : l'espace, « Nouvelle page », « Nouveau dossier » et l'import de fichiers
+ * Markdown, le filtre par titre, les
  * favoris et les récentes, puis l'arbre dépliable et sa gestion au clavier, les pages archivées et le déplacement
  * par glisser-déposer, par boîte ou d'un cran. Un déplacement refusé parce qu'il lèverait des restrictions héritées
  * passe par une confirmation qui le renvoie avec l'accord de les lever. Seule la liste défile.
@@ -63,6 +65,7 @@ export const PageTreePane = ({
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const [shown, setShown] = useState<string>('')
   const [creating, setCreating] = useState<{ parent: PageNode | null; kind: PageKind } | null>(null)
+  const [importing, setImporting] = useState<{ parent: ImportParent } | null>(null)
   const [filter, setFilter] = useState<string>('')
   const [roving, setRoving] = useState<string | null>(null)
   const favourites: ReferenceItem[] = (useFavouritesQuery().data ?? []).filter(
@@ -124,6 +127,7 @@ export const PageTreePane = ({
       setRoving,
       onNewChild: (parentId: string, kind: PageKind): void =>
         setCreating({ parent: data.byId.get(parentId) ?? null, kind }),
+      onImport: (parent: PageNode): void => setImporting({ parent }),
       onMoveDialog: setMoving,
       onShift: (page: PageNode, siblings: readonly PageNode[], direction: -1 | 1): void => {
         const request: MovePageInput | null = shiftOf(page, siblings, direction)
@@ -220,24 +224,10 @@ export const PageTreePane = ({
           frame={{ rootPath, pagePath, settingsPath: settingsPath ?? frame.settingsPath }}
         />
         {access.create && (
-          <Box className={classes['actions']}>
-            {access.create && (
-              <PrimaryButton
-                size="sm"
-                onClick={(): void => setCreating({ parent: null, kind: 'page' })}
-              >
-                {t('tree.newPage')}
-              </PrimaryButton>
-            )}
-            {access.create && (
-              <SecondaryButton
-                size="sm"
-                onClick={(): void => setCreating({ parent: null, kind: 'folder' })}
-              >
-                {t('tree.newFolder')}
-              </SecondaryButton>
-            )}
-          </Box>
+          <TreeActions
+            onNew={(kind: PageKind): void => setCreating({ parent: null, kind })}
+            onImport={(): void => setImporting({ parent: null })}
+          />
         )}
         <TreeFilter
           value={filter}
@@ -284,6 +274,13 @@ export const PageTreePane = ({
         opened={creating !== null}
         onClose={(): void => setCreating(null)}
         onCreated={(pageId: string): void => openNewPage(navigate, pagePath(pageId))}
+      />
+      <MarkdownImportDialog
+        space={space}
+        parent={importing?.parent ?? null}
+        opened={importing !== null}
+        onClose={(): void => setImporting(null)}
+        onOpen={(pageId: string): void => void navigate(pagePath(pageId))}
       />
       <MovePageDialog
         space={space}

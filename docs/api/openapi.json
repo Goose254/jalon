@@ -5419,6 +5419,11 @@
           "sprintsEnabled": {
             "type": "boolean"
           },
+          "entryTab": {
+            "type": "string",
+            "enum": ["tickets", "board", "backlog", "planning", "documents", "reports", "overview"],
+            "description": "Tab the project opens on for people who follow the project choice."
+          },
           "permissions": {
             "type": "array",
             "items": {
@@ -5437,6 +5442,7 @@
           "archivedAt",
           "createdAt",
           "sprintsEnabled",
+          "entryTab",
           "permissions"
         ],
         "additionalProperties": false

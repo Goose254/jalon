@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { AvatarRef, PermissionKey } from '@jalon/shared'
+import type { AvatarRef, PermissionKey, ProjectEntryTab } from '@jalon/shared'
 
 /** Responsable d'un projet */
 export type ProjectLead = {
@@ -29,6 +29,8 @@ export type Project = {
   createdAt: string
   /** Vrai quand le projet travaille par sprints */
   sprintsEnabled: boolean
+  /** Onglet d'ouverture pour qui suit le choix du projet */
+  entryTab: ProjectEntryTab
   /** Permissions de la personne connectée sur ce projet */
   permissions: readonly PermissionKey[]
 }
@@ -51,6 +53,7 @@ export type UpdateProjectInput = {
   description?: string
   category?: string | null
   leadId?: string | null
+  entryTab?: ProjectEntryTab
 }
 
 /** Nature de ce qui détient un rôle sur un projet */

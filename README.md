@@ -8,7 +8,7 @@ Jalon is one web application backed by an API, PostgreSQL and Valkey, installed 
 
 ## Status
 
-No version has been released yet: the code base is at `0.1.0` and no tag exists. Everything listed below is built and covered by tests, but until the first signed release Jalon installs from a checkout of this repository. What the first release holds is tracked in [`CHANGELOG.md`](CHANGELOG.md), and what Jalon does not do (high availability, point-in-time recovery, object storage, languages other than French) is in [Limits](docs/operations.md#limits).
+The current version is `1.0.0`, the first release. Everything listed below is built and covered by tests. What each release holds is tracked in [`CHANGELOG.md`](CHANGELOG.md), and what Jalon does not do (high availability, point-in-time recovery, object storage, languages other than French) is in [Limits](docs/operations.md#limits).
 
 ## What it does
 
@@ -16,13 +16,13 @@ No version has been released yet: the code base is at `0.1.0` and no tag exists.
 
 - Projects with members, roles and private visibility; per project workflows (statuses, transitions, who may take them), issue types and custom fields.
 - Tickets with rich-text descriptions, comments with mentions, attachments, links (blocks, relates, duplicates, clones), watchers, history, labels, points and dates.
-- Sub-tasks, epics, cloning, moving a ticket to another project, converting to a sub-task, and bulk changes on a selection.
+- Sub-tasks, epics with an optional colour (twelve to choose from) shown on their badge everywhere, cloning, moving a ticket to another project, converting to a sub-task, and bulk changes on a selection.
 - A ticket list with filters, saved filters and CSV or JSON export ([guide](docs/ticket-export.md)); search across tickets and pages, where a ticket is found by its number alone (`104`, `#104`, `PROJ 104`); short links `/t/PROJ-12`; a command palette (Ctrl or Cmd + K).
 - Archiving of finished tickets: one at a time, in bulk from the done column of the board ("Archiver les tickets terminés"), or automatically after a delay chosen per project (7, 14, 30 or 90 days). Archived tickets leave the board and lists but stay searchable and counted in reports.
 
 **Planning**
 
-- Backlog, sprints and a board with column limits.
+- Backlog, sprints and a board with column limits. A project opens on the tab its administrators chose ("Tableau" by default), or on the one each person prefers.
 - The "Planification" tab: versions (with release), epics and a roadmap ("Feuille de route").
 - Reports: sprint burndown, velocity, cumulative flow, cycle time and version progress.
 - A home page ("Accueil") with what is assigned to you, mentions, changes on watched tickets, active sprints, recent pages and project activity; "Mes tickets" for assigned, created and watched tickets.
@@ -32,7 +32,7 @@ No version has been released yet: the code base is at `0.1.0` and no tag exists.
 
 - Standalone spaces, and a knowledge base for each project.
 - Pages and folders in a tree, with icons, favourites, moving and duplicating across spaces, and archiving (purged after 30 days).
-- Real-time co-editing, page versions, comments, attachments, relations between pages and tickets, and Markdown export.
+- Real-time co-editing, page versions, comments, attachments, relations between pages and tickets, Markdown export, and Markdown import ("Importer du Markdown": up to 20 `.md`, `.markdown` or `.txt` files become pages, converted on the server).
 - View and edit restrictions per page; a view restriction covers the subtree and binds instance administrators too ([details](docs/security/restricted-pages.md)).
 
 **Accounts and administration**

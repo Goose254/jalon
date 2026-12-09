@@ -1,7 +1,7 @@
 // -- Imports bibliothèques --
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DEFAULT_PROJECT_ENTRY_TAB } from '@jalon/shared'
+import { DEFAULT_PROJECT_ENTRY_PREFERENCE } from '@jalon/shared'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
@@ -24,7 +24,7 @@ const DEFAULTS: AccountPreferences = {
   dateFormat: null,
   theme: null,
   startPage: 'home',
-  projectEntryTab: DEFAULT_PROJECT_ENTRY_TAB,
+  projectEntryTab: DEFAULT_PROJECT_ENTRY_PREFERENCE,
   fontScale: null,
   density: null,
   shortcutsEnabled: null,

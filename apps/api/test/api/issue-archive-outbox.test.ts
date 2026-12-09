@@ -142,33 +142,83 @@ describe("archivage des tickets : l'événement dans la transaction du changemen
     expect(await outbox()).toEqual([])
   })
 
-  it("l'archivage des terminés et la tâche quotidienne n'écrivent aucun événement par ticket", async () => {
-    await send(context, world.admin, 'put', `${world.base}/workflow/auto-archive`, { days: 7 })
-    const olds = [await done('Ancien 1'), await done('Ancien 2')]
-    for (const old of olds) {
+  describe('archivage des terminés et tâche quotidienne', () => {
+    const archiveDone = () =>
+      send(context, world.lead, 'post', `${world.base}/issues/bulk/archive-done`, {
+        statusId: world.statuses['Terminé'],
+      })
+    const autoArchive = () =>
+      context.app.get(MaintenanceRunner, { strict: false }).runJob('issues.auto-archive')
+    /** Un ticket terminé depuis dix jours : l'archivage des terminés et la tâche quotidienne le retiennent. */
+    const old = async (title: string): Promise<Ticket> => {
+      const made = await done(title)
       const at = new Date(Date.now() - 10 * DAY_MS)
       await context.prisma.issueChange.updateMany({
-        where: { issueId: old.id, field: 'status' },
+        where: { issueId: made.id, field: 'status' },
         data: { createdAt: at },
       })
       await context.prisma.issue.update({
-        where: { id: old.id },
+        where: { id: made.id },
         data: { createdAt: new Date(at.getTime() - DAY_MS) },
       })
-    }
-    await clearOutbox()
 
-    const run = await send(context, world.lead, 'post', `${world.base}/issues/bulk/archive-done`, {
-      statusId: world.statuses['Terminé'],
+      return made
+    }
+    /** Les lignes attendues, dans l'ordre d'écriture : celui des identifiants dans le lot. */
+    const rowsFor = (tickets: readonly Ticket[], actorId: string | null) =>
+      [...tickets]
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .map((entry) => ({ ...updated(entry.id), actorId }))
+
+    beforeEach(async () => {
+      await send(context, world.admin, 'put', `${world.base}/workflow/auto-archive`, { days: 7 })
     })
-    expect(run.body).toEqual({ archived: 2 })
-    for (const old of olds) {
-      await send(context, world.lead, 'post', path(old.number, 'restore'), {})
-    }
-    await clearOutbox()
-    await context.app.get(MaintenanceRunner, { strict: false }).runJob('issues.auto-archive')
 
-    expect(await archivedAt(olds[0]?.id as string)).not.toBeNull()
-    expect(await outbox()).toEqual([])
+    it("l'archivage des terminés écrit une ligne par ticket archivé, au nom de la personne, aucune pour la sous-tâche qui suit son parent", async () => {
+      const first = await old('Ancien')
+      const parent = await old('Parent')
+      const subtask = await ticket(context, world, {
+        title: 'Sous-tâche',
+        typeId: world.types['Sous-tâche'],
+        parentId: parent.id,
+      })
+      await finish(context, world, subtask.number)
+      await clearOutbox()
+
+      expect((await archiveDone()).body).toEqual({ archived: 3 })
+      expect(await archivedAt(subtask.id)).not.toBeNull()
+      expect(await outbox()).toEqual(rowsFor([first, parent], world.lead.id))
+    })
+
+    it('la tâche quotidienne écrit une ligne par ticket archivé, sans auteur', async () => {
+      const olds = [await old('Ancien 1'), await old('Ancien 2')]
+      await done('Récent')
+      await clearOutbox()
+
+      expect(await autoArchive()).toMatchObject({ status: 'ok' })
+      expect(await outbox()).toEqual(rowsFor(olds, null))
+    })
+
+    it("une écriture de l'outbox qui échoue annule tout le lot, à la main comme par la tâche quotidienne", async () => {
+      const olds = [await old('Ancien 1'), await old('Ancien 2')]
+      await clearOutbox()
+      breakOutbox()
+
+      expect((await archiveDone()).status).toBe(500)
+      expect(await autoArchive()).toMatchObject({ status: 'failed' })
+      for (const entry of olds) {
+        expect(await archivedAt(entry.id)).toBeNull()
+      }
+      expect(await outbox()).toEqual([])
+    })
+
+    it("rien n'est écrit quand aucun ticket n'est à archiver", async () => {
+      await done('Récent')
+      await clearOutbox()
+
+      expect((await archiveDone()).body).toEqual({ archived: 0 })
+      expect(await autoArchive()).toMatchObject({ status: 'ok' })
+      expect(await outbox()).toEqual([])
+    })
   })
 })

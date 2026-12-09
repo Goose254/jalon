@@ -32,7 +32,7 @@ Everything below is what the bundled proxy (`deploy/Caddyfile`) does and what th
 | `/.well-known/oauth-protected-resource/api/mcp`, `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server` | `api`, port 3000 | These three exact paths only, and only needed when people connect their own AI assistant (`MCP_PERSONAL_ENABLED=true`, see [`mcp.md`](mcp.md)) |
 | everything else                                                                                                                     | `web`, port 8080 | The static application. `/healthz` is not routed to the API and must stay unreachable from outside                                             |
 
-The Traefik labels of `deploy/compose.behind-proxy.yaml` route these three paths. The nginx block below routes `/api`, `/hooks` and `/collab` only: with `MCP_PERSONAL_ENABLED=true`, add a `location =` block to `jalon_api` for each of the three discovery paths, or assistants cannot find how to sign in. Service account tokens on `/api/mcp` work without them.
+The Traefik labels of `deploy/compose.behind-proxy.yaml` and the nginx block below both route these three paths; a proxy of your own needs the same three exact rules, or assistants cannot find how to sign in. Service account tokens on `/api/mcp` work without them.
 
 For every request: keep the `Host` header, and the `Origin` and `Cookie` headers unchanged (state-changing requests are refused when `Origin` is not exactly `APP_ORIGIN`), and set `X-Forwarded-For` to the client address. `TRUSTED_PROXY_HOPS` is the number of proxies between the browser and the API: with one proxy that sets the header itself (the example below), the API reads the last entry. A wrong value makes every user appear to come from one address and trips the sign-in limits (see [Troubleshooting](operations.md#troubleshooting)).
 
@@ -60,7 +60,7 @@ Check in your static configuration, not in the labels: the timeouts of the `webs
 
 ### nginx
 
-nginx must reach the containers, which publish nothing: run it as a container on the same network, and reach them by service name. This server block was written from the compose file and **was run** (see below):
+nginx must reach the containers, which publish nothing: run it as a container on the same network, and reach them by service name. This server block was written from the compose file and **was run** (see below), except its three `location =` lines for the discovery documents, which were added afterwards and were not part of that run:
 
 ```nginx
 upstream jalon_web {
@@ -114,6 +114,12 @@ server {
         proxy_read_timeout 300s;
         proxy_send_timeout 300s;
     }
+
+    # The three OAuth discovery documents that AI assistants read before a person signs in (MCP_PERSONAL_ENABLED=true).
+    # Exact paths only: nothing else under /.well-known reaches the API.
+    location = /.well-known/oauth-protected-resource/api/mcp { proxy_pass http://jalon_api; }
+    location = /.well-known/oauth-protected-resource         { proxy_pass http://jalon_api; }
+    location = /.well-known/oauth-authorization-server       { proxy_pass http://jalon_api; }
 
     location / {
         proxy_pass http://jalon_web;

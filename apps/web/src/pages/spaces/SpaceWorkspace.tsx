@@ -6,11 +6,13 @@ import type { PageKind } from '@jalon/shared'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
+import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { SectionTitle } from '@/components/ui/atoms/typography/SectionTitle'
 import { EmptyState } from '@/components/ui/molecules/empty/EmptyState'
+import { MarkdownImportDialog } from '@/pages/spaces/import/MarkdownImportDialog'
 import { ListingTable } from '@/pages/spaces/page/ListingTable'
 import classes from '@/pages/spaces/page/Page.module.css'
 import { PageView } from '@/pages/spaces/page/PageView'
@@ -36,6 +38,7 @@ export const SpaceWorkspace = ({
   const access = accessOfSpace(space)
   const data = usePageTreeData(space.id)
   const [creating, setCreating] = useState<PageKind | null>(null)
+  const [importing, setImporting] = useState<boolean>(false)
   const empty: boolean = data.byId.size === 0 && !data.isPending
 
   return (
@@ -78,6 +81,12 @@ export const SpaceWorkspace = ({
                 >
                   {t('tree.newFolder')}
                 </SecondaryButton>
+                <DefaultButton
+                  size="sm"
+                  onClick={(): void => setImporting(true)}
+                >
+                  {t('tree.importButton')}
+                </DefaultButton>
               </Box>
             )}
             <p className={classes['note']}>{t('space.pick.text')}</p>
@@ -96,6 +105,13 @@ export const SpaceWorkspace = ({
         opened={creating !== null}
         onClose={(): void => setCreating(null)}
         onCreated={(id: string): void => openNewPage(navigate, pagePath(id))}
+      />
+      <MarkdownImportDialog
+        space={space}
+        parent={null}
+        opened={importing}
+        onClose={(): void => setImporting(false)}
+        onOpen={(id: string): void => void navigate(pagePath(id))}
       />
     </Box>
   )

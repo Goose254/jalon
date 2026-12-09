@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { PROJECT_ENTRY_TABS } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -17,6 +18,9 @@ export const projectSchema = z
     archivedAt: dateTime.nullable(),
     createdAt: dateTime,
     sprintsEnabled: z.boolean(),
+    entryTab: z
+      .enum(PROJECT_ENTRY_TABS)
+      .describe('Tab the project opens on for people who follow the project choice.'),
     permissions: z.array(z.string()).describe('Permission keys the token holds on this project.'),
   })
   .meta({ id: 'Project' })
@@ -33,5 +37,6 @@ export const toProject = (project: ProjectView): z.infer<typeof projectSchema> =
   archivedAt: isoOrNull(project.archivedAt),
   createdAt: project.createdAt.toISOString(),
   sprintsEnabled: project.sprintsEnabled,
+  entryTab: project.entryTab,
   permissions: [...project.permissions].sort(),
 })

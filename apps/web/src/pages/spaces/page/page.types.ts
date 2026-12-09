@@ -103,6 +103,8 @@ export type PageActionsMenuProps = {
   onArchive: () => void
   /** Change le genre de la page : page vide vers dossier, dossier vers page */
   onConvert: () => void
+  /** Ouvre l'import de fichiers Markdown sous la page */
+  onImport: () => void
 }
 
 /** Propriétés des bandeaux d'état au-dessus de l'éditeur */

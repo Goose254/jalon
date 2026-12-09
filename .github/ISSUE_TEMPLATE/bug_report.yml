@@ -28,7 +28,7 @@ body:
     attributes:
       label: Jalon version
       description: Output of `jalon version`, or the commit if you run from source.
-      placeholder: 0.1.0
+      placeholder: 1.0.0
     validations:
       required: true
   - type: dropdown

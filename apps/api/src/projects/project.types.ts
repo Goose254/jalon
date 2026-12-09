@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { PermissionKey } from '@jalon/shared'
+import type { PermissionKey, ProjectEntryTab } from '@jalon/shared'
 
 // -- Imports internes --
 import type { UserRef } from '../identity/user-ref.js'
@@ -16,5 +16,7 @@ export type ProjectView = {
   createdAt: Date
   /** Vrai quand le projet planifie par sprints. */
   sprintsEnabled: boolean
+  /** Onglet qui s'ouvre à l'entrée du projet pour qui suit le choix du projet. */
+  entryTab: ProjectEntryTab
   permissions: PermissionKey[]
 }

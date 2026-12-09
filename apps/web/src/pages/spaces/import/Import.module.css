@@ -1,0 +1,54 @@
+/* ==== Import de fichiers Markdown ==== */
+
+.list {
+  display: grid;
+  gap: var(--jl-s2);
+  max-height: 22rem;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  gap: var(--jl-s2);
+  min-width: 0;
+  padding: var(--jl-s2) var(--jl-s3);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  min-width: 0;
+}
+
+.fileName {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-fs-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.size {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}

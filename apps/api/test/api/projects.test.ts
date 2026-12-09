@@ -198,6 +198,37 @@ describe('projets : création, lecture, réglages, archivage', () => {
     expect(await auditOf('project.update')).toBeGreaterThanOrEqual(2)
   })
 
+  it("règle l'onglet d'ouverture du projet : tableau par défaut, liste fermée, réservé aux gestionnaires", async () => {
+    const who = await creator()
+    const member = await person(context, `member${SUFFIX}`)
+    const created = await send(context, who, 'post', '/api/projects', { key: 'PRA', name: 'Alpha' })
+    const path = `/api/projects/${created.body.id}`
+    await send(context, who, 'post', `${path}/members`, {
+      principalType: 'user',
+      principalId: member.id,
+      role: 'project-member',
+    })
+    const before = await auditOf('project.update')
+
+    const changed = await send(context, who, 'patch', path, { entryTab: 'backlog' })
+    const refused = await send(context, member, 'patch', path, { entryTab: 'overview' })
+    const unknown = await send(context, who, 'patch', path, { entryTab: 'parametres' })
+    const read = await send(context, member, 'get', path)
+
+    expect(created.body.entryTab).toBe('board')
+    expect(changed.status).toBe(200)
+    expect(changed.body.entryTab).toBe('backlog')
+    expect(refused.status).toBe(403)
+    expect(unknown.status).toBe(400)
+    expect(read.body.entryTab).toBe('backlog')
+    expect((await auditOf('project.update')) - before).toBe(1)
+    const event = await context.prisma.auditEvent.findFirstOrThrow({
+      where: { action: 'project.update', targetId: created.body.id },
+      orderBy: { createdAt: 'desc' },
+    })
+    expect(event.data).toEqual({ fields: ['entryTab'] })
+  })
+
   it("archive et restaure sans effet quand l'état est déjà celui demandé", async () => {
     const who = await creator()
     const created = await send(context, who, 'post', '/api/projects', { key: 'PRA', name: 'Alpha' })

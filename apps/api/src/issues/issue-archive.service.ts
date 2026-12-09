@@ -3,6 +3,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 
 // -- Imports internes --
 import { mayEdit } from './issue-access.js'
+import { archivedEvent } from './issue-archive-event.js'
 import { IssueArchiveRepo } from './issue-archive.repo.js'
 import type { ArchiveResult } from './issue-archive.repo.js'
 import { IssueRepo } from './issue.repo.js'
@@ -11,7 +12,6 @@ import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { conflict, conflictWith } from '../authz/conflict.js'
 import { DomainEvents } from '../domain-events/domain-events.service.js'
-import { toIssueEventData } from '../domain-events/issue-event-data.js'
 import type { IssueEventBuilder } from '../outbox/outbox.types.js'
 
 /**
@@ -92,13 +92,7 @@ export class IssueArchiveService {
 
   /** `issue.updated` sur le champ `archived`, écrit dans l'outbox avec l'archivage ou la restauration. */
   private event(caller: AuthzCaller, projectId: string): IssueEventBuilder {
-    return (issue) => ({
-      name: 'issue.updated',
-      projectId,
-      actor: { kind: 'user', id: caller.userId },
-      issue: toIssueEventData(issue),
-      changedFields: ['archived'],
-    })
+    return archivedEvent(projectId, { kind: 'user', id: caller.userId })
   }
 
   private async finish(

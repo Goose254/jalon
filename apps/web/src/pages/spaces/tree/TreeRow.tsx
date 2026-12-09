@@ -49,6 +49,11 @@ export const TreeRow = ({ page, depth, siblings }: TreeRowProps): ReactElement =
             label: t('tree.row.newFolder'),
             onSelect: (): void => ctx.onNewChild(page.id, 'folder'),
           },
+          {
+            key: 'import',
+            label: t('tree.row.importHere'),
+            onSelect: (): void => ctx.onImport(page),
+          },
         ]
       : []),
     ...(canEdit

@@ -169,12 +169,13 @@ test.describe('mouvement réduit', () => {
 
     const card = section(page, 'Activité').getByRole('status')
     await expect(card.locator('[data-loader="gauge"]')).toBeVisible()
-    expect(await animationsIn(page, '[data-loading-state="section"]')).toBe(0)
+    // Le court délai d'apparition passé, plus rien ne bouge.
+    await expect.poll(() => animationsIn(page, '[data-loading-state="section"]')).toBe(0)
     await snap(page, 'reduced-gauge')
 
     await hold(page, '**/api/home')
     await page.getByRole('link', { name: 'Accueil', exact: true }).click()
     await expect(page.locator('[data-loader="plant"]')).toBeVisible()
-    expect(await animationsIn(page, '[data-loading-state="page"]')).toBe(0)
+    await expect.poll(() => animationsIn(page, '[data-loading-state="page"]')).toBe(0)
   })
 })

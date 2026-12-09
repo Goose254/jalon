@@ -1,24 +1,29 @@
 // -- Imports bibliothèques --
 import { useState, type ChangeEvent, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PROJECT_ENTRY_TABS, type ProjectEntryTab } from '@jalon/shared'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { SelectField } from '@/components/ui/atoms/fields/SelectField'
 import { TextAreaField } from '@/components/ui/atoms/fields/TextAreaField'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
+import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import { Card } from '@/components/ui/molecules/cards/Card'
 import { UserPicker } from '@/components/ui/molecules/pickers/UserPicker'
 import { useProjectMutations } from '@/hooks/projects/useProjectMutations'
+import { useProjectTabLabel } from '@/hooks/projects/useProjectTabLabel'
 import type { SettingsFormProps } from '@/pages/projects/settings/settings.types'
 import { settingsErrorKey } from '@/pages/projects/settings/settingsError.utils'
 import classes from '@/pages/projects/shared/Projects.module.css'
+import { PROJECT_TABS } from '@/router/constants'
 import { settingsFormSchema } from '@/schemas/projects/projects.schemas'
 import type { DirectoryUser } from '@/types/directory/directory.types'
 import type { UpdateProjectInput } from '@/types/projects/projects.types'
 
-/** Réglages modifiables du projet ; la clé s'affiche en lecture seule. */
+/** Réglages modifiables du projet, dont son onglet d'ouverture ; la clé s'affiche en lecture seule. */
 export const SettingsForm = ({ project }: SettingsFormProps): ReactElement => {
   const { t } = useTranslation('projects')
   const { update } = useProjectMutations(project.id)
@@ -28,8 +33,14 @@ export const SettingsForm = ({ project }: SettingsFormProps): ReactElement => {
   const [lead, setLead] = useState<DirectoryUser | null>(
     project.lead === null ? null : { ...project.lead, email: '' },
   )
+  const [entryTab, setEntryTab] = useState<ProjectEntryTab>(project.entryTab)
   const [nameError, setNameError] = useState<string | null>(null)
   const [saved, setSaved] = useState<boolean>(false)
+
+  const tabLabel: (tab: string) => string = useProjectTabLabel()
+  const entryTabs: SelectOption[] = PROJECT_ENTRY_TABS.map(
+    (tab: ProjectEntryTab): SelectOption => ({ value: tab, label: tabLabel(PROJECT_TABS[tab]) }),
+  )
 
   const errorKey = update.isError ? settingsErrorKey(update.error) : null
   const nextCategory: string | null = category.trim() === '' ? null : category.trim()
@@ -38,7 +49,8 @@ export const SettingsForm = ({ project }: SettingsFormProps): ReactElement => {
     name.trim() !== project.name ||
     nextCategory !== project.category ||
     description !== project.description ||
-    leadChanged
+    leadChanged ||
+    entryTab !== project.entryTab
 
   const submit = (): void => {
     const parsed = settingsFormSchema.safeParse({ name, category, description })
@@ -54,6 +66,7 @@ export const SettingsForm = ({ project }: SettingsFormProps): ReactElement => {
       ...(nextCategory !== project.category ? { category: nextCategory } : {}),
       ...(description !== project.description ? { description } : {}),
       ...(leadChanged ? { leadId: lead?.id ?? null } : {}),
+      ...(entryTab !== project.entryTab ? { entryTab } : {}),
     }
     update.mutate(input, { onSuccess: (): void => setSaved(true) })
   }
@@ -105,6 +118,15 @@ export const SettingsForm = ({ project }: SettingsFormProps): ReactElement => {
           error={errorKey === 'inactive_user' ? t('settings.errors.inactive_user') : undefined}
         />
         <p className={classes['note']}>{t('settings.leadHint')}</p>
+        <SelectField
+          label={t('settings.entryTab')}
+          hint={t('settings.entryTabHint')}
+          options={entryTabs}
+          value={entryTab}
+          onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
+            setEntryTab(event.currentTarget.value as ProjectEntryTab)
+          }
+        />
         {errorKey !== null && errorKey !== 'inactive_user' && (
           <InlineAlert tone="danger">{t(`settings.errors.${errorKey}`)}</InlineAlert>
         )}
