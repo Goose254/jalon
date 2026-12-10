@@ -16,7 +16,13 @@ export type IssueEventData = IssueRef & {
   assignee: { id: string; displayName: string } | null
 }
 
-type Base = { projectId: string; actor: EventActor | null }
+/**
+ * La règle d'automatisation qui a fait le changement. Interne : elle suit l'événement dans l'outbox pour qu'un
+ * changement fait par une règle n'en déclenche pas d'autre, et n'entre jamais dans la charge d'un webhook.
+ */
+export type EventOrigin = { ruleId: string }
+
+type Base = { projectId: string; actor: EventActor | null; origin?: EventOrigin }
 
 /**
  * Un changement fait dans l'application ; il s'écrit dans l'outbox, dans la transaction du changement. Les pages ne

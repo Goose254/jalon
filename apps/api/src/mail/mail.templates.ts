@@ -143,6 +143,29 @@ export const statusChangedMail = (
   ].join('\n'),
 })
 
+/** Courriel d'une règle d'automatisation qui signale un ticket : le nom de la règle, la clé et le titre. */
+export const automationMail = (
+  to: string,
+  key: string,
+  title: string,
+  rule: string,
+  link: string,
+  preferencesUrl: string,
+): MailContent => ({
+  to,
+  subject: `Règle d'automatisation sur ${key}`,
+  text: [
+    'Bonjour,',
+    '',
+    `La règle d'automatisation « ${rule} » vous signale le ticket ${key} : ${title}`,
+    '',
+    link,
+    '',
+    'Vous pouvez désactiver ces courriels dans les préférences de notification de votre compte.',
+    ...preferencesFooter(preferencesUrl),
+  ].join('\n'),
+})
+
 /** Courriel d'une mention dans un commentaire de page : le titre et le lien, rien du commentaire. */
 export const pageMentionedMail = (
   to: string,

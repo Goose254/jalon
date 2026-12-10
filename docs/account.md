@@ -32,7 +32,7 @@ Password changes, authenticator replacement or removal, and passkey removal end 
 
 ## Notifications
 
-For each event the person chooses whether it appears in the application, whether it is mailed, or both: assigned to me, mentioned in a ticket comment, comment on a ticket I watch, status change of a ticket I watch, mentioned in a page comment. The defaults are the behaviour from before preferences existed: in the application for everything, by mail for assignments and mentions only.
+For each event the person chooses whether it appears in the application, whether it is mailed, or both: assigned to me, mentioned in a ticket comment, comment on a ticket I watch, status change of a ticket I watch, mentioned in a page comment, and a ticket pointed out to me by a project automation rule (see [`automation.md`](automation.md)). The defaults are the behaviour from before preferences existed: in the application for everything, by mail for assignments and mentions only.
 
 A preference only narrows. Who may receive an event is decided first, by the right to read the project or the page, and preferences are applied after; nobody is ever notified of their own action.
 

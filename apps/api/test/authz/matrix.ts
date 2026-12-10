@@ -1,5 +1,6 @@
 import type { PermissionKey } from '@jalon/shared'
 
+import { AUTOMATION_ROWS } from './matrix.automation.js'
 import { CONTENT_MATRIX } from './matrix.content.js'
 import { DOCUMENT_ROWS } from './matrix.documents.js'
 import { FIELD_ROWS } from './matrix.fields.js'
@@ -282,6 +283,9 @@ export const MATRIX: Record<string, Row> = {
 
   // Modèles de ticket : lignes dans matrix.templates.ts.
   ...TEMPLATE_ROWS,
+
+  // Règles d'automatisation : lignes dans matrix.automation.ts.
+  ...AUTOMATION_ROWS,
 
   // Classement, backlog, tableau, sprints, versions, epics et feuille de route : lignes dans matrix.planning.ts.
   ...PLANNING_ROWS,

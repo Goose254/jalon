@@ -83,6 +83,7 @@ export const AutomationsSection = ({ project }: GitlabSectionProps): ReactElemen
     >
       <Box className={classes['padded']}>
         <InlineAlert tone="info">{t('automations.workflowNote')}</InlineAlert>
+        <InlineAlert tone="neutral">{t('automations.rulesNote')}</InlineAlert>
         {manualOnly && <InlineAlert tone="neutral">{t('automations.manualNote')}</InlineAlert>}
         {!canManage && <InlineAlert tone="neutral">{t('automations.readOnly')}</InlineAlert>}
         {update.isError && <GitlabError error={update.error} />}

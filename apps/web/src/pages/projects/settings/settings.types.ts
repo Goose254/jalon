@@ -25,6 +25,7 @@ export type SettingsSection = {
     | 'settingsNav.workflow'
     | 'settingsNav.fields'
     | 'settingsNav.templates'
+    | 'settingsNav.automation'
     | 'settingsNav.gitlab'
     | 'settingsNav.webhooks'
   /** Permission de projet qui ouvre la section ; absente, tout membre la lit */

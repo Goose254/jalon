@@ -65,6 +65,11 @@ const SELECT = {
 export class NotificationRepo {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Les notifications d'un événement qui n'écrit rien d'autre : elles ont leur propre transaction. */
+  async insert(issueId: string, plan: NotificationPlan): Promise<void> {
+    await this.prisma.$transaction((tx) => insertNotifications(tx, issueId, null, plan))
+  }
+
   /** Du plus récent au plus ancien, bornée aux tickets des projets `readable` ; `limit` lignes au plus. */
   async list(
     userId: string,

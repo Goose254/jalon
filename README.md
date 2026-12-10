@@ -127,6 +127,7 @@ On a fresh database the API prints a first-run address (`Première configuration
 | [`docs/mcp.md`](docs/mcp.md)                                                 | The MCP server for AI assistants: personal connections, service account tokens, tools          |
 | [`docs/webhooks.md`](docs/webhooks.md)                                       | Outgoing webhooks: events, payloads, signatures, retries, guarantees                           |
 | [`docs/gitlab.md`](docs/gitlab.md)                                           | The GitLab link: bot token, connections, project links with or without webhook, rules          |
+| [`docs/automation.md`](docs/automation.md)                                   | Automation rules per project: triggers, conditions, actions, limits, the run log               |
 | [`docs/ticket-export.md`](docs/ticket-export.md)                             | Exporting a ticket list as CSV or JSON                                                         |
 | [`docs/import-jira.md`](docs/import-jira.md)                                 | The Jira Cloud importer                                                                        |
 | [`docs/import-confluence.md`](docs/import-confluence.md)                     | The Confluence Cloud importer                                                                  |

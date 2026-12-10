@@ -10,6 +10,8 @@ import { PrismaService } from '../database/prisma.service.js'
 import type { DomainEvent } from '../domain-events/domain-event.types.js'
 import { USER_REF_SELECT, toUserRefOrNull } from '../identity/user-ref.js'
 import type { UserRefRow } from '../identity/user-ref.js'
+import { readChangeOrigin } from '../issues/issue-data.repo.js'
+import type { ChangeOrigin } from '../issues/issue.types.js'
 import { insertNotifications } from '../notifications/notification.repo.js'
 import { EMPTY_PLAN } from '../notifications/notification.types.js'
 import type { NotificationPlan } from '../notifications/notification.types.js'
@@ -20,6 +22,7 @@ import { addWatchers } from '../watchers/watcher.repo.js'
 const SELECT = {
   id: true,
   body: true,
+  origin: true,
   createdAt: true,
   editedAt: true,
   author: { select: USER_REF_SELECT },
@@ -28,16 +31,22 @@ const SELECT = {
 type Row = {
   id: string
   body: unknown
+  origin: unknown
   createdAt: Date
   editedAt: Date | null
   author: UserRefRow | null
 }
 
-const toView = (row: Row): CommentView => ({
-  ...row,
-  body: row.body as Document,
-  author: toUserRefOrNull(row.author),
-})
+const toView = ({ origin: stored, ...row }: Row): CommentView => {
+  const origin = readChangeOrigin(stored)
+
+  return {
+    ...row,
+    body: row.body as Document,
+    author: toUserRefOrNull(row.author),
+    ...(origin === undefined ? {} : { origin }),
+  }
+}
 
 /** Commentaires d'un ticket. Ceux qui commentent ou sont mentionnés deviennent observateurs dans la même transaction. */
 @Injectable()
@@ -81,17 +90,24 @@ export class CommentRepo {
     return row === null ? null : { id: row.id, authorId: row.authorId, body: row.body as Document }
   }
 
+  /** `authorId` est nul pour un commentaire d'une règle d'automatisation, que `origin` nomme. */
   async create(
     issueId: string,
-    authorId: string,
+    authorId: string | null,
     body: Document,
     mentioned: readonly string[],
     notifications: NotificationPlan = EMPTY_PLAN,
     event?: (comment: CommentView) => DomainEvent,
+    origin?: ChangeOrigin,
   ): Promise<CommentView> {
     return this.outbox.transaction(async (tx) => {
       const row = await tx.issueComment.create({
-        data: { issueId, authorId, body: body as Prisma.InputJsonObject },
+        data: {
+          issueId,
+          authorId,
+          body: body as Prisma.InputJsonObject,
+          ...(origin === undefined ? {} : { origin: origin as Prisma.InputJsonObject }),
+        },
         select: SELECT,
       })
       await addWatchers(tx, issueId, [authorId, ...mentioned])

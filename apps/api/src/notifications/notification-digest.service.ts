@@ -23,6 +23,7 @@ const ACTIONS: Record<DigestRow['kind'], string> = {
   mentioned: 'vous a mentionné(e) dans',
   comment: 'a commenté',
   status_changed: 'a changé le statut de',
+  automation: "Règle d'automatisation sur",
   page_mentioned: 'vous a mentionné(e) dans la page',
 }
 

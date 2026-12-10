@@ -13,6 +13,8 @@ export type DefinitionErrorKey =
   | 'field_in_use'
   | 'option_in_use'
   | 'template_limit'
+  | 'automation_limit'
+  | 'automation_invalid'
   | 'forbidden'
   | 'notFound'
   | 'generic'

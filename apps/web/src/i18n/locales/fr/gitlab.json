@@ -234,6 +234,7 @@
     "description": "Une règle déplace un ticket vers un statut quand une merge request est ouverte, fusionnée ou fermée.",
     "add": "Ajouter une règle",
     "workflowNote": "Une règle ne déplace un ticket que si le workflow a une transition vers ce statut depuis son statut actuel. Les rôles autorisés sur la transition sont ignorés : la règle fait foi. Un ticket terminé n'est déplacé que si la règle le prévoit.",
+    "rulesNote": "Les autres règles d'automatisation du projet (à la création d'un ticket, à l'échéance, quand les sous-tâches sont terminées) se règlent dans la section « Automatisation » des paramètres.",
     "readOnly": "Vous pouvez consulter les règles. Seules les personnes qui gèrent le workflow peuvent les modifier.",
     "empty": {
       "title": "Aucune règle",

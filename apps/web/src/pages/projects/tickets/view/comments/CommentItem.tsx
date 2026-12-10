@@ -37,7 +37,11 @@ export const CommentItem = ({
       <Box className={classes['commentHead']}>
         <PersonLabel
           person={comment.author}
-          emptyText={t('comments.unknownAuthor')}
+          emptyText={
+            comment.origin === undefined
+              ? t('comments.unknownAuthor')
+              : t('comments.ruleAuthor', { name: comment.origin.rule.name })
+          }
         />
         <span className={classes['commentDate']}>
           {formatRelative(comment.createdAt)}

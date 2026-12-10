@@ -22,7 +22,9 @@ import {
 type Person = { id: string; displayName: string }
 type MockComment = {
   id: string
-  author: Person
+  author: Person | null
+  /** Règle d'automatisation qui a écrit le commentaire, sans auteur */
+  origin?: { kind: 'rule'; rule: { id: string; name: string } }
   body: MockDoc
   createdAt: string
   editedAt: string | null
@@ -48,7 +50,9 @@ type MockChange = {
   field: string
   before: unknown
   after: unknown
-  actor: Person
+  actor: Person | null
+  /** Règle d'automatisation à l'origine du changement */
+  origin?: { kind: 'rule'; rule: { id: string; name: string } }
   createdAt: string
 }
 

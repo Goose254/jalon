@@ -22,12 +22,13 @@ export class OutboxWriter {
   ) {}
 
   async write(tx: Prisma.TransactionClient, event: DomainEvent): Promise<void> {
-    const { name, projectId, actorId, payload } = encodeEvent(event)
+    const { name, projectId, actorId, originRuleId, payload } = encodeEvent(event)
     await tx.domainEventOutbox.create({
       data: {
         name,
         projectId: projectId ?? (await this.pageProject(tx, event)),
         actorId,
+        originRuleId,
         payload: payload as Prisma.InputJsonObject,
       },
     })

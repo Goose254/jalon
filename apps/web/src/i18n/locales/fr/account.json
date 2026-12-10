@@ -215,6 +215,7 @@
       "mentioned": "On me mentionne dans un commentaire de ticket",
       "comment": "Un commentaire est ajouté à un ticket que j'observe",
       "status_changed": "Le statut d'un ticket que j'observe change",
+      "automation": "Une règle d'automatisation me signale un ticket",
       "page_mentioned": "On me mentionne dans un commentaire de page"
     },
     "inApp": "Dans l'application",

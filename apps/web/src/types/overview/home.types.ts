@@ -53,7 +53,7 @@ export type HomeStarred = { id: string; title: string; spaceId: string; spaceKey
 
 export type HomeNotification = {
   id: string
-  kind: 'assigned' | 'mentioned' | 'comment' | 'status_changed'
+  kind: 'assigned' | 'mentioned' | 'comment' | 'status_changed' | 'automation'
   issue: { key: string; title: string; projectId: string; number: number }
   actor: { id: string; displayName: string } | null
   createdAt: string

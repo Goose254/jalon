@@ -32,6 +32,7 @@ describe('notifications', () => {
         comment: channel,
         status_changed: channel,
         page_mentioned: channel,
+        automation: channel,
       },
       digest: true,
     }
@@ -77,12 +78,22 @@ describe('notifications', () => {
           },
         },
         { ...base, id: 'n2' },
+        {
+          ...base,
+          id: 'n3',
+          kind: 'automation',
+          source: { system: 'automation', rule: { id: 'r1', name: 'Prévenir' } },
+        },
       ],
       nextCursor: null,
     })
 
-    expect(page.notifications[0]?.source?.mergeRequest.iid).toBe(4)
+    expect(page.notifications[0]?.source).toMatchObject({ mergeRequest: { iid: 4 } })
     expect(page.notifications[1]?.source).toBeUndefined()
+    expect(page.notifications[2]?.source).toEqual({
+      system: 'automation',
+      rule: { id: 'r1', name: 'Prévenir' },
+    })
   })
 
   it('refuse une nature inconnue et un compteur négatif', () => {

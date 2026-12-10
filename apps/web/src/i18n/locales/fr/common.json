@@ -229,11 +229,13 @@
       "unknownActor": "Un compte supprimé",
       "kind": {
         "assigned": "{{actor}} vous a assigné le ticket {{key}}",
+        "assigned_automation": "La règle « {{rule}} » vous a assigné le ticket {{key}}",
         "mentioned": "{{actor}} vous a mentionné dans {{key}}",
         "comment": "{{actor}} a commenté {{key}}",
         "status_changed": "{{actor}} a changé le statut de {{key}}",
         "status_changed_system": "Le statut de {{key}} a changé automatiquement",
-        "status_changed_gitlab": "Déplacé vers {{status}} par la merge request !{{iid}} ({{repository}})"
+        "status_changed_gitlab": "Déplacé vers {{status}} par la merge request !{{iid}} ({{repository}})",
+        "automation": "La règle « {{rule}} » vous signale {{key}}"
       },
       "pageMentioned": "{{actor}} vous a mentionné dans une page"
     },

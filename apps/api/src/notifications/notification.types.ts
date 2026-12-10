@@ -5,16 +5,27 @@ import type { ChannelPreference, NotificationPreferenceKind } from '@jalon/share
 import type { UserRef } from '../identity/user-ref.js'
 
 /** Ce qui a déclenché une notification. */
-export const NOTIFICATION_KINDS = ['assigned', 'mentioned', 'comment', 'status_changed'] as const
+export const NOTIFICATION_KINDS = [
+  'assigned',
+  'mentioned',
+  'comment',
+  'status_changed',
+  'automation',
+] as const
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
 
-/** La demande de fusion GitLab qui a déplacé un ticket vers `toStatus` : titre et dépôt, sans adresse. */
-export type NotificationSource = {
-  system: 'gitlab'
-  toStatus: string
-  mergeRequest: { iid: number; title: string; repository: string }
-}
+/**
+ * Ce qui a causé une notification quand ce n'est pas une personne : la demande de fusion GitLab qui a déplacé un
+ * ticket vers `toStatus` (titre et dépôt, sans adresse), ou la règle d'automatisation qui signale le ticket.
+ */
+export type NotificationSource =
+  | {
+      system: 'gitlab'
+      toStatus: string
+      mergeRequest: { iid: number; title: string; repository: string }
+    }
+  | { system: 'automation'; rule: { id: string; name: string } }
 
 /** Quand un courriel part : tout de suite, dans le résumé quotidien, ou pas du tout. */
 export type EmailDelivery = 'now' | 'digest' | 'none'
@@ -39,7 +50,7 @@ export type NotificationView = {
   kind: NotificationKind
   issue: { key: string; title: string; projectId: string; number: number }
   actor: UserRef | null
-  /** Présente pour un changement de statut automatique ; absente des notifications d'une personne. */
+  /** Présente pour un changement de statut automatique ou une règle ; absente des notifications d'une personne. */
   source?: NotificationSource
   createdAt: Date
   read: boolean

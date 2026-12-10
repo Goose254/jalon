@@ -63,6 +63,7 @@ describe('préférences de notification, appliquées aux notifications et aux co
           comment: { inApp: true, email: false },
           status_changed: { inApp: true, email: false },
           page_mentioned: { inApp: true, email: true },
+          automation: { inApp: true, email: false },
         },
         digest: false,
       })

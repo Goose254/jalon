@@ -152,6 +152,7 @@ export const mockAccountApi = async (
         comment: { inApp: true, email: false },
         status_changed: { inApp: true, email: false },
         page_mentioned: { inApp: true, email: true },
+        automation: { inApp: true, email: true },
       },
       digest: false,
     },

@@ -1,0 +1,130 @@
+/* ==== Liste des règles ==== */
+
+/*
+ * La cellule de la règle se replie dans une largeur bornée : sur un téléphone, la première colonne reste en place
+ * pendant que le tableau défile, elle ne doit pas couvrir les autres.
+ */
+.ruleCell {
+  display: block;
+  width: max-content;
+  max-width: min(36rem, 55vw);
+  white-space: normal;
+}
+
+/* La phrase se replie sur plusieurs lignes : elle se lit en entier, même sur un téléphone. */
+.sentence {
+  display: block;
+  margin-top: var(--jl-s1);
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.lastRun {
+  display: grid;
+  gap: var(--jl-s1);
+  justify-items: start;
+}
+
+/* Le motif d'un échec se replie : la colonne garde une largeur de lecture, même sur un téléphone. */
+.outcome {
+  display: grid;
+  gap: var(--jl-s1);
+  justify-items: start;
+  min-width: 11rem;
+  white-space: normal;
+}
+
+.when {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+/* ==== État vide : les exemples ==== */
+
+.examples {
+  display: grid;
+  gap: var(--jl-s2);
+  justify-items: center;
+  padding: var(--jl-s3) var(--jl-card-pad) var(--jl-s5);
+}
+
+.examplesTitle {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+}
+
+/* Un exemple par ligne ; le libellé long se replie au lieu de déborder. */
+.exampleButton {
+  max-width: 100%;
+  height: auto;
+  min-height: var(--jl-btn-h-sm);
+  white-space: normal;
+  text-align: center;
+}
+
+/* ==== Formulaire d'une règle ==== */
+
+.preview {
+  padding: var(--jl-s3) var(--jl-s4);
+  margin: 0;
+  overflow-wrap: anywhere;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.previewLabel {
+  display: block;
+  margin-bottom: var(--jl-s1);
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+  color: var(--jl-muted);
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2) var(--jl-s4);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--jl-s3);
+}
+
+.action {
+  display: grid;
+  gap: var(--jl-s3);
+  padding: var(--jl-s3) var(--jl-s4);
+  margin: 0;
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.actionHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+}
+
+.actionTools {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.error {
+  display: block;
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-danger-text);
+}

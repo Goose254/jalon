@@ -76,7 +76,11 @@ export const HistorySection = ({ context }: TicketSectionProps): ReactElement =>
                   <span>
                     <strong>
                       {change.actor === null ? (
-                        t('history.unknownActor')
+                        change.origin === undefined ? (
+                          t('history.unknownActor')
+                        ) : (
+                          t('history.ruleActor', { name: change.origin.rule.name })
+                        )
                       ) : (
                         <ActorName
                           id={change.actor.id}

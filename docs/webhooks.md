@@ -85,7 +85,7 @@ Every delivery is a JSON object with the same keys, in this order:
 ```
 
 - `id` is the delivery id; it is also in the `Jalon-Delivery` header and stays the same across retries.
-- `actor` is `{ "kind", "id", "displayName" }`, or `null` when the change was automatic (an automation rule, the automatic archiving of finished tickets). `kind` is `user` for a person and `service_account` for a change made through the API with a token; it may take other values in the future.
+- `actor` is `{ "kind", "id", "displayName" }`, or `null` when the change was automatic (a GitLab rule, a project automation rule, the automatic archiving of finished tickets). The payload does not say which rule made the change; see [`automation.md`](automation.md). `kind` is `user` for a person and `service_account` for a change made through the API with a token; it may take other values in the future.
 - `data` by event:
 
   | Event                                                  | `data`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |

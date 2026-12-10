@@ -24,6 +24,20 @@ export const toNotificationSource = (
   toStatus: string,
 ): NotificationSource | undefined => gitlabSource(source, toStatus)
 
+const automationSource = (stored: Record<string, unknown>): NotificationSource | undefined => {
+  const rule = stored['rule']
+  if (stored['system'] !== 'automation' || !isRecord(rule)) {
+    return undefined
+  }
+  const { id, name } = rule
+
+  return typeof id === 'string' && typeof name === 'string'
+    ? { system: 'automation', rule: { id, name } }
+    : undefined
+}
+
 /** Relit la source d'une notification enregistrée ; une valeur illisible est ignorée. */
 export const readNotificationSource = (stored: unknown): NotificationSource | undefined =>
-  isRecord(stored) ? gitlabSource(stored, stored['toStatus']) : undefined
+  isRecord(stored)
+    ? (gitlabSource(stored, stored['toStatus']) ?? automationSource(stored))
+    : undefined

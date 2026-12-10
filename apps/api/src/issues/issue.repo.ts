@@ -2,6 +2,7 @@
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
+import { readChangeOrigin } from './issue-data.repo.js'
 import { filterWhere } from './issue-filter.repo.js'
 import { afterCursor, orderOf } from './issue-order.repo.js'
 import { ISSUE_SELECT, toIssueView } from './issue-record.js'
@@ -181,6 +182,7 @@ export class IssueRepo {
         field: true,
         before: true,
         after: true,
+        origin: true,
         createdAt: true,
         actor: { select: USER_REF_SELECT },
       },
@@ -188,14 +190,19 @@ export class IssueRepo {
       take: limit,
     })
 
-    return rows.map((row) => ({
-      id: row.id,
-      field: row.field,
-      before: (row.before ?? null) as IssueChangeView['before'],
-      after: (row.after ?? null) as IssueChangeView['after'],
-      actor: toUserRefOrNull(row.actor),
-      createdAt: row.createdAt,
-    }))
+    return rows.map((row) => {
+      const origin = readChangeOrigin(row.origin)
+
+      return {
+        id: row.id,
+        field: row.field,
+        before: (row.before ?? null) as IssueChangeView['before'],
+        after: (row.after ?? null) as IssueChangeView['after'],
+        actor: toUserRefOrNull(row.actor),
+        ...(origin === undefined ? {} : { origin }),
+        createdAt: row.createdAt,
+      }
+    })
   }
 
   /** Toutes les sous-tâches du ticket, dans l'ordre des numéros. */

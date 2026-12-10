@@ -63,6 +63,7 @@ export const NOTIFICATION_PREFERENCE_KINDS = [
   'mentioned',
   'comment',
   'status_changed',
+  'automation',
   'page_mentioned',
 ] as const
 
@@ -80,6 +81,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: Record<
   mentioned: { inApp: true, email: true },
   comment: { inApp: true, email: false },
   status_changed: { inApp: true, email: false },
+  automation: { inApp: true, email: false },
   page_mentioned: { inApp: true, email: true },
 }
 

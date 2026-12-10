@@ -8,15 +8,21 @@ import type {
   NotificationPreferences,
 } from '@/types/notifications/notifications.types'
 
-const sourceSchema = z.object({
-  system: z.literal('gitlab'),
-  toStatus: z.string(),
-  mergeRequest: z.object({ iid: z.number(), title: z.string(), repository: z.string() }),
-})
+const sourceSchema = z.discriminatedUnion('system', [
+  z.object({
+    system: z.literal('gitlab'),
+    toStatus: z.string(),
+    mergeRequest: z.object({ iid: z.number(), title: z.string(), repository: z.string() }),
+  }),
+  z.object({
+    system: z.literal('automation'),
+    rule: z.object({ id: z.string(), name: z.string() }),
+  }),
+])
 
 const notificationSchema = z.object({
   id: z.string(),
-  kind: z.enum(['assigned', 'mentioned', 'comment', 'status_changed']),
+  kind: z.enum(['assigned', 'mentioned', 'comment', 'status_changed', 'automation']),
   issue: z.object({
     key: z.string(),
     title: z.string(),
@@ -38,6 +44,7 @@ const preferencesSchema = z.object({
     comment: channelSchema,
     status_changed: channelSchema,
     page_mentioned: channelSchema,
+    automation: channelSchema,
   }),
   digest: z.boolean(),
 })

@@ -392,16 +392,18 @@ One row per audited action (sign-ins, administration, grants, imports). It is no
 
 The API process runs one scheduler that carries out the cleanups below. It starts 30 seconds after the API and looks for due jobs every minute; it stops with the API. It needs nothing configured.
 
-| Job                           | Every  | Does                                                                                                                                                 |
-| ----------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pages.purge-archived`        | 24 h   | Pages archived more than 30 days ago, sub-pages first, with their attachment files                                                                   |
-| `issues.auto-archive`         | 24 h   | Tickets finished for longer than the delay their project chose (7, 14, 30 or 90 days; see below), 200 per transaction and 5 transactions per project |
-| `notifications.prune-read`    | 24 h   | Notifications read more than 90 days ago                                                                                                             |
-| `notifications.send-digests`  | 30 min | The daily digest mail of people who chose it, sent at 08:00 in the instance time zone (see [`account.md`](account.md))                               |
-| `outbox.prune-processed`      | 1 h    | Event outbox rows handed to the webhooks more than 3 days ago (see [Event outbox](#the-event-outbox))                                                |
-| `account.purge-email-changes` | 1 h    | Pending email address changes whose link has expired                                                                                                 |
-| `api.prune-idempotency`       | 1 h    | Idempotency records of API tokens older than 24 hours                                                                                                |
-| `oauth.purge`                 | 1 h    | Expired assistant access tokens, revoked or expired assistant connections, their old idempotency records, and stale registered clients               |
+| Job                           | Every  | Does                                                                                                                                                      |
+| ----------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pages.purge-archived`        | 24 h   | Pages archived more than 30 days ago, sub-pages first, with their attachment files                                                                        |
+| `issues.auto-archive`         | 24 h   | Tickets finished for longer than the delay their project chose (7, 14, 30 or 90 days; see below), 200 per transaction and 5 transactions per project      |
+| `automation.scheduled`        | 1 h    | The automation rules triggered by time ("sans changement depuis", "échéance"), 50 tickets per rule and 500 per run (see [`automation.md`](automation.md)) |
+| `automation.prune-runs`       | 24 h   | Automation run log entries older than 30 days, and beyond the 200 most recent of each rule                                                                |
+| `notifications.prune-read`    | 24 h   | Notifications read more than 90 days ago                                                                                                                  |
+| `notifications.send-digests`  | 30 min | The daily digest mail of people who chose it, sent at 08:00 in the instance time zone (see [`account.md`](account.md))                                    |
+| `outbox.prune-processed`      | 1 h    | Event outbox rows handed to the webhooks more than 3 days ago (see [Event outbox](#the-event-outbox))                                                     |
+| `account.purge-email-changes` | 1 h    | Pending email address changes whose link has expired                                                                                                      |
+| `api.prune-idempotency`       | 1 h    | Idempotency records of API tokens older than 24 hours                                                                                                     |
+| `oauth.purge`                 | 1 h    | Expired assistant access tokens, revoked or expired assistant connections, their old idempotency records, and stale registered clients                    |
 
 How it behaves:
 

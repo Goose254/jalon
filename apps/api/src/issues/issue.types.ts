@@ -120,6 +120,9 @@ export type IssueFields = {
   fixVersionId?: string | null
 }
 
+/** La règle d'automatisation qui a fait un changement ou écrit un commentaire, nommée comme elle l'était alors. */
+export type ChangeOrigin = { kind: 'rule'; rule: { id: string; name: string } }
+
 /** Une ligne d'historique à écrire : le champ, sa valeur avant et sa valeur après. */
 export type ChangeRow = { field: string; before: JsonValue; after: JsonValue }
 
@@ -130,6 +133,8 @@ export type IssueChangeView = {
   before: JsonValue
   after: JsonValue
   actor: UserRef | null
+  /** Présente pour un changement fait par une règle d'automatisation. */
+  origin?: ChangeOrigin
   createdAt: Date
 }
 

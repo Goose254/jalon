@@ -32,7 +32,8 @@
         "assigned": "Assigné",
         "mentioned": "Mention",
         "comment": "Commentaire",
-        "status_changed": "Statut"
+        "status_changed": "Statut",
+        "automation": "Automatisation"
       }
     },
     "watched": {

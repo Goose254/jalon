@@ -23,6 +23,8 @@
     "field_in_use": "Des tickets portent encore une valeur pour ce champ : il ne peut pas être supprimé. Archivez-le plutôt, ses valeurs sont conservées.",
     "option_in_use": "Des tickets ont encore choisi cette option : elle ne peut pas être supprimée. Archivez-la plutôt.",
     "template_limit": "Le nombre maximal de modèles du projet est atteint : supprimez-en un avant d'en ajouter.",
+    "automation_limit": "Le projet a atteint le maximum de règles d'automatisation : supprimez-en une avant d'en ajouter.",
+    "automation_invalid": "La règle désigne un statut, un type ou une personne qui n'est pas disponible dans ce projet : vérifiez ses champs.",
     "forbidden": "Vous n'avez plus le droit de modifier ces réglages.",
     "notFound": "Cet élément n'existe plus. La liste vient d'être rechargée.",
     "generic": "L'action a échoué. Veuillez réessayer."
@@ -310,6 +312,230 @@
     "deleteDialog": {
       "title": "Supprimer le modèle « {{name}} » ?",
       "text": "Le modèle n'est plus proposé à la création. Les tickets déjà créés avec lui ne changent pas."
+    }
+  },
+  "automation": {
+    "title": "Règles d'automatisation",
+    "description": "Une règle agit seule sur les tickets du projet : quand un événement arrive et que ses conditions sont remplies, elle fait jusqu'à trois actions, dans l'ordre. Les changements faits par une règle ne déclenchent aucune autre règle.",
+    "gitlabNote": "Les règles liées aux merge requests (déplacer un ticket quand une merge request est fusionnée, par exemple) se règlent dans la section GitLab.",
+    "add": "Ajouter une règle",
+    "full": "Le projet a atteint le maximum de {{count}} règles : supprimez-en une pour en ajouter.",
+    "copySuffix": " (copie)",
+    "edit": "Modifier la règle {{name}}",
+    "menu": "Actions de la règle {{name}}",
+    "duplicate": "Dupliquer",
+    "runs": "Voir les exécutions",
+    "switch": "Active",
+    "toFix": "À corriger",
+    "problems": {
+      "status_missing": "Un statut de la règle n'existe plus.",
+      "type_missing": "Un type de ticket de la règle n'existe plus.",
+      "member_unavailable": "Une personne de la règle ne peut plus être désignée dans ce projet."
+    },
+    "table": {
+      "caption": "Règles d'automatisation du projet",
+      "rule": "Règle",
+      "enabled": "Active",
+      "lastRun": "Dernière exécution",
+      "order": "Ordre",
+      "actions": "Actions"
+    },
+    "lastRun": {
+      "never": "Jamais",
+      "ok": "Réussie",
+      "failed": "Échouée",
+      "detail": "{{key}}, {{when}}"
+    },
+    "empty": {
+      "title": "Aucune règle",
+      "text": "Une règle fait à votre place le travail répétitif sur les tickets. Partez d'un exemple, il s'ouvre pré-rempli, ou ajoutez la vôtre.",
+      "examples": "Exemples"
+    },
+    "examples": {
+      "closeParent": "Fermer le parent quand toutes les sous-tâches sont terminées",
+      "assignLead": "Assigner au responsable du projet à la création",
+      "warnDue": "Prévenir le responsable 2 jours avant l'échéance"
+    },
+    "triggerTypes": {
+      "created": "Un ticket est créé",
+      "transitioned": "Un ticket change de statut",
+      "assigned": "L'attribution d'un ticket change",
+      "subtasksDone": "Toutes les sous-tâches d'un ticket sont terminées",
+      "stale": "Un ticket n'a pas changé depuis un certain temps",
+      "due": "L'échéance d'un ticket approche ou est dépassée"
+    },
+    "actionTypes": {
+      "assign": "Assigner",
+      "transition": "Changer de statut",
+      "priority": "Changer la priorité",
+      "labelAdd": "Ajouter une étiquette",
+      "labelRemove": "Retirer une étiquette",
+      "due": "Fixer l'échéance",
+      "comment": "Ajouter un commentaire",
+      "notify": "Prévenir"
+    },
+    "assignTargets": {
+      "user": "Une personne choisie",
+      "lead": "Le responsable du projet",
+      "reporter": "Le rapporteur",
+      "nobody": "Personne (retirer l'attribution)"
+    },
+    "notifyTargets": {
+      "assignee": "La personne attribuée",
+      "lead": "Le responsable du projet",
+      "reporter": "Le rapporteur",
+      "user": "Une personne choisie"
+    },
+    "dialog": {
+      "addTitle": "Ajouter une règle",
+      "editTitle": "Modifier la règle",
+      "duplicateTitle": "Dupliquer la règle",
+      "name": "Nom",
+      "preview": "Aperçu",
+      "trigger": "Déclencheur",
+      "triggerType": "Quand",
+      "toStatus": "Vers le statut",
+      "anyStatus": "N'importe quel statut",
+      "toCategory": "Vers la catégorie",
+      "anyCategory": "N'importe quelle catégorie",
+      "staleDays": "Sans changement depuis (jours)",
+      "dueWhen": "Moment",
+      "dueBefore": "Avant l'échéance",
+      "dueAfter": "Après l'échéance",
+      "dueDays": "Nombre de jours",
+      "dueBeforeHint": "La règle agit une fois par échéance, dès qu'elle est à ce nombre de jours ou moins.",
+      "dueAfterHint": "La règle agit une fois par échéance, quand elle est dépassée d'au moins ce nombre de jours.",
+      "scheduledHint": "Vérifié toutes les heures ; la règle agit une fois par ticket tant qu'il ne change pas.",
+      "conditions": "Conditions",
+      "conditionsHint": "Toutes doivent être remplies. Sans condition, la règle vaut pour tous les tickets.",
+      "types": "Type de ticket",
+      "priorities": "Priorité",
+      "label": "Porte l'étiquette",
+      "categories": "Catégorie du statut",
+      "subtask": "Sous-tâche",
+      "subtaskAny": "Indifférent",
+      "subtaskYes": "Seulement les sous-tâches",
+      "subtaskNo": "Jamais une sous-tâche",
+      "unassigned": "Seulement si personne n'est attribué",
+      "actions": "Actions",
+      "actionsHint": "Faites dans l'ordre ; une action qui échoue arrête les suivantes.",
+      "addAction": "Ajouter une action",
+      "actionN": "Action {{index}}",
+      "actionType": "Faire",
+      "removeAction": "Retirer l'action {{index}}",
+      "moveUp": "Monter l'action {{index}}",
+      "moveDown": "Descendre l'action {{index}}",
+      "target": "Qui",
+      "person": "Personne",
+      "choosePerson": "Choisir une personne",
+      "status": "Statut",
+      "chooseStatus": "Choisir un statut",
+      "priority": "Priorité",
+      "labelName": "Étiquette",
+      "days": "Dans combien de jours",
+      "text": "Texte du commentaire",
+      "textHint": "Texte brut, {{max}} caractères au plus. Le commentaire est signé « Automatisation »."
+    },
+    "validation": {
+      "name": "Saisissez le nom de la règle.",
+      "nameLong": "Le nom tient en {{max}} caractères au plus.",
+      "staleDays": "Saisissez un nombre de jours entre 1 et 365.",
+      "dueDays": "Saisissez un nombre de jours entre 0 et 30.",
+      "person": "Choisissez une personne.",
+      "status": "Choisissez un statut.",
+      "label": "Saisissez une étiquette.",
+      "offset": "Saisissez un nombre de jours entre 0 et 365.",
+      "text": "Saisissez le texte du commentaire.",
+      "textLong": "Le commentaire tient en {{max}} caractères au plus.",
+      "actions": "Ajoutez au moins une action.",
+      "rule": "La règle n'est pas valide : vérifiez ses champs."
+    },
+    "deleteDialog": {
+      "title": "Supprimer la règle « {{name}} » ?",
+      "text": "La règle cesse d'agir et son journal d'exécutions est effacé. Les changements qu'elle a déjà faits sur les tickets restent."
+    },
+    "runsDialog": {
+      "title": "Exécutions de « {{name}} »",
+      "text": "Les 50 dernières exécutions, gardées 30 jours. Un ticket écarté par les conditions n'est pas noté.",
+      "empty": "Aucune exécution pour l'instant.",
+      "caption": "Exécutions de la règle",
+      "issue": "Ticket",
+      "outcome": "Résultat",
+      "close": "Fermer"
+    },
+    "failures": {
+      "status_missing": "Le statut visé n'existe plus.",
+      "no_transition": "Le workflow n'a pas de transition vers ce statut.",
+      "member_unavailable": "La personne ne peut plus être désignée dans ce projet.",
+      "no_lead": "Le projet n'a pas de responsable.",
+      "no_reporter": "Le ticket n'a pas de rapporteur.",
+      "no_assignee": "Personne n'est attribué au ticket.",
+      "not_reader": "La personne à prévenir ne peut pas lire le ticket.",
+      "issue_archived": "Le ticket est archivé.",
+      "issue_missing": "Le ticket n'existe plus.",
+      "rejected": "Le changement a été refusé.",
+      "stale": "Le ticket a changé pendant l'exécution.",
+      "rate_limited": "Trop d'exécutions en une minute dans ce projet : les suivantes ont été abandonnées.",
+      "interrupted": "L'exécution a été interrompue.",
+      "error": "Erreur inattendue."
+    },
+    "sentence": {
+      "rule": "Quand {{trigger}}{{conditions}}, {{actions}}.",
+      "if": ", si {{conditions}}",
+      "or": " ou ",
+      "and": " et ",
+      "quoted": "« {{name}} »",
+      "missingStatus": "un statut supprimé",
+      "missingType": "un type supprimé",
+      "missingPerson": "une personne retirée",
+      "nothing": "ne rien faire",
+      "trigger": {
+        "created": "un ticket est créé",
+        "transitioned": "un ticket change de statut",
+        "toStatus": "un ticket passe à {{status}}",
+        "toCategory": "un ticket passe dans la catégorie « {{category}} »",
+        "assigned": "l'attribution d'un ticket change",
+        "subtasksDone": "toutes les sous-tâches d'un ticket sont terminées",
+        "stale_one": "un ticket n'a pas changé depuis {{count}} jour",
+        "stale_other": "un ticket n'a pas changé depuis {{count}} jours",
+        "dueBefore_zero": "l'échéance d'un ticket tombe aujourd'hui",
+        "dueBefore_one": "l'échéance d'un ticket est dans {{count}} jour ou moins",
+        "dueBefore_other": "l'échéance d'un ticket est dans {{count}} jours ou moins",
+        "dueAfter_zero": "l'échéance d'un ticket est atteinte",
+        "dueAfter_one": "l'échéance d'un ticket est dépassée de {{count}} jour",
+        "dueAfter_other": "l'échéance d'un ticket est dépassée de {{count}} jours"
+      },
+      "condition": {
+        "types": "le type est {{types}}",
+        "priorities": "la priorité est {{priorities}}",
+        "label": "le ticket porte l'étiquette « {{label}} »",
+        "categories": "le statut est dans la catégorie {{categories}}",
+        "subtask": "c'est une sous-tâche",
+        "notSubtask": "ce n'est pas une sous-tâche",
+        "unassigned": "personne n'est attribué"
+      },
+      "action": {
+        "assignUser": "assigner à {{name}}",
+        "assign": {
+          "lead": "assigner au responsable du projet",
+          "reporter": "assigner au rapporteur",
+          "nobody": "assigner à personne"
+        },
+        "transition": "passer à {{status}}",
+        "priority": "mettre la priorité à {{priority}}",
+        "labelAdd": "ajouter l'étiquette « {{label}} »",
+        "labelRemove": "retirer l'étiquette « {{label}} »",
+        "due_zero": "fixer l'échéance à aujourd'hui",
+        "due_one": "fixer l'échéance dans {{count}} jour",
+        "due_other": "fixer l'échéance dans {{count}} jours",
+        "comment": "ajouter un commentaire",
+        "notifyUser": "prévenir {{name}}",
+        "notify": {
+          "assignee": "prévenir la personne attribuée",
+          "lead": "prévenir le responsable du projet",
+          "reporter": "prévenir le rapporteur"
+        }
+      }
     }
   }
 }

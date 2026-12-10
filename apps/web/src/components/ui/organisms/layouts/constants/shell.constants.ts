@@ -125,6 +125,7 @@ export const SETTINGS_CRUMB_KEYS: Record<string, string> = {
   [PROJECT_SETTINGS.members]: 'projects:settingsNav.members',
   [PROJECT_SETTINGS.workflow]: 'projects:settingsNav.workflow',
   [PROJECT_SETTINGS.fields]: 'projects:settingsNav.fields',
+  [PROJECT_SETTINGS.automation]: 'projects:settingsNav.automation',
   [PROJECT_SETTINGS.gitlab]: 'projects:settingsNav.gitlab',
   [PROJECT_SETTINGS.webhooks]: 'projects:settingsNav.webhooks',
 }

@@ -425,6 +425,7 @@ model Project {
   gitlabAutomations GitlabAutomation[]
   webhooks          Webhook[]
   issueTemplates    IssueTemplate[]
+  automationRules   AutomationRule[]
 
   @@index([leadId])
   @@map("project")
@@ -577,28 +578,29 @@ model Issue {
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  project         Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  archivedBy      User?                 @relation("IssueArchivedBy", fields: [archivedById], references: [id], onDelete: SetNull)
-  type            IssueType             @relation(fields: [typeId], references: [id], onDelete: NoAction)
-  status          IssueStatus           @relation(fields: [statusId], references: [id], onDelete: NoAction)
-  reporter        User?                 @relation("IssueReporter", fields: [reporterId], references: [id], onDelete: SetNull)
-  assignee        User?                 @relation("IssueAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
-  parent          Issue?                @relation("IssueParent", fields: [parentId], references: [id], onDelete: SetNull)
-  children        Issue[]               @relation("IssueParent")
-  sprint          Sprint?               @relation(fields: [sprintId], references: [id], onDelete: SetNull)
-  fixVersion      Version?              @relation(fields: [fixVersionId], references: [id], onDelete: NoAction)
-  sprintSnapshots SprintIssueSnapshot[]
-  labels          IssueLabel[]
-  changes         IssueChange[]
-  comments        IssueComment[]
-  attachments     IssueAttachment[]
-  linksFrom       IssueLink[]           @relation("IssueLinkSource")
-  linksTo         IssueLink[]           @relation("IssueLinkTarget")
-  watchers        IssueWatcher[]
-  notifications   Notification[]
-  search          IssueSearch?
-  pageRelations   PageRelation[]
-  redirects       IssueRedirect[]
+  project           Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  archivedBy        User?                 @relation("IssueArchivedBy", fields: [archivedById], references: [id], onDelete: SetNull)
+  type              IssueType             @relation(fields: [typeId], references: [id], onDelete: NoAction)
+  status            IssueStatus           @relation(fields: [statusId], references: [id], onDelete: NoAction)
+  reporter          User?                 @relation("IssueReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  assignee          User?                 @relation("IssueAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  parent            Issue?                @relation("IssueParent", fields: [parentId], references: [id], onDelete: SetNull)
+  children          Issue[]               @relation("IssueParent")
+  sprint            Sprint?               @relation(fields: [sprintId], references: [id], onDelete: SetNull)
+  fixVersion        Version?              @relation(fields: [fixVersionId], references: [id], onDelete: NoAction)
+  sprintSnapshots   SprintIssueSnapshot[]
+  labels            IssueLabel[]
+  changes           IssueChange[]
+  comments          IssueComment[]
+  attachments       IssueAttachment[]
+  linksFrom         IssueLink[]           @relation("IssueLinkSource")
+  linksTo           IssueLink[]           @relation("IssueLinkTarget")
+  watchers          IssueWatcher[]
+  notifications     Notification[]
+  search            IssueSearch?
+  pageRelations     PageRelation[]
+  redirects         IssueRedirect[]
+  automationMarkers AutomationMarker[]
 
   @@unique([projectId, number])
   @@index([projectId, statusId])
@@ -677,6 +679,72 @@ model IssueTemplate {
   @@map("issue_template")
 }
 
+/// Règle d'automatisation d'un projet : un déclencheur, des conditions et des actions du catalogue partagé
+/// (`automation.ts`), validés à l'écriture et relus avec tolérance. `trigger_type` copie le type du déclencheur pour
+/// que l'écouteur et la tâche planifiée trouvent les règles concernées sans lire le JSON.
+model AutomationRule {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  projectId   String   @map("project_id") @db.Uuid
+  name        String
+  enabled     Boolean  @default(true)
+  position    Int      @default(0)
+  triggerType String   @map("trigger_type")
+  trigger     Json
+  conditions  Json     @default("{}")
+  actions     Json
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project    Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  executions AutomationExecution[]
+  markers    AutomationMarker[]
+
+  @@index([projectId, position])
+  @@index([triggerType, enabled])
+  @@map("automation_rule")
+}
+
+/// Une exécution d'une règle sur un ticket. `occurrence` rend l'exécution unique : la ligne de l'outbox qui l'a
+/// déclenchée, ou le ticket et sa date de référence pour un déclencheur planifié. Le ticket n'a pas de clé étrangère :
+/// le journal garde sa clé après sa suppression.
+model AutomationExecution {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  ruleId     String   @map("rule_id") @db.Uuid
+  issueId    String?  @map("issue_id") @db.Uuid
+  issueKey   String   @map("issue_key")
+  occurrence String
+  /// `running` pendant les actions, puis `ok` ou `failed`.
+  outcome    String
+  /// Motif court d'un échec, du catalogue partagé.
+  reason     String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  rule AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  @@unique([ruleId, occurrence])
+  @@index([ruleId, createdAt])
+  @@index([ruleId, issueId])
+  @@index([createdAt])
+  @@map("automation_execution")
+}
+
+/// La dernière occurrence d'un déclencheur planifié traitée pour un ticket : la date de référence du ticket sans
+/// changement, ou son échéance. Une règle planifiée ne revient sur un ticket que pour une occurrence nouvelle ; la ligne
+/// survit à la purge du journal et disparaît avec la règle ou le ticket.
+model AutomationMarker {
+  ruleId     String   @map("rule_id") @db.Uuid
+  issueId    String   @map("issue_id") @db.Uuid
+  occurrence String
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  rule  AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  issue Issue          @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@id([ruleId, issueId])
+  @@index([issueId])
+  @@map("automation_marker")
+}
+
 /// Un changement d'un champ d'un ticket, écrit dans la transaction du changement : c'est l'historique du ticket.
 model IssueChange {
   id        String   @id @default(uuid(7)) @db.Uuid
@@ -685,6 +753,8 @@ model IssueChange {
   field     String
   before    Json?
   after     Json?
+  /// Règle d'automatisation qui a fait le changement (`{ kind: 'rule', rule: { id, name } }`) ; nulle sinon.
+  origin    Json?
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   issue Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
@@ -753,6 +823,8 @@ model IssueComment {
   issueId   String    @map("issue_id") @db.Uuid
   authorId  String?   @map("author_id") @db.Uuid
   body      Json
+  /// Règle d'automatisation qui a écrit le commentaire, sans auteur ; nulle pour le commentaire d'une personne.
+  origin    Json?
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   editedAt  DateTime? @map("edited_at") @db.Timestamptz(3)
 
@@ -849,6 +921,7 @@ enum NotificationKind {
   mentioned
   comment
   status_changed
+  automation
 
   @@map("notification_kind")
 }
@@ -1573,6 +1646,8 @@ model DomainEventOutbox {
   name          String
   projectId     String?   @map("project_id") @db.Uuid
   actorId       String?   @map("actor_id") @db.Uuid
+  /// Règle d'automatisation à l'origine du changement : ses événements ne déclenchent pas d'autre règle.
+  originRuleId  String?   @map("origin_rule_id") @db.Uuid
   payload       Json
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   attempts      Int       @default(0)

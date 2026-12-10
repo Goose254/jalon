@@ -270,6 +270,7 @@
     "workflow": "Workflow",
     "fields": "Champs",
     "templates": "Modèles de ticket",
+    "automation": "Automatisation",
     "gitlab": "GitLab",
     "webhooks": "Webhooks"
   }

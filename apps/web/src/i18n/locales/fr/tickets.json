@@ -342,7 +342,8 @@
     "delete": "Supprimer",
     "deleteTitle": "Supprimer ce commentaire ?",
     "deleteText": "Le commentaire disparaît définitivement.",
-    "unknownAuthor": "Compte supprimé"
+    "unknownAuthor": "Compte supprimé",
+    "ruleAuthor": "Automatisation : {{name}}"
   },
   "attachments": {
     "loading": "Chargement des pièces jointes",
@@ -389,6 +390,7 @@
     "none": "Aucun changement enregistré.",
     "loadMore": "Charger la suite",
     "unknownActor": "Un compte supprimé",
+    "ruleActor": "Automatisation : {{name}}",
     "created": "a créé le ticket",
     "description": "a modifié la description",
     "other": "a modifié {{field}}",

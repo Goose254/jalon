@@ -53,6 +53,28 @@ describe('NotificationItem', () => {
     expect(screen.queryByText(/changé automatiquement/)).toBeNull()
   })
 
+  it('nomme la règle d automatisation qui assigne ou prévient', () => {
+    const source = { system: 'automation' as const, rule: { id: 'r1', name: 'Prévenir' } }
+    renderWithProviders(
+      <ul>
+        <NotificationItem
+          notification={notification({ kind: 'automation', source })}
+          onOpen={vi.fn()}
+        />
+        <NotificationItem
+          notification={notification({ id: 'n2', kind: 'assigned', source })}
+          onOpen={vi.fn()}
+        />
+      </ul>,
+    )
+
+    expect(screen.getByText('La règle « Prévenir » vous signale ALP-2')).toBeInTheDocument()
+    expect(
+      screen.getByText('La règle « Prévenir » vous a assigné le ticket ALP-2'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/compte supprimé/)).toBeNull()
+  })
+
   it("nomme l'auteur quand il existe, et garde « compte supprimé » pour les autres natures", () => {
     renderWithProviders(
       <ul>

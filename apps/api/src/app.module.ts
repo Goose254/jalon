@@ -10,6 +10,7 @@ import { AttachmentsModule } from './attachments/attachments.module.js'
 import { AuditModule } from './audit/audit.module.js'
 import { AuthModule } from './auth/auth.module.js'
 import { AuthzModule } from './authz/authz.module.js'
+import { AutomationModule } from './automation/automation.module.js'
 import { AvatarsModule } from './avatars/avatars.module.js'
 import { CollabModule } from './collab/collab.module.js'
 import { CommentsModule } from './comments/comments.module.js'
@@ -107,6 +108,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     WorkflowModule,
     FieldsModule,
     IssueTemplatesModule,
+    AutomationModule,
     IssuesModule,
     IssueActionsModule,
     PlanningModule,

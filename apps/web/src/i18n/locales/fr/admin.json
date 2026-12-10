@@ -572,6 +572,12 @@
             "label": "Gérer les modèles de ticket",
             "description": "Créer, modifier, ordonner et supprimer les modèles qui pré-remplissent la création d'un ticket."
           }
+        },
+        "automation": {
+          "manage": {
+            "label": "Gérer les règles d'automatisation",
+            "description": "Créer, modifier, activer et supprimer les règles qui agissent seules sur les tickets du projet, et lire leur journal d'exécutions."
+          }
         }
       },
       "instance": {

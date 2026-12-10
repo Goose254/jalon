@@ -3,12 +3,14 @@ import type { Document } from '@jalon/editor'
 import type { IssueStatusCategory } from '@jalon/shared'
 
 // -- Imports internes --
-import type { UserRef } from '@/types/issues/issues.types'
+import type { ChangeOrigin, UserRef } from '@/types/issues/issues.types'
 
 /** Commentaire d'un ticket */
 export type Comment = {
   id: string
   author: UserRef | null
+  /** Présente pour un commentaire écrit par une règle d'automatisation, sans auteur */
+  origin?: ChangeOrigin
   body: Document
   createdAt: string
   /** Date de la dernière modification ; nulle si le commentaire n'a jamais changé */

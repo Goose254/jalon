@@ -12,7 +12,7 @@ import { rejection } from './issue-conflicts.js'
 import { IssueSubtaskService } from './issue-subtask.service.js'
 import { IssueWriteRepo } from './issue-write.repo.js'
 import { IssueRepo } from './issue.repo.js'
-import type { IssueView, JsonObject } from './issue.types.js'
+import type { ChangeOrigin, IssueView, JsonObject } from './issue.types.js'
 import { coalescePlan } from './notification-coalesce.js'
 import { mayTake } from './transition-access.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
@@ -213,13 +213,19 @@ export class IssueTransitionService {
   /**
    * Fait passer le ticket au statut cible pour une règle d'automatisation. Il n'y a pas d'appelant : la règle est
    * l'autorisation, donc ni clé ni rôle de transition à tenir, mais une transition doit exister depuis le statut courant.
-   * Un ticket dans un statut terminé ne bouge que si la règle le permet. L'historique garde un auteur nul et `source`.
-   * Rend ce qui s'est passé ; une version périmée est relue une fois.
+   * Un ticket dans un statut terminé ne bouge que si la règle le permet. L'historique garde un auteur nul, et `source`
+   * (une règle GitLab) ou `origin` (une règle d'automatisation du projet, que l'événement porte aussi). Rend ce qui
+   * s'est passé ; une version périmée est relue une fois.
    */
   async performForRule(
     projectId: string,
     number: number,
-    input: { targetStatusId: string; fromDone: boolean; source: JsonObject },
+    input: {
+      targetStatusId: string
+      fromDone: boolean
+      source?: JsonObject
+      origin?: ChangeOrigin
+    },
   ): Promise<RuleOutcome> {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const issue = await this.issues.findByNumber(projectId, number)
@@ -247,19 +253,22 @@ export class IssueTransitionService {
         projectId,
         issue.id,
         null,
-        toNotificationSource(input.source, target.name),
+        input.source === undefined ? undefined : toNotificationSource(input.source, target.name),
       )
+      const origin = input.origin
       const event = (moved: IssueView): DomainEvent => ({
         name: 'issue.transitioned',
         projectId,
         actor: null,
+        ...(origin === undefined ? {} : { origin: { ruleId: origin.rule.id } }),
         issue: toIssueEventData(moved),
       })
       const result = await this.writes.moveToStatus(projectId, issue.id, issue.version, {
         from: { id: issue.status.id, name: issue.status.name },
         to: { id: target.id, name: target.name },
         actorId: null,
-        source: input.source,
+        ...(input.source === undefined ? {} : { source: input.source }),
+        ...(origin === undefined ? {} : { origin }),
         notifications: plan,
         event,
       })

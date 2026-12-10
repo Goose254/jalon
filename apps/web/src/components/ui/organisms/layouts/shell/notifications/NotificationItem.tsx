@@ -19,6 +19,30 @@ import { formatRelative } from '@/utils/date.utils'
 export const NotificationItem = ({ notification, onOpen }: NotificationItemProps): ReactElement => {
   const { t } = useTranslation()
   const { kind, issue, actor, source, read, createdAt } = notification
+  const gitlab = source?.system === 'gitlab' ? source : undefined
+  const rule: string | undefined = source?.system === 'automation' ? source.rule.name : undefined
+
+  const sentence = (): string => {
+    if (rule !== undefined) {
+      return kind === 'assigned'
+        ? t('shell.notifications.kind.assigned_automation', { rule, key: issue.key })
+        : t('shell.notifications.kind.automation', { rule, key: issue.key })
+    }
+    if (actor === null && kind === 'status_changed') {
+      return gitlab === undefined
+        ? t('shell.notifications.kind.status_changed_system', { key: issue.key })
+        : t('shell.notifications.kind.status_changed_gitlab', {
+            status: gitlab.toStatus,
+            iid: gitlab.mergeRequest.iid,
+            repository: gitlab.mergeRequest.repository,
+          })
+    }
+
+    return t(`shell.notifications.kind.${kind}`, {
+      actor: actor?.displayName ?? t('shell.notifications.unknownActor'),
+      key: issue.key,
+    })
+  }
 
   return (
     <li>
@@ -41,26 +65,15 @@ export const NotificationItem = ({ notification, onOpen }: NotificationItemProps
         <span className={classes['itemBody']}>
           <span
             className={classes['sentence']}
-            title={source?.mergeRequest.title}
+            title={gitlab?.mergeRequest.title}
           >
-            {source !== undefined && actor === null && kind === 'status_changed' && (
+            {gitlab !== undefined && actor === null && kind === 'status_changed' && (
               <GitlabMark
                 size={14}
                 className={classes['sourceMark']}
               />
             )}
-            {actor === null && kind === 'status_changed'
-              ? source === undefined
-                ? t('shell.notifications.kind.status_changed_system', { key: issue.key })
-                : t('shell.notifications.kind.status_changed_gitlab', {
-                    status: source.toStatus,
-                    iid: source.mergeRequest.iid,
-                    repository: source.mergeRequest.repository,
-                  })
-              : t(`shell.notifications.kind.${kind}`, {
-                  actor: actor?.displayName ?? t('shell.notifications.unknownActor'),
-                  key: issue.key,
-                })}
+            {sentence()}
           </span>
           <span className={classes['ticketTitle']}>{issue.title}</span>
           <span className={classes['meta']}>

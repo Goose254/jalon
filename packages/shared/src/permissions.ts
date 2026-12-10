@@ -39,6 +39,7 @@ export const PERMISSIONS = {
   'project.versions.manage': ['project'],
   'project.webhooks.manage': ['project'],
   'project.templates.manage': ['project'],
+  'project.automation.manage': ['project'],
   'instance.users.manage': ['instance'],
   'instance.roles.manage': ['instance'],
   'instance.groups.manage': ['instance'],

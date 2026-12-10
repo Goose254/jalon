@@ -4,6 +4,7 @@ import { ISSUE_STATUS_CATEGORIES } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
+import { changeOriginSchema } from '@/schemas/shared/changeOrigin.schemas'
 import { userRefSchema } from '@/schemas/shared/userRef.schemas'
 import type { UserRef } from '@/types/issues/issues.types'
 import type { Attachment, Comment, CommentPage, IssueLink } from '@/types/issues/related.types'
@@ -11,6 +12,7 @@ import type { Attachment, Comment, CommentPage, IssueLink } from '@/types/issues
 const commentSchema = z.object({
   id: z.string(),
   author: userRefSchema.nullable(),
+  origin: changeOriginSchema.optional(),
   body: documentSchema,
   createdAt: z.string(),
   editedAt: z.string().nullable(),

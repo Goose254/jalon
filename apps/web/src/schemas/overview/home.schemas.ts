@@ -76,7 +76,7 @@ const homeSchema = z.object({
     items: z.array(
       z.object({
         id: z.string(),
-        kind: z.enum(['assigned', 'mentioned', 'comment', 'status_changed']),
+        kind: z.enum(['assigned', 'mentioned', 'comment', 'status_changed', 'automation']),
         issue: z.object({
           key: z.string(),
           title: z.string(),

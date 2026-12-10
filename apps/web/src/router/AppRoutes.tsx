@@ -21,6 +21,7 @@ import { ProjectRoadmapTab } from '@/pages/projects/roadmap/ProjectRoadmapTab'
 import { ProjectSettingsArea } from '@/pages/projects/settings/ProjectSettingsArea'
 import { ProjectSettingsIndex } from '@/pages/projects/settings/ProjectSettingsIndex'
 import { ProjectSettingsTab } from '@/pages/projects/settings/ProjectSettingsTab'
+import { ProjectAutomationTab } from '@/pages/projects/settings/automation/ProjectAutomationTab'
 import { ProjectFieldsTab } from '@/pages/projects/settings/fields/ProjectFieldsTab'
 import { ProjectTemplatesTab } from '@/pages/projects/settings/templates/ProjectTemplatesTab'
 import { ProjectWorkflowTab } from '@/pages/projects/settings/workflow/ProjectWorkflowTab'
@@ -157,6 +158,10 @@ export const AppRoutes = (): ReactElement => {
                 <Route
                   path={PROJECT_SETTINGS.templates}
                   element={<ProjectTemplatesTab />}
+                />
+                <Route
+                  path={PROJECT_SETTINGS.automation}
+                  element={<ProjectAutomationTab />}
                 />
                 <Route
                   path={PROJECT_SETTINGS.gitlab}

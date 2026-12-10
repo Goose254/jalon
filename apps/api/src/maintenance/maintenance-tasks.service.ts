@@ -6,6 +6,7 @@ import { MaintenancePurgeRepo } from './maintenance-purge.repo.js'
 import type { MaintenanceJob } from './maintenance.types.js'
 import { IDEMPOTENCY_TTL_MS } from '../api-v1/core/idempotency.service.js'
 import { AttachmentStorage } from '../attachments/attachment-storage.js'
+import { AutomationSchedule } from '../automation/automation-schedule.service.js'
 import { IssueAutoArchiveService } from '../issues/issue-auto-archive.service.js'
 import { NotificationDigestService } from '../notifications/notification-digest.service.js'
 import { READ_RETENTION_DAYS } from '../notifications/notification.service.js'
@@ -50,12 +51,23 @@ export class MaintenanceTasks {
     private readonly storage: AttachmentStorage,
     private readonly digests: NotificationDigestService,
     private readonly autoArchive: IssueAutoArchiveService,
+    private readonly automation: AutomationSchedule,
   ) {
     this.jobs = [
       {
         name: 'issues.auto-archive',
         everyMs: DAY_MS,
         run: (now) => this.autoArchive.run(now),
+      },
+      {
+        name: 'automation.scheduled',
+        everyMs: HOUR_MS,
+        run: (now) => this.automation.run(now),
+      },
+      {
+        name: 'automation.prune-runs',
+        everyMs: DAY_MS,
+        run: (now) => this.automation.prune(now),
       },
       {
         name: 'pages.purge-archived',

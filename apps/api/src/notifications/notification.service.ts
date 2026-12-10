@@ -23,6 +23,7 @@ import { DomainEvents } from '../domain-events/domain-events.service.js'
 import { MailService } from '../mail/mail.service.js'
 import {
   assignedMail,
+  automationMail,
   commentedMail,
   mentionedMail,
   statusChangedMail,
@@ -56,10 +57,13 @@ export class NotificationService implements OnModuleInit {
     this.events.on((event) => this.mailStatusChange(event))
   }
 
-  /** Le ticket vient d'être attribué à `assigneeId` : une notification pour lui, sauf s'il s'attribue lui-même. */
+  /**
+   * Le ticket vient d'être attribué à `assigneeId` : une notification pour lui, sauf s'il s'attribue lui-même. `actorId`
+   * est nul pour une règle d'automatisation.
+   */
   forAssignment(
     projectId: string,
-    actorId: string,
+    actorId: string | null,
     assigneeId: string | null | undefined,
   ): Promise<NotificationPlan> {
     return this.plan(projectId, actorId, [[assigneeId ?? null, 'assigned']])
@@ -111,6 +115,29 @@ export class NotificationService implements OnModuleInit {
   }
 
   /**
+   * Une règle d'automatisation signale le ticket à `userId` : une notification sans auteur, qui nomme la règle ; la
+   * personne doit lire le projet et la préférence `automation` décide du canal.
+   */
+  async forRule(
+    projectId: string,
+    userId: string,
+    rule: { id: string; name: string },
+  ): Promise<NotificationPlan> {
+    const plan = await this.plan(projectId, null, [[userId, 'automation']])
+
+    return plan.recipients.length === 0 ? plan : { ...plan, source: { system: 'automation', rule } }
+  }
+
+  /** Écrit les notifications du plan pour le ticket, hors de toute autre écriture, puis envoie les courriels immédiats. */
+  async notify(plan: NotificationPlan, issue: NotifiedIssue): Promise<void> {
+    if (plan.recipients.length === 0) {
+      return
+    }
+    await this.repo.insert(issue.id, plan)
+    await this.deliver(plan, issue)
+  }
+
+  /**
    * Envoie les courriels immédiats du plan, une fois la transaction validée ; ceux d'une personne qui préfère le résumé
    * quotidien partent avec lui. Ne lève jamais : un échec est consigné.
    */
@@ -128,6 +155,15 @@ export class NotificationService implements OnModuleInit {
         mentioned: (to) => mentionedMail(to, issue.key, issue.title, link, preferencesUrl),
         comment: (to) => commentedMail(to, issue.key, issue.title, link, preferencesUrl),
         status_changed: (to) => statusChangedMail(to, issue.key, issue.title, link, preferencesUrl),
+        automation: (to) =>
+          automationMail(
+            to,
+            issue.key,
+            issue.title,
+            plan.source?.system === 'automation' ? plan.source.rule.name : '',
+            link,
+            preferencesUrl,
+          ),
       }
       for (const { userId, kind } of mailed) {
         const target = targets.find((candidate) => candidate.id === userId)

@@ -18,6 +18,7 @@ import {
 import { followParent, inheritedPlacement } from './issue-subtask.repo.js'
 import type { Placement } from './issue-subtask.repo.js'
 import type {
+  ChangeOrigin,
   ChangeRow,
   CreateResult,
   IssueFields,
@@ -160,7 +161,9 @@ export class IssueWriteRepo {
       labels?: string[]
       custom?: StoredCustom
       rows: ChangeRow[]
-      actorId: string
+      /** Nul pour une règle d'automatisation, que `origin` nomme. */
+      actorId: string | null
+      origin?: ChangeOrigin
       notifications?: NotificationPlan
       event?: IssueEventBuilder
     },
@@ -224,7 +227,9 @@ export class IssueWriteRepo {
             ),
           )
         }
-        await tx.issueChange.createMany({ data: rows.map((row) => toChangeData(id, actorId, row)) })
+        await tx.issueChange.createMany({
+          data: rows.map((row) => toChangeData(id, actorId, row, change.origin)),
+        })
         const issue = await readIssue(tx, id)
         if (fields.title !== undefined) {
           await indexTitle(tx, projectId, id, fields.title)
@@ -259,6 +264,8 @@ export class IssueWriteRepo {
       actorId: string | null
       /** Ce qui a causé le déplacement quand ce n'est pas une personne (la demande de fusion GitLab, par exemple). */
       source?: JsonObject
+      /** La règle d'automatisation du projet qui déplace le ticket. */
+      origin?: ChangeOrigin
       notifications?: NotificationPlan
       event?: IssueEventBuilder
     },
@@ -277,15 +284,20 @@ export class IssueWriteRepo {
           return { kind: claimed }
         }
         await tx.issueChange.create({
-          data: toChangeData(id, move.actorId, {
-            field: 'status',
-            before: move.from,
-            after: {
-              ...move.to,
-              ...(move.source === undefined ? {} : { source: move.source }),
-              ...(exceeded ? { wipLimitExceeded: true } : {}),
+          data: toChangeData(
+            id,
+            move.actorId,
+            {
+              field: 'status',
+              before: move.from,
+              after: {
+                ...move.to,
+                ...(move.source === undefined ? {} : { source: move.source }),
+                ...(exceeded ? { wipLimitExceeded: true } : {}),
+              },
             },
-          }),
+            move.origin,
+          ),
         })
         await insertNotifications(tx, id, move.actorId, move.notifications ?? EMPTY_PLAN)
         const issue = await readIssue(tx, id)

@@ -226,6 +226,12 @@ export type Transition = {
   toStatus: IssueStatusRef
 }
 
+/** Règle d'automatisation à l'origine d'un changement ou d'un commentaire sans auteur */
+export type ChangeOrigin = {
+  kind: 'rule'
+  rule: { id: string; name: string }
+}
+
 /** Changement d'un champ dans l'historique */
 export type HistoryChange = {
   id: string
@@ -234,6 +240,8 @@ export type HistoryChange = {
   before: unknown
   after: unknown
   actor: UserRef | null
+  /** Présente pour un changement fait par une règle d'automatisation */
+  origin?: ChangeOrigin
   createdAt: string
 }
 

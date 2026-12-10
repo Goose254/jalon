@@ -10,6 +10,7 @@ import {
 import { z } from 'zod'
 
 // -- Imports internes --
+import { changeOriginSchema } from '@/schemas/shared/changeOrigin.schemas'
 import { userRefSchema } from '@/schemas/shared/userRef.schemas'
 import type { HistoryPage, Issue, IssuePage, Transition } from '@/types/issues/issues.types'
 
@@ -88,6 +89,7 @@ const historyChange = z.object({
   before: z.unknown(),
   after: z.unknown(),
   actor: userRefSchema.nullable(),
+  origin: changeOriginSchema.optional(),
   createdAt: z.string(),
 })
 
