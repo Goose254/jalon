@@ -5,6 +5,7 @@ import { listIssues } from '@tests/e2e/support/issueList'
 import { installProjectsApi, PROJECT_IDS } from '@tests/e2e/support/projectsApi'
 import { project } from '@tests/e2e/support/projectsData'
 import { installReleasesApi, type ReleasesApiState } from '@tests/e2e/support/releasesApi'
+import { installTemplatesApi } from '@tests/e2e/support/templatesApi'
 import {
   FIELDS,
   seedOtherIssues,
@@ -116,6 +117,8 @@ export const installTicketsApi = async (
     planningRefs: { versions: [], sprints: [] },
     ...over,
   }
+  // Le formulaire de création lit les modèles du projet : sans scénario, il n'y en a aucun.
+  await installTemplatesApi(page)
   let counter = 100
   const next = (prefix: string): string =>
     `${prefix}0000000-0000-4000-8000-${String(++counter).padStart(12, '0')}`

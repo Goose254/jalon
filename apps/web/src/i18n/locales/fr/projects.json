@@ -196,6 +196,7 @@
     "members": "Membres",
     "workflow": "Workflow",
     "fields": "Champs",
+    "templates": "Modèles de ticket",
     "gitlab": "GitLab",
     "webhooks": "Webhooks"
   }

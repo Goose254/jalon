@@ -22,6 +22,7 @@ import { ProjectSettingsArea } from '@/pages/projects/settings/ProjectSettingsAr
 import { ProjectSettingsIndex } from '@/pages/projects/settings/ProjectSettingsIndex'
 import { ProjectSettingsTab } from '@/pages/projects/settings/ProjectSettingsTab'
 import { ProjectFieldsTab } from '@/pages/projects/settings/fields/ProjectFieldsTab'
+import { ProjectTemplatesTab } from '@/pages/projects/settings/templates/ProjectTemplatesTab'
 import { ProjectWorkflowTab } from '@/pages/projects/settings/workflow/ProjectWorkflowTab'
 import { ProjectTicketsTab } from '@/pages/projects/tickets/ProjectTicketsTab'
 import { ShortLinkPage } from '@/pages/projects/tickets/ShortLinkPage'
@@ -152,6 +153,10 @@ export const AppRoutes = (): ReactElement => {
                 <Route
                   path={PROJECT_SETTINGS.fields}
                   element={<ProjectFieldsTab />}
+                />
+                <Route
+                  path={PROJECT_SETTINGS.templates}
+                  element={<ProjectTemplatesTab />}
                 />
                 <Route
                   path={PROJECT_SETTINGS.gitlab}

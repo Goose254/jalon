@@ -109,6 +109,7 @@ describe('rôles système', () => {
       expect(keys).not.toContain('issue.delete')
       expect(keys).not.toContain('project.workflow.manage')
       expect(keys).not.toContain('project.fields.manage')
+      expect(keys).not.toContain('project.templates.manage')
     }
     expect(keysOfSystemRole('project-admin')).toEqual(
       expect.arrayContaining([
@@ -116,6 +117,7 @@ describe('rôles système', () => {
         'issue.move',
         'project.workflow.manage',
         'project.fields.manage',
+        'project.templates.manage',
       ]),
     )
   })

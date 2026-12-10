@@ -12,6 +12,7 @@ export type DefinitionErrorKey =
   | 'epic_has_children'
   | 'field_in_use'
   | 'option_in_use'
+  | 'template_limit'
   | 'forbidden'
   | 'notFound'
   | 'generic'

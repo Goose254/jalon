@@ -9,9 +9,11 @@ import { useEpicsQuery } from '@/hooks/issues/useEpicsQuery'
 import { useCreateIssue } from '@/hooks/issues/useIssueMutations'
 import type {
   CreateTicketFormState,
+  TemplateChoiceState,
   TicketForm,
   TicketFormErrors,
 } from '@/pages/projects/tickets/create/create.types'
+import { useTemplateChoice } from '@/pages/projects/tickets/create/useTemplateChoice'
 import type { CreateTicketDialogProps } from '@/pages/projects/tickets/list/list.types'
 import {
   applicableFields,
@@ -48,15 +50,17 @@ const initialForm = (types: readonly IssueType[]): TicketForm => ({
 })
 
 /**
- * État du formulaire de création : valeurs, contrôles avant envoi (titre, description, champs obligatoires du
- * type choisi) et refus du serveur rangés sous leurs champs. Un envoi réussi ouvre le ticket créé.
+ * État du formulaire de création : valeurs, modèle appliqué, contrôles avant envoi (titre, description, champs
+ * obligatoires du type choisi) et refus du serveur rangés sous leurs champs. Un envoi réussi ouvre le ticket créé ;
+ * le corps envoyé ne dit rien du modèle, qui ne fait que pré-remplir.
  */
 export const useCreateTicketForm = ({
   project,
+  opened,
   workflow,
   fields,
   onClose,
-}: Pick<CreateTicketDialogProps, 'project' | 'workflow' | 'onClose'> & {
+}: Pick<CreateTicketDialogProps, 'project' | 'opened' | 'workflow' | 'onClose'> & {
   fields: readonly FieldDefinition[]
 }): CreateTicketFormState => {
   const { t } = useTranslation('tickets')
@@ -66,17 +70,31 @@ export const useCreateTicketForm = ({
   const [form, setForm] = useState<TicketForm>(initialForm(workflow.types))
   const [errors, setErrors] = useState<TicketFormErrors>({})
   const [failure, setFailure] = useState<Error | null>(null)
+  const template: TemplateChoiceState = useTemplateChoice({
+    projectId: project.id,
+    opened,
+    form,
+    apply: (patch: Partial<TicketForm>): void =>
+      setForm((current: TicketForm): TicketForm => ({ ...current, ...patch })),
+  })
 
   const reset = (): void => {
     setForm(initialForm(workflow.types))
     setErrors({})
     setFailure(null)
     create.reset()
+    template.reset()
   }
 
   const change = (patch: Partial<TicketForm>): void => {
     setForm((current: TicketForm): TicketForm => ({ ...current, ...patch }))
     setErrors({})
+    if (patch.title !== undefined || patch.description !== undefined) {
+      template.markEdited(patch)
+    }
+    if (patch.typeId !== undefined && patch.typeId !== form.typeId) {
+      template.switchType({ ...form, ...patch })
+    }
   }
 
   const submit = (): void => {
@@ -159,5 +177,6 @@ export const useCreateTicketForm = ({
     change,
     submit,
     reset,
+    template,
   }
 }

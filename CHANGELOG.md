@@ -4,7 +4,9 @@ All notable changes to Jalon are written here. The format follows [Keep a Change
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **Ticket templates.** Each project keeps up to 50 templates in Paramètres > "Modèles de ticket": a name, a short sentence, an issue type, and the title prefix, description, priority and labels they fill in. One template per type can be the default ("Définir par défaut"); it applies when "Nouveau ticket" opens or its type is chosen, and the "Modèle" list switches to another. Replacing a title or description typed by hand asks first ("Remplacer le contenu saisi ?"). Managing templates takes the new permission `project.templates.manage` (project administrators); anyone who may create tickets reads them. Not exposed by the public API or the MCP server.
 
 ## [1.0.0] - 2026-12-09
 

@@ -1,0 +1,7 @@
+/* ==== Liste des modèles ==== */
+
+/* La colonne du nom prend la place restante : une phrase trop longue s'arrête sur une ellipse. */
+.summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -108,6 +108,7 @@ const CONFLICTS = {
   idempotency_in_progress: "Une requête avec cette clé d'idempotence est encore en cours.",
   destination_exists: 'Cet hôte est déjà dans la liste des destinations.',
   webhook_limit: 'Le nombre maximal de webhooks du projet est atteint.',
+  template_limit: 'Le nombre maximal de modèles de ticket du projet est atteint.',
   delivery_not_dead: "Cette livraison n'est pas abandonnée.",
   webhook_disabled: 'Ce webhook est désactivé.',
   wip_limit_reached: "La limite d'en-cours de cette colonne est atteinte.",

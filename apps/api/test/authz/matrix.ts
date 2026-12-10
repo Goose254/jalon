@@ -10,6 +10,7 @@ import { PLANNING_ROWS } from './matrix.planning.js'
 import { SEARCH_ROWS } from './matrix.search.js'
 import { SERVICE_ACCOUNT_ROWS } from './matrix.service-accounts.js'
 import { SETTINGS_ROWS } from './matrix.settings.js'
+import { TEMPLATE_ROWS } from './matrix.templates.js'
 import { WEBHOOK_ROWS } from './matrix.webhooks.js'
 import { PERSONAS } from './world.js'
 import type { Persona } from './world.js'
@@ -278,6 +279,9 @@ export const MATRIX: Record<string, Row> = {
 
   // Champs personnalisés : lignes dans matrix.fields.ts.
   ...FIELD_ROWS,
+
+  // Modèles de ticket : lignes dans matrix.templates.ts.
+  ...TEMPLATE_ROWS,
 
   // Classement, backlog, tableau, sprints, versions, epics et feuille de route : lignes dans matrix.planning.ts.
   ...PLANNING_ROWS,

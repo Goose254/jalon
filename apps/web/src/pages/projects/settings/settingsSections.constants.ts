@@ -24,6 +24,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     permission: 'project.fields.manage',
   },
   {
+    value: PROJECT_SETTINGS.templates,
+    labelKey: 'settingsNav.templates',
+    permission: 'project.templates.manage',
+  },
+  {
     value: PROJECT_SETTINGS.gitlab,
     labelKey: 'settingsNav.gitlab',
     anyPermission: ['project.settings.manage', 'project.workflow.manage'],

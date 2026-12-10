@@ -70,6 +70,7 @@ export const PROJECT_SETTINGS = {
   members: 'membres',
   workflow: 'workflow',
   fields: 'champs',
+  templates: 'modeles',
   gitlab: 'gitlab',
   webhooks: 'webhooks',
 } as const

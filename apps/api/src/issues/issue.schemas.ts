@@ -16,10 +16,12 @@ import type { JsonObject } from './issue.types.js'
 const title = z.string().trim().min(1).max(ISSUE_TITLE_MAX)
 
 /** Un document riche valide, refusé tel quel sinon : rien n'est réparé. Le reste de l'API le manipule comme du JSON. */
-const description = documentSchema.transform((document) => document as unknown as JsonObject)
+export const issueDescription = documentSchema.transform(
+  (document) => document as unknown as JsonObject,
+)
 
 /** Étiquettes rognées, sans doublon à la casse près (la première graphie reste), au plus `ISSUE_LABELS_MAX`. */
-const labels = z
+export const issueLabels = z
   .array(z.string().trim().min(1).max(ISSUE_LABEL_MAX_LENGTH))
   .max(ISSUE_LABELS_MAX * 2)
   .transform((names) => {
@@ -47,7 +49,7 @@ const custom = z
 const fields = {
   typeId: z.uuid(),
   title,
-  description: description.nullable(),
+  description: issueDescription.nullable(),
   priority: z.enum(ISSUE_PRIORITIES),
   assigneeId: z.uuid().nullable(),
   parentId: z.uuid().nullable(),
@@ -57,7 +59,7 @@ const fields = {
   epicColor: z.enum(EPIC_COLORS).nullable(),
   sprintId: z.uuid().nullable(),
   fixVersionId: z.uuid().nullable(),
-  labels,
+  labels: issueLabels,
   custom,
 }
 

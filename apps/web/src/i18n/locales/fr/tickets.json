@@ -249,6 +249,14 @@
   "create": {
     "title": "Nouveau ticket",
     "submit": "Créer le ticket",
+    "template": {
+      "label": "Modèle",
+      "none": "Aucun modèle",
+      "replaceTitle": "Remplacer le contenu saisi ?",
+      "replaceText": "Vous avez modifié le titre ou la description. Le modèle choisi les remplace ; en gardant votre saisie, il ne pré-remplit que la priorité et les étiquettes.",
+      "replace": "Remplacer",
+      "keep": "Garder ma saisie"
+    },
     "errors": {
       "title": "Le titre est obligatoire.",
       "description": "La description contient un élément qui ne peut pas être enregistré."

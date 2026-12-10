@@ -16,6 +16,7 @@ The current version is `1.0.0`, the first release. Everything listed below is bu
 
 - Projects with members, roles and private visibility; per project workflows (statuses, transitions, who may take them), issue types and custom fields.
 - Tickets with rich-text descriptions, comments with mentions, attachments, links (blocks, relates, duplicates, clones), watchers, history, labels, points and dates.
+- Ticket templates per project ("Modèles de ticket"): a title prefix, description, priority and labels filled in at creation, with one default template per issue type.
 - Sub-tasks, epics with an optional colour (twelve to choose from) shown on their badge everywhere, cloning, moving a ticket to another project, converting to a sub-task, and bulk changes on a selection.
 - A ticket list with filters, saved filters and CSV or JSON export ([guide](docs/ticket-export.md)); search across tickets and pages, where a ticket is found by its number alone (`104`, `#104`, `PROJ 104`); short links `/t/PROJ-12`; a command palette (Ctrl or Cmd + K).
 - Archiving of finished tickets: one at a time, in bulk from the done column of the board ("Archiver les tickets terminés"), or automatically after a delay chosen per project (7, 14, 30 or 90 days). Archived tickets leave the board and lists but stay searchable and counted in reports.

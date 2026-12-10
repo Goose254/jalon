@@ -26,6 +26,7 @@ import { HealthModule } from './health/health.module.js'
 import { HomeModule } from './home/home.module.js'
 import { IdentityModule } from './identity/identity.module.js'
 import { IssueActionsModule } from './issue-actions/issue-actions.module.js'
+import { IssueTemplatesModule } from './issue-templates/issue-templates.module.js'
 import { IssuesModule } from './issues/issues.module.js'
 import { LinksModule } from './links/links.module.js'
 import { MailModule } from './mail/mail.module.js'
@@ -105,6 +106,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     PageExportModule,
     WorkflowModule,
     FieldsModule,
+    IssueTemplatesModule,
     IssuesModule,
     IssueActionsModule,
     PlanningModule,

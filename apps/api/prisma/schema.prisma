@@ -422,6 +422,7 @@ model Project {
   gitlabLinks       GitlabLink[]
   gitlabAutomations GitlabAutomation[]
   webhooks          Webhook[]
+  issueTemplates    IssueTemplate[]
 
   @@index([leadId])
   @@map("project")
@@ -476,8 +477,9 @@ model IssueType {
   position  Int      @default(0)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  issues  Issue[]
+  project   Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  issues    Issue[]
+  templates IssueTemplate[]
 
   @@unique([projectId, name])
   @@map("issue_type")
@@ -641,6 +643,36 @@ model IssueLabel {
   @@id([issueId, labelId])
   @@index([labelId])
   @@map("issue_label")
+}
+
+/// Modèle de ticket d'un projet : les valeurs qu'il pré-remplit dans le formulaire de création, pour un type. Le
+/// modèle disparaît avec son type. `labels` porte des noms d'étiquettes, créées à la première utilisation comme
+/// celles d'un ticket. Au plus un modèle par défaut par type : index unique partiel posé par la migration.
+model IssueTemplate {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  projectId   String         @map("project_id") @db.Uuid
+  typeId      String         @map("type_id") @db.Uuid
+  name        String
+  nameKey     String         @map("name_key")
+  /// Phrase courte affichée dans le choix du modèle ; vide pour aucune.
+  summary     String         @default("")
+  /// Début du titre, espaces compris ; vide pour aucun.
+  titlePrefix String         @default("") @map("title_prefix")
+  /// Document riche validé comme une description de ticket.
+  description Json?
+  priority    IssuePriority?
+  labels      String[]       @default([])
+  isDefault   Boolean        @default(false) @map("is_default")
+  position    Int            @default(0)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type    IssueType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, nameKey])
+  @@index([typeId])
+  @@map("issue_template")
 }
 
 /// Un changement d'un champ d'un ticket, écrit dans la transaction du changement : c'est l'historique du ticket.

@@ -22,6 +22,7 @@
     "epic_has_children": "Des tickets de ce type ont encore des tickets enfants : ce type doit rester un epic.",
     "field_in_use": "Des tickets portent encore une valeur pour ce champ : il ne peut pas être supprimé. Archivez-le plutôt, ses valeurs sont conservées.",
     "option_in_use": "Des tickets ont encore choisi cette option : elle ne peut pas être supprimée. Archivez-la plutôt.",
+    "template_limit": "Le nombre maximal de modèles du projet est atteint : supprimez-en un avant d'en ajouter.",
     "forbidden": "Vous n'avez plus le droit de modifier ces réglages.",
     "notFound": "Cet élément n'existe plus. La liste vient d'être rechargée.",
     "generic": "L'action a échoué. Veuillez réessayer."
@@ -263,6 +264,52 @@
         "title": "Supprimer l'option « {{name}} » ?",
         "text": "La suppression est immédiate et définitive. Une option choisie par des tickets ne peut pas être supprimée : archivez-la plutôt."
       }
+    }
+  },
+  "templates": {
+    "title": "Modèles de ticket",
+    "description": "Un modèle pré-remplit la création d'un ticket : début du titre, description, priorité et étiquettes. Le modèle par défaut d'un type s'applique dès que ce type est choisi.",
+    "add": "Ajouter un modèle",
+    "full": "Le projet a atteint le maximum de {{count}} modèles : supprimez-en un pour en ajouter.",
+    "copySuffix": " (copie)",
+    "edit": "Modifier le modèle {{name}}",
+    "menu": "Actions du modèle {{name}}",
+    "duplicate": "Dupliquer",
+    "setDefault": "Définir par défaut",
+    "unsetDefault": "Ne plus utiliser par défaut",
+    "table": {
+      "caption": "Modèles de ticket du projet",
+      "name": "Modèle",
+      "type": "Type",
+      "order": "Ordre",
+      "actions": "Actions",
+      "default": "Par défaut"
+    },
+    "empty": {
+      "title": "Aucun modèle",
+      "text": "Un modèle évite de réécrire la même structure à chaque ticket : par exemple « [Bug] » en début de titre et les étapes pour reproduire dans la description. Ajoutez-en un ; la création d'un ticket le proposera pour son type."
+    },
+    "dialog": {
+      "addTitle": "Ajouter un modèle",
+      "editTitle": "Modifier le modèle",
+      "duplicateTitle": "Dupliquer le modèle",
+      "name": "Nom",
+      "nameMissing": "Saisissez le nom du modèle.",
+      "summary": "Phrase d'aide",
+      "summaryHint": "Affichée sous le choix du modèle, à la création d'un ticket.",
+      "type": "Type de ticket",
+      "isDefault": "Modèle par défaut de ce type",
+      "isDefaultHint": "Il s'applique dès que ce type est choisi. Un seul modèle par défaut par type : celui d'avant cesse de l'être.",
+      "titlePrefix": "Début du titre",
+      "titlePrefixHint": "Les espaces comptent : « [Bug] » suivi d'un espace.",
+      "description": "Description",
+      "descriptionPlaceholder": "Structure proposée dans la description du ticket",
+      "priority": "Priorité",
+      "noPriority": "Aucune (priorité habituelle)"
+    },
+    "deleteDialog": {
+      "title": "Supprimer le modèle « {{name}} » ?",
+      "text": "Le modèle n'est plus proposé à la création. Les tickets déjà créés avec lui ne changent pas."
     }
   }
 }

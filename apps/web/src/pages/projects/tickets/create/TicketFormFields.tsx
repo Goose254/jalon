@@ -43,6 +43,8 @@ export const TicketFormFields = ({
   searchIssues,
   onChange,
   onSubmit,
+  templatePicker,
+  descriptionKey,
 }: TicketFormFieldsProps): ReactElement => {
   const { t } = useTranslation('tickets')
   const pageRef = usePageRefOptions()
@@ -80,6 +82,7 @@ export const TicketFormFields = ({
           onChange({ typeId: event.currentTarget.value })
         }
       />
+      {templatePicker}
       <TextField
         label={`${t('fields.title')} ${t('fields.requiredMark')}`}
         required
@@ -100,6 +103,7 @@ export const TicketFormFields = ({
       <Box className={classes['editorBlock']}>
         <span className={classes['editorLabel']}>{t('fields.description')}</span>
         <RichTextEditor
+          key={descriptionKey}
           value={form.description.document}
           label={t('fields.description')}
           placeholder={t('description.placeholder')}

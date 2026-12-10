@@ -39,3 +39,9 @@
   font-size: var(--jl-fs-caption);
   color: var(--jl-danger-text);
 }
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-text);
+}

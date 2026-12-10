@@ -566,6 +566,12 @@
             "label": "Gérer les webhooks",
             "description": "Créer et piloter les webhooks du projet."
           }
+        },
+        "templates": {
+          "manage": {
+            "label": "Gérer les modèles de ticket",
+            "description": "Créer, modifier, ordonner et supprimer les modèles qui pré-remplissent la création d'un ticket."
+          }
         }
       },
       "instance": {
