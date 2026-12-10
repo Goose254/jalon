@@ -1,8 +1,9 @@
 // -- Imports bibliothèques --
-import { ISSUE_STATUS_CATEGORIES } from '@jalon/shared'
+import { ISSUE_STATUS_CATEGORIES, readHomeLayout } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
+import { parseSavedQuery } from '@/schemas/filters/filters.schemas'
 import { userRefSchema } from '@/schemas/shared/userRef.schemas'
 import type { Home, HomeRecent } from '@/types/overview/home.types'
 
@@ -36,24 +37,39 @@ const recent = z.discriminatedUnion('kind', [
   }),
 ])
 
+const issue = z.object({
+  id: z.string(),
+  key: z.string(),
+  number: z.number(),
+  title: z.string(),
+  priority: z.string(),
+  status,
+  dueDate: z.string().nullable(),
+  overdue: z.boolean(),
+  ...project,
+})
+
+const filterBlock = z.object({
+  id: z.string(),
+  name: z.string(),
+  projectId: z.string().nullable(),
+  query: z.unknown().transform(parseSavedQuery),
+  total: z.number(),
+  issues: z.array(
+    z.object({
+      id: z.string(),
+      key: z.string(),
+      number: z.number(),
+      title: z.string(),
+      projectId: z.string(),
+      status,
+    }),
+  ),
+})
+
 const homeSchema = z.object({
   since: z.string().nullable(),
-  assigned: z.object({
-    total: z.number(),
-    issues: z.array(
-      z.object({
-        id: z.string(),
-        key: z.string(),
-        number: z.number(),
-        title: z.string(),
-        priority: z.string(),
-        status,
-        dueDate: z.string().nullable(),
-        overdue: z.boolean(),
-        ...project,
-      }),
-    ),
-  }),
+  assigned: z.object({ total: z.number(), issues: z.array(issue) }),
   notifications: z.object({
     unread: z.number(),
     pageMentions: z.number(),
@@ -125,6 +141,15 @@ const homeSchema = z.object({
     ),
   }),
   recents: z.array(recent),
+  // La disposition et les blocs ajoutés se lisent avec tolérance : absents, l'accueil d'origine ; une disposition d'une
+  // version ultérieure perd ce qui n'est pas connu ici.
+  layout: z.unknown().optional().transform(readHomeLayout),
+  customised: z.boolean().default(false),
+  due: z
+    .object({ total: z.number(), until: z.string(), issues: z.array(issue) })
+    .nullable()
+    .default(null),
+  filters: z.array(filterBlock).default([]),
 })
 
 export const parseHome = (data: unknown): Home => homeSchema.parse(data)

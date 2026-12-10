@@ -52,6 +52,7 @@ const BASE = 'projects/:projectId'
 
 export const OVERVIEW_ROWS: Record<string, Row> = {
   'GET /api/home': personal(200),
+  'PUT /api/home/layout': personal(400),
   'GET /api/recents': personal(200),
   'POST /api/recents': personal(400),
   'GET /api/activity': personal(200),
@@ -63,6 +64,7 @@ export const OVERVIEW_ROWS: Record<string, Row> = {
   [`GET /api/${BASE}/reports/cumulative-flow`]: project('project.read', 200),
   [`GET /api/${BASE}/reports/cycle-time`]: project('project.read', 200),
   [`GET /api/${BASE}/reports/versions/:versionId`]: project('project.read', 404),
+  [`GET /api/${BASE}/overview`]: project('project.read', 200),
 
   [`PUT /api/${BASE}/workflow/wip-blocking`]: project('project.workflow.manage', 400),
 }

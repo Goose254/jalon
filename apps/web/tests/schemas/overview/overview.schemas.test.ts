@@ -1,3 +1,4 @@
+import { DEFAULT_HOME_LAYOUT } from '@jalon/shared'
 import { describe, expect, it } from 'vitest'
 
 import { parseActivityPage } from '@/schemas/overview/activity.schemas'
@@ -22,7 +23,14 @@ const EMPTY_HOME = {
 
 describe("schémas de l'accueil, du flux et des rapports", () => {
   it("lit un accueil vide et refuse un bloc manquant ou une consultation d'un genre inconnu", () => {
-    expect(parseHome(EMPTY_HOME)).toEqual(EMPTY_HOME)
+    // Sans disposition ni blocs ajoutés, l'accueil se lit comme celui d'origine.
+    expect(parseHome(EMPTY_HOME)).toEqual({
+      ...EMPTY_HOME,
+      layout: DEFAULT_HOME_LAYOUT,
+      customised: false,
+      due: null,
+      filters: [],
+    })
     const { watched: _watched, ...missing } = EMPTY_HOME
 
     expect(() => parseHome(missing)).toThrow()

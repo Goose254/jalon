@@ -67,6 +67,52 @@
     },
     "activity": {
       "title": "Activité de mes projets"
+    },
+    "due": {
+      "title": "Échéances",
+      "empty": "Aucune échéance proche.",
+      "emptyHint": "Les tickets qui vous sont assignés, non terminés, en retard ou dus dans les sept jours apparaissent ici.",
+      "overdue": "En retard : {{date}}",
+      "on": "Échéance : {{date}}",
+      "more_one": "{{count}} ticket de plus.",
+      "more_other": "{{count}} tickets de plus.",
+      "all": "Voir dans Mes tickets"
+    },
+    "filter": {
+      "fallback": "Filtre enregistré",
+      "empty": "Aucun ticket ne correspond à ce filtre.",
+      "unavailable": "Ce filtre n'est plus disponible.",
+      "all": "Voir toute la liste « {{name}} »"
+    },
+    "customise": {
+      "start": "Personnaliser",
+      "hint": "Montrez, masquez et ordonnez les blocs de votre accueil. La disposition est enregistrée avec votre compte.",
+      "add": "Ajouter un bloc",
+      "blocks": "Blocs",
+      "allShown": "Tous les blocs sont affichés.",
+      "filters": "Filtres enregistrés",
+      "noFilter": "Aucun filtre enregistré.",
+      "filtersFailed": "Les filtres enregistrés n'ont pas pu être chargés.",
+      "filtersFull": "Au plus {{count}} blocs de filtre.",
+      "reset": "Rétablir la disposition par défaut",
+      "cancel": "Annuler",
+      "done": "Terminer",
+      "failed": "La disposition n'a pas pu être enregistrée. Vos changements sont conservés : réessayez.",
+      "pending": "Le contenu s'affiche après l'enregistrement.",
+      "emptyColumn": "Colonne vide.",
+      "block": "Bloc {{name}}",
+      "up": "Monter le bloc {{name}}",
+      "down": "Descendre le bloc {{name}}",
+      "other": "Passer le bloc {{name}} dans l'autre colonne",
+      "hide": "Masquer le bloc {{name}}",
+      "place": "colonne {{column}}, position {{position}} sur {{count}}",
+      "placeStacked": "position {{position}} sur {{count}}",
+      "moved": "Bloc {{name}} déplacé : {{place}}.",
+      "added": "Bloc {{name}} ajouté : {{place}}.",
+      "hidden": "Bloc {{name}} masqué.",
+      "resetDone": "Disposition par défaut rétablie. Terminez pour l'enregistrer.",
+      "cancelled": "Modifications abandonnées.",
+      "saved": "Disposition enregistrée."
     }
   },
   "activity": {

@@ -6,6 +6,8 @@ import { BurndownRepo } from './burndown.repo.js'
 import { CycleRepo } from './cycle.repo.js'
 import { dayResolver, validTimeZone } from './engine/days.js'
 import { FlowRepo } from './flow.repo.js'
+import { ProjectOverviewRepo } from './overview.repo.js'
+import type { ProjectOverview } from './overview.types.js'
 import { ReportCache } from './report-cache.js'
 import { ReportsIndexRepo } from './reports-index.repo.js'
 import type {
@@ -39,6 +41,7 @@ export class ReportsService {
     private readonly flows: FlowRepo,
     private readonly cycles: CycleRepo,
     private readonly versions: VersionReportRepo,
+    private readonly overviews: ProjectOverviewRepo,
     private readonly cache: ReportCache,
     private readonly settings: SettingsService,
     private readonly prisma: PrismaService,
@@ -88,6 +91,13 @@ export class ReportsService {
 
       return guarded(() => this.versions.report(projectId, versionId, query, new Date(), dayOf))
     })
+  }
+
+  /** Le tableau de bord, jamais en cache : il doit refléter le ticket qu'on vient de modifier. */
+  async overview(projectId: string): Promise<ProjectOverview> {
+    const { today } = await this.calendar()
+
+    return this.overviews.read(projectId, today)
   }
 
   /** Le fuseau de l'instance, le jour d'aujourd'hui dans ce fuseau et la conversion d'un instant en jour. */

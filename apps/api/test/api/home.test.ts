@@ -1,3 +1,4 @@
+import { DEFAULT_HOME_LAYOUT } from '@jalon/shared'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { HomeBlocksRepo } from '../../src/home/home-blocks.repo.js'
@@ -56,6 +57,10 @@ describe("page d'accueil", () => {
       sprints: [],
       pages: { edited: [], starred: [] },
       recents: [],
+      layout: DEFAULT_HOME_LAYOUT,
+      customised: false,
+      due: null,
+      filters: [],
     })
   })
 

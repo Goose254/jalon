@@ -1,8 +1,16 @@
 // -- Imports bibliothèques --
-import { useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { DEFAULT_HOME_LAYOUT, type HomeLayout } from '@jalon/shared'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+  type UseMutationResult,
+  type UseQueryResult,
+} from '@tanstack/react-query'
 
 // -- Imports internes --
-import { fetchHome, fetchRecents } from '@/services/overview/home.service'
+import { fetchHome, fetchRecents, saveHomeLayout } from '@/services/overview/home.service'
 import { OVERVIEW_KEYS } from '@/services/overview/overviewKeys'
 import type { Home, HomeRecent } from '@/types/overview/home.types'
 
@@ -27,3 +35,23 @@ export const useRecentsQuery = (enabled: boolean): UseQueryResult<HomeRecent[], 
     enabled,
     staleTime: HOME_STALE_MS,
   })
+
+/**
+ * Enregistre la disposition de l'accueil (`null` : celle d'origine). Une fois enregistrée, l'accueil en cache la prend
+ * aussitôt, puis il est relu pour servir les blocs ajoutés.
+ */
+export const useSaveHomeLayout = (): UseMutationResult<void, Error, HomeLayout | null> => {
+  const client: QueryClient = useQueryClient()
+
+  return useMutation<void, Error, HomeLayout | null>({
+    mutationFn: saveHomeLayout,
+    onSuccess: (_: void, layout: HomeLayout | null): void => {
+      client.setQueryData<Home>(OVERVIEW_KEYS.home, (home: Home | undefined): Home | undefined =>
+        home === undefined
+          ? home
+          : { ...home, layout: layout ?? DEFAULT_HOME_LAYOUT, customised: layout !== null },
+      )
+      void client.invalidateQueries({ queryKey: OVERVIEW_KEYS.home })
+    },
+  })
+}

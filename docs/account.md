@@ -46,3 +46,14 @@ A preference only narrows. Who may receive an event is decided first, by the rig
 - **Langue.** The interface is French only: the language is shown as a fixed line.
 
 Preferences are stored on the account, so theme, text size and density follow the person from one browser to another; text size and density apply at once.
+
+## Home page
+
+The home page ("Accueil") is laid out in two columns of blocks. "Personnaliser", next to "Créer un ticket", turns each block into a frame with a handle and buttons to move it up, down or to the other column, and to hide it; "Ajouter un bloc" lists the hidden blocks and the person's saved filters. Blocks move with the buttons (keyboard: focus stays on the moved block and each move is announced) or by dragging the handle. On a narrow screen the columns stack, first then second, and blocks only move up and down. "Terminer" saves, "Annuler" drops the changes, and "Rétablir la disposition par défaut" goes back to the original layout. A failed save keeps the edit mode and says so.
+
+The layout is stored on the account (`user.home_layout`, null for the original layout), read with `GET /api/home` and written with `PUT /api/home/layout` (`{ "layout": ... }` or `{ "layout": null }`), which only ever touches the caller's own row. Its shape is the versioned `homeLayoutSchema` of `packages/shared`: each built-in block at most once, at most 6 saved-filter blocks. Reading is lenient: an unknown block, or a filter that was deleted or can no longer be read, is left out without an error, and a block added in a later version stays hidden until the person adds it. A person who never customised sees the original home page.
+
+Two blocks are only shown once added:
+
+- **Échéances.** The caller's assigned, unresolved, unarchived tickets that are overdue or due within 7 days (in the person's time zone), overdue first then by date, 8 at most with the total; "en retard" is written in a danger badge. "Voir dans Mes tickets" opens "Mes tickets" filtered on the same due date.
+- **Saved filter.** One of the person's saved filters (their own, or one shared in a project they read): name, total, the first 5 tickets and a link to the full list. The server evaluates it with the same query as the ticket list, on the same projects, in the same `GET /api/home` call (at most two queries per block); a filter the person can no longer read yields nothing.

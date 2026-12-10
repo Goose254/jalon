@@ -1,0 +1,86 @@
+/* ==== Accueil : mode « Personnaliser » ==== */
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s2);
+  min-width: 0;
+  padding: var(--jl-s2);
+  border: 1px dashed var(--jl-border-strong);
+  border-radius: var(--jl-radius-lg);
+}
+
+.frame[data-dragging] {
+  position: relative;
+  z-index: 2;
+  background: var(--jl-surface);
+  box-shadow: var(--jl-shadow);
+  opacity: 0.9;
+}
+
+.frame[data-over] {
+  border-style: solid;
+  border-color: var(--jl-accent);
+}
+
+.frame:focus-visible {
+  outline: 2px solid var(--jl-accent);
+  outline-offset: 2px;
+}
+
+.bar {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  min-width: 0;
+}
+
+.handle {
+  display: inline-flex;
+  color: var(--jl-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--jl-s1);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.notice {
+  display: grid;
+  gap: var(--jl-s3);
+  margin-bottom: var(--jl-s5);
+}
+
+.hint {
+  margin: 0;
+  color: var(--jl-muted);
+}
+
+.emptyColumn {
+  padding: var(--jl-s5);
+  margin: 0;
+  color: var(--jl-muted);
+  text-align: center;
+  border: 1px dashed var(--jl-border);
+  border-radius: var(--jl-radius-lg);
+}

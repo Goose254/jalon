@@ -100,7 +100,80 @@
     "members": "Membres",
     "membersCount_one": "{{count}} accès accordé",
     "membersCount_other": "{{count}} accès accordés",
-    "membersUnknown": "Indisponible"
+    "membersUnknown": "Indisponible",
+    "about": "À propos",
+    "showMore": "Afficher plus",
+    "showLess": "Afficher moins",
+    "dashboard": {
+      "loading": "Chargement du tableau de bord",
+      "failed": {
+        "title": "Impossible de charger le tableau de bord.",
+        "text": "La description et l'activité restent disponibles."
+      },
+      "statuses": {
+        "title": "Tickets par statut",
+        "total_one": "{{count}} ticket actif",
+        "total_other": "{{count}} tickets actifs",
+        "share": "{{count}} ({{percent}} %)",
+        "categories": {
+          "todo": "À faire",
+          "in_progress": "En cours",
+          "done": "Terminé"
+        },
+        "list": "Tickets par statut du workflow",
+        "statusLink_one": "{{name}} : {{count}} ticket, voir la liste",
+        "statusLink_other": "{{name}} : {{count}} tickets, voir la liste",
+        "all": "Voir tous les tickets",
+        "empty": "Aucun ticket actif. Créez le premier pour suivre l'avancement ici.",
+        "create": "Créer un ticket"
+      },
+      "sprint": {
+        "title": "Sprint actif",
+        "dates": "Du {{start}} au {{end}}",
+        "noDates": "Sans dates prévues",
+        "left_one": "{{count}} jour restant",
+        "left_other": "{{count}} jours restants",
+        "lastDay": "Dernier jour du sprint",
+        "over_one": "Fin dépassée de {{count}} jour",
+        "over_other": "Fin dépassée de {{count}} jours",
+        "noEnd": "Sans date de fin",
+        "board": "Ouvrir le tableau du sprint",
+        "empty": "Aucun sprint en cours. Démarrez-en un depuis le backlog.",
+        "backlog": "Aller au backlog"
+      },
+      "due": {
+        "title": "Échéances",
+        "overdue": "En retard",
+        "soon": "D'ici {{days}} jours",
+        "overdueLink_one": "{{count}} ticket en retard, voir la liste",
+        "overdueLink_other": "{{count}} tickets en retard, voir la liste",
+        "soonLink_one": "{{count}} ticket à échéance d'ici {{days}} jours, voir la liste",
+        "soonLink_other": "{{count}} tickets à échéance d'ici {{days}} jours, voir la liste",
+        "list": "Prochaines échéances",
+        "late": "En retard depuis le {{date}}",
+        "on": "Échéance le {{date}}",
+        "empty": "Aucune échéance passée ni proche. Posez une échéance sur un ticket pour la suivre ici."
+      },
+      "version": {
+        "title": "Prochaine version",
+        "date": "Livraison prévue le {{date}}",
+        "noDate": "Sans date de livraison",
+        "open": "Ouvrir la version {{name}}",
+        "empty": "Aucune version à livrer. Créez-en une pour suivre sa progression ici.",
+        "versions": "Aller aux versions"
+      },
+      "workload": {
+        "title": "Charge par responsable",
+        "list": "Tickets non terminés par responsable",
+        "count_one": "{{count}} ticket",
+        "count_other": "{{count}} tickets",
+        "link_one": "{{name}} : {{count}} ticket non terminé, voir la liste",
+        "link_other": "{{name}} : {{count}} tickets non terminés, voir la liste",
+        "unassigned": "Non assigné",
+        "others": "Autres responsables",
+        "empty": "Aucun ticket non terminé : personne n'a de charge en cours."
+      }
+    }
   },
   "settings": {
     "title": "Informations du projet",

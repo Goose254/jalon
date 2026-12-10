@@ -1,8 +1,8 @@
 // -- Imports bibliothèques --
-import { Body, Controller, Get, HttpCode, NotFoundException, Post } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, NotFoundException, Post, Put } from '@nestjs/common'
 
 // -- Imports internes --
-import { recordRecentBody } from './home.schemas.js'
+import { homeLayoutBody, recordRecentBody } from './home.schemas.js'
 import { HomeService } from './home.service.js'
 import type { HomeRecent, HomeView } from './home.types.js'
 import { parseBody } from '../auth/request-context.js'
@@ -19,6 +19,14 @@ export class HomeController {
   @Get('home')
   read(@CurrentPrincipal() principal: Principal): Promise<HomeView> {
     return this.home.read(principal)
+  }
+
+  /** La disposition des blocs de l'accueil de l'appelant, et de lui seul. */
+  @Authenticated()
+  @Put('home/layout')
+  @HttpCode(204)
+  async saveLayout(@CurrentPrincipal() principal: Principal, @Body() body: unknown): Promise<void> {
+    await this.home.saveLayout(principal, parseBody(homeLayoutBody, body).layout)
   }
 
   @Authenticated()

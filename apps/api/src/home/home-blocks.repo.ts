@@ -14,6 +14,7 @@ export const HOME_ASSIGNED_MAX = 50
 export const HOME_WATCHED_MAX = 10
 export const HOME_SPRINTS_MAX = 12
 export const HOME_PAGES_MAX = 8
+export const HOME_DUE_MAX = 8
 
 type IssueRow = {
   id: string
@@ -64,6 +65,20 @@ type PageRow = {
 const day = (value: Date | null): string | null =>
   value === null ? null : value.toISOString().slice(0, 10)
 
+const toHomeIssue = (row: IssueRow): HomeIssue => ({
+  id: row.id,
+  key: `${row.project_key}-${row.number}`,
+  number: row.number,
+  title: row.title,
+  priority: row.priority,
+  status: { id: row.status_id, name: row.status_name, category: row.status_category },
+  dueDate: day(row.due_date),
+  overdue: row.overdue,
+  projectId: row.project_id,
+  projectKey: row.project_key,
+  projectName: row.project_name,
+})
+
 /**
  * Les blocs de l'accueil qui se lisent en base : chacun est une seule requête, limitée aux projets (ou aux espaces)
  * que la personne lit au moment de la lecture, quel que soit le nombre de projets ou de tickets.
@@ -89,22 +104,31 @@ export class HomeBlocksRepo {
       ORDER BY overdue DESC, i."due_date" ASC NULLS LAST, i."updated_at" DESC, i."id"
       LIMIT ${HOME_ASSIGNED_MAX}`
 
-    return {
-      total: rows[0]?.total ?? 0,
-      issues: rows.map((row) => ({
-        id: row.id,
-        key: `${row.project_key}-${row.number}`,
-        number: row.number,
-        title: row.title,
-        priority: row.priority,
-        status: { id: row.status_id, name: row.status_name, category: row.status_category },
-        dueDate: day(row.due_date),
-        overdue: row.overdue,
-        projectId: row.project_id,
-        projectKey: row.project_key,
-        projectName: row.project_name,
-      })),
-    }
+    return { total: rows[0]?.total ?? 0, issues: rows.map(toHomeIssue) }
+  }
+
+  /**
+   * Tickets assignés, non terminés et non archivés dont l'échéance tombe au plus tard `until` : les retards d'abord,
+   * puis par échéance. Mêmes tickets que « Mes tickets » filtrée sur `dueBefore=until`.
+   */
+  async due(
+    userId: string,
+    projectIds: readonly string[],
+    today: string,
+    until: string,
+  ): Promise<{ total: number; issues: HomeIssue[] }> {
+    const rows = await this.prisma.$queryRaw<IssueRow[]>`
+      SELECT i."id", i."number", i."title", i."priority"::text AS priority, i."due_date",
+        i."due_date" < ${today}::date AS overdue, COUNT(*) OVER ()::int AS total,
+        p."id" AS project_id, p."key" AS project_key, p."name" AS project_name,
+        s."id" AS status_id, s."name" AS status_name, s."category" AS status_category
+      FROM "issue" i JOIN "project" p ON p."id" = i."project_id" JOIN "issue_status" s ON s."id" = i."status_id"
+      WHERE i."assignee_id" = ${userId}::uuid AND i."project_id" = ANY(${[...projectIds]}::uuid[])
+        AND s."category" <> 'done' AND i."archived_at" IS NULL AND i."due_date" <= ${until}::date
+      ORDER BY i."due_date" ASC, i."id"
+      LIMIT ${HOME_DUE_MAX}`
+
+    return { total: rows[0]?.total ?? 0, issues: rows.map(toHomeIssue) }
   }
 
   /** Tickets suivis dont un changement (autre que la création), d'un autre que la personne, date d'après `since`, le plus récent d'abord. */

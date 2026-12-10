@@ -32,17 +32,20 @@ export const canChange = (filter: SavedFilter, canShare: boolean): boolean =>
   filter.mine || (filter.shared && canShare)
 
 /**
- * Filtres et paramètres d'adresse qui appliquent un filtre enregistré. Sur tous les projets, un filtre sans
+ * Filtres qui appliquent la requête d'un filtre enregistré à une liste. Sur tous les projets, un filtre sans
  * avancement les montre tous : l'adresse porte alors les trois, sinon la valeur de départ les écarterait.
  */
+export const appliedQuery = (query: IssueFilters, projectId: string | null): IssueFilters =>
+  projectId === null && query.category === undefined
+    ? { ...query, category: [...ISSUE_STATUS_CATEGORIES] }
+    : query
+
+/** Filtres et paramètres d'adresse qui appliquent un filtre enregistré. */
 export const applicationOf = (
   saved: SavedFilter,
   scope: FilterScope,
 ): { filters: IssueFilters; params: Record<string, string | null> } => {
-  const filters: IssueFilters =
-    scope.projectId === null && saved.query.category === undefined
-      ? { ...saved.query, category: [...ISSUE_STATUS_CATEGORIES] }
-      : saved.query
+  const filters: IssueFilters = appliedQuery(saved.query, scope.projectId)
 
   return { filters, params: scope.viewParams?.(filters) ?? {} }
 }

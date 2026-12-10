@@ -148,6 +148,7 @@ describe('évaluation des droits : existence des projets', () => {
         ['get', '/reports/cumulative-flow'],
         ['get', '/reports/cycle-time'],
         ['get', `/reports/versions/${UNKNOWN}`],
+        ['get', '/overview'],
         ['put', '/workflow/wip-blocking'],
         ['get', '/gitlab/connections'],
         ['get', '/gitlab/links'],

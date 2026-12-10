@@ -4,6 +4,7 @@ import { BadRequestException } from '@nestjs/common'
 // -- Imports internes --
 import { decodeIssueCursor } from './issue-cursor.js'
 import { customAsQuery, filterFromQuery, issueFilterSchema } from './issue-filter.js'
+import type { IssueFilter } from './issue-filter.js'
 import { listPagingQuery } from './issue.schemas.js'
 import type { ListQuery } from './issue.types.js'
 import { parseBody } from '../auth/request-context.js'
@@ -22,26 +23,37 @@ export const parseListQuery = async (
   values: CustomValuesService,
   projectId: string | null,
 ): Promise<ListQuery> => {
-  const query = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
-  const { cursor, limit } = parseBody(listPagingQuery, query)
-  const filter = parseBody(issueFilterSchema, filterFromQuery(query))
+  const params = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
+  const { cursor, limit } = parseBody(listPagingQuery, params)
+  const filter = parseBody(issueFilterSchema, filterFromQuery(params))
   if (projectId === null ? filter.cf !== undefined : filter.project !== undefined) {
     throw invalid()
   }
-  const sort = filter.sort ?? (projectId === null ? 'created' : 'number')
-  const order = filter.order ?? 'desc'
-  const after = cursor === undefined ? undefined : decodeIssueCursor(cursor, sort, order)
+  const query = await listQueryOf(filter, userId, values, projectId, limit)
+  const after =
+    cursor === undefined ? undefined : decodeIssueCursor(cursor, query.sort, query.order)
   if (after === null) {
     throw invalid()
   }
 
-  return {
-    filter,
-    custom: projectId === null ? [] : await values.filters(projectId, customAsQuery(filter)),
-    userId,
-    sort,
-    order,
-    limit,
-    ...(after === undefined ? {} : { after }),
-  }
+  return { ...query, ...(after === undefined ? {} : { after }) }
 }
+
+/**
+ * La requête d'une liste pour un filtre déjà jugé, sans curseur : le tri par défaut de la liste et les champs
+ * personnalisés du projet. Un champ personnalisé inconnu du projet est une 400.
+ */
+export const listQueryOf = async (
+  filter: IssueFilter,
+  userId: string,
+  values: CustomValuesService,
+  projectId: string | null,
+  limit: number,
+): Promise<ListQuery> => ({
+  filter,
+  custom: projectId === null ? [] : await values.filters(projectId, customAsQuery(filter)),
+  userId,
+  sort: filter.sort ?? (projectId === null ? 'created' : 'number'),
+  order: filter.order ?? 'desc',
+  limit,
+})

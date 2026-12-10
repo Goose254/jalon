@@ -145,6 +145,16 @@ export type ListQuery = {
   limit: number
 }
 
+/** Un ticket d'une liste sous sa forme brève : de quoi l'afficher sur une ligne et l'ouvrir. */
+export type IssuePreview = {
+  id: string
+  key: string
+  number: number
+  title: string
+  projectId: string
+  status: { id: string; name: string; category: IssueStatusCategory }
+}
+
 /** Refus de structure d'une écriture : un type ou un parent inconnu du projet, ou la règle d'un seul niveau. */
 export type WriteRejection =
   | 'wip_limit_reached'

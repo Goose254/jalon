@@ -1,5 +1,7 @@
 import { expect, test as base } from '@playwright/test'
 
+import { EMPTY_PROJECT_OVERVIEW } from '@tests/e2e/support/projectOverviewApi'
+
 /** Chemins que le faux serveur doit tous couvrir : l'API et la co-édition. */
 const BACKEND_PATH = /^\/(api\/|collab(\/|$))/
 
@@ -53,6 +55,14 @@ export const test = base.extend({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({ available: false, hasIssues: false, sprints: [], versions: [] }),
+      }),
+    )
+    // L'aperçu d'un projet demande son tableau de bord : sans scénario, un projet vide sans sprints.
+    await context.route(/\/api\/projects\/[^/]+\/overview$/, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(EMPTY_PROJECT_OVERVIEW),
       }),
     )
     await context.routeWebSocket(

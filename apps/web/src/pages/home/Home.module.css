@@ -148,6 +148,13 @@
   justify-content: space-between;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: flex-start;
+}
+
 .create {
   display: flex;
   flex-wrap: wrap;

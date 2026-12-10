@@ -1,5 +1,8 @@
 // -- Imports bibliothèques --
-import type { AvatarRef, IssueStatusCategory } from '@jalon/shared'
+import type { AvatarRef, HomeLayout, IssueStatusCategory } from '@jalon/shared'
+
+// -- Imports internes --
+import type { IssueFilters } from '@/types/issues/issues.types'
 
 export type HomeStatus = { id: string; name: string; category: IssueStatusCategory }
 
@@ -78,6 +81,33 @@ export type Home = {
   sprints: HomeSprint[]
   pages: { edited: HomePage[]; starred: HomeStarred[] }
   recents: HomeRecent[]
+  /** Disposition servie : celle du compte sans les filtres qui ne se lisent plus, ou celle d'origine. */
+  layout: HomeLayout
+  /** Vrai quand le compte a enregistré sa disposition. */
+  customised: boolean
+  /** Tickets assignés en retard ou à échéance d'ici `until` ; nul quand le bloc n'est pas affiché. */
+  due: { total: number; until: string; issues: HomeIssue[] } | null
+  filters: HomeFilterBlock[]
+}
+
+/** Un ticket d'un bloc de filtre enregistré. */
+export type HomeFilterIssue = {
+  id: string
+  key: string
+  number: number
+  title: string
+  projectId: string
+  status: HomeStatus
+}
+
+/** Un filtre enregistré évalué pour l'accueil : son nom, son total et ses premiers tickets. */
+export type HomeFilterBlock = {
+  id: string
+  name: string
+  projectId: string | null
+  query: IssueFilters
+  total: number
+  issues: HomeFilterIssue[]
 }
 
 /** Cible d'une consultation à noter. */

@@ -1,5 +1,6 @@
 // -- Imports internes --
 import type {
+  HomeFilterBlock,
   HomeIssue,
   HomeNotification,
   HomePage,
@@ -28,3 +29,11 @@ export type SprintsBlockProps = { sprints: readonly HomeSprint[] }
 export type PagesBlockProps = { edited: readonly HomePage[]; starred: readonly HomeStarred[] }
 
 export type RecentsBlockProps = { recents: readonly HomeRecent[] }
+
+/** Le bloc des échéances ; nul tant que le bloc ajouté n'est pas enregistré. */
+export type DueBlockProps = {
+  due: { total: number; until: string; issues: readonly HomeIssue[] } | null
+}
+
+/** Un bloc de filtre enregistré ; `block` est nul tant que le bloc ajouté n'est pas enregistré, ou quand le filtre ne se lit plus. */
+export type FilterBlockProps = { name: string; block: HomeFilterBlock | null; pending: boolean }

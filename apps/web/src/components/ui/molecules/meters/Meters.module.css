@@ -1,0 +1,123 @@
+/* ==== Barres de mesure ==== */
+
+/* Teintes des parts : les tons des statuts, assez soutenus pour se lire sur la carte en clair comme en sombre. */
+.segmented [data-tone='neutral'] {
+  --meter: var(--jl-border-strong);
+}
+
+.segmented [data-tone='info'] {
+  --meter: var(--jl-info-text);
+}
+
+.segmented [data-tone='ok'] {
+  --meter: var(--jl-ok-text);
+}
+
+.segmented [data-tone='warn'] {
+  --meter: var(--jl-warn-text);
+}
+
+.segmented [data-tone='danger'] {
+  --meter: var(--jl-danger-text);
+}
+
+.segmented {
+  display: grid;
+  gap: var(--jl-s3);
+  min-width: 0;
+}
+
+.track {
+  display: flex;
+  gap: 2px;
+  height: 0.75rem;
+  overflow: hidden;
+  background: var(--jl-neutral-bg);
+  border-radius: 0.375rem;
+}
+
+.part {
+  flex-basis: 0;
+  min-width: 4px;
+  background: var(--meter);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2) var(--jl-s5);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-size: var(--jl-fs-small);
+}
+
+.swatch {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--meter);
+  border-radius: 2px;
+}
+
+.legendLabel {
+  color: var(--jl-muted);
+}
+
+.legendValue {
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-text);
+}
+
+.ranked {
+  display: grid;
+  gap: var(--jl-s3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Nom et valeur sur une ligne, la barre dessous sur toute la largeur. */
+.rankedItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--jl-s1) var(--jl-s3);
+  align-items: center;
+  min-width: 0;
+}
+
+.rankedLabel {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  min-width: 0;
+  font-size: var(--jl-fs-small);
+}
+
+.rankedValue {
+  font-size: var(--jl-fs-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-text);
+}
+
+.rankedTrack {
+  display: block;
+  grid-column: 1 / -1;
+  height: 0.375rem;
+  overflow: hidden;
+  background: var(--jl-neutral-bg);
+  border-radius: 0.1875rem;
+}
+
+.rankedFill {
+  display: block;
+  height: 100%;
+  background: var(--jl-info-text);
+  border-radius: 0.1875rem;
+}

@@ -25,8 +25,8 @@ The current version is `1.0.0`, the first release. Everything listed below is bu
 
 - Backlog, sprints and a board with column limits. A project opens on the tab its administrators chose ("Tableau" by default), or on the one each person prefers.
 - The "Planification" tab: versions (with release), epics and a roadmap ("Feuille de route").
-- Reports: sprint burndown, velocity, cumulative flow, cycle time and version progress.
-- A home page ("Accueil") with what is assigned to you, mentions, changes on watched tickets, active sprints, recent pages and project activity; "Mes tickets" for assigned, created and watched tickets.
+- Reports: sprint burndown, velocity, cumulative flow, cycle time and version progress. Each project's "Aperçu" tab shows a dashboard: tickets by status, the active sprint, due dates, the next version and the workload per assignee.
+- A home page ("Accueil") with what is assigned to you, mentions, changes on watched tickets, active sprints, recent pages and project activity, laid out by each person ("Personnaliser"), with optional due-date and saved-filter blocks; "Mes tickets" for assigned, created and watched tickets.
 - Notifications in the application and by mail, per event, with an optional daily digest.
 
 **Documents**

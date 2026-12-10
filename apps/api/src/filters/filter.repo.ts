@@ -79,6 +79,20 @@ export class SavedFilterRepo {
     return row === null ? null : toRow(row)
   }
 
+  /** Ceux des filtres `ids` visibles de `userId`, dans un ordre quelconque ; les autres sont absents. */
+  async findManyVisible(
+    userId: string,
+    readable: readonly string[],
+    ids: readonly string[],
+  ): Promise<SavedFilterRow[]> {
+    const rows = await this.prisma.savedFilter.findMany({
+      where: { AND: [{ id: { in: [...ids] } }, this.visible(userId, readable)] },
+      select: SELECT,
+    })
+
+    return rows.map(toRow)
+  }
+
   countOwned(ownerId: string): Promise<number> {
     return this.prisma.savedFilter.count({ where: { ownerId } })
   }

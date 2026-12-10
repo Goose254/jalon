@@ -1,0 +1,195 @@
+/* ==== Aperçu d'un projet ==== */
+
+.page {
+  display: grid;
+  gap: var(--jl-s5);
+  min-width: 0;
+}
+
+.body {
+  display: grid;
+  gap: var(--jl-s4);
+  min-width: 0;
+  padding: 0 var(--jl-card-pad) var(--jl-s5);
+}
+
+/* ==== En-tête : faits du projet et description ==== */
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2) var(--jl-s6);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  gap: var(--jl-s2);
+  min-width: 0;
+}
+
+.fact dt {
+  color: var(--jl-muted);
+}
+
+.fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  display: grid;
+  gap: var(--jl-s2);
+  justify-items: start;
+}
+
+.text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.text[data-clamped] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+/* ==== Tuiles ==== */
+
+/* Les tuiles se rangent selon la largeur disponible ; une tuile large prend deux colonnes quand il y en a deux. */
+.board {
+  container-type: inline-size;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--jl-s5);
+}
+
+.tiles > * {
+  min-width: 0;
+}
+
+@container (min-width: 37rem) {
+  .wide {
+    grid-column: span 2;
+  }
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--jl-font-display);
+  color: var(--jl-text);
+  font-size: var(--jl-fs-h3);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: grid;
+  gap: var(--jl-s1);
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.tileLink {
+  font-size: var(--jl-fs-small);
+}
+
+.list {
+  display: grid;
+  gap: var(--jl-s1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Statuts : deux colonnes dès que la tuile le permet. */
+.statusList {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  column-gap: var(--jl-s5);
+}
+
+.statusRow {
+  display: flex;
+  gap: var(--jl-s3);
+  justify-content: space-between;
+  min-width: 0;
+  padding: var(--jl-s1) 0;
+  font-size: var(--jl-fs-small);
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.statusName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-text);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--jl-s3);
+}
+
+.dueRow {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--jl-s1) 0;
+  font-size: var(--jl-fs-small);
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.dueTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dueKey {
+  margin-right: var(--jl-s2);
+  font-family: var(--jl-font-mono);
+  font-weight: 600;
+}
+
+.dueDate {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.dueDate[data-overdue] {
+  color: var(--jl-danger-text);
+}
+
+.person {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Une tuile tient toute la hauteur de sa rangée. */
+.tile {
+  display: grid;
+  min-width: 0;
+}
+
+/* Le chiffre d'une tuile garde le ton de la tuile quand il est un lien. */
+.figureLink {
+  color: inherit;
+  text-underline-offset: 0.15em;
+}

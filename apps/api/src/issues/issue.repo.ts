@@ -5,11 +5,42 @@ import { Injectable } from '@nestjs/common'
 import { filterWhere } from './issue-filter.repo.js'
 import { afterCursor, orderOf } from './issue-order.repo.js'
 import { ISSUE_SELECT, toIssueView } from './issue-record.js'
-import type { IssueChangeView, IssueView, ListQuery } from './issue.types.js'
+import type { IssueChangeView, IssuePreview, IssueView, ListQuery } from './issue.types.js'
 import type { AuditCursor } from '../audit/audit.types.js'
+import type { Prisma } from '../database/generated/client.js'
 import { PrismaService } from '../database/prisma.service.js'
 import { loadDefinitions } from '../fields/field-definitions.repo.js'
 import { USER_REF_SELECT, toUserRefOrNull } from '../identity/user-ref.js'
+
+const PREVIEW_SELECT = {
+  id: true,
+  number: true,
+  title: true,
+  projectId: true,
+  project: { select: { key: true } },
+  status: { select: { id: true, name: true, category: true } },
+} as const
+
+/** Les conditions d'une page de liste : les projets, le filtre et la position du curseur. */
+const whereOf = (projectIds: readonly string[], query: ListQuery): Prisma.IssueWhereInput => ({
+  projectId: projectIds.length === 1 ? (projectIds[0] as string) : { in: [...projectIds] },
+  AND: [
+    ...filterWhere(query.filter, query.custom, query.userId),
+    ...(query.after === undefined ? [] : [afterCursor(query.sort, query.order, query.after)]),
+  ],
+})
+
+/** Les projets d'une liste sur tous les projets : `readable`, ou ceux de `requested` qui y figurent. */
+export const projectsAcross = (
+  readable: readonly string[],
+  requested: readonly string[] | undefined,
+): string[] => {
+  const allowed = new Set(readable)
+
+  return requested === undefined
+    ? [...allowed]
+    : [...new Set(requested)].filter((id) => allowed.has(id))
+}
 
 /** Lectures des tickets : toute requête est bornée par le projet. */
 @Injectable()
@@ -69,14 +100,42 @@ export class IssueRepo {
     requested: readonly string[] | undefined,
     query: ListQuery,
   ): Promise<IssueView[]> {
-    const allowed = new Set(readable)
+    return this.page(projectsAcross(readable, requested), query)
+  }
 
-    return this.page(
-      requested === undefined
-        ? [...allowed]
-        : [...new Set(requested)].filter((id) => allowed.has(id)),
-      query,
-    )
+  /**
+   * Le nombre de tickets que la liste de `projectIds` sert pour la requête, et ses `query.limit` premiers sous une forme
+   * brève : mêmes conditions et même ordre que `list` et `listAcross`.
+   */
+  async preview(
+    projectIds: readonly string[],
+    query: ListQuery,
+  ): Promise<{ total: number; issues: IssuePreview[] }> {
+    if (projectIds.length === 0) {
+      return { total: 0, issues: [] }
+    }
+    const where = whereOf(projectIds, query)
+    const [total, rows] = await Promise.all([
+      this.prisma.issue.count({ where }),
+      this.prisma.issue.findMany({
+        where,
+        select: PREVIEW_SELECT,
+        orderBy: orderOf(query.sort, query.order),
+        take: query.limit,
+      }),
+    ])
+
+    return {
+      total,
+      issues: rows.map((row) => ({
+        id: row.id,
+        key: `${row.project.key}-${row.number}`,
+        number: row.number,
+        title: row.title,
+        projectId: row.projectId,
+        status: row.status,
+      })),
+    }
   }
 
   private async page(projectIds: readonly string[], query: ListQuery): Promise<IssueView[]> {
@@ -84,13 +143,7 @@ export class IssueRepo {
       return []
     }
     const rows = await this.prisma.issue.findMany({
-      where: {
-        projectId: projectIds.length === 1 ? (projectIds[0] as string) : { in: [...projectIds] },
-        AND: [
-          ...filterWhere(query.filter, query.custom, query.userId),
-          ...(query.after === undefined ? [] : [afterCursor(query.sort, query.order, query.after)]),
-        ],
-      },
+      where: whereOf(projectIds, query),
       select: ISSUE_SELECT,
       orderBy: orderOf(query.sort, query.order),
       take: query.limit,

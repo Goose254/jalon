@@ -1,8 +1,12 @@
 // -- Imports bibliothèques --
+import { readHomeLayout } from '@jalon/shared'
+import type { HomeBlockRef, HomeLayout } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { HomeBlocksRepo, HOME_PAGES_MAX } from './home-blocks.repo.js'
+import { HomeFiltersService } from './home-filters.service.js'
+import { HomeLayoutRepo } from './home-layout.repo.js'
 import { HomeVisitRepo } from './home-visit.repo.js'
 import type { HomeRecent, HomeView, RecentTarget } from './home.types.js'
 import { RecentViewRepo } from './recent-view.repo.js'
@@ -11,7 +15,7 @@ import type { AuthzCaller } from '../authz/authz.service.js'
 import { NotificationService } from '../notifications/notification.service.js'
 import { PageNotificationService } from '../notifications/page-notification.service.js'
 import { PageFavouriteRepo } from '../page-favourites/page-favourite.repo.js'
-import { dayResolver, validTimeZone } from '../reports/engine/days.js'
+import { addDays, dayResolver, validTimeZone } from '../reports/engine/days.js'
 import { SettingsService } from '../settings/settings.service.js'
 
 /** Consultations récentes servies sur l'accueil et dans la palette. */
@@ -24,6 +28,9 @@ const FIRST_VISIT_DAYS = 7
 /** Notifications non lues citées sur l'accueil. */
 const HOME_NOTIFICATIONS = 5
 
+/** Le bloc des échéances montre les retards et ce qui tombe d'ici ce nombre de jours. */
+const DUE_WINDOW_DAYS = 7
+
 /**
  * L'accueil d'une personne : chaque bloc est lu pour elle, limité aux projets et aux espaces qu'elle lit au moment de la
  * requête, en un nombre de requêtes qui ne dépend ni du nombre de projets ni de celui de tickets.
@@ -32,6 +39,8 @@ const HOME_NOTIFICATIONS = 5
 export class HomeService {
   constructor(
     private readonly blocks: HomeBlocksRepo,
+    private readonly layouts: HomeLayoutRepo,
+    private readonly filters: HomeFiltersService,
     private readonly visits: HomeVisitRepo,
     private readonly recents: RecentViewRepo,
     private readonly favourites: PageFavouriteRepo,
@@ -42,17 +51,21 @@ export class HomeService {
   ) {}
 
   async read(caller: AuthzCaller): Promise<HomeView> {
-    const timeZone = validTimeZone(
-      (await this.settings.value('instance.timezone')) ?? 'Europe/Paris',
-    )
-    const now = new Date()
-    const today = dayResolver(timeZone)(now)
-    const [projectIds, scope, previous] = await Promise.all([
+    const [instanceZone, account, projectIds, scope, previous] = await Promise.all([
+      this.settings.value('instance.timezone'),
+      this.layouts.read(caller.userId),
       this.authz.readableProjectIds(caller),
       this.authz.readableSpaceScope(caller),
       this.visits.touch(caller.userId),
     ])
+    const now = new Date()
+    const today = dayResolver(validTimeZone(account.timeZone ?? instanceZone ?? 'Europe/Paris'))(
+      now,
+    )
     const since = previous ?? new Date(now.getTime() - FIRST_VISIT_DAYS * 86_400_000)
+    const layout = readHomeLayout(account.layout)
+    const refs = layout.columns.flat()
+    const until = addDays(today, DUE_WINDOW_DAYS)
     const [
       assigned,
       watched,
@@ -63,6 +76,8 @@ export class HomeService {
       unread,
       pageMentions,
       unreadTotal,
+      due,
+      filters,
     ] = await Promise.all([
       this.blocks.assigned(caller.userId, projectIds, today),
       this.blocks.watched(caller.userId, projectIds, since),
@@ -77,7 +92,18 @@ export class HomeService {
       }),
       this.pageNotifications.list(caller.userId, { unread: true, cursor: undefined, limit: 1 }),
       this.notifications.unreadCount(caller.userId),
+      refs.some((ref) => ref.type === 'due')
+        ? this.blocks.due(caller.userId, projectIds, today, until)
+        : null,
+      this.filters.evaluate(
+        caller,
+        projectIds,
+        refs.flatMap((ref) => (ref.type === 'filter' ? [ref.filterId] : [])),
+      ),
     ])
+    const served = new Set(filters.map((filter) => filter.id))
+    const visible = (ref: HomeBlockRef): boolean =>
+      ref.type !== 'filter' || served.has(ref.filterId)
 
     return {
       since: previous?.toISOString() ?? null,
@@ -96,7 +122,19 @@ export class HomeService {
           .map(({ id, title, spaceId, spaceKey }) => ({ id, title, spaceId, spaceKey })),
       },
       recents,
+      layout: {
+        v: 1,
+        columns: [layout.columns[0].filter(visible), layout.columns[1].filter(visible)],
+      },
+      customised: account.layout !== null,
+      due: due === null ? null : { ...due, until },
+      filters,
     }
+  }
+
+  /** Enregistre la disposition de l'accueil de l'appelant ; `null` rétablit celle d'origine. */
+  async saveLayout(caller: AuthzCaller, layout: HomeLayout | null): Promise<void> {
+    await this.layouts.write(caller.userId, layout)
   }
 
   /** Les consultations récentes lisibles, pour la palette. */

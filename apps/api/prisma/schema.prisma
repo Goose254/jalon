@@ -146,6 +146,8 @@ model User {
   /// Un seul courriel quotidien au lieu des courriels immédiats ; `digestSentAt` borne l'envoi à un par jour.
   digestEnabled     Boolean     @default(false) @map("digest_enabled")
   digestSentAt      DateTime?   @map("digest_sent_at") @db.Timestamptz(3)
+  /// Disposition des blocs de l'accueil (`homeLayoutSchema` de `@jalon/shared`) ; nul : la disposition d'origine.
+  homeLayout        Json?       @map("home_layout")
 
   passwordCredential    PasswordCredential?
   avatarImage           UserAvatarImage?

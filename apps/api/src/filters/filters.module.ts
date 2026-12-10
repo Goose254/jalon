@@ -11,5 +11,6 @@ import { FieldsModule } from '../fields/fields.module.js'
   imports: [FieldsModule],
   providers: [SavedFilterRepo, FilterService],
   controllers: [FiltersController],
+  exports: [SavedFilterRepo],
 })
 export class FiltersModule {}
