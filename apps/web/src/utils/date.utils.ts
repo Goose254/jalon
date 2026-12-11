@@ -88,6 +88,18 @@ export const setDefaultTimeZone = (timeZone: string | undefined): void => {
   }
 }
 
+/**
+ * Jour d'aujourd'hui, `AAAA-MM-JJ`, dans le fuseau de la personne (à défaut celui de l'instance, puis celui du
+ * navigateur) : le jour qu'elle voit sur son propre calendrier, quel que soit le fuseau de la machine.
+ */
+export const todayInZone = (now: Date = new Date()): string =>
+  new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: defaultTimeZone,
+  }).format(now)
+
 /** Fixe le format de date de la personne connectée ; absent, la date en toutes lettres garde sa forme d'origine. */
 export const setPreferredDateFormat = (format: 'long' | 'medium' | 'short' | undefined): void => {
   preferredDateFormat = format

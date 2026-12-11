@@ -286,5 +286,45 @@
     "self": {
       "hint": "(moi)"
     }
+  },
+  "calendar": {
+    "today": "Aujourd'hui",
+    "previous": {
+      "month": "Mois précédent",
+      "week": "Semaine précédente"
+    },
+    "next": {
+      "month": "Mois suivant",
+      "week": "Semaine suivante"
+    },
+    "weekTitle": "Semaine {{number}}, du {{from}} au {{to}}",
+    "view": "Affichage du calendrier",
+    "month": "Mois",
+    "weekView": "Semaine",
+    "showPeriods": "Afficher les périodes",
+    "week": "Semaine",
+    "weekShort": "Sem.",
+    "weekNumber": "Semaine {{number}}",
+    "count_one": "{{count}} élément",
+    "count_other": "{{count}} éléments",
+    "more_one": "+ {{count}} autre",
+    "more_other": "+ {{count}} autres",
+    "moreLabel_one": "{{count}} autre élément le {{date}}",
+    "moreLabel_other": "{{count}} autres éléments le {{date}}",
+    "done": "terminé",
+    "overdue": "En retard",
+    "period": "du {{from}} au {{to}}",
+    "move": "Changer la date",
+    "emptyDay": "Rien ce jour-là.",
+    "undatedEmpty": "Aucun.",
+    "undatedMore": "{{shown}} affichés sur {{total}}.",
+    "drag": {
+      "instructions": "Glissez un élément à la souris sur un autre jour. Au clavier ou au doigt, utilisez le bouton « Changer la date » de l'élément.",
+      "start": "{{label}} saisi.",
+      "over": "{{label}} au-dessus du {{date}}.",
+      "nowhere": "{{label}} hors du calendrier.",
+      "dropped": "{{label}} déposé le {{date}}.",
+      "cancelled": "Déplacement de {{label}} annulé."
+    }
   }
 }

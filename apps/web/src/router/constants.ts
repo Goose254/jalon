@@ -21,6 +21,7 @@ export const ROUTES = {
   projectVersion: '/projets/:projectId/versions/:versionId',
   projectEpics: '/projets/:projectId/epics',
   projectRoadmap: '/projets/:projectId/feuille-de-route',
+  projectCalendar: '/projets/:projectId/calendrier',
   adminUsers: '/administration/utilisateurs',
   adminAudit: '/administration/journal',
   adminRoles: '/administration/roles',
@@ -58,6 +59,7 @@ export const PROJECT_TABS = {
   versions: 'versions',
   epics: 'epics',
   roadmap: 'feuille-de-route',
+  calendar: 'calendrier',
   /** Onglet de regroupement : n'a pas d'adresse propre, il ouvre les versions */
   planning: 'planification',
   documents: 'documents',

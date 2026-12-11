@@ -1,0 +1,626 @@
+/* ==== Calendrier ==== */
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s3);
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav,
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  min-width: 0;
+}
+
+.options {
+  gap: var(--jl-s4);
+}
+
+.title {
+  margin: 0 0 0 var(--jl-s2);
+  font-family: var(--jl-font-display);
+  font-size: var(--jl-fs-h3);
+  font-weight: 600;
+  color: var(--jl-ink);
+}
+
+.flip {
+  transform: scaleX(-1);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--jl-s4);
+  align-items: start;
+}
+
+.layout[data-undated] {
+  grid-template-columns: minmax(0, 1fr) 14rem;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s3);
+  min-width: 0;
+}
+
+.layout[data-busy] .main {
+  opacity: 0.6;
+}
+
+/* ==== Grille ==== */
+
+.grid {
+  --cal-wk: 2rem;
+  --cal-day-h: 1.5rem;
+  --cal-lane-h: 1.375rem;
+
+  overflow: hidden;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.headRow,
+.week {
+  display: grid;
+  grid-template-columns: var(--cal-wk) repeat(7, minmax(0, 1fr));
+}
+
+.headRow {
+  background: var(--jl-bg);
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.columnHeader {
+  padding: var(--jl-s1) var(--jl-s2);
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+  color: var(--jl-muted);
+  text-transform: capitalize;
+}
+
+.week {
+  position: relative;
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.week:last-child {
+  border-bottom: 0;
+}
+
+.weekNumber {
+  display: flex;
+  justify-content: center;
+  padding: var(--jl-s2) 0;
+  font-size: var(--jl-fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-faint);
+  border-right: 1px solid var(--jl-border);
+}
+
+.headRow .weekNumber {
+  padding: var(--jl-s1) 0;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 7.5rem;
+  padding: var(--jl-s1);
+  border-right: 1px solid var(--jl-border);
+  outline-offset: -2px;
+}
+
+.cell:last-child {
+  border-right: 0;
+}
+
+.grid[data-view='week'] .cell {
+  min-height: 18rem;
+}
+
+.cell[data-outside] {
+  background: var(--jl-surface);
+}
+
+.cell[data-outside] .dayNumber {
+  color: var(--jl-faint);
+}
+
+.cell[data-over] {
+  background: var(--jl-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--jl-accent);
+}
+
+.dayNumber {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: flex-start;
+  justify-content: center;
+  min-width: var(--cal-day-h);
+  height: var(--cal-day-h);
+  padding: 0 4px;
+  font-size: var(--jl-fs-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-text);
+  border-radius: 999px;
+}
+
+/* Aujourd'hui : un disque plein et un chiffre gras, pas seulement une couleur. */
+.cell[data-today] .dayNumber {
+  font-weight: 700;
+  color: var(--jl-on-primary);
+  background: var(--jl-primary);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: calc(var(--cal-lanes, 0) * var(--cal-lane-h));
+}
+
+/* ==== Éléments ==== */
+
+.chip {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  font-size: var(--jl-fs-caption);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-left: 3px solid var(--cal-edge, var(--jl-border));
+  border-radius: var(--jl-radius-sm);
+}
+
+.chip[data-overdue] {
+  background: var(--jl-danger-bg);
+}
+
+.chip[data-dragging] {
+  opacity: 0.4;
+}
+
+/* Sans place pour quelques lettres, le titre passe à la ligne, que la hauteur fixe cache : jamais un titre en miette. */
+.chipLink {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 var(--jl-s1);
+  align-content: flex-start;
+  align-items: center;
+  min-width: 0;
+  height: 1.25rem;
+  overflow: hidden;
+  padding: 1px var(--jl-s1);
+  color: var(--jl-text);
+  text-decoration: none;
+  border-radius: var(--jl-radius-sm);
+}
+
+.chipLink:hover .chipTitle {
+  text-decoration: underline;
+}
+
+.chipLink svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.chipHead {
+  display: inline-flex;
+  flex: none;
+  gap: var(--jl-s1);
+  align-items: center;
+}
+
+.chipKey {
+  flex: none;
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-muted);
+  white-space: nowrap;
+}
+
+.chipTitle {
+  flex: 1 1 2.5rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip[data-done] .chipTitle,
+.span[data-done] .chipTitle {
+  color: var(--jl-muted);
+  text-decoration: line-through;
+}
+
+.chipTone {
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-right: 2px;
+  background: var(--jl-neutral-text);
+  border-radius: 50%;
+}
+
+.chip[data-tone='info'] .chipTone {
+  background: var(--jl-info-text);
+}
+
+.chip[data-tone='ok'] .chipTone {
+  background: var(--jl-ok-text);
+}
+
+.chip[data-tone='warn'] .chipTone {
+  background: var(--jl-warn-text);
+}
+
+.chip[data-tone='danger'] .chipTone {
+  background: var(--jl-danger-text);
+}
+
+.chipLate {
+  display: inline-flex;
+  flex: none;
+  color: var(--jl-danger-text);
+}
+
+.chipLate svg,
+.chipMove svg,
+.marker svg {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* Le bouton se pose sur la fin du titre : il ne prend pas de place à la clé dans une cellule étroite. */
+.chipMove {
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  color: var(--jl-muted);
+  cursor: pointer;
+  background: var(--jl-raised);
+  border: 0;
+  border-radius: var(--jl-radius-sm);
+  opacity: 0;
+  transform: translateY(-50%);
+}
+
+.chip[data-overdue] .chipMove {
+  background: var(--jl-danger-bg);
+}
+
+.chip:hover .chipMove,
+.chip:focus-within .chipMove,
+.list .chipMove {
+  opacity: 1;
+}
+
+.chipMove:hover {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+@media (pointer: coarse) {
+  .chipMove {
+    opacity: 1;
+  }
+}
+
+.markerText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.marker {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+  color: var(--jl-accent-text);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more {
+  align-self: flex-start;
+  padding: 1px var(--jl-s1);
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-link);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--jl-radius-sm);
+}
+
+.more:hover {
+  text-decoration: underline;
+}
+
+/* ==== Barres ==== */
+
+.span {
+  position: absolute;
+  top: calc(var(--jl-s1) + var(--cal-day-h) + 2px + var(--cal-lane) * var(--cal-lane-h));
+  left: calc(var(--cal-wk) + (100% - var(--cal-wk)) * var(--cal-col) / 7 + 3px);
+  display: flex;
+  gap: var(--jl-s1);
+  align-items: center;
+  width: calc((100% - var(--cal-wk)) * var(--cal-len) / 7 - 6px);
+  height: calc(var(--cal-lane-h) - 3px);
+  padding: 0 var(--jl-s1);
+  overflow: hidden;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-text);
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius-sm);
+}
+
+.span[data-kind='band'] {
+  font-weight: 600;
+  color: var(--jl-info-text);
+  background: var(--jl-info-bg);
+  border-color: transparent;
+}
+
+.span[data-kind='item'] {
+  background: var(--jl-raised);
+  border-left: 3px solid var(--cal-edge, var(--jl-border-strong));
+}
+
+.span[data-kind='item'][data-overdue] {
+  background: var(--jl-danger-bg);
+}
+
+.span[data-before] {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.span[data-after] {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.span:hover .chipTitle {
+  text-decoration: underline;
+}
+
+/* ==== Listes : bulle d'un jour, journée choisie, sans date ==== */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.list .chip {
+  font-size: var(--jl-fs-small);
+}
+
+/* En semaine, la hauteur ne manque pas : le titre passe entier sous la clé. */
+.grid[data-view='week'] .chipLink {
+  height: auto;
+  padding-block: 2px;
+}
+
+.grid[data-view='week'] .chipTitle {
+  flex-basis: 100%;
+  white-space: normal;
+}
+
+.list .chipLink {
+  flex-wrap: nowrap;
+  height: auto;
+  padding: 3px var(--jl-s2);
+}
+
+.list .chipMove {
+  position: static;
+  margin-right: 2px;
+  transform: none;
+}
+
+.popover {
+  width: 20rem;
+  max-width: calc(100vw - 2rem);
+  padding: var(--jl-s3);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+  box-shadow: var(--jl-shadow);
+}
+
+.popoverTitle,
+.agendaTitle {
+  margin: 0 0 var(--jl-s2);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  color: var(--jl-ink);
+}
+
+.agenda,
+.undated {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s2);
+  min-width: 0;
+  padding: var(--jl-s3);
+  background: var(--jl-surface);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.agendaTitle {
+  display: flex;
+  gap: var(--jl-s2);
+  justify-content: space-between;
+  margin: 0;
+}
+
+.agendaCount,
+.undatedTotal {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-muted);
+}
+
+.agendaBand {
+  padding: 2px var(--jl-s2);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  color: var(--jl-info-text);
+  background: var(--jl-info-bg);
+  border-radius: var(--jl-radius-sm);
+}
+
+.undated {
+  padding: var(--jl-s2);
+}
+
+.undatedToggle {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+  width: 100%;
+  padding: var(--jl-s1);
+  font-size: var(--jl-fs-small);
+  font-weight: 600;
+  color: var(--jl-text);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--jl-radius-sm);
+}
+
+.undatedTotal {
+  margin-left: auto;
+}
+
+.undated:not([data-open]) .toggleIcon {
+  transform: rotate(-90deg);
+}
+
+.undatedBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-s2);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.dragPreview {
+  display: inline-flex;
+  gap: var(--jl-s1);
+  max-width: 14rem;
+  padding: 2px var(--jl-s2);
+  overflow: hidden;
+  font-size: var(--jl-fs-caption);
+  white-space: nowrap;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-accent);
+  border-radius: var(--jl-radius-sm);
+  box-shadow: var(--jl-shadow);
+}
+
+/* ==== Fenêtre étroite et téléphone ==== */
+
+@media (width <= 56rem) {
+  .layout[data-undated] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Grille compacte : sept colonnes sans numéros de semaine visibles, un compte par jour, la journée choisie cerclée. */
+.grid[data-compact] .headRow,
+.grid[data-compact] .week {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.grid[data-compact] .weekNumber {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.grid[data-compact] .columnHeader {
+  padding: var(--jl-s1) 0;
+  text-align: center;
+}
+
+.grid[data-compact] .cell {
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.grid[data-compact] .dayNumber {
+  align-self: center;
+}
+
+.cell[data-selected] {
+  background: var(--jl-hover);
+  box-shadow: inset 0 0 0 2px var(--jl-accent);
+}
+
+.count {
+  min-width: 1.25rem;
+  padding: 0 4px;
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-accent-text);
+  text-align: center;
+  background: var(--jl-accent-soft);
+  border-radius: 999px;
+}

@@ -23,8 +23,14 @@ const PREVIEW_SELECT = {
   status: { select: { id: true, name: true, category: true } },
 } as const
 
-/** Les conditions d'une page de liste : les projets, le filtre et la position du curseur. */
-const whereOf = (projectIds: readonly string[], query: ListQuery): Prisma.IssueWhereInput => ({
+/**
+ * Les conditions d'une page de liste : les projets, le filtre et la position du curseur. Le calendrier y ajoute sa
+ * période, pour lire exactement les tickets que la liste servirait.
+ */
+export const whereOf = (
+  projectIds: readonly string[],
+  query: ListQuery,
+): Prisma.IssueWhereInput => ({
   projectId: projectIds.length === 1 ? (projectIds[0] as string) : { in: [...projectIds] },
   AND: [
     ...filterWhere(query.filter, query.custom, query.userId),

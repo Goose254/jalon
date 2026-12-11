@@ -83,4 +83,7 @@ export const PLANNING_ROWS: Record<string, Row> = {
 
   [`GET /api/${BASE}/epics`]: read(200),
   [`GET /api/${BASE}/roadmap`]: read(200),
+  // Sans période, la requête du calendrier est une 400 pour tout lecteur.
+  [`GET /api/${BASE}/calendar`]: read(400),
+  [`GET /api/${BASE}/calendar/export`]: read(400),
 }

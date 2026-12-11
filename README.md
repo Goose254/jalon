@@ -25,6 +25,7 @@ The current version is `1.0.0`, the first release. Everything listed below is bu
 
 - Backlog, sprints and a board with column limits. A project opens on the tab its administrators chose ("Tableau" by default), or on the one each person prefers.
 - The "Planification" tab: versions (with release), epics and a roadmap ("Feuille de route").
+- A calendar ("Calendrier") in each project and in "Mes tickets": tickets on their due date, sprints and versions, month and week views, due dates changed by dragging or with "Changer l'échéance", and a one-off ".ics" export of the shown period ([guide](docs/calendar.md)).
 - Time tracking, opt-in per project: estimates, work logs per person and day, a "Temps" report by person, ticket, epic or week, and a CSV export; each person sees only their own entries unless allowed to see everyone's ([guide](docs/time-tracking.md)).
 - Reports: sprint burndown, velocity, cumulative flow, cycle time and version progress. Each project's "Aperçu" tab shows a dashboard: tickets by status, the active sprint, due dates, the next version and the workload per assignee.
 - A home page ("Accueil") with what is assigned to you, mentions, changes on watched tickets, active sprints, recent pages and project activity, laid out by each person ("Personnaliser"), with optional due-date and saved-filter blocks; "Mes tickets" for assigned, created and watched tickets.
@@ -129,6 +130,7 @@ On a fresh database the API prints a first-run address (`Première configuration
 | [`docs/webhooks.md`](docs/webhooks.md)                                       | Outgoing webhooks: events, payloads, signatures, retries, guarantees                           |
 | [`docs/gitlab.md`](docs/gitlab.md)                                           | The GitLab link: bot token, connections, project links with or without webhook, rules          |
 | [`docs/automation.md`](docs/automation.md)                                   | Automation rules per project: triggers, conditions, actions, limits, the run log               |
+| [`docs/calendar.md`](docs/calendar.md)                                       | The calendar of a project and of "Mes tickets": views, rescheduling, time zones, `.ics` export |
 | [`docs/ticket-export.md`](docs/ticket-export.md)                             | Exporting a ticket list as CSV or JSON                                                         |
 | [`docs/time-tracking.md`](docs/time-tracking.md)                             | Time tracking per project: permissions and privacy, durations, the report, the CSV export      |
 | [`docs/import-jira.md`](docs/import-jira.md)                                 | The Jira Cloud importer                                                                        |

@@ -307,5 +307,57 @@
     "tickets_other": "{{count}} tickets",
     "points_one": "{{count}} point",
     "points_other": "{{count}} points"
+  },
+  "calendar": {
+    "title": "Calendrier",
+    "subtitle": "Les tickets à leur échéance, les sprints sur leurs jours et les sorties de versions.",
+    "mineSubtitle": "Les tickets qui vous sont assignés, tous projets confondus, à leur échéance.",
+    "grid": "Calendrier des tickets",
+    "count_one": "{{count}} ticket",
+    "count_other": "{{count}} tickets",
+    "move": "Changer l'échéance",
+    "version": "Version {{name}}",
+    "undated": {
+      "title": "Sans échéance",
+      "link": "Voir dans la liste"
+    },
+    "limited": "Affichage limité : {{shown}} tickets sur {{total}} pour cette période. Affinez les filtres pour tout voir.",
+    "export": {
+      "button": "Exporter (.ics)",
+      "hint": "Un fichier ponctuel de la période affichée, à importer dans une application de calendrier.",
+      "failed": "L'export a échoué. Réessayez.",
+      "tooLarge": "La période compte trop de tickets pour l'export (au plus {{max}}) : affinez les filtres."
+    },
+    "filters": {
+      "label": "Filtres du calendrier",
+      "assignee": "Responsable",
+      "anyone": "Tout le monde",
+      "me": "Moi",
+      "unassigned": "Non assigné",
+      "many": "Plusieurs",
+      "type": "Type",
+      "allTypes": "Tous les types",
+      "epic": "Epic",
+      "allEpics": "Tous les epics",
+      "noEpic": "Sans epic",
+      "hideDone": "Masquer les terminés"
+    },
+    "reschedule": {
+      "title": "Changer l'échéance de {{key}}",
+      "date": "Échéance",
+      "hint": "Le ticket se place à ce jour dans le calendrier.",
+      "confirm": "Enregistrer",
+      "required": "Choisissez une date."
+    },
+    "moved": "{{key}} : échéance au {{date}}.",
+    "refused": {
+      "forbidden": "Vous ne pouvez pas changer l'échéance de {{key}}. Le ticket est resté à sa place.",
+      "notFound": "{{key}} n'existe plus ou n'est plus accessible.",
+      "stale": "{{key}} a été modifié par quelqu'un d'autre. Le calendrier a été rechargé : recommencez.",
+      "invalid": "L'échéance de {{key}} a été refusée. Le ticket est resté à sa place.",
+      "generic": "Le changement d'échéance de {{key}} a échoué. Le ticket est resté à sa place.",
+      "dismiss": "Fermer"
+    },
+    "error": "Le calendrier n'a pas pu être chargé."
   }
 }

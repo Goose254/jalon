@@ -514,7 +514,12 @@
     },
     "filteredTitle": "Aucun résultat",
     "filteredText": "Aucun ticket ne correspond à ces filtres.",
-    "loadFailed": "Impossible de charger vos tickets"
+    "loadFailed": "Impossible de charger vos tickets",
+    "display": {
+      "label": "Affichage de mes tickets",
+      "list": "Liste",
+      "calendar": "Calendrier"
+    }
   },
   "citedPages": {
     "title": "Pages citées"

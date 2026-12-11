@@ -9,7 +9,7 @@ import type { IssueView } from './issue.types.js'
 export const mayEdit = (
   keys: ReadonlySet<PermissionKey>,
   userId: string,
-  issue: Pick<IssueView, 'reporter' | 'assignee'>,
+  issue: { reporter: { id: string } | null; assignee: { id: string } | null },
 ): boolean =>
   keys.has('issue.edit.any') ||
   (keys.has('issue.edit.own') && (issue.reporter?.id === userId || issue.assignee?.id === userId))

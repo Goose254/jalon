@@ -32,6 +32,21 @@ const monthFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
   month: 'short',
   timeZone: 'UTC',
 })
+const fullFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+const weekdayFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
+  weekday: 'short',
+  timeZone: 'UTC',
+})
+const weekdayLongFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
+  weekday: 'long',
+  timeZone: 'UTC',
+})
 const monthYearFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
   month: 'long',
   year: 'numeric',
@@ -121,3 +136,15 @@ export const formatMonthShort = (date: string): string =>
 /** Mois et année en toutes lettres (« novembre 2026 »). */
 export const formatMonthYear = (date: string): string =>
   isCalendarDate(date) ? monthYearFormat.format(new Date(toDayNumber(date) * DAY_MS)) : date
+
+/** Jour de la semaine, le mois et l'année en toutes lettres (« jeudi 10 décembre 2026 »). */
+export const formatFullDate = (date: string): string =>
+  isCalendarDate(date) ? fullFormat.format(new Date(toDayNumber(date) * DAY_MS)) : date
+
+/** Jour de la semaine d'une date, abrégé (« lun. ») ou en toutes lettres (« lundi »). */
+export const formatWeekday = (date: string, style: 'short' | 'long' = 'short'): string =>
+  isCalendarDate(date)
+    ? (style === 'short' ? weekdayFormat : weekdayLongFormat).format(
+        new Date(toDayNumber(date) * DAY_MS),
+      )
+    : date

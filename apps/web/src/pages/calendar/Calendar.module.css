@@ -1,0 +1,60 @@
+/* ==== Barre du calendrier des tickets ==== */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.filters {
+  display: flex;
+  flex: 1 1 32rem;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.filters > * {
+  min-width: 10rem;
+}
+
+.actions {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.toolbar > [role='status'],
+.toolbar > [role='alert'],
+.notice {
+  flex: 1 0 100%;
+}
+
+.notice {
+  display: flex;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.notice > :first-child {
+  flex: 1;
+}
+
+.listLink {
+  font-size: var(--jl-fs-small);
+  color: var(--jl-link);
+}
+
+@media (width <= 40rem) {
+  .filters > * {
+    flex: 1 1 100%;
+  }
+}
+
+/* « Mes tickets » : le calendrier s'écarte du choix de l'affichage. */
+.mine {
+  margin-top: var(--jl-s4);
+}

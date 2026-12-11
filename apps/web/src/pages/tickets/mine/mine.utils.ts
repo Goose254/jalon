@@ -8,6 +8,12 @@ import type { IssueFilters } from '@/types/issues/issues.types'
 /** Paramètre d'adresse qui porte la vue rapide. */
 export const VIEW_PARAM: string = 'vue'
 
+/** Paramètre d'adresse de l'affichage : la liste par défaut, ou `calendrier`. */
+export const DISPLAY_PARAM: string = 'affichage'
+
+/** Valeur de `affichage` qui montre le calendrier. */
+export const CALENDAR_DISPLAY: string = 'calendrier'
+
 /** Vues que les onglets proposent, dans l'ordre. */
 export const MY_VIEWS: readonly Exclude<MyView, 'none'>[] = ['assigned', 'created', 'following']
 

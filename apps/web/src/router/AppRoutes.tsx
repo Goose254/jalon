@@ -14,7 +14,11 @@ import { ProjectsPage } from '@/pages/projects/ProjectsPage'
 import { ProjectEpicsTab } from '@/pages/projects/epics/ProjectEpicsTab'
 import { ProjectMembersTab } from '@/pages/projects/members/ProjectMembersTab'
 import { ProjectOverviewTab } from '@/pages/projects/overview/ProjectOverviewTab'
-import { LazyBacklogTab, LazyBoardTab } from '@/pages/projects/planning/LazyPlanningTabs'
+import {
+  LazyBacklogTab,
+  LazyBoardTab,
+  LazyCalendarTab,
+} from '@/pages/projects/planning/LazyPlanningTabs'
 import { ProjectEntry } from '@/pages/projects/project/ProjectEntry'
 import { LazyReportsTab } from '@/pages/projects/reports/LazyReportsTab'
 import { ProjectRoadmapTab } from '@/pages/projects/roadmap/ProjectRoadmapTab'
@@ -201,6 +205,10 @@ export const AppRoutes = (): ReactElement => {
               <Route
                 path={PROJECT_TABS.roadmap}
                 element={<ProjectRoadmapTab />}
+              />
+              <Route
+                path={PROJECT_TABS.calendar}
+                element={<LazyCalendarTab />}
               />
               <Route
                 path={PROJECT_TABS.documents}

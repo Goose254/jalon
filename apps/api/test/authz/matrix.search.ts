@@ -19,6 +19,9 @@ const authenticated = (ok: number): Row => ({
 
 export const SEARCH_ROWS: Record<string, Row> = {
   'GET /api/issues': authenticated(200),
+  // Sans période, la requête du calendrier personnel est une 400.
+  'GET /api/me/calendar': authenticated(400),
+  'GET /api/me/calendar/export': authenticated(400),
   'GET /api/search': authenticated(400),
 
   'GET /api/filters': authenticated(200),

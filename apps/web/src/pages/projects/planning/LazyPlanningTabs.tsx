@@ -21,6 +21,15 @@ const BacklogTab = lazy((): Promise<{ default: ComponentType }> =>
   ),
 )
 
+// Le calendrier porte aussi le glisser-déposer : chargé à la première ouverture.
+const CalendarTab = lazy((): Promise<{ default: ComponentType }> =>
+  import('@/pages/projects/calendar/ProjectCalendarTab').then(
+    (module: { ProjectCalendarTab: ComponentType }): { default: ComponentType } => ({
+      default: module.ProjectCalendarTab,
+    }),
+  ),
+)
+
 /** Onglet du tableau, chargé à la demande. */
 export const LazyBoardTab = (): ReactElement => (
   <Suspense fallback={<LoadingState variant="page" />}>
@@ -32,5 +41,12 @@ export const LazyBoardTab = (): ReactElement => (
 export const LazyBacklogTab = (): ReactElement => (
   <Suspense fallback={<LoadingState variant="page" />}>
     <BacklogTab />
+  </Suspense>
+)
+
+/** Onglet du calendrier, chargé à la demande. */
+export const LazyCalendarTab = (): ReactElement => (
+  <Suspense fallback={<LoadingState variant="page" />}>
+    <CalendarTab />
   </Suspense>
 )

@@ -22,12 +22,13 @@ const PLANNING_SECTIONS: readonly string[] = [
   PROJECT_TABS.versions,
   PROJECT_TABS.epics,
   PROJECT_TABS.roadmap,
+  PROJECT_TABS.calendar,
 ]
 
 /**
  * Onglets du projet, un par chemin, et le panneau de l'onglet courant. L'onglet « Paramètres » regroupe les
  * réglages, les membres, le workflow et les champs : il n'existe que si au moins une de ces sections est ouverte
- * à la personne. Les versions, les epics et la feuille de route vivent sous « Planification », avec un sélecteur
+ * à la personne. Les versions, les epics, la feuille de route et le calendrier vivent sous « Planification », avec un sélecteur
  * au-dessus de leur contenu ; leurs adresses ne changent pas. Ajouter un onglet tient en une ligne de `visibleProjectTabs`. Quand l'en-tête est réduit (`compact`), la clé et le nom
  * du projet passent en petit à gauche des onglets, sur la même ligne.
  */
@@ -97,6 +98,7 @@ export const ProjectTabs = ({
                 { value: PROJECT_TABS.versions, label: tReleases('tabs.versions') },
                 { value: PROJECT_TABS.epics, label: tReleases('tabs.epics') },
                 { value: PROJECT_TABS.roadmap, label: tReleases('tabs.roadmap') },
+                { value: PROJECT_TABS.calendar, label: tReleases('tabs.calendar') },
               ]}
               onChange={(value: string): void => void navigate(projectPath(project.id, value))}
             />

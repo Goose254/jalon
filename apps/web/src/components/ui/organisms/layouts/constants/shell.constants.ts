@@ -113,6 +113,7 @@ export const PROJECT_CRUMB_KEYS: Record<string, string> = {
   [PROJECT_TABS.versions]: 'releases:tabs.versions',
   [PROJECT_TABS.epics]: 'releases:tabs.epics',
   [PROJECT_TABS.roadmap]: 'releases:tabs.roadmap',
+  [PROJECT_TABS.calendar]: 'releases:tabs.calendar',
   [PROJECT_TABS.documents]: 'projects:tabs.documents',
   [PROJECT_TABS.overview]: 'projects:tabs.overview',
   [PROJECT_TABS.reports]: 'overview:tabs.reports',

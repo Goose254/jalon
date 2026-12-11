@@ -73,6 +73,8 @@ describe('évaluation des droits : existence des projets', () => {
         ['post', '/issues/1/move'],
         ['post', '/issues/1/move/preview'],
         ['get', '/exports/issues'],
+        ['get', '/calendar'],
+        ['get', '/calendar/export'],
         ['get', '/issues/1/transitions'],
         ['post', '/issues/1/transitions'],
         ['get', '/issues/1/history'],
