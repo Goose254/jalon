@@ -517,6 +517,28 @@
   min-width: 0;
 }
 
+/*
+ * Avec une action directe, la valeur garde sa largeur propre (un nom ne se coupe pas) : faute de place, les actions
+ * passent ensemble sous la valeur plutôt que de la recouvrir.
+ */
+.fieldValue[data-action] {
+  flex-wrap: wrap;
+}
+
+.fieldValue[data-action] .fieldDisplay {
+  flex: 0 1 auto;
+  min-width: min-content;
+  max-width: 100%;
+}
+
+.fieldActions {
+  display: flex;
+  flex: none;
+  gap: var(--jl-s2);
+  align-items: center;
+  margin-left: auto;
+}
+
 .fieldEdit {
   flex: none;
   padding: var(--jl-s1) var(--jl-s2);
@@ -552,7 +574,6 @@
 .fieldAction {
   flex: none;
   padding: var(--jl-s1) var(--jl-s2);
-  margin-left: auto;
   font-family: inherit;
   font-size: var(--jl-fs-caption);
   color: var(--jl-link);

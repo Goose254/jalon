@@ -73,6 +73,26 @@ test.describe("M'assigner", () => {
     await expect(page.getByRole('button', { name: "M'assigner", exact: true })).toHaveCount(0)
   })
 
+  test("à 1280 px, « M'assigner » ne recouvre pas le nom du responsable", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await installTicketScreens(page)
+    await servePeople(page, TEAM)
+    await page.goto(`${BASE}/tickets/2`)
+
+    const button = page.getByRole('button', { name: "M'assigner", exact: true })
+    await expect(button).toBeVisible()
+    const boxes = await assigneeValue(page).evaluate((value: Element) => {
+      const name: DOMRect = value.querySelector('span')!.getBoundingClientRect()
+      const action: DOMRect = [...value.querySelectorAll('button')]
+        .find((item: Element) => item.textContent === "M'assigner")!
+        .getBoundingClientRect()
+
+      return { nameRight: name.right, nameBottom: name.bottom, left: action.left, top: action.top }
+    })
+    expect(boxes.left >= boxes.nameRight || boxes.top >= boxes.nameBottom).toBe(true)
+    await snap(page, 'assign-narrow-side')
+  })
+
   test('Ada reste proposée quand elle est hors des cinquante premières personnes', async ({
     page,
   }) => {

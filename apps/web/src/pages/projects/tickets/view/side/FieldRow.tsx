@@ -37,33 +37,38 @@ export const FieldRow = ({
   return (
     <>
       <dt className={classes['fieldLabel']}>{label}</dt>
-      <dd className={classes['fieldValue']}>
+      <dd
+        className={classes['fieldValue']}
+        data-action={action !== undefined && !open ? '' : undefined}
+      >
         {open ? (
           renderEditor(close)
         ) : (
           <>
             <span className={classes['fieldDisplay']}>{display}</span>
-            {action !== undefined && (
-              <button
-                type="button"
-                className={classes['fieldAction']}
-                disabled={action.disabled}
-                onClick={action.onClick}
-              >
-                {action.label}
-              </button>
-            )}
-            {editable && (
-              <button
-                ref={trigger}
-                type="button"
-                className={classes['fieldEdit']}
-                aria-label={editLabel}
-                onClick={(): void => setOpen(true)}
-              >
-                {t('view.edit')}
-              </button>
-            )}
+            <span className={classes['fieldActions']}>
+              {action !== undefined && (
+                <button
+                  type="button"
+                  className={classes['fieldAction']}
+                  disabled={action.disabled}
+                  onClick={action.onClick}
+                >
+                  {action.label}
+                </button>
+              )}
+              {editable && (
+                <button
+                  ref={trigger}
+                  type="button"
+                  className={classes['fieldEdit']}
+                  aria-label={editLabel}
+                  onClick={(): void => setOpen(true)}
+                >
+                  {t('view.edit')}
+                </button>
+              )}
+            </span>
           </>
         )}
       </dd>
