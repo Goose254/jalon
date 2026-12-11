@@ -60,12 +60,13 @@ export class IssueTransitionsController {
   @RequirePermission('project.read', PROJECT)
   @Get('history')
   list(
+    @CurrentPrincipal() principal: Principal,
     @Param('projectId') projectId: string,
     @Param('number') number: string,
     @Query() query: unknown,
   ): Promise<HistoryPage> {
     const { cursor, limit } = parseBody(historyQuery, query)
 
-    return this.history.list(projectId, issueNumber(number), cursor, limit)
+    return this.history.list(principal, projectId, issueNumber(number), cursor, limit)
   }
 }

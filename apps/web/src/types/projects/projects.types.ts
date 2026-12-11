@@ -29,6 +29,8 @@ export type Project = {
   createdAt: string
   /** Vrai quand le projet travaille par sprints */
   sprintsEnabled: boolean
+  /** Vrai quand le projet suit le temps passé sur ses tickets */
+  timeTrackingEnabled: boolean
   /** Onglet d'ouverture pour qui suit le choix du projet */
   entryTab: ProjectEntryTab
   /** Permissions de la personne connectée sur ce projet */
@@ -54,6 +56,7 @@ export type UpdateProjectInput = {
   category?: string | null
   leadId?: string | null
   entryTab?: ProjectEntryTab
+  timeTrackingEnabled?: boolean
 }
 
 /** Nature de ce qui détient un rôle sur un projet */

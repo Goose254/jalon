@@ -98,3 +98,21 @@
     border: none;
   }
 }
+
+/* ==== Rapport de temps ==== */
+
+.rowKey {
+  font-variant-numeric: tabular-nums;
+  color: var(--jl-muted);
+}
+
+.over {
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+  color: var(--jl-danger-text);
+}
+
+.share {
+  display: block;
+  min-width: 6rem;
+}

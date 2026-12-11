@@ -1,6 +1,7 @@
 // -- Imports bibliothèques --
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import { TIME_ESTIMATE_FIELD, TIME_LOG_FIELD } from '@jalon/shared'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
@@ -51,9 +52,14 @@ export const HistorySection = ({ context }: TicketSectionProps): ReactElement =>
       />
     )
   }
-  const changes: HistoryChange[] = query.data.pages.flatMap(
-    (page: HistoryPage): HistoryChange[] => page.changes,
-  )
+  // Un projet qui ne suit plus le temps n'en montre rien, pas même dans l'historique.
+  const changes: HistoryChange[] = query.data.pages
+    .flatMap((page: HistoryPage): HistoryChange[] => page.changes)
+    .filter(
+      (change: HistoryChange): boolean =>
+        project.timeTrackingEnabled ||
+        (change.field !== TIME_LOG_FIELD && change.field !== TIME_ESTIMATE_FIELD),
+    )
 
   return (
     <Box className={classes['stack']}>

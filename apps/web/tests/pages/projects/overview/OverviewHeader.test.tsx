@@ -16,6 +16,7 @@ const project = (description: string): Project => ({
   archivedAt: null,
   createdAt: '2026-04-02T09:00:00.000Z',
   sprintsEnabled: false,
+  timeTrackingEnabled: false,
   entryTab: 'board',
   permissions: ['project.read'],
 })

@@ -121,3 +121,39 @@
   background: var(--jl-info-text);
   border-radius: 0.1875rem;
 }
+
+/* Barre de progression : la piste neutre, la part atteinte dans la teinte demandée. */
+.progress {
+  --meter: var(--jl-info-text);
+
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 0.375rem;
+  overflow: hidden;
+  background: var(--jl-neutral-bg);
+  border-radius: 0.1875rem;
+}
+
+.progress[data-tone='neutral'] {
+  --meter: var(--jl-border-strong);
+}
+
+.progress[data-tone='ok'] {
+  --meter: var(--jl-ok-text);
+}
+
+.progress[data-tone='warn'] {
+  --meter: var(--jl-warn-text);
+}
+
+.progress[data-tone='danger'] {
+  --meter: var(--jl-danger-text);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  background: var(--meter);
+  border-radius: 0.1875rem;
+}

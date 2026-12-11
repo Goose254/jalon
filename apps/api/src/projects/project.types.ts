@@ -16,6 +16,8 @@ export type ProjectView = {
   createdAt: Date
   /** Vrai quand le projet planifie par sprints. */
   sprintsEnabled: boolean
+  /** Vrai quand le projet suit le temps passé sur ses tickets. */
+  timeTrackingEnabled: boolean
   /** Onglet qui s'ouvre à l'entrée du projet pour qui suit le choix du projet. */
   entryTab: ProjectEntryTab
   permissions: PermissionKey[]

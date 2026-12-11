@@ -187,6 +187,8 @@
     "keyNote": "La clé identifie le projet dans les liens et les tickets : elle ne change jamais.",
     "entryTab": "Onglet d'ouverture par défaut",
     "entryTabHint": "L'onglet affiché quand on entre dans le projet. Chacun peut choisir un autre onglet dans ses préférences.",
+    "timeTracking": "Suivi du temps",
+    "timeTrackingHint": "Estimation et temps passé sur les tickets, et rapport « Temps ». Le couper cache le temps saisi sans le supprimer.",
     "save": "Enregistrer",
     "saved": "Les réglages sont enregistrés.",
     "archive": {

@@ -39,3 +39,13 @@ export type RankedBarsProps = {
   label: string
   items: RankedBarItem[]
 }
+
+/** Propriétés d'une barre de progression */
+export type ProgressMeterProps = {
+  /** Valeur atteinte ; au-delà de `max`, la barre est pleine */
+  value: number
+  /** Valeur de la barre pleine ; nulle ou absente, la barre reste vide */
+  max: number
+  /** Teinte de la barre ; elle n'est jamais seule à porter le sens : le texte voisin dit la valeur */
+  tone?: StatusTone
+}

@@ -163,7 +163,8 @@
       "velocity": "Vélocité",
       "flow": "Flux cumulé",
       "cycle": "Durée de traitement",
-      "version": "Version"
+      "version": "Version",
+      "time": "Temps"
     },
     "loading": "Chargement du rapport",
     "failed": "Le rapport n'a pas pu être chargé.",
@@ -283,6 +284,46 @@
       "remainingTitle_other": "{{count}} tickets restants",
       "nothingLeft": "Tous les tickets de cette version sont terminés.",
       "clipped": "La période est limitée aux 366 derniers jours."
+    },
+    "time": {
+      "preset": "Période",
+      "presets": {
+        "thisWeek": "Cette semaine",
+        "lastWeek": "Semaine dernière",
+        "thisMonth": "Ce mois",
+        "lastMonth": "Mois dernier",
+        "custom": "Personnalisé"
+      },
+      "group": "Regrouper par",
+      "groups": {
+        "person": "Personne",
+        "ticket": "Ticket",
+        "epic": "Epic",
+        "week": "Semaine"
+      },
+      "total": "Temps total",
+      "rows": "Lignes",
+      "ownOnly": "Vous voyez uniquement votre propre temps : le temps de chacun est réservé aux personnes qui ont le droit de le voir.",
+      "export": "Exporter en CSV",
+      "exportFailed": "L'export n'a pas abouti. Veuillez réessayer.",
+      "exportTooLarge": "L'export dépasse {{max}} lignes : choisir une période plus courte.",
+      "caption": "Temps saisi par {{group}}, du {{from}} au {{to}}",
+      "columns": {
+        "person": "Personne",
+        "ticket": "Ticket",
+        "epic": "Epic",
+        "week": "Semaine",
+        "logged": "Temps saisi",
+        "estimate": "Estimation",
+        "share": "Part"
+      },
+      "noEpic": "Sans epic",
+      "unknownPerson": "Compte supprimé",
+      "weekOf": "Semaine du {{date}}",
+      "noEstimate": "-",
+      "over": "dépassée de {{value}}",
+      "emptyTitle": "Aucun temps saisi",
+      "empty": "Aucun temps saisi sur cette période."
     }
   },
   "palette": {

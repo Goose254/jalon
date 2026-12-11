@@ -43,7 +43,7 @@ export const validRange = (range: ReportRange): boolean => {
 }
 
 /** Les rapports d'un projet, dans l'ordre des onglets du sélecteur. */
-export const REPORT_VIEWS = ['burndown', 'velocity', 'flow', 'cycle', 'version'] as const
+export const REPORT_VIEWS = ['burndown', 'velocity', 'flow', 'cycle', 'version', 'time'] as const
 
 export type ReportView = (typeof REPORT_VIEWS)[number]
 

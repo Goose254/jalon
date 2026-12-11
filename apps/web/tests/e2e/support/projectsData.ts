@@ -27,6 +27,7 @@ export type MockProject = {
   archivedAt: string | null
   createdAt: string
   sprintsEnabled: boolean
+  timeTrackingEnabled: boolean
   /** Onglet d'ouverture choisi par le projet */
   entryTab: string
   permissions: string[]
@@ -86,6 +87,7 @@ export const project = (
   archivedAt: null,
   createdAt: '2026-04-02T09:00:00.000Z',
   sprintsEnabled: false,
+  timeTrackingEnabled: false,
   entryTab: 'board',
   permissions: ALL_PROJECT_KEYS,
   ...over,

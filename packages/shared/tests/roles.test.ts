@@ -85,6 +85,8 @@ describe('rôles système', () => {
       'issue.assign',
       'issue.move',
       'issue.archive',
+      'issue.time.manage',
+      'project.time.report',
       'sprint.manage',
       'project.versions.manage',
       'page.delete',

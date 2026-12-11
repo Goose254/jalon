@@ -12,6 +12,7 @@ import { SEARCH_ROWS } from './matrix.search.js'
 import { SERVICE_ACCOUNT_ROWS } from './matrix.service-accounts.js'
 import { SETTINGS_ROWS } from './matrix.settings.js'
 import { TEMPLATE_ROWS } from './matrix.templates.js'
+import { TIME_ROWS } from './matrix.time.js'
 import { WEBHOOK_ROWS } from './matrix.webhooks.js'
 import { PERSONAS } from './world.js'
 import type { Persona } from './world.js'
@@ -283,6 +284,9 @@ export const MATRIX: Record<string, Row> = {
 
   // Modèles de ticket : lignes dans matrix.templates.ts.
   ...TEMPLATE_ROWS,
+
+  // Suivi du temps : lignes dans matrix.time.ts.
+  ...TIME_ROWS,
 
   // Règles d'automatisation : lignes dans matrix.automation.ts.
   ...AUTOMATION_ROWS,

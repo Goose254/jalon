@@ -8,6 +8,7 @@ import { Box } from '@mantine/core'
 import { PrimaryButton } from '@/components/ui/atoms/buttons/PrimaryButton'
 import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { SelectField } from '@/components/ui/atoms/fields/SelectField'
+import { SwitchField } from '@/components/ui/atoms/fields/SwitchField'
 import { TextAreaField } from '@/components/ui/atoms/fields/TextAreaField'
 import { TextField } from '@/components/ui/atoms/fields/TextField'
 import type { SelectOption } from '@/components/ui/atoms/types/select.types'
@@ -23,7 +24,7 @@ import { settingsFormSchema } from '@/schemas/projects/projects.schemas'
 import type { DirectoryUser } from '@/types/directory/directory.types'
 import type { UpdateProjectInput } from '@/types/projects/projects.types'
 
-/** Réglages modifiables du projet, dont son onglet d'ouverture ; la clé s'affiche en lecture seule. */
+/** Réglages modifiables du projet, dont son onglet d'ouverture et le suivi du temps ; la clé s'affiche en lecture seule. */
 export const SettingsForm = ({ project }: SettingsFormProps): ReactElement => {
   const { t } = useTranslation('projects')
   const { update } = useProjectMutations(project.id)
@@ -34,6 +35,7 @@ export const SettingsForm = ({ project }: SettingsFormProps): ReactElement => {
     project.lead === null ? null : { ...project.lead, email: '' },
   )
   const [entryTab, setEntryTab] = useState<ProjectEntryTab>(project.entryTab)
+  const [timeTracking, setTimeTracking] = useState<boolean>(project.timeTrackingEnabled)
   const [nameError, setNameError] = useState<string | null>(null)
   const [saved, setSaved] = useState<boolean>(false)
 
@@ -50,7 +52,8 @@ export const SettingsForm = ({ project }: SettingsFormProps): ReactElement => {
     nextCategory !== project.category ||
     description !== project.description ||
     leadChanged ||
-    entryTab !== project.entryTab
+    entryTab !== project.entryTab ||
+    timeTracking !== project.timeTrackingEnabled
 
   const submit = (): void => {
     const parsed = settingsFormSchema.safeParse({ name, category, description })
@@ -67,6 +70,9 @@ export const SettingsForm = ({ project }: SettingsFormProps): ReactElement => {
       ...(description !== project.description ? { description } : {}),
       ...(leadChanged ? { leadId: lead?.id ?? null } : {}),
       ...(entryTab !== project.entryTab ? { entryTab } : {}),
+      ...(timeTracking !== project.timeTrackingEnabled
+        ? { timeTrackingEnabled: timeTracking }
+        : {}),
     }
     update.mutate(input, { onSuccess: (): void => setSaved(true) })
   }
@@ -126,6 +132,12 @@ export const SettingsForm = ({ project }: SettingsFormProps): ReactElement => {
           onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
             setEntryTab(event.currentTarget.value as ProjectEntryTab)
           }
+        />
+        <SwitchField
+          label={t('settings.timeTracking')}
+          hint={t('settings.timeTrackingHint')}
+          checked={timeTracking}
+          onChange={setTimeTracking}
         />
         {errorKey !== null && errorKey !== 'inactive_user' && (
           <InlineAlert tone="danger">{t(`settings.errors.${errorKey}`)}</InlineAlert>

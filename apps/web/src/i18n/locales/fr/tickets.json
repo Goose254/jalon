@@ -328,7 +328,8 @@
     "development_zero": "Développement",
     "development_one": "Développement ({{count}})",
     "development_other": "Développement ({{count}})",
-    "history": "Historique"
+    "history": "Historique",
+    "time": "Temps"
   },
   "comments": {
     "loading": "Chargement des commentaires",
@@ -413,7 +414,8 @@
       "sprint": "a changé le sprint",
       "fixVersion": "a changé la version",
       "epicColor": "a changé la couleur",
-      "project": "a déplacé le ticket dans un autre projet"
+      "project": "a déplacé le ticket dans un autre projet",
+      "timeEstimate": "a changé l'estimation de temps"
     },
     "detail": {
       "change": "De « {{before}} » à « {{after}} »",
@@ -424,7 +426,17 @@
     "droppedValues": "Valeurs abandonnées : {{values}}",
     "archived": "a archivé le ticket",
     "restored": "a restauré le ticket",
-    "autoArchived": "Archivé automatiquement : ticket terminé depuis longtemps."
+    "autoArchived": "Archivé automatiquement : ticket terminé depuis longtemps.",
+    "timeLog": {
+      "added": "a saisi du temps",
+      "edited": "a modifié une saisie de temps",
+      "deleted": "a supprimé une saisie de temps"
+    },
+    "timeLogHidden": {
+      "added": "Du temps a été saisi.",
+      "edited": "Une saisie de temps a été modifiée.",
+      "deleted": "Une saisie de temps a été supprimée."
+    }
   },
   "side": {
     "label": "Champs du ticket",
@@ -696,6 +708,50 @@
     "banner": {
       "title": "Ticket archivé.",
       "text": "Archivé le {{date}}, il est en lecture seule. Désarchivez-le pour le modifier : il reprend son statut « {{status}} »."
+    }
+  },
+  "time": {
+    "estimate": "Temps estimé",
+    "noEstimate": "Non estimé",
+    "spent": "Temps passé",
+    "spentOf": "{{logged}} sur {{estimate}}",
+    "remaining": "Reste {{value}}",
+    "over": "Dépassement de {{value}}",
+    "withSubtasks": "Avec les sous-tâches : {{logged}} sur {{estimate}}",
+    "withSubtasksNoEstimate": "Avec les sous-tâches : {{logged}}",
+    "log": "Saisir du temps",
+    "editTitle": "Modifier la saisie",
+    "duration": "Durée",
+    "durationHint": "Par exemple 1h30, 1h 30m, 1,5h, 90m ou 90 (minutes). Pas d'unité jour : saisir des heures.",
+    "durationInvalid": "Durée illisible : écrire par exemple 1h30 ou 90m.",
+    "durationRange": "Une saisie va d'une minute à 24 heures.",
+    "estimateHint": "Par exemple 4h, 1h30 ou 90m. Vide : pas d'estimation.",
+    "estimateInvalid": "Estimation illisible : écrire par exemple 4h ou 90m.",
+    "estimateRange": "L'estimation va jusqu'à 999 heures.",
+    "date": "Date",
+    "dateInvalid": "Choisir une date.",
+    "dateFuture": "La date ne peut pas être dans le futur.",
+    "note": "Note",
+    "noteHint": "Facultative, 500 caractères au plus.",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "editLabel": "Modifier la saisie du {{date}}",
+    "deleteLabel": "Supprimer la saisie du {{date}}",
+    "deleteTitle": "Supprimer cette saisie ?",
+    "deleteText": "Le temps saisi est retiré du ticket. Cette action est définitive.",
+    "entries": "Saisies de temps",
+    "none": "Aucun temps saisi sur ce ticket.",
+    "noneOwn": "Vous n'avez saisi aucun temps sur ce ticket.",
+    "ownOnly": "Seules vos saisies sont listées ; les sommes comptent le temps de tous.",
+    "unknownAuthor": "Compte supprimé",
+    "loading": "Chargement du temps",
+    "errors": {
+      "time_date_future": "La date ne peut pas être dans le futur.",
+      "time_entry_locked": "Cette saisie est trop ancienne : seule une personne qui gère le temps du projet peut la changer.",
+      "time_tracking_disabled": "Le suivi du temps n'est pas activé sur ce projet.",
+      "issue_archived": "Ce ticket est archivé : le restaurer pour saisir du temps.",
+      "generic": "L'action n'a pas abouti. Veuillez réessayer."
     }
   }
 }

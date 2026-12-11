@@ -24,6 +24,7 @@ export const updateProjectBody = z
     category: category.optional(),
     leadId: z.uuid().nullable().optional(),
     entryTab: projectEntryTabSchema.optional(),
+    timeTrackingEnabled: z.boolean().optional(),
   })
   .strict()
   .refine((body) => Object.keys(body).length > 0)

@@ -131,7 +131,7 @@ export class HomeBlocksRepo {
     return { total: rows[0]?.total ?? 0, issues: rows.map(toHomeIssue) }
   }
 
-  /** Tickets suivis dont un changement (autre que la création), d'un autre que la personne, date d'après `since`, le plus récent d'abord. */
+  /** Tickets suivis dont un changement (autre que la création ou une saisie de temps), d'un autre que la personne, date d'après `since`, le plus récent d'abord. */
   async watched(
     userId: string,
     projectIds: readonly string[],
@@ -148,7 +148,7 @@ export class HomeBlocksRepo {
         JOIN "issue_status" s ON s."id" = i."status_id"
         JOIN LATERAL (
           SELECT c."created_at", c."field", c."actor_id" FROM "issue_change" c
-          WHERE c."issue_id" = i."id" AND c."created_at" > ${since} AND c."field" <> 'created'
+          WHERE c."issue_id" = i."id" AND c."created_at" > ${since} AND c."field" NOT IN ('created', 'timeLog')
             AND c."actor_id" IS DISTINCT FROM ${userId}::uuid
           ORDER BY c."created_at" DESC, c."id" DESC LIMIT 1) ch ON true
         LEFT JOIN "user" u ON u."id" = ch."actor_id"

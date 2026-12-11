@@ -21,11 +21,15 @@ import { StartDateRow } from '@/pages/projects/tickets/view/side/StartDateRow'
 import { StatusRow } from '@/pages/projects/tickets/view/side/StatusRow'
 import { TypeRow } from '@/pages/projects/tickets/view/side/TypeRow'
 import { VersionRow } from '@/pages/projects/tickets/view/side/VersionRow'
+import { TimeSide } from '@/pages/projects/tickets/view/time/TimeSide'
 import type { TicketSectionProps } from '@/pages/projects/tickets/view/view.types'
 import type { FieldDefinition } from '@/types/issues/definitions.types'
 import { formatDateTime, formatRelative } from '@/utils/date.utils'
 
-/** Colonne latérale : les champs du ticket, modifiables sur place pour qui le peut, puis les champs du type et les dates. */
+/**
+ * Colonne latérale : les champs du ticket, modifiables sur place pour qui le peut, le temps quand le projet le suit,
+ * puis les champs du type et les dates.
+ */
 export const TicketSide = ({ context }: TicketSectionProps): ReactElement => {
   const { t } = useTranslation('tickets')
   const { issue, fields } = context
@@ -54,6 +58,7 @@ export const TicketSide = ({ context }: TicketSectionProps): ReactElement => {
         {issue.type.isEpic && <StartDateRow context={context} />}
         <DueDateRow context={context} />
         <PointsRow context={context} />
+        {context.project.timeTrackingEnabled && <TimeSide context={context} />}
         <VersionRow context={context} />
         <SprintRow context={context} />
         <LabelsRow context={context} />

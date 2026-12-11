@@ -1,0 +1,89 @@
+/* ==== Suivi du temps d'un ticket ==== */
+
+.summary {
+  display: grid;
+  gap: var(--jl-s1);
+  min-width: 0;
+}
+
+/* La barre prend une largeur lisible même quand les valeurs sont courtes. */
+.spent {
+  display: grid;
+  gap: var(--jl-s1);
+  min-width: min(12rem, 60vw);
+}
+
+.figures {
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.status[data-over] {
+  font-weight: 600;
+  color: var(--jl-danger-text);
+}
+
+.logButton {
+  justify-self: start;
+  margin-top: var(--jl-s1);
+}
+
+.rollup {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.list {
+  display: grid;
+  gap: var(--jl-s2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  gap: var(--jl-s1);
+  padding: var(--jl-s3) var(--jl-s4);
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius-lg);
+}
+
+.entryHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2) var(--jl-s3);
+  align-items: center;
+}
+
+.entryMinutes {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.entryDate {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.entryActions {
+  display: flex;
+  gap: var(--jl-s2);
+  margin-left: auto;
+}
+
+.note {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.fields {
+  display: grid;
+  gap: var(--jl-s3);
+}

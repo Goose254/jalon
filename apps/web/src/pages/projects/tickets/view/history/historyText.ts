@@ -1,5 +1,12 @@
 // -- Imports bibliothèques --
-import { isEpicColor } from '@jalon/shared'
+import {
+  formatDuration,
+  isEpicColor,
+  TIME_ESTIMATE_FIELD,
+  TIME_LOG_ACTIONS,
+  TIME_LOG_FIELD,
+  type TimeLogAction,
+} from '@jalon/shared'
 import type { TFunction } from 'i18next'
 
 // -- Imports internes --
@@ -44,6 +51,9 @@ const valueOf = (t: TFunction<'tickets'>, field: string, value: unknown): string
   if (field === 'points' && typeof value === 'number') {
     return formatPoints(value)
   }
+  if (field === TIME_ESTIMATE_FIELD && typeof value === 'number') {
+    return formatDuration(value)
+  }
   if (field === 'epicColor' && isEpicColor(value)) {
     return t(`ui.toneColors.${value}`, { ns: 'common' })
   }
@@ -65,6 +75,7 @@ const KNOWN: readonly string[] = [
   'epicColor',
   'labels',
   'status',
+  TIME_ESTIMATE_FIELD,
 ]
 
 /**
@@ -82,6 +93,16 @@ export const describeChange = (
   }
   if (field === 'description') {
     return { summary: t('history.description') }
+  }
+  if (field === TIME_LOG_FIELD) {
+    // Ni durée ni note : le geste seul, sans auteur quand le serveur le tait.
+    const action: TimeLogAction = TIME_LOG_ACTIONS.includes(change.after as TimeLogAction)
+      ? (change.after as TimeLogAction)
+      : 'edited'
+
+    return change.actor === null
+      ? { summary: t(`history.timeLogHidden.${action}`), system: true }
+      : { summary: t(`history.timeLog.${action}`) }
   }
   if (field === 'archived') {
     const archiving: boolean = change.after === true

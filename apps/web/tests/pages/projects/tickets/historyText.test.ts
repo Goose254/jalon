@@ -128,4 +128,23 @@ describe('describeChange', () => {
       system: true,
     })
   })
+
+  it('dit le geste sur le temps sans durée ni note, et sans auteur quand le serveur le tait', () => {
+    const own: HistoryChange = {
+      ...change('timeLog', null, 'added'),
+      actor: { id: 'u1', displayName: 'Ada' },
+    }
+    expect(describeChange(t, own, fields)).toEqual({ summary: 'a saisi du temps' })
+    expect(describeChange(t, change('timeLog', null, 'deleted'), fields)).toEqual({
+      summary: 'Une saisie de temps a été supprimée.',
+      system: true,
+    })
+  })
+
+  it("rend l'estimation de temps en durée lisible", () => {
+    expect(describeChange(t, change('timeEstimate', 90, 240), fields)).toEqual({
+      summary: "a changé l'estimation de temps",
+      detail: 'De « 1 h 30 » à « 4 h »',
+    })
+  })
 })

@@ -60,6 +60,7 @@ import { SessionModule } from './session/session.module.js'
 import { SettingsModule } from './settings/settings.module.js'
 import { SetupModule } from './setup/setup.module.js'
 import { SpacesModule } from './spaces/spaces.module.js'
+import { TimeTrackingModule } from './time-tracking/time-tracking.module.js'
 import { ValkeyModule } from './valkey/valkey.module.js'
 import { VersionsModule } from './versions/versions.module.js'
 import { WatchersModule } from './watchers/watchers.module.js'
@@ -122,6 +123,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     HomeModule,
     ActivityModule,
     ReportsModule,
+    TimeTrackingModule,
     GitlabModule,
     ApiV1Module,
     McpModule,

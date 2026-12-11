@@ -33,6 +33,7 @@ export type ProjectRow = Omit<ProjectRecord, 'leadId'> & {
   lead: UserRef | null
   createdAt: Date
   sprintsEnabled: boolean
+  timeTrackingEnabled: boolean
   entryTab: ProjectEntryTab
 }
 
@@ -42,6 +43,7 @@ export type ProjectChange = {
   category?: string | null
   leadId?: string | null
   entryTab?: ProjectEntryTab
+  timeTrackingEnabled?: boolean
 }
 
 /** Ligne de la liste d'administration : de quoi reconnaître un projet, rien de son contenu. */
@@ -73,6 +75,7 @@ const ROW_SELECTION = {
   archivedAt: true,
   createdAt: true,
   sprintsEnabled: true,
+  timeTrackingEnabled: true,
   entryTab: true,
   lead: { select: USER_REF_SELECT },
 } as const

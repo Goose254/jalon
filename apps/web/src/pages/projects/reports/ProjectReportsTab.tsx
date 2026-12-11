@@ -15,6 +15,7 @@ import { CumulativeFlowReport } from '@/pages/projects/reports/CumulativeFlowRep
 import { CycleTimeReport } from '@/pages/projects/reports/CycleTimeReport'
 import { ReportState } from '@/pages/projects/reports/ReportState'
 import classes from '@/pages/projects/reports/Reports.module.css'
+import { TimeReport } from '@/pages/projects/reports/TimeReport'
 import { VelocityReport } from '@/pages/projects/reports/VelocityReport'
 import { VersionProgressReport } from '@/pages/projects/reports/VersionProgressReport'
 import { REPORT_VIEWS, type ReportView } from '@/pages/projects/reports/reports.utils'
@@ -23,8 +24,9 @@ import { REPORT_VIEWS, type ReportView } from '@/pages/projects/reports/reports.
 const VIEW_PARAM: string = 'rapport'
 
 /**
- * Onglet « Rapports » : burndown, vélocité, flux cumulé, durée de traitement et avancement d'une version, chacun lu en
- * une requête bornée. Le rapport choisi vit dans l'adresse ; le premier est celui par défaut.
+ * Onglet « Rapports » : burndown, vélocité, flux cumulé, durée de traitement, avancement d'une version et, pour un
+ * projet qui le suit, temps saisi ; chacun lu en une requête bornée. Le rapport choisi vit dans l'adresse ; le premier
+ * est celui par défaut.
  */
 export const ProjectReportsTab = (): ReactElement => {
   const { t } = useTranslation('overview')
@@ -32,8 +34,11 @@ export const ProjectReportsTab = (): ReactElement => {
   const [params, setParams] = useSearchParams()
   const index = useReportsIndexQuery(project.id)
   const requested: string | null = params.get(VIEW_PARAM)
+  const views: ReportView[] = REPORT_VIEWS.filter(
+    (value: ReportView): boolean => value !== 'time' || project.timeTrackingEnabled,
+  )
   const view: ReportView =
-    REPORT_VIEWS.find((value: ReportView): boolean => value === requested) ?? 'burndown'
+    views.find((value: ReportView): boolean => value === requested) ?? 'burndown'
 
   if (index.data === undefined) {
     return (
@@ -59,7 +64,7 @@ export const ProjectReportsTab = (): ReactElement => {
       <SegmentedFilter
         label={t('reports.choose')}
         value={view}
-        options={REPORT_VIEWS.map((value: ReportView): SegmentedFilterOption => ({
+        options={views.map((value: ReportView): SegmentedFilterOption => ({
           value,
           label: t(`reports.views.${value}`),
         }))}
@@ -74,6 +79,7 @@ export const ProjectReportsTab = (): ReactElement => {
       {view === 'flow' && <CumulativeFlowReport {...props} />}
       {view === 'cycle' && <CycleTimeReport {...props} />}
       {view === 'version' && <VersionProgressReport {...props} />}
+      {view === 'time' && <TimeReport project={project} />}
     </Box>
   )
 }

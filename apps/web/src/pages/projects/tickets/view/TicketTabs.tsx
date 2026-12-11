@@ -15,14 +15,23 @@ import { DevelopmentSection } from '@/pages/projects/tickets/view/development/De
 import { developmentCount } from '@/pages/projects/tickets/view/development/development.utils'
 import { HistorySection } from '@/pages/projects/tickets/view/history/HistorySection'
 import { LinksSection } from '@/pages/projects/tickets/view/links/LinksSection'
+import { TimeSection } from '@/pages/projects/tickets/view/time/TimeSection'
 import type { TicketSectionProps } from '@/pages/projects/tickets/view/view.types'
 import type { Development } from '@/types/gitlab/gitlab.types'
 
-const SECTIONS: readonly string[] = ['comments', 'attachments', 'links', 'development', 'history']
+const SECTIONS: readonly string[] = [
+  'comments',
+  'attachments',
+  'links',
+  'development',
+  'time',
+  'history',
+]
 
 /**
- * Commentaires, pièces jointes, liens, développement et historique : un onglet chacun, l'onglet courant dans l'adresse.
- * Le développement n'apparaît que si le projet a un dépôt GitLab lié ; un refus de lecture le cache aussi.
+ * Commentaires, pièces jointes, liens, développement, temps et historique : un onglet chacun, l'onglet courant dans
+ * l'adresse. Le développement n'apparaît que si le projet a un dépôt GitLab lié ; un refus de lecture le cache aussi.
+ * Le temps n'apparaît que si le projet le suit.
  */
 export const TicketTabs = ({ context }: TicketSectionProps): ReactElement => {
   const { t } = useTranslation('tickets')
@@ -33,7 +42,9 @@ export const TicketTabs = ({ context }: TicketSectionProps): ReactElement => {
     loaded !== undefined && loaded.links.length > 0 ? loaded : null
   const requested: string = search.get('tab') ?? ''
   const active: string =
-    SECTIONS.includes(requested) && (requested !== 'development' || development !== null)
+    SECTIONS.includes(requested) &&
+    (requested !== 'development' || development !== null) &&
+    (requested !== 'time' || project.timeTrackingEnabled)
       ? requested
       : 'comments'
 
@@ -66,6 +77,9 @@ export const TicketTabs = ({ context }: TicketSectionProps): ReactElement => {
             ),
           },
         ]
+      : []),
+    ...(project.timeTrackingEnabled
+      ? [{ value: 'time', label: t('tabs.time'), panel: <TimeSection context={context} /> }]
       : []),
     { value: 'history', label: t('tabs.history'), panel: <HistorySection context={context} /> },
   ]

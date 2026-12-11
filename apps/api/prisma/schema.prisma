@@ -190,6 +190,7 @@ model User {
   emailChanges          EmailChange[]
   recentViews           RecentView[]
   homeVisit             HomeVisit?
+  workLogs              WorkLog[]
 
   @@map("user")
 }
@@ -390,23 +391,25 @@ model GroupMember {
 }
 
 model Project {
-  id                String    @id @default(uuid(7)) @db.Uuid
-  key               String    @unique
-  name              String
-  description       String    @default("")
-  category          String?
-  leadId            String?   @map("lead_id") @db.Uuid
-  archivedAt        DateTime? @map("archived_at") @db.Timestamptz(3)
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  key                 String    @unique
+  name                String
+  description         String    @default("")
+  category            String?
+  leadId              String?   @map("lead_id") @db.Uuid
+  archivedAt          DateTime? @map("archived_at") @db.Timestamptz(3)
   /// Vrai quand le projet planifie par sprints ; faux, il suit un flux continu (backlog et tableau).
-  sprintsEnabled    Boolean   @default(false) @map("sprints_enabled")
+  sprintsEnabled      Boolean   @default(false) @map("sprints_enabled")
   /// Vrai quand la limite d'en-cours d'une colonne refuse un déplacement ; faux, elle ne fait que le signaler.
-  wipLimitsBlocking Boolean   @default(false) @map("wip_limits_blocking")
+  wipLimitsBlocking   Boolean   @default(false) @map("wip_limits_blocking")
   /// Jours après lesquels un ticket terminé est archivé seul ; nul pour ne jamais archiver. 30 pour un projet neuf.
-  autoArchiveDays   Int?      @default(30) @map("auto_archive_days")
+  autoArchiveDays     Int?      @default(30) @map("auto_archive_days")
   /// Onglet qui s'ouvre à l'entrée du projet pour qui suit le choix du projet dans ses préférences.
-  entryTab          String    @default("board") @map("entry_tab")
-  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  entryTab            String    @default("board") @map("entry_tab")
+  /// Vrai quand le projet suit le temps passé sur ses tickets ; faux, le temps saisi reste en base sans être montré.
+  timeTrackingEnabled Boolean   @default(false) @map("time_tracking_enabled")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   lead              User?                @relation(fields: [leadId], references: [id], onDelete: SetNull)
   issueTypes        IssueType[]
@@ -544,39 +547,41 @@ model WorkflowTransitionRole {
 }
 
 model Issue {
-  id           String        @id @default(uuid(7)) @db.Uuid
-  projectId    String        @map("project_id") @db.Uuid
-  number       Int
-  typeId       String        @map("type_id") @db.Uuid
-  statusId     String        @map("status_id") @db.Uuid
-  priority     IssuePriority @default(medium)
-  title        String
+  id                  String        @id @default(uuid(7)) @db.Uuid
+  projectId           String        @map("project_id") @db.Uuid
+  number              Int
+  typeId              String        @map("type_id") @db.Uuid
+  statusId            String        @map("status_id") @db.Uuid
+  priority            IssuePriority @default(medium)
+  title               String
   /// Document riche, stocké tel quel et jamais interprété par l'API.
-  description  Json?
-  reporterId   String?       @map("reporter_id") @db.Uuid
-  assigneeId   String?       @map("assignee_id") @db.Uuid
-  parentId     String?       @map("parent_id") @db.Uuid
-  dueDate      DateTime?     @map("due_date") @db.Date
-  startDate    DateTime?     @map("start_date") @db.Date
+  description         Json?
+  reporterId          String?       @map("reporter_id") @db.Uuid
+  assigneeId          String?       @map("assignee_id") @db.Uuid
+  parentId            String?       @map("parent_id") @db.Uuid
+  dueDate             DateTime?     @map("due_date") @db.Date
+  startDate           DateTime?     @map("start_date") @db.Date
   /// Position dans le projet : une clé de tri en octets (collation "C" posée par la migration), insérable entre deux voisines.
-  rank         String        @default("")
+  rank                String        @default("")
   /// Estimation en points d'histoire : de 0 à 999, une décimale au plus.
-  points       Decimal?      @db.Decimal(4, 1)
-  sprintId     String?       @map("sprint_id") @db.Uuid
+  points              Decimal?      @db.Decimal(4, 1)
+  sprintId            String?       @map("sprint_id") @db.Uuid
   /// Version corrigée : la version livrée qui contient ce ticket.
-  fixVersionId String?       @map("version_id") @db.Uuid
+  fixVersionId        String?       @map("version_id") @db.Uuid
   /// Couleur d'un epic : un nom de la palette partagée (`EPIC_COLORS`) ; nulle pour aucune, et toujours pour un autre type.
-  epicColor    String?       @map("epic_color")
+  epicColor           String?       @map("epic_color")
+  /// Estimation d'origine du temps de travail, en minutes ; nulle pour aucune.
+  timeEstimateMinutes Int?          @map("time_estimate_minutes")
   /// Valeurs des champs personnalisés, par identifiant de champ.
-  custom       Json          @default("{}")
+  custom              Json          @default("{}")
   /// Compteur d'écritures : une écriture qui porte une version périmée est refusée.
-  version      Int           @default(1)
+  version             Int           @default(1)
   /// Date d'archivage d'un ticket terminé ; nulle tant qu'il est actif. Un ticket archivé ne change plus.
-  archivedAt   DateTime?     @map("archived_at") @db.Timestamptz(3)
+  archivedAt          DateTime?     @map("archived_at") @db.Timestamptz(3)
   /// Qui a archivé le ticket ; nul pour l'archivage automatique ou quand le compte a disparu.
-  archivedById String?       @map("archived_by") @db.Uuid
-  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  archivedById        String?       @map("archived_by") @db.Uuid
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   project           Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
   archivedBy        User?                 @relation("IssueArchivedBy", fields: [archivedById], references: [id], onDelete: SetNull)
@@ -601,6 +606,7 @@ model Issue {
   pageRelations     PageRelation[]
   redirects         IssueRedirect[]
   automationMarkers AutomationMarker[]
+  workLogs          WorkLog[]
 
   @@unique([projectId, number])
   @@index([projectId, statusId])
@@ -818,6 +824,27 @@ model CustomFieldOption {
 }
 
 /// Commentaire d'un ticket : le corps est un document riche validé à l'écriture, `edited_at` est posé à chaque modification.
+/// Temps passé par une personne sur un ticket, un jour donné (le jour de son fuseau à la saisie). La durée va d'une
+/// minute à 24 heures (contrainte posée par la migration). Le compte disparu laisse ses saisies sans auteur.
+model WorkLog {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  issueId   String   @map("issue_id") @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  workedOn  DateTime @map("worked_on") @db.Date
+  minutes   Int
+  /// Texte brut ; vide pour aucune note.
+  note      String   @default("")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  issue Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  user  User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([issueId, workedOn])
+  @@index([userId, workedOn])
+  @@map("work_log")
+}
+
 model IssueComment {
   id        String    @id @default(uuid(7)) @db.Uuid
   issueId   String    @map("issue_id") @db.Uuid

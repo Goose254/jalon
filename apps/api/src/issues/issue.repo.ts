@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { TIME_LOG_FIELD } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -160,11 +161,15 @@ export class IssueRepo {
     return rows.map((row) => toIssueView(row, definitions.get(row.projectId) ?? []))
   }
 
-  /** Changements d'un ticket du plus ancien au plus récent, à partir du curseur ; l'auteur est résolu à la lecture. */
+  /**
+   * Changements d'un ticket du plus ancien au plus récent, à partir du curseur ; l'auteur est résolu à la lecture. Une
+   * saisie de temps ne nomme son auteur qu'à lui-même et à qui voit le temps de tous (`viewer.seesAllTime`).
+   */
   async history(
     issueId: string,
     after: AuditCursor | undefined,
     limit: number,
+    viewer: { userId: string; seesAllTime: boolean },
   ): Promise<IssueChangeView[]> {
     const rows = await this.prisma.issueChange.findMany({
       where:
@@ -198,7 +203,10 @@ export class IssueRepo {
         field: row.field,
         before: (row.before ?? null) as IssueChangeView['before'],
         after: (row.after ?? null) as IssueChangeView['after'],
-        actor: toUserRefOrNull(row.actor),
+        actor:
+          row.field === TIME_LOG_FIELD && !viewer.seesAllTime && row.actor?.id !== viewer.userId
+            ? null
+            : toUserRefOrNull(row.actor),
         ...(origin === undefined ? {} : { origin }),
         createdAt: row.createdAt,
       }

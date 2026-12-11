@@ -19,6 +19,7 @@ const projectSchema = z.object({
   archivedAt: z.string().nullable(),
   createdAt: z.string(),
   sprintsEnabled: z.boolean(),
+  timeTrackingEnabled: z.boolean().default(false),
   entryTab: z.enum(PROJECT_ENTRY_TABS).default(DEFAULT_PROJECT_ENTRY_TAB),
   permissions: permissionKeys,
 })
