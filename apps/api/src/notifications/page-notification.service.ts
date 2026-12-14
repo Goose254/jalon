@@ -74,9 +74,9 @@ export class PageNotificationService {
     try {
       const targets = await this.accounts.mailTargets(immediate.map(({ userId }) => userId))
       const link = `${this.config.APP_ORIGIN}/espaces/${page.spaceKey}/pages/${page.id}`
-      const preferencesUrl = `${this.config.APP_ORIGIN}/compte/notifications`
       for (const target of targets) {
-        await this.mail.send(pageMentionedMail(target.email, page.title, link, preferencesUrl))
+        const context = await this.mail.context({ language: target.language })
+        await this.mail.send(pageMentionedMail(target.email, page.title, link, context))
       }
     } catch (error) {
       this.logger.error(

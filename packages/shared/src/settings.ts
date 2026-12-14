@@ -6,7 +6,10 @@
 // -- Imports bibliothèques --
 import { z } from 'zod'
 
-/** Réglages généraux : nom, fuseau horaire et format de date des courriels et de l'interface. */
+import { DEFAULT_LANGUAGE, languageSchema } from './language.js'
+import type { Language } from './language.js'
+
+/** Réglages généraux : nom, fuseau horaire, format de date et langue par défaut des courriels et de l'interface. */
 export const DATE_FORMATS = ['long', 'medium', 'short'] as const
 
 export type DateFormat = (typeof DATE_FORMATS)[number]
@@ -49,6 +52,7 @@ export const settingSchemas = {
   'instance.name': z.string().trim().min(1).max(60).refine(noControl),
   'instance.timezone': z.string().trim().min(1).max(64).refine(isTimeZone),
   'instance.dateFormat': z.enum(DATE_FORMATS),
+  'instance.language': languageSchema,
   'mail.host': z.string().trim().min(1).max(253).regex(HOST_PATTERN),
   'mail.port': z.number().int().min(1).max(65535),
   'mail.security': z.enum(MAIL_SECURITIES),
@@ -80,6 +84,7 @@ export const SETTING_DEFAULTS = {
   'instance.name': 'Jalon',
   'instance.timezone': 'Europe/Paris',
   'instance.dateFormat': 'long',
+  'instance.language': DEFAULT_LANGUAGE,
   'oidc.buttonLabel': 'GitLab',
   'oidc.accessRequests': true,
 } as const satisfies Partial<SettingValues>
@@ -96,6 +101,8 @@ export const generalSettingsSchema = z.object({
   name: settingSchemas['instance.name'],
   timezone: settingSchemas['instance.timezone'],
   dateFormat: settingSchemas['instance.dateFormat'],
+  /** Absente : la langue par défaut reste celle qui est enregistrée. */
+  language: settingSchemas['instance.language'].optional(),
 })
 
 export type GeneralSettingsInput = z.infer<typeof generalSettingsSchema>
@@ -148,6 +155,7 @@ export type GeneralSettingsView = {
   name: SettingView<string>
   timezone: SettingView<string>
   dateFormat: SettingView<DateFormat>
+  language: SettingView<Language>
 }
 
 export type MailSettingsView = {
@@ -220,10 +228,19 @@ export const OIDC_TEST_RESULTS = [
 
 export type OidcTestResult = (typeof OIDC_TEST_RESULTS)[number]
 
-/** Réponse publique sur l'instance : sa configuration ou non, et ce que l'interface lit pour s'habiller. */
+/**
+ * Réponse publique sur l'instance : sa configuration ou non, et ce que l'interface lit pour s'habiller, dont la langue
+ * des écrans hors connexion et des nouveaux comptes.
+ */
 export type InstanceInfo =
   | { configured: false }
-  | { configured: true; name: string; timezone: string; dateFormat: DateFormat }
+  | {
+      configured: true
+      name: string
+      timezone: string
+      dateFormat: DateFormat
+      language: Language
+    }
 
 /** Résultat d'un diagnostic de l'écran d'installation : une ligne par contrôle. */
 export const CHECK_STATUSES = ['ok', 'warning', 'failure'] as const
@@ -249,7 +266,13 @@ export type SetupState = {
   checks: SetupCheck[]
   serverTime: string
   appOrigin: string
-  instance: { name: string; timezone: string; dateFormat: DateFormat; saved: boolean }
+  instance: {
+    name: string
+    timezone: string
+    dateFormat: DateFormat
+    language: Language
+    saved: boolean
+  }
   mail: { configured: boolean; fromEnvironment: boolean }
   administratorPending: boolean
 }

@@ -5,6 +5,7 @@ import type { EpicColor } from '@jalon/shared'
 import type { BoardLane, LaneLabels } from '@/pages/projects/board/board.types'
 import type { BoardColumn, BoardLaneMode } from '@/types/planning/board.types'
 import type { PlanningIssue } from '@/types/planning/planning.types'
+import { compareText } from '@/utils/locale.utils'
 
 /** Identifiant de cellule déposable : une colonne dans une ligne. */
 export const cellId = (laneKey: string, statusId: string): string => `cell:${laneKey}:${statusId}`
@@ -82,7 +83,7 @@ export const buildLanes = (
 
   return [...groups.values()]
     .sort((a: Group, b: Group): number =>
-      a.key === 'none' ? 1 : b.key === 'none' ? -1 : a.label.localeCompare(b.label, 'fr'),
+      a.key === 'none' ? 1 : b.key === 'none' ? -1 : compareText(a.label, b.label),
     )
     .map((group: Group): BoardLane => toLane(group, columns, group.issues))
 }

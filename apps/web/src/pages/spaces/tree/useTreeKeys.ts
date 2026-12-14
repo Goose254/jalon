@@ -1,5 +1,9 @@
-// -- Imports bibliothèques --
+// -- Imports internes --
 import { useRef, type KeyboardEvent } from 'react'
+
+import { lowerText } from '@/utils/locale.utils'
+
+// -- Imports bibliothèques --
 
 /** Durée sans frappe après laquelle la recherche au clavier repart de zéro, en millisecondes. */
 const TYPE_AHEAD_MS: number = 600
@@ -83,13 +87,12 @@ export const useTreeKeys = (
         }
         const now: number = Date.now()
         const text: string =
-          (now - typed.current.at > TYPE_AHEAD_MS ? '' : typed.current.text) +
-          event.key.toLocaleLowerCase('fr')
+          (now - typed.current.at > TYPE_AHEAD_MS ? '' : typed.current.text) + lowerText(event.key)
         typed.current = { text, at: now }
         const ordered: HTMLElement[] = [...links.slice(index + 1), ...links.slice(0, index + 1)]
         go(
           ordered.find((candidate: HTMLElement): boolean =>
-            (candidate.textContent ?? '').trim().toLocaleLowerCase('fr').startsWith(text),
+            lowerText((candidate.textContent ?? '').trim()).startsWith(text),
           ),
         )
       }

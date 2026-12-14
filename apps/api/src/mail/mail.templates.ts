@@ -1,11 +1,55 @@
+/*
+ * Courriels en texte brut, écrits dans la langue de la personne destinataire : chaque modèle lit ses textes dans le
+ * catalogue du contexte, jamais dans celui de qui a causé l'envoi.
+ */
+
 // -- Imports internes --
 import type { MailContent, MailContext } from './mail.types.js'
+import { fill } from '../i18n/messages.js'
+
+/** Sujet et corps d'un courriel dans le catalogue, sans la formule d'appel ni le pied. */
+type MailText = { subject: string; body: readonly string[] }
 
 /** Pied commun des courriels adressés à une personne qui a un compte : où régler ce qu'elle reçoit. */
-const preferencesFooter = (preferencesUrl: string): string[] => [
+const preferencesFooter = (context: MailContext): string[] => [
   '',
-  `Préférences de notification : ${preferencesUrl}`,
+  fill(context.messages.mail.preferencesFooter, { url: context.preferencesUrl }),
 ]
+
+/**
+ * Assemble un courriel : formule d'appel, sujet et corps remplis, lignes ajoutées telles quelles (un lien, une ligne
+ * du résumé qui porte déjà un titre), et le pied des préférences quand la personne a un compte.
+ */
+const compose = (
+  to: string,
+  text: MailText,
+  values: Readonly<Record<string, string>>,
+  context: MailContext,
+  options: { footer: boolean; extra?: readonly string[] },
+): MailContent => ({
+  to,
+  subject: fill(text.subject, values),
+  text: [
+    context.messages.mail.greeting,
+    '',
+    ...text.body.map((line) => fill(line, values)),
+    ...(options.extra ?? []),
+    ...(options.footer ? preferencesFooter(context) : []),
+  ].join('\n'),
+})
+
+/** Courriel d'une notification de ticket ou de page : une ligne, le lien, et la façon de couper ces courriels. */
+const notification = (
+  to: string,
+  text: MailText,
+  values: Readonly<Record<string, string>>,
+  link: string,
+  context: MailContext,
+): MailContent =>
+  compose(to, text, values, context, {
+    footer: true,
+    extra: ['', link, '', context.messages.mail.notificationsOff],
+  })
 
 /** Courriel d'invitation : le lien, sa durée de validité et ce qui attend la personne invitée. */
 export const invitationMail = (
@@ -13,22 +57,14 @@ export const invitationMail = (
   link: string,
   expiresAt: Date,
   context: MailContext,
-): MailContent => ({
-  to,
-  subject: `Invitation à rejoindre ${context.instanceName}`,
-  text: [
-    'Bonjour,',
-    '',
-    `Vous êtes invité(e) à créer votre compte ${context.instanceName}. Ouvrez le lien ci-dessous pour choisir votre mot de passe`,
-    "et configurer une application d'authentification :",
-    '',
-    link,
-    '',
-    `Ce lien ne peut servir qu'une fois et expire le ${context.formatDate(expiresAt)}.`,
-    '',
-    "Si vous n'attendiez pas cette invitation, ignorez ce message.",
-  ].join('\n'),
-})
+): MailContent =>
+  compose(
+    to,
+    context.messages.mail.invitation,
+    { instance: context.instanceName, link, expiresAt: context.formatDate(expiresAt) },
+    context,
+    { footer: false },
+  )
 
 /** Courriel de réinitialisation : le lien, sa durée de validité et ce qu'il remplace. */
 export const resetMail = (
@@ -36,24 +72,14 @@ export const resetMail = (
   link: string,
   expiresAt: Date,
   context: MailContext,
-): MailContent => ({
-  to,
-  subject: `Réinitialisation de votre accès ${context.instanceName}`,
-  text: [
-    'Bonjour,',
-    '',
-    `Un administrateur a demandé la réinitialisation de votre accès ${context.instanceName}. Ouvrez le lien ci-dessous pour choisir`,
-    "un nouveau mot de passe et configurer à nouveau un second facteur. L'ancien mot de passe et les anciens",
-    "seconds facteurs restent valables jusqu'à l'usage du lien :",
-    '',
-    link,
-    '',
-    `Ce lien ne peut servir qu'une fois et expire le ${context.formatDate(expiresAt)}.`,
-    '',
-    "Si vous n'attendiez pas ce message, ignorez-le et prévenez un administrateur.",
-    ...preferencesFooter(context.preferencesUrl),
-  ].join('\n'),
-})
+): MailContent =>
+  compose(
+    to,
+    context.messages.mail.reset,
+    { instance: context.instanceName, link, expiresAt: context.formatDate(expiresAt) },
+    context,
+    { footer: true },
+  )
 
 /** Courriel d'un ticket attribué : la clé, le titre et le lien, rien du contenu du ticket. */
 export const assignedMail = (
@@ -61,21 +87,8 @@ export const assignedMail = (
   key: string,
   title: string,
   link: string,
-  preferencesUrl: string,
-): MailContent => ({
-  to,
-  subject: `Ticket attribué : ${key}`,
-  text: [
-    'Bonjour,',
-    '',
-    `Le ticket ${key} vous a été attribué : ${title}`,
-    '',
-    link,
-    '',
-    'Vous pouvez désactiver ces courriels dans les préférences de notification de votre compte.',
-    ...preferencesFooter(preferencesUrl),
-  ].join('\n'),
-})
+  context: MailContext,
+): MailContent => notification(to, context.messages.mail.assigned, { key, title }, link, context)
 
 /** Courriel d'une mention dans un commentaire : la clé, le titre et le lien, rien du commentaire. */
 export const mentionedMail = (
@@ -83,21 +96,8 @@ export const mentionedMail = (
   key: string,
   title: string,
   link: string,
-  preferencesUrl: string,
-): MailContent => ({
-  to,
-  subject: `Mention dans ${key}`,
-  text: [
-    'Bonjour,',
-    '',
-    `Vous avez été mentionné(e) dans un commentaire du ticket ${key} : ${title}`,
-    '',
-    link,
-    '',
-    'Vous pouvez désactiver ces courriels dans les préférences de notification de votre compte.',
-    ...preferencesFooter(preferencesUrl),
-  ].join('\n'),
-})
+  context: MailContext,
+): MailContent => notification(to, context.messages.mail.mentioned, { key, title }, link, context)
 
 /** Courriel d'un commentaire sur un ticket observé : la clé, le titre et le lien, rien du commentaire. */
 export const commentedMail = (
@@ -105,21 +105,8 @@ export const commentedMail = (
   key: string,
   title: string,
   link: string,
-  preferencesUrl: string,
-): MailContent => ({
-  to,
-  subject: `Nouveau commentaire sur ${key}`,
-  text: [
-    'Bonjour,',
-    '',
-    `Un commentaire a été ajouté au ticket ${key} que vous observez : ${title}`,
-    '',
-    link,
-    '',
-    'Vous pouvez désactiver ces courriels dans les préférences de notification de votre compte.',
-    ...preferencesFooter(preferencesUrl),
-  ].join('\n'),
-})
+  context: MailContext,
+): MailContent => notification(to, context.messages.mail.comment, { key, title }, link, context)
 
 /** Courriel d'un changement de statut d'un ticket observé : la clé, le titre et le lien. */
 export const statusChangedMail = (
@@ -127,21 +114,9 @@ export const statusChangedMail = (
   key: string,
   title: string,
   link: string,
-  preferencesUrl: string,
-): MailContent => ({
-  to,
-  subject: `Changement de statut de ${key}`,
-  text: [
-    'Bonjour,',
-    '',
-    `Le statut du ticket ${key} que vous observez a changé : ${title}`,
-    '',
-    link,
-    '',
-    'Vous pouvez désactiver ces courriels dans les préférences de notification de votre compte.',
-    ...preferencesFooter(preferencesUrl),
-  ].join('\n'),
-})
+  context: MailContext,
+): MailContent =>
+  notification(to, context.messages.mail.statusChanged, { key, title }, link, context)
 
 /** Courriel d'une règle d'automatisation qui signale un ticket : le nom de la règle, la clé et le titre. */
 export const automationMail = (
@@ -150,56 +125,27 @@ export const automationMail = (
   title: string,
   rule: string,
   link: string,
-  preferencesUrl: string,
-): MailContent => ({
-  to,
-  subject: `Règle d'automatisation sur ${key}`,
-  text: [
-    'Bonjour,',
-    '',
-    `La règle d'automatisation « ${rule} » vous signale le ticket ${key} : ${title}`,
-    '',
-    link,
-    '',
-    'Vous pouvez désactiver ces courriels dans les préférences de notification de votre compte.',
-    ...preferencesFooter(preferencesUrl),
-  ].join('\n'),
-})
+  context: MailContext,
+): MailContent =>
+  notification(to, context.messages.mail.automation, { key, title, rule }, link, context)
 
 /** Courriel d'une mention dans un commentaire de page : le titre et le lien, rien du commentaire. */
 export const pageMentionedMail = (
   to: string,
   title: string,
   link: string,
-  preferencesUrl: string,
-): MailContent => ({
-  to,
-  subject: `Mention dans la page ${title}`,
-  text: [
-    'Bonjour,',
-    '',
-    `Vous avez été mentionné(e) dans un commentaire de la page : ${title}`,
-    '',
-    link,
-    '',
-    'Vous pouvez désactiver ces courriels dans les préférences de notification de votre compte.',
-    ...preferencesFooter(preferencesUrl),
-  ].join('\n'),
-})
+  context: MailContext,
+): MailContent => notification(to, context.messages.mail.pageMentioned, { title }, link, context)
 
 /** Courriel d'essai des réglages : prouve que le serveur de courrier remet un message à son destinataire. */
-export const testMail = (to: string, context: MailContext, at: Date): MailContent => ({
-  to,
-  subject: `Essai du courrier de ${context.instanceName}`,
-  text: [
-    'Bonjour,',
-    '',
-    `Ce message prouve que ${context.instanceName} peut envoyer du courrier. Envoyé le ${context.formatDate(at)}.`,
-    '',
-    "Vous pouvez l'ignorer.",
-    ...preferencesFooter(context.preferencesUrl),
-  ].join('\n'),
-})
+export const testMail = (to: string, context: MailContext, at: Date): MailContent =>
+  compose(
+    to,
+    context.messages.mail.test,
+    { instance: context.instanceName, sentAt: context.formatDate(at) },
+    context,
+    { footer: true },
+  )
 
 /** Courriel envoyé à la nouvelle adresse : le lien qui confirme le changement, sa durée et ce qu'il fait. */
 export const emailChangeConfirmMail = (
@@ -207,41 +153,28 @@ export const emailChangeConfirmMail = (
   link: string,
   expiresAt: Date,
   context: MailContext,
-): MailContent => ({
-  to,
-  subject: `Confirmez votre nouvelle adresse ${context.instanceName}`,
-  text: [
-    'Bonjour,',
-    '',
-    `Cette adresse a été indiquée comme nouvelle adresse d'un compte ${context.instanceName}. Pour la confirmer, ouvrez le lien ci-dessous`,
-    'depuis votre session ; vos autres sessions seront alors fermées :',
-    '',
-    link,
-    '',
-    `Ce lien ne peut servir qu'une fois et expire le ${context.formatDate(expiresAt)}.`,
-    '',
-    "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.",
-    ...preferencesFooter(context.preferencesUrl),
-  ].join('\n'),
-})
+): MailContent =>
+  compose(
+    to,
+    context.messages.mail.emailChangeConfirm,
+    { instance: context.instanceName, link, expiresAt: context.formatDate(expiresAt) },
+    context,
+    { footer: true },
+  )
 
 /** Courriel envoyé à l'ancienne adresse : une demande de changement est en cours, sans lien pour l'accepter. */
 export const emailChangeNoticeMail = (
   to: string,
   newEmail: string,
   context: MailContext,
-): MailContent => ({
-  to,
-  subject: `Changement d'adresse demandé sur ${context.instanceName}`,
-  text: [
-    'Bonjour,',
-    '',
-    `Un changement de l'adresse de votre compte ${context.instanceName} vers ${newEmail} vient d'être demandé.`,
-    "Il ne prend effet que si le lien envoyé à cette nouvelle adresse est ouvert depuis votre session. Si vous n'êtes pas à l'origine",
-    'de cette demande, changez votre mot de passe sans attendre.',
-    ...preferencesFooter(context.preferencesUrl),
-  ].join('\n'),
-})
+): MailContent =>
+  compose(
+    to,
+    context.messages.mail.emailChangeNotice,
+    { instance: context.instanceName, newEmail },
+    context,
+    { footer: true },
+  )
 
 /** Un événement d'un résumé : une ligne de texte et, quand il existe, le lien qui l'ouvre. */
 export type DigestLine = { text: string; link: string }
@@ -251,15 +184,14 @@ export const digestMail = (
   to: string,
   lines: readonly DigestLine[],
   context: MailContext,
-): MailContent => ({
-  to,
-  subject: `Résumé de vos notifications ${context.instanceName}`,
-  text: [
-    'Bonjour,',
-    '',
-    `Voici ce qui s'est passé sur ${context.instanceName} depuis votre dernier résumé :`,
-    '',
-    ...lines.flatMap((line) => [`- ${line.text}`, `  ${line.link}`]),
-    ...preferencesFooter(context.preferencesUrl),
-  ].join('\n'),
-})
+): MailContent =>
+  compose(
+    to,
+    {
+      subject: context.messages.mail.digest.subject,
+      body: [context.messages.mail.digest.intro, ''],
+    },
+    { instance: context.instanceName },
+    context,
+    { footer: true, extra: lines.flatMap((line) => [`- ${line.text}`, `  ${line.link}`]) },
+  )

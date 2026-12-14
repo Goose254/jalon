@@ -1,0 +1,823 @@
+{
+  "common": {
+    "retry": "Retry",
+    "loading": "Loading",
+    "error": {
+      "title": "Could not load the data",
+      "text": "Something went wrong. Check your connection, then try again.",
+      "forbiddenTitle": "Access denied",
+      "forbiddenText": "You no longer have the administration rights needed to view this page."
+    },
+    "never": "Never",
+    "unknown": "Unknown",
+    "invalidResponse": "Unexpected response from the server. Please try again."
+  },
+  "users": {
+    "title": "Users",
+    "subtitle": "Manage accounts, invitations and access.",
+    "invite": "Invite",
+    "tabs": {
+      "users": "Users",
+      "requests": "Access requests"
+    },
+    "filter": {
+      "label": "Filter by status",
+      "all": "All",
+      "active": "Active",
+      "invited": "Invited",
+      "deactivated": "Deactivated"
+    },
+    "search": {
+      "label": "Search for a user",
+      "placeholder": "Name or email address"
+    },
+    "table": {
+      "caption": "Instance users",
+      "user": "User",
+      "method": "Sign-in",
+      "status": "Status",
+      "lastSignIn": "Last sign-in",
+      "open": "Open details",
+      "hint": "Click a row to open the user's details.",
+      "neverSignedIn": "Never"
+    },
+    "empty": {
+      "title": "No users",
+      "text": "No account matches this search.",
+      "none": "No accounts exist yet. Invite the first person."
+    },
+    "status": {
+      "active": "Active",
+      "invited": "Invited",
+      "deactivated": "Deactivated"
+    },
+    "admin": "Administrator",
+    "method": {
+      "local": "Password",
+      "gitlab": "GitLab",
+      "none": "None"
+    }
+  },
+  "invite": {
+    "title": "Invite a user",
+    "email": "Email address",
+    "emailPlaceholder": "firstname.lastname@example.com",
+    "admin": "Administrator",
+    "adminHint": "Can invite, deactivate and view the audit log.",
+    "submit": "Create invitation",
+    "close": "Close",
+    "created": "Invitation created. The link is valid for 72 hours and can be used only once. An email is sent if sending is configured.",
+    "mailFailed": "The email could not be sent. Pass this link on to the invited person yourself.",
+    "link": "Invitation link",
+    "errors": {
+      "invalid": "This email address is not valid.",
+      "exists": "An account already exists for this address.",
+      "generic": "The invitation could not be created. Please try again."
+    }
+  },
+  "detail": {
+    "label": "User details",
+    "loadFailed": "Could not load this account's details.",
+    "account": {
+      "title": "Account",
+      "signIn": "Sign-in",
+      "role": "Role",
+      "roleAdmin": "Administrator",
+      "roleMember": "Member",
+      "created": "Created on",
+      "lastSignIn": "Last sign-in",
+      "recovery": "Recovery codes",
+      "recoveryLeft_one": "{{count}} code left",
+      "recoveryLeft_other": "{{count}} codes left",
+      "invitation": "Invitation",
+      "invitationExpires": "Valid until {{date}}",
+      "none": "No factor configured"
+    },
+    "factors": {
+      "password": "Password",
+      "totp": "authenticator app",
+      "passkey_one": "{{count}} passkey",
+      "passkey_other": "{{count}} passkeys",
+      "gitlab": "GitLab"
+    },
+    "sessions": {
+      "caption": "Open sessions for this account",
+      "device": "Device",
+      "ip": "IP address",
+      "seen": "Seen",
+      "revoke": "Revoke",
+      "revokeLabel": "Revoke the session on {{device}}",
+      "empty": "No open sessions.",
+      "unknownDevice": "Unknown device",
+      "deviceName": "{{browser}}, {{system}}",
+      "title": "Active sessions ({{count}})"
+    },
+    "assistants": {
+      "title": "Connected assistants ({{count}})",
+      "caption": "Assistants authorised on this account",
+      "client": "Application (declared name)",
+      "unnamed": "Unnamed application",
+      "access": "Access",
+      "accessValue": {
+        "read": "Read only",
+        "write": "Read and write"
+      },
+      "scope": "Scope",
+      "scopeAll": "All their projects and spaces",
+      "scopeRemoved": "deleted item",
+      "used": "Last used",
+      "never": "never",
+      "revoke": "Revoke",
+      "revokeLabel": "Revoke access for {{name}}",
+      "empty": "No connected assistants.",
+      "failed": "This account's assistants could not be read or revoked. Please try again.",
+      "dialog": {
+        "title": "Revoke access for {{name}}?",
+        "lead": "The assistant loses access immediately; the person will have to authorise it again to reconnect it.",
+        "confirm": "Revoke access"
+      }
+    },
+    "actions": {
+      "title": "Actions",
+      "resetLink": "Generate a reset link",
+      "resetLinkLabel": "Link valid for 24 hours, single use",
+      "resetLinkHint": "Generating it revokes all the user's sessions and connected assistants.",
+      "revokeAll": "Revoke all sessions",
+      "grantAdmin": "Make administrator",
+      "removeAdmin": "Remove administrator role",
+      "deactivate": "Deactivate account",
+      "reactivate": "Reactivate account",
+      "renewInvitation": "Renew invitation",
+      "revokeInvitation": "Revoke invitation",
+      "renewedLabel": "New invitation link, valid for 72 hours",
+      "mailFailed": "The email could not be sent. Pass this link on yourself.",
+      "selfDeactivate": "You cannot deactivate your own account.",
+      "adminLocked": "This account administers the instance: only someone who holds every instance key can change it.",
+      "selfDemote": "You cannot remove your own administrator role.",
+      "conflict": "This action is not possible in the account's current state. It may be the last active administrator, or its state has changed: refresh and try again.",
+      "forbidden": "You no longer have the administration rights needed for this action.",
+      "generic": "The action did not succeed. Please try again.",
+      "noInvitation": "No invitation is open for this address. Invite it again to send a new link."
+    },
+    "identity": {
+      "title": "Identity",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "jobTitle": "Job title",
+      "email": "Email address",
+      "empty": "Not provided",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "locked": "This account is an administrator: it can only be changed with every instance key.",
+      "emailHint": "Changing the address signs this account out of all its sessions and assistants.",
+      "emailTaken": "This address is not available.",
+      "invalid": "Check the fields: the first name is required and the address must be valid.",
+      "saved": "Identity saved."
+    }
+  },
+  "deactivate": {
+    "title": "Deactivate {{name}}'s account?",
+    "lead": "{{name}} will no longer be able to sign in, by any method.",
+    "sessions_one": "Their active session is revoked immediately.",
+    "sessions_other": "Their {{count}} active sessions are revoked immediately.",
+    "data": "Their data is kept.",
+    "reactivate": "You can reactivate the account at any time.",
+    "confirm": "Deactivate"
+  },
+  "revokeInvitation": {
+    "title": "Revoke {{name}}'s invitation?",
+    "text": "The link sent will stop working. You can invite this address again later.",
+    "confirm": "Revoke"
+  },
+  "requests": {
+    "intro": "These people signed in with GitLab without an invitation. They get no access until an administrator approves the request.",
+    "pendingTitle": "Pending",
+    "decidedTitle": "Decided",
+    "caption": "Pending access requests",
+    "decidedCaption": "Access requests already decided",
+    "requester": "Requester",
+    "account": "GitLab account",
+    "requested": "Requested",
+    "decision": "Decision",
+    "decided": "Decided",
+    "approve": "Approve",
+    "refuse": "Refuse",
+    "approveLabel": "Approve {{name}}'s request",
+    "refuseLabel": "Refuse {{name}}'s request",
+    "approved": "Approved",
+    "refused": "Refused",
+    "decidedBy": "{{date}}, by {{name}}",
+    "emptyTitle": "No pending requests",
+    "emptyText": "People who sign in with GitLab without an invitation will appear here.",
+    "decideFailed": "The decision could not be saved. Please try again.",
+    "conflict": "This request could not be approved: it has already been handled, or the account cannot receive the link. The list has been refreshed.",
+    "forbidden": "Linking an instance administrator account requires holding every instance key.",
+    "existing": "This address matches {{name}}'s account",
+    "existingBlocked": "This account cannot receive the link: it is deactivated or already linked.",
+    "linkDialog": {
+      "title": "Link {{label}} to an existing account?",
+      "lead": "This person will be able to sign in to this account with {{label}}.",
+      "detail": "{{name}}'s account ({{email}}) will receive the {{label}} identity {{username}}. No new account is created.",
+      "confirm": "Approve and link"
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "Read-only history of identity events. It can be neither edited nor deleted.",
+    "category": {
+      "label": "Action type",
+      "all": "All",
+      "auth": "Sign-ins",
+      "invitation": "Invitations",
+      "user": "Accounts",
+      "account": "Security",
+      "access_request": "Requests"
+    },
+    "period": {
+      "label": "Period",
+      "1": "24 h",
+      "7": "7 days",
+      "30": "30 days"
+    },
+    "table": {
+      "caption": "Audit log events, newest first",
+      "date": "Date",
+      "actor": "Actor",
+      "action": "Action",
+      "target": "Target",
+      "ip": "IP address"
+    },
+    "system": "System",
+    "count_one": "{{count}} event shown.",
+    "count_other": "{{count}} events shown.",
+    "loadMore": "Load more",
+    "loadMoreFailed": "Could not load more of the log.",
+    "emptyTitle": "No events",
+    "emptyText": "No event matches these filters.",
+    "target": {
+      "user": "Account",
+      "invitation": "Invitation",
+      "access_request": "Access request",
+      "passkey": "Passkey",
+      "session": "Session",
+      "service_account": "Service account",
+      "webhook": "Webhook",
+      "webhook_delivery": "Webhook delivery",
+      "webhook_destination": "Webhook destination"
+    },
+    "actions": {
+      "auth_password_success": "Successful sign-in",
+      "auth_password_failure": "Failed sign-in",
+      "auth_oidc_success": "Successful GitLab sign-in",
+      "auth_oidc_failure": "Failed GitLab sign-in",
+      "auth_oidc_access_request": "Access request received",
+      "auth_logout": "Sign-out",
+      "invitation_create": "Invitation sent",
+      "invitation_renew": "Invitation renewed",
+      "invitation_revoke": "Invitation revoked",
+      "invitation_password_set": "Invitation accepted",
+      "invitation_reset_create": "Reset link generated",
+      "user_deactivate": "Account deactivated",
+      "user_reactivate": "Account reactivated",
+      "user_admin_change": "Administrator role changed",
+      "user_profile_change": "Profile edited by an administrator",
+      "user_session_revoked": "Session revoked",
+      "user_sessions_revoked": "All sessions revoked",
+      "access_request_approve": "Access request approved",
+      "access_request_refuse": "Access request refused",
+      "account_activated": "Account activated",
+      "account_reset_completed": "Password reset",
+      "account_password_changed": "Password changed",
+      "account_password_failure": "Failed password change",
+      "account_totp_replaced": "Authenticator app replaced",
+      "account_totp_removed": "Authenticator app removed",
+      "account_recovery_regenerated": "Recovery codes regenerated",
+      "account_passkey_added": "Passkey added",
+      "account_passkey_removed": "Passkey removed",
+      "account_passkey_renamed": "Passkey renamed",
+      "account_profile_updated": "Profile edited",
+      "account_email_change_requested": "Address change requested",
+      "account_email_changed": "Email address changed",
+      "account_notifications_updated": "Notification preferences changed",
+      "account_preferences_updated": "Display preferences changed",
+      "account_passkey_failure": "Failed passkey addition",
+      "account_identity_linked": "Account linked to single sign-on",
+      "account_identity_unlinked": "Account unlinked from single sign-on",
+      "account_session_revoked": "Session revoked by its owner",
+      "account_sessions_revoked_others": "Other sessions revoked",
+      "enrollment_totp_confirmed": "Authenticator app confirmed",
+      "enrollment_totp_failure": "Failed app confirmation",
+      "enrollment_passkey_confirmed": "Passkey confirmed",
+      "enrollment_passkey_failure": "Failed passkey confirmation",
+      "service_account_create": "Service account created",
+      "service_account_update": "Service account edited",
+      "service_account_deactivate": "Service account deactivated",
+      "service_account_reactivate": "Service account reactivated",
+      "service_account_delete": "Service account deleted",
+      "service_account_grant_add": "Grant added to a service account",
+      "service_account_grant_remove": "Grant removed from a service account",
+      "api_token_create": "API token created",
+      "api_token_revoke": "API token revoked",
+      "webhook_created": "Webhook created",
+      "webhook_updated": "Webhook edited",
+      "webhook_deleted": "Webhook deleted",
+      "webhook_secret_rotated": "Webhook secret changed",
+      "webhook_disabled_auto": "Webhook disabled automatically",
+      "webhook_delivery_replayed": "Webhook delivery replayed",
+      "webhook_destination_added": "Webhook destination added",
+      "webhook_destination_removed": "Webhook destination removed",
+      "webhook_test": "Webhook test"
+    }
+  },
+  "authz": {
+    "errors": {
+      "last_admin": "This action would remove the last administrator. Make someone else an administrator first, then start again.",
+      "role_in_use": "This role is still granted to people or groups. Remove these grants before deleting it.",
+      "system_role": "A system role cannot be edited. Duplicate it to get a custom role.",
+      "inactive_user": "This account is not active: an invited or deactivated account cannot receive access.",
+      "already_granted": "This role is already granted to this holder.",
+      "already_member": "This person is already a member of the group.",
+      "key_taken": "This key is already in use.",
+      "name_taken": "This name is already in use. Choose another one.",
+      "forbidden": "Action refused. You no longer have the rights needed, or it would grant more rights than you hold yourself. Refresh the page and try again.",
+      "notFound": "This item no longer exists or is no longer accessible. The list has been refreshed.",
+      "generic": "The action did not succeed. Please try again."
+    }
+  },
+  "roles": {
+    "title": "Roles",
+    "subtitle": "A role is a set of permissions. System roles are fixed by the application; duplicate one to make a custom role.",
+    "create": "New role",
+    "system": "System",
+    "scope": {
+      "instance": "Instance",
+      "project": "Project",
+      "space": "Space"
+    },
+    "tabs": {
+      "instance": "Instance roles",
+      "project": "Project roles",
+      "space": "Space roles"
+    },
+    "table": {
+      "name": "Name",
+      "keys": "Permissions",
+      "grants": "Grants",
+      "open": "Open role",
+      "keyCount_one": "{{count}} permission",
+      "keyCount_other": "{{count}} permissions",
+      "grantCount_one": "{{count}} grant",
+      "grantCount_other": "{{count}} grants",
+      "caption": {
+        "instance": "Instance roles",
+        "project": "Project roles",
+        "space": "Space roles"
+      }
+    },
+    "empty": {
+      "title": "No roles",
+      "text": "No role exists for this scope."
+    }
+  },
+  "newRole": {
+    "title": "New role",
+    "duplicateTitle": "Duplicate role",
+    "submit": "Create role",
+    "name": "Role name",
+    "scope": "Role scope",
+    "copyFrom": "Copy permissions from a role",
+    "copyHint": "The new role starts with the same permissions and can then be edited freely.",
+    "noCopy": "None: start from an empty role",
+    "copyName": "{{name}} (copy)"
+  },
+  "roleEditor": {
+    "label": "Role editor",
+    "name": "Role name",
+    "areaCount": "{{selected}} of {{total}}",
+    "summary": {
+      "title": "Changes to save",
+      "keysUnchanged": "The permissions do not change: only the name is edited.",
+      "added_one": "Permission added",
+      "added_other": "{{count}} permissions added",
+      "removed_one": "Permission removed",
+      "removed_other": "{{count}} permissions removed"
+    },
+    "systemNote": "System role: its permissions are fixed by the application and cannot be edited. Duplicate it to get a custom role.",
+    "duplicate": "Duplicate",
+    "immediate_one": "The change applies immediately to the grant that uses this role, as soon as you save.",
+    "immediate_other": "The change applies immediately to every holder of this role ({{count}} grants), people and groups, as soon as you save.",
+    "immediateNone": "No grant uses this role yet: the change affects no one.",
+    "forbiddenSave": "Save refused: you are trying to add a permission you do not hold yourself. Untick it, or ask someone who holds it. Your own rights may also have changed: refresh the page.",
+    "saved": "Role saved.",
+    "save": "Save",
+    "revert": "Discard changes",
+    "delete": {
+      "section": "Deletion",
+      "inUse_one": "This role is still granted {{count}} time: deletion will be refused while this grant exists.",
+      "inUse_other": "This role is still granted {{count}} times: deletion will be refused while these grants exist.",
+      "open": "Delete role",
+      "title": "Delete the role {{name}}?",
+      "confirm": "Delete",
+      "text": "The role is permanently deleted. A role that is still granted cannot be deleted."
+    },
+    "discard": {
+      "title": "Discard changes?",
+      "text": "The changes to this role are not saved. If you close, they are lost.",
+      "confirm": "Discard",
+      "keep": "Keep editing"
+    }
+  },
+  "permissions": {
+    "areas": {
+      "issue": "Tickets",
+      "page": "Pages",
+      "sprint": "Sprints",
+      "project": "Project",
+      "instance": "Instance",
+      "space": "Spaces"
+    },
+    "keys": {
+      "issue": {
+        "create": {
+          "label": "Create tickets",
+          "description": "Add new tickets to the project."
+        },
+        "edit": {
+          "own": {
+            "label": "Edit own tickets",
+            "description": "Edit the tickets you created."
+          },
+          "any": {
+            "label": "Edit all tickets",
+            "description": "Edit any ticket in the project and remove other people's attachments."
+          }
+        },
+        "transition": {
+          "label": "Move tickets forward",
+          "description": "Change a ticket's status following the transitions the project allows."
+        },
+        "assign": {
+          "label": "Assign tickets",
+          "description": "Set or remove a ticket's assignee."
+        },
+        "delete": {
+          "label": "Delete tickets",
+          "description": "Permanently delete a ticket from the project."
+        },
+        "comment": {
+          "label": "Comment on tickets",
+          "description": "Add comments, and edit and delete your own.",
+          "moderate": {
+            "label": "Moderate comments",
+            "description": "Delete other people's comments."
+          }
+        },
+        "attach": {
+          "label": "Attach files",
+          "description": "Add attachments to tickets and remove your own."
+        },
+        "move": {
+          "label": "Move tickets to another project",
+          "description": "Move a ticket and its subtasks to another project where you can create tickets."
+        },
+        "archive": {
+          "label": "Archive tickets",
+          "description": "Archive a done ticket, or a column's tickets that have long been done, and unarchive them. Editing the ticket must also be allowed."
+        },
+        "time": {
+          "log": {
+            "label": "Log time",
+            "description": "Log time spent on a ticket you can read, and edit or delete your own entries."
+          },
+          "manage": {
+            "label": "Manage time",
+            "description": "Edit or delete other people's time entries, even old ones, and set the estimate on any ticket."
+          }
+        }
+      },
+      "page": {
+        "edit": {
+          "label": "Edit pages",
+          "description": "Create and edit documentation pages."
+        },
+        "read": {
+          "label": "Read pages",
+          "description": "Read pages in documents."
+        },
+        "create": {
+          "label": "Create pages",
+          "description": "Create pages in documents."
+        },
+        "delete": {
+          "label": "Delete pages",
+          "description": "Archive and delete pages."
+        },
+        "restrict": {
+          "label": "Restrict pages",
+          "description": "Limit who can read or edit a page."
+        },
+        "comment": {
+          "label": "Comment on pages",
+          "description": "Comment on pages.",
+          "moderate": {
+            "label": "Moderate page comments",
+            "description": "Edit or delete other people's comments."
+          }
+        }
+      },
+      "sprint": {
+        "manage": {
+          "label": "Manage sprints",
+          "description": "Create, start and close sprints."
+        }
+      },
+      "project": {
+        "read": {
+          "label": "View the project",
+          "description": "See the project and its content."
+        },
+        "settings": {
+          "manage": {
+            "label": "Manage project settings",
+            "description": "Edit the name, description, category and lead."
+          }
+        },
+        "members": {
+          "manage": {
+            "label": "Manage project members",
+            "description": "Grant, change and remove roles on the project."
+          }
+        },
+        "archive": {
+          "label": "Archive the project",
+          "description": "Archive and restore the project."
+        },
+        "workflow": {
+          "manage": {
+            "label": "Manage the workflow",
+            "description": "Define the project's ticket types, statuses and transitions."
+          }
+        },
+        "fields": {
+          "manage": {
+            "label": "Manage custom fields",
+            "description": "Create, edit and archive the fields carried by the project's tickets."
+          }
+        },
+        "versions": {
+          "manage": {
+            "label": "Manage versions",
+            "description": "Create, release and archive versions."
+          }
+        },
+        "webhooks": {
+          "manage": {
+            "label": "Manage webhooks",
+            "description": "Create and control the project's webhooks."
+          }
+        },
+        "templates": {
+          "manage": {
+            "label": "Manage ticket templates",
+            "description": "Create, edit, reorder and delete the templates that prefill ticket creation."
+          }
+        },
+        "automation": {
+          "manage": {
+            "label": "Manage automation rules",
+            "description": "Create, edit, enable and delete the rules that act on the project's tickets by themselves, and read their run log."
+          }
+        },
+        "time": {
+          "report": {
+            "label": "See everyone's time",
+            "description": "See who logged which time: other people's entries, the \"Time\" report by person and its CSV export."
+          }
+        }
+      },
+      "instance": {
+        "users": {
+          "manage": {
+            "label": "Manage accounts",
+            "description": "Invite, deactivate and administer the instance's accounts."
+          }
+        },
+        "roles": {
+          "manage": {
+            "label": "Manage roles and grants",
+            "description": "Define roles and grant instance roles."
+          }
+        },
+        "groups": {
+          "manage": {
+            "label": "Manage groups",
+            "description": "Create groups and manage their members."
+          }
+        },
+        "audit": {
+          "read": {
+            "label": "View the audit log",
+            "description": "Read the history of identity events."
+          }
+        },
+        "projects": {
+          "create": {
+            "label": "Create projects",
+            "description": "Create a project and become its administrator."
+          },
+          "administer": {
+            "label": "Administer the instance's projects",
+            "description": "List every project and grant yourself a role to enter it, without seeing its content."
+          }
+        },
+        "integrations": {
+          "manage": {
+            "label": "Manage integrations",
+            "description": "GitLab connections and webhook destinations."
+          }
+        },
+        "service_accounts": {
+          "manage": {
+            "label": "Manage service accounts",
+            "description": "Service accounts, grants and API tokens."
+          }
+        },
+        "spaces": {
+          "create": {
+            "label": "Create spaces",
+            "description": "Create standalone spaces."
+          }
+        }
+      },
+      "space": {
+        "settings": {
+          "manage": {
+            "label": "Manage space settings",
+            "description": "Edit a space's settings."
+          }
+        },
+        "members": {
+          "manage": {
+            "label": "Manage space members",
+            "description": "Add and remove members of a space."
+          }
+        }
+      }
+    }
+  },
+  "groups": {
+    "title": "Groups",
+    "subtitle": "A group brings people together: a role granted to the group applies to each of its members.",
+    "table": {
+      "name": "Group",
+      "members": "Members",
+      "open": "Open group",
+      "caption": "Instance groups",
+      "memberCount_one": "{{count}} member",
+      "memberCount_other": "{{count}} members"
+    },
+    "empty": {
+      "title": "No groups",
+      "text": "Create a group to grant a role to several people at once."
+    },
+    "create": {
+      "open": "New group",
+      "title": "New group",
+      "submit": "Create group",
+      "name": "Group name"
+    },
+    "rename": {
+      "title": "Rename group",
+      "submit": "Rename"
+    },
+    "delete": {
+      "title": "Delete the group {{name}}?",
+      "confirm": "Delete",
+      "text": "The group is deleted, and its members lose the roles they held through it. What they hold otherwise remains in effect."
+    }
+  },
+  "groupPanel": {
+    "label": "Group details",
+    "manage": "Group management",
+    "rename": "Rename",
+    "delete": "Delete group",
+    "forbiddenAdd": "Addition refused: this group carries roles whose rights exceed yours, and you cannot give someone rights you do not hold. Your rights over groups may also have been removed: refresh the page.",
+    "add": "Add to group",
+    "addHint": "Choose a person from the list to be able to add them.",
+    "members": {
+      "title_one": "Member ({{count}})",
+      "title_other": "Members ({{count}})",
+      "person": "Person",
+      "status": "Status",
+      "remove": "Remove",
+      "removeLabel": "Remove {{name}} from the group",
+      "caption": "Group members",
+      "empty": "This group has no members yet."
+    },
+    "grants": {
+      "title_one": "Group grant ({{count}})",
+      "title_other": "Group grants ({{count}})",
+      "role": "Role",
+      "scope": "Scope",
+      "since": "Since",
+      "instance": "Whole instance",
+      "hiddenProject": "Project not visible",
+      "caption": "Roles granted to the group",
+      "empty": "This group holds no role: its members get no rights from it.",
+      "hiddenSpace": "Space not visible"
+    }
+  },
+  "grants": {
+    "title": "Instance grants",
+    "subtitle": "Who holds which instance role, directly or through a group. A grant to a group applies to each of its members.",
+    "add": "Grant a role",
+    "hint": "Removing a direct grant does not remove what a person holds through a group.",
+    "group": "Group",
+    "groupMembers_one": "{{count}} member inherits this role",
+    "groupMembers_other": "{{count}} members inherit this role",
+    "filter": {
+      "label": "Filter by holder",
+      "all": "All",
+      "user": "People",
+      "group": "Groups"
+    },
+    "table": {
+      "principal": "Holder",
+      "role": "Role",
+      "since": "Since",
+      "remove": "Remove",
+      "removeLabel": "Remove the role {{role}} from {{name}}",
+      "caption": "Granted instance roles"
+    },
+    "empty": {
+      "title": "No grants",
+      "filtered": "No grant matches this filter.",
+      "none": "No instance role is granted."
+    },
+    "remove": {
+      "title": "Remove the role {{role}} from {{name}}?",
+      "confirm": "Remove",
+      "user": "This person loses this role immediately.",
+      "group": "The group's members lose this role immediately.",
+      "other": "What is held through another grant or another group remains in effect. The instance's last administrator cannot be removed."
+    }
+  },
+  "addGrant": {
+    "title": "Grant an instance role",
+    "submit": "Grant",
+    "type": "Grant holder",
+    "user": "A person",
+    "group": "A group",
+    "role": "Instance role",
+    "rolePlaceholder": "Choose a role",
+    "groupHint": "Every member of the group, current and future, inherits the role.",
+    "missingUser": "Choose a person.",
+    "missingGroup": "Choose a group.",
+    "missingRole": "Choose a role.",
+    "forbidden": "Grant refused: this role contains permissions you do not hold, and you cannot grant them. Your rights may also have changed: refresh the page."
+  },
+  "adminProjects": {
+    "title": "Instance projects",
+    "subtitle": "All the instance's projects: key, name, lead and headcount. Their content is not visible from here; to enter one, grant yourself a role, which is recorded in the audit log.",
+    "hint": "Only instance administrators see this list.",
+    "search": {
+      "label": "Search for a project",
+      "placeholder": "Key or name"
+    },
+    "table": {
+      "key": "Key",
+      "name": "Project",
+      "lead": "Lead",
+      "noLead": "None",
+      "members": "Members",
+      "memberCount_one": "{{count}} member",
+      "memberCount_other": "{{count}} members",
+      "state": "Status",
+      "action": "Access",
+      "caption": "Instance projects",
+      "grantLabel": "Grant myself access to the project {{name}}"
+    },
+    "state": {
+      "archived": "Archived",
+      "active": "Active"
+    },
+    "empty": {
+      "title": "No projects",
+      "text": "No project matches this search.",
+      "none": "No projects exist on the instance yet."
+    },
+    "grant": {
+      "open": "Grant myself access",
+      "title": "Grant myself access to the project {{key}}",
+      "confirm": "Grant myself access",
+      "close": "Close",
+      "lead": "You receive a role on the project {{name}} and can then see its content.",
+      "role": "Role on the project",
+      "audit": "This grant is recorded in the audit log and visible to the project's administrators: it shows that you granted it to yourself.",
+      "done": "Access granted: you now hold the role {{role}} on the project {{name}}.",
+      "forbidden": "Access refused: you no longer have the right to administer the instance's projects. Refresh the page.",
+      "openProject": "Open the project {{key}}"
+    }
+  }
+}

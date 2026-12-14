@@ -28,7 +28,7 @@ import {
   mentionedMail,
   statusChangedMail,
 } from '../mail/mail.templates.js'
-import type { MailContent } from '../mail/mail.types.js'
+import type { MailContent, MailContext } from '../mail/mail.types.js'
 
 /** Combien de temps une notification lue est gardée, en jours. */
 export const READ_RETENTION_DAYS = 90
@@ -149,26 +149,27 @@ export class NotificationService implements OnModuleInit {
     try {
       const targets = await this.repo.mailTargets(mailed.map(({ userId }) => userId))
       const link = `${this.config.APP_ORIGIN}/projets/${issue.projectId}/tickets/${issue.number}`
-      const preferencesUrl = `${this.config.APP_ORIGIN}/compte/notifications`
-      const build: Record<NotificationKind, (to: string) => MailContent> = {
-        assigned: (to) => assignedMail(to, issue.key, issue.title, link, preferencesUrl),
-        mentioned: (to) => mentionedMail(to, issue.key, issue.title, link, preferencesUrl),
-        comment: (to) => commentedMail(to, issue.key, issue.title, link, preferencesUrl),
-        status_changed: (to) => statusChangedMail(to, issue.key, issue.title, link, preferencesUrl),
-        automation: (to) =>
+      const build: Record<NotificationKind, (to: string, context: MailContext) => MailContent> = {
+        assigned: (to, context) => assignedMail(to, issue.key, issue.title, link, context),
+        mentioned: (to, context) => mentionedMail(to, issue.key, issue.title, link, context),
+        comment: (to, context) => commentedMail(to, issue.key, issue.title, link, context),
+        status_changed: (to, context) =>
+          statusChangedMail(to, issue.key, issue.title, link, context),
+        automation: (to, context) =>
           automationMail(
             to,
             issue.key,
             issue.title,
             plan.source?.system === 'automation' ? plan.source.rule.name : '',
             link,
-            preferencesUrl,
+            context,
           ),
       }
       for (const { userId, kind } of mailed) {
         const target = targets.find((candidate) => candidate.id === userId)
         if (target !== undefined) {
-          await this.mail.send(build[kind](target.email))
+          const context = await this.mail.context({ language: target.language })
+          await this.mail.send(build[kind](target.email, context))
         }
       }
     } catch (error) {

@@ -93,7 +93,7 @@ export class AccountEmailService {
       ip,
     })
     if (!throttled) {
-      const context = await this.mail.context()
+      const context = await this.mail.contextFor(user.id)
       this.dispatch(emailChangeNoticeMail(user.email, newEmail, context))
       if (!taken) {
         const link = `${this.config.APP_ORIGIN}/compte/profil#confirmer-courriel=${token}`

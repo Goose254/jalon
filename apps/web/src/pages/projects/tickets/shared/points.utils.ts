@@ -3,6 +3,7 @@ import { isValidPoints } from '@jalon/shared'
 
 // -- Imports internes --
 import type { PointsInput } from '@/pages/projects/tickets/shared/planning.types'
+import { byLocale } from '@/utils/locale.utils'
 
 /** Écriture saisie des points : trois chiffres au plus, une décimale au plus, virgule ou point. */
 const POINTS_PATTERN: RegExp = /^\d{1,3}([.,]\d)?$/
@@ -21,9 +22,13 @@ export const parsePoints = (text: string): PointsInput => {
   return isValidPoints(value) ? { valid: true, value } : { valid: false, value: null }
 }
 
-/** Points écrits à la française, sans décimale inutile : « 2,5 » mais « 3 ». */
-export const formatPoints = (value: number): string =>
-  new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(value)
+const pointsFormat: () => Intl.NumberFormat = byLocale(
+  (locale: string): Intl.NumberFormat =>
+    new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
+)
+
+/** Points écrits dans la langue affichée, sans décimale inutile : « 2,5 » mais « 3 ». */
+export const formatPoints = (value: number): string => pointsFormat().format(value)
 
 /** Texte d'un champ de saisie pour des points connus. */
 export const pointsToInput = (value: number | null): string =>

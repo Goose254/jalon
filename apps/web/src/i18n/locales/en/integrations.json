@@ -1,0 +1,460 @@
+{
+  "common": {
+    "add": "Add",
+    "create": "Create",
+    "save": "Save",
+    "delete": "Delete",
+    "remove": "Remove",
+    "close": "Close"
+  },
+  "errors": {
+    "host_invalid": "This host is invalid: enter a name or an address, an optional port, and at most one leading star (for example *.example.com).",
+    "host_private_network": "This host is on an internal network, which the instance refuses.",
+    "destination_exists": "This host is already in the list of destinations.",
+    "url_invalid": "The address must be an http or https address, without credentials or fragment.",
+    "url_https_required": "The address must start with https.",
+    "url_private_network": "This address is on an internal network, which the instance refuses.",
+    "host_not_allowed": "The host of this address is not in the list of allowed destinations.",
+    "webhook_limit": "This project has reached the maximum number of webhooks ({{max}}): delete one before creating another.",
+    "webhook_disabled": "This webhook is disabled: enable it first.",
+    "delivery_not_dead": "This delivery has not been abandoned: it cannot be replayed.",
+    "tokens_active": "This account still has active tokens: revoke them, or force the deletion.",
+    "inactive_user": "This service account is deactivated: reactivate it first.",
+    "already_granted": "This role is already granted to the account on this resource.",
+    "space_archived": "This space is archived: it no longer accepts grants.",
+    "forbidden": "You are not, or no longer, allowed to do this.",
+    "notFound": "This item no longer exists: reload the page.",
+    "conflict": "The state of this item has changed: reload the page and try again.",
+    "invalid": "The request is invalid: check the fields.",
+    "generic": "The action failed. Try again in a moment."
+  },
+  "secret": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "unavailable": "Automatic copy is not available in this browser: the value is selected, copy it manually."
+  },
+  "accounts": {
+    "title": "Service accounts",
+    "subtitle": "The identity of applications that call the Jalon API with a token.",
+    "add": "New service account",
+    "state": {
+      "active": "Active",
+      "deactivated": "Deactivated"
+    },
+    "table": {
+      "caption": "Service accounts",
+      "name": "Account",
+      "state": "State",
+      "grants": "Grants",
+      "tokens": "Active tokens",
+      "expiry": "Next expiry",
+      "lastUsed": "Last used",
+      "grantCount_one": "{{count}} grant",
+      "grantCount_other": "{{count}} grants",
+      "tokenCount_one": "{{count}} token",
+      "tokenCount_other": "{{count}} tokens",
+      "noToken": "No tokens",
+      "neverUsed": "Never used"
+    },
+    "empty": {
+      "title": "No service accounts",
+      "text": "Create a service account so that an application can call the API with a token."
+    },
+    "create": {
+      "title": "New service account",
+      "help": "A service account is the identity of an application: it has no password, cannot sign in to the interface and only acts through the API, with a token. Its rights are those of the roles granted to it on projects and spaces.",
+      "name": "Name",
+      "nameMissing": "Give the account a name.",
+      "description": "Description",
+      "descriptionHint": "What the application is for, and who is responsible for it."
+    }
+  },
+  "detail": {
+    "back": "Back to service accounts",
+    "noDescription": "No description.",
+    "notFound": {
+      "title": "Service account not found",
+      "text": "This account no longer exists or has been deleted."
+    },
+    "info": {
+      "title": "Information",
+      "description": "The name and description appear in ticket history, pages and the audit log.",
+      "saved": "Changes saved."
+    },
+    "deactivate": {
+      "open": "Deactivate",
+      "title": "Deactivate {{name}}?",
+      "text": "All tokens of this account stop working immediately and the account no longer holds any rights. Its grants and tokens stay in place: reactivation puts them back into service.",
+      "confirm": "Deactivate account"
+    },
+    "reactivate": {
+      "open": "Reactivate",
+      "title": "Reactivate {{name}}?",
+      "text": "This account's unexpired, unrevoked tokens work again, with the rights of its grants.",
+      "confirm": "Reactivate account"
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "text": "The account, its grants and its tokens disappear. What it wrote remains, attributed to this name.",
+      "activeTokens_one": "This account still has {{count}} active token. Deletion revokes it immediately: the application using it gets refusals.",
+      "activeTokens_other": "This account still has {{count}} active tokens. Deletion revokes them immediately: the applications using them get refusals.",
+      "typeName": "To confirm, enter the account name: {{name}}",
+      "forceConfirm": "Revoke tokens and delete"
+    }
+  },
+  "grants": {
+    "title": "Grants",
+    "description": "The account's roles on projects and standalone spaces, never on the instance.",
+    "restriction": "A service account never sees a page with a view restriction, even if it is an administrator of the project or space.",
+    "inactive": "This account is deactivated: it receives no grants while it is.",
+    "table": {
+      "caption": "Service account grants",
+      "role": "Role",
+      "target": "Project or space",
+      "date": "Granted on",
+      "actions": "Actions",
+      "project": "Project",
+      "space": "Space",
+      "removeLabel": "Remove role {{role}} on {{target}}"
+    },
+    "empty": {
+      "title": "No grants",
+      "text": "Without a grant, the account can neither read nor write anything: grant it a role on a project or a space."
+    },
+    "add": {
+      "open": "Add a grant",
+      "title": "Grant a role to {{name}}",
+      "scope": "Resource type",
+      "scopeProject": "Project",
+      "scopeSpace": "Standalone space",
+      "project": "Project",
+      "space": "Space",
+      "projectPlaceholder": "Choose a project",
+      "spacePlaceholder": "Choose a space",
+      "targetHint": "The active projects and standalone spaces you can see.",
+      "targetFailed": "The list could not be loaded.",
+      "targetMissing": "Choose the resource.",
+      "role": "Role",
+      "rolePlaceholder": "Choose a role",
+      "roleHint": "Instance roles are never offered to a service account.",
+      "roleMissing": "Choose a role.",
+      "rolesFailed": "The list of roles could not be loaded.",
+      "forbidden": "You do not hold all the permissions of this role on this resource: you can only grant a role whose keys you hold yourself."
+    },
+    "remove": {
+      "title": "Remove this grant?",
+      "text": "The account loses the {{role}} role on {{target}}: its tokens no longer have access to it.",
+      "confirm": "Remove grant"
+    }
+  },
+  "tokens": {
+    "title": "API tokens",
+    "description": "A token gives an application the account's rights, never more. Its value is only shown on creation.",
+    "add": "New token",
+    "inactive": "This account is deactivated: its tokens do not work and it receives no new ones.",
+    "expiresSoon_one": "Expires in {{count}} day",
+    "expiresSoon_other": "Expires in {{count}} days",
+    "expired": "Expired",
+    "state": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "table": {
+      "caption": "Service account tokens",
+      "name": "Token",
+      "valueEnds": "Token ending in",
+      "expiry": "Expiry",
+      "narrowing": "Restriction",
+      "lastUsed": "Last used",
+      "state": "State",
+      "actions": "Actions",
+      "allPermissions": "All the account's permissions",
+      "permissionCount_one": "{{count}} permission",
+      "permissionCount_other": "{{count}} permissions",
+      "limitedTo": "Limited to: {{list}}",
+      "noProjects": "no project",
+      "noSpaces": "no space",
+      "projects_one": "project {{list}}",
+      "projects_other": "projects {{list}}",
+      "spaces_one": "space {{list}}",
+      "spaces_other": "spaces {{list}}",
+      "neverUsed": "Never used",
+      "revoke": "Revoke",
+      "revokeLabel": "Revoke token {{name}}"
+    },
+    "empty": {
+      "title": "No tokens",
+      "text": "Create a token so that an application can call the API with this account."
+    },
+    "dialog": {
+      "title": "New token for {{name}}",
+      "help": "The token acts with the account's rights. An optional restriction narrows them further; it never adds any.",
+      "name": "Token name",
+      "nameHint": "To recognise it later: the tool or environment that uses it.",
+      "nameMissing": "Give the token a name.",
+      "expiry": "Validity period",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "custom": "Other date",
+      "customDate": "Expiry date",
+      "customDateHint": "At most one year from today.",
+      "customDateInvalid": "Choose a date between tomorrow and one year from today.",
+      "narrowPermissions": "Permissions",
+      "limitPermissions": "Limit permissions",
+      "limitPermissionsHint": "Without this box, the token has all the account's permissions.",
+      "narrowTargets": "Projects and spaces",
+      "limitTargets": "Limit to the chosen projects and spaces",
+      "limitTargetsHint": "Without this box, the token acts on everything the account holds. With it, it only reaches the ticked projects and spaces; the others, and the knowledge base of an unticked project, stay closed to it.",
+      "targetsMissing": "Tick at least one project or space, or untick the limit.",
+      "reach": "Projects reached: {{projects}}. Spaces reached: {{spaces}}.",
+      "notDelegable": "You do not hold all the rights this account carries. The token is limited to the projects and spaces you hold: only those are offered.",
+      "forbidden": "You do not hold all the rights this token would carry. Limit it to the projects and spaces you hold.",
+      "noGrants": "The account has no grants to restrict.",
+      "projectKind": "Project",
+      "spaceKind": "Space",
+      "submit": "Create token"
+    },
+    "result": {
+      "title": "Token created",
+      "field": "Token value",
+      "warning": "Copy this token now: it will never be shown again. Jalon only keeps its fingerprint. Store it like a password, outside any code repository.",
+      "acknowledge": "I have copied the token"
+    },
+    "revoke": {
+      "title": "Revoke token {{name}}?",
+      "text": "Revocation is immediate and permanent: the application using this token gets refusals right away.",
+      "confirm": "Revoke token"
+    }
+  },
+  "api": {
+    "title": "Using the API",
+    "description": "An application presents its token in the Authorization header of each request.",
+    "base": "API address of this instance",
+    "placeholder": "YOUR_TOKEN",
+    "example": "Example call with a token",
+    "openapi": "The OpenAPI description of the API is served, with a token, at {{path}}.",
+    "mcp": {
+      "title": "Connect an assistant (MCP)",
+      "description": "An MCP-compatible assistant or agent reads and writes tickets and pages with the rights of this token, nothing more. The token goes in the Authorization header, as for the API.",
+      "personal": "This token is for automations that run unattended. Someone who wants to connect their own assistant does not need a token: they add the address below to their assistant, sign in to Jalon when asked and choose what it can do; what it writes then carries their name. They find and revoke their assistants in Account > Security.",
+      "address": "MCP server address of this instance",
+      "command": "Command for Claude Code",
+      "config": "JSON configuration for clients that read an mcpServers file",
+      "docs": "Other clients and the security guidelines are described in docs/mcp.md in the repository."
+    }
+  },
+  "destinations": {
+    "title": "Webhook destinations",
+    "text": "Project webhooks can only call the hosts listed here. Removing a host disables the webhooks targeting it.",
+    "empty": {
+      "title": "No allowed destinations",
+      "text": "As long as no host is listed, no project webhook can be created."
+    },
+    "table": {
+      "caption": "Allowed webhook destinations",
+      "host": "Host",
+      "added": "Added on",
+      "actions": "Actions",
+      "removeLabel": "Remove destination {{host}}"
+    },
+    "add": {
+      "open": "Add a destination",
+      "title": "Add a destination",
+      "help": "An exact host, with an optional port, or a host preceded by a single star. Without a port, only the scheme's default port matches; with a port, only that one.",
+      "host": "Host",
+      "hint": "Examples: hooks.example.com, hooks.example.com:8443, *.example.com",
+      "placeholder": "hooks.example.com",
+      "hostMissing": "Enter a host.",
+      "examples": "*.example.com covers a.example.com, but neither example.com nor a.b.example.com. A lone star, *.com or a star elsewhere than at the start are refused."
+    },
+    "remove": {
+      "title": "Remove {{host}}?",
+      "text": "Webhooks whose address points to this host will be disabled: they receive nothing until a project administrator re-enables them, after the host has been allowed again.",
+      "confirm": "Remove destination",
+      "done_one": "Destination removed. {{count}} webhook has been disabled.",
+      "done_other": "Destination removed. {{count}} webhooks have been disabled."
+    }
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "A webhook sends a signed request to an address on each chosen project event.",
+    "add": "New webhook",
+    "limit": "This project has reached the maximum number of webhooks ({{max}}): delete one before creating another.",
+    "tested": "Test delivery for {{name}} queued: its result appears in the deliveries.",
+    "groups": {
+      "issues": "Tickets",
+      "sprints": "Sprints",
+      "versions": "Versions",
+      "pages": "Pages"
+    },
+    "events": {
+      "issue": {
+        "created": {
+          "label": "Ticket created",
+          "description": "A ticket is created."
+        },
+        "updated": {
+          "label": "Ticket edited",
+          "description": "A ticket's fields change, other than status."
+        },
+        "transitioned": {
+          "label": "Status changed",
+          "description": "A ticket changes status, from its detail view, the board or an automation rule."
+        },
+        "commented": {
+          "label": "Ticket commented on",
+          "description": "A comment is added to a ticket."
+        },
+        "deleted": {
+          "label": "Ticket deleted",
+          "description": "A ticket is deleted."
+        }
+      },
+      "sprint": {
+        "started": {
+          "label": "Sprint started",
+          "description": "A sprint starts."
+        },
+        "completed": {
+          "label": "Sprint completed",
+          "description": "A sprint is completed."
+        }
+      },
+      "version": {
+        "released": {
+          "label": "Version released",
+          "description": "A version is released."
+        }
+      },
+      "page": {
+        "created": {
+          "label": "Page created",
+          "description": "A page is created in the project documents."
+        },
+        "updated": {
+          "label": "Page edited",
+          "description": "A page is renamed or its content is saved (at most once per minute per page)."
+        },
+        "archived": {
+          "label": "Page archived",
+          "description": "A page is archived."
+        }
+      },
+      "webhook": {
+        "test": {
+          "label": "Test",
+          "description": "Test delivery."
+        }
+      }
+    },
+    "reason": {
+      "consecutive_failures": "Disabled after repeated failures",
+      "destination_removed": "Destination removed from the allowed list"
+    },
+    "state": {
+      "enabled": "Active",
+      "disabled": "Disabled",
+      "disabledAuto": "Disabled automatically",
+      "since": "since {{date}}"
+    },
+    "table": {
+      "caption": "Project webhooks",
+      "name": "Webhook",
+      "events": "Events",
+      "state": "State",
+      "actions": "Actions",
+      "menu": "Actions for webhook {{name}}",
+      "moreEvents": "+ {{count}}"
+    },
+    "actions": {
+      "edit": "Edit",
+      "enable": "Enable",
+      "disable": "Disable",
+      "test": "Send a test",
+      "rotate": "Change secret",
+      "deliveries": "Deliveries",
+      "delete": "Delete"
+    },
+    "empty": {
+      "title": "No webhooks",
+      "text": "Create a webhook to notify another tool of what happens in the project."
+    },
+    "dialog": {
+      "addTitle": "New webhook",
+      "editTitle": "Edit webhook",
+      "name": "Name",
+      "nameMissing": "Give the webhook a name.",
+      "url": "Destination address",
+      "urlHint": "An https address whose host is in the list of allowed destinations.",
+      "urlPlaceholder": "https://hooks.example.com/jalon",
+      "urlMissing": "Enter a valid http or https address.",
+      "hostNotAllowed": "An instance administrator must first add this host to the list of allowed destinations.",
+      "openDestinations": "Open webhook destinations",
+      "eventsMissing": "Choose at least one event.",
+      "selectGroup": "Select all",
+      "clearGroup": "Deselect all",
+      "enabled": "Enabled",
+      "enabledHint": "A disabled webhook receives nothing and nothing is queued for it."
+    },
+    "secret": {
+      "title": "Signing secret",
+      "field": "Signing secret",
+      "warning": "Copy this secret now: it will never be shown again. If it is lost, a new one must be generated.",
+      "acknowledge": "I have copied the secret",
+      "headers": "Headers: Jalon-Signature, Jalon-Timestamp, Jalon-Delivery, Jalon-Event.",
+      "signed": "Signature: v1= followed by the hexadecimal HMAC-SHA-256 of the string timestamp.body: the timestamp, a dot, then the raw request body."
+    },
+    "rotate": {
+      "title": "Change the secret of {{name}}?",
+      "text": "A new secret is generated and deliveries are signed with it immediately. The old one stops being valid: update the receiver without delay.",
+      "confirm": "Change secret"
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "text": "The webhook and its delivery history disappear. Nothing more is sent to its address."
+    }
+  },
+  "deliveries": {
+    "title": "Deliveries of {{name}}",
+    "explain": "A network failure, a timeout or a 408, 429 or 5xx response is retried up to eight times, with doubling delays, then the delivery is abandoned; any other 4xx response abandons it immediately. After twenty consecutive abandoned deliveries, the webhook is disabled automatically.",
+    "refresh": "Refresh",
+    "replay": "Replay",
+    "replayed": "Delivery queued again: its result appears in this list.",
+    "empty": {
+      "title": "No deliveries",
+      "text": "The last hundred deliveries of this webhook appear here. Send a test to see one."
+    },
+    "state": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "done": "Delivered",
+      "dead": "Abandoned",
+      "skipped": "Skipped"
+    },
+    "error": {
+      "webhook_disabled": "Webhook disabled",
+      "page_restricted": "Page with a view restriction",
+      "destination_not_allowed": "Host removed from the allowed list",
+      "address_refused": "Address refused by the network policy",
+      "redirect": "Redirect not followed",
+      "timeout": "Timeout",
+      "network": "Network error",
+      "internal": "Internal error",
+      "http": "Receiver response {{status}}",
+      "unknown": "Failure"
+    },
+    "table": {
+      "caption": "Webhook deliveries",
+      "event": "Event",
+      "state": "State",
+      "response": "Attempts and response",
+      "actions": "Actions",
+      "duration": "{{ms}} ms",
+      "next": "Next attempt on {{date}}",
+      "replayLabel": "Replay delivery {{event}}",
+      "attemptCount_one": "{{count}} attempt",
+      "attemptCount_other": "{{count}} attempts"
+    }
+  }
+}

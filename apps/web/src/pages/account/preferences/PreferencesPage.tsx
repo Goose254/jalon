@@ -1,7 +1,7 @@
 // -- Imports bibliothèques --
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DEFAULT_PROJECT_ENTRY_PREFERENCE } from '@jalon/shared'
+import { DEFAULT_LANGUAGE, DEFAULT_PROJECT_ENTRY_PREFERENCE } from '@jalon/shared'
 import { Box } from '@mantine/core'
 
 // -- Imports internes --
@@ -28,10 +28,11 @@ const DEFAULTS: AccountPreferences = {
   fontScale: null,
   density: null,
   shortcutsEnabled: null,
+  language: DEFAULT_LANGUAGE,
 }
 
 /**
- * Préférences : fuseau et format des dates, thème, page de départ, et la langue (fixe). Les valeurs viennent de la
+ * Préférences : fuseau et format des dates, thème, page de départ, et la langue. Les valeurs viennent de la
  * session, que chaque enregistrement relit : la coque les applique aussitôt. Chaque choix part dès qu'il est fait.
  */
 export const PreferencesPage = (): ReactElement => {
@@ -73,7 +74,10 @@ export const PreferencesPage = (): ReactElement => {
         preferences={preferences}
         onChange={save}
       />
-      <LanguageCard />
+      <LanguageCard
+        preferences={preferences}
+        onChange={save}
+      />
       <Box
         role="status"
         className={pageClasses['status']}

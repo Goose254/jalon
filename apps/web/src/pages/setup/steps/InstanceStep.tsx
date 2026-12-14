@@ -14,7 +14,7 @@ import type { InstanceStepProps } from '@/pages/setup/types'
 import { saveSetupInstance } from '@/services/setup/setup.service'
 import type { SetupInstanceInput } from '@/types/setup/setup.types'
 
-/** Identité de l'instance : nom, fuseau horaire et format de date. */
+/** Identité de l'instance : nom, fuseau horaire, format de date et langue par défaut. */
 export const InstanceStep = ({
   token,
   state,
@@ -26,6 +26,7 @@ export const InstanceStep = ({
     name: state.instance.name,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     dateFormat: state.instance.dateFormat,
+    language: state.instance.language,
   })
   const [missing, setMissing] = useState<boolean>(false)
   const save: UseMutationResult<unknown, Error, SetupInstanceInput> = useMutation<

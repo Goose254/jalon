@@ -19,6 +19,7 @@ import { GrantPolicy } from '../authz/grant-policy.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
 import { generateToken, hashToken, isToken, safeEqual } from '../crypto/token.js'
+import { LanguageService } from '../i18n/language.service.js'
 import { MailService } from '../mail/mail.service.js'
 import { invitationMail, resetMail } from '../mail/mail.templates.js'
 import { ConnectionService } from '../oauth/connection.service.js'
@@ -61,6 +62,7 @@ export class InvitationService {
     private readonly policy: GrantPolicy,
     private readonly setup: SetupStateService,
     private readonly connections: ConnectionService,
+    private readonly languages: LanguageService,
   ) {}
 
   /** Crée le compte invité (ou réutilise celui qui l'est déjà), envoie le courriel et renvoie le lien. */
@@ -75,6 +77,7 @@ export class InvitationService {
     const created = await this.invitations.createFor({
       email,
       displayName: input.displayName?.trim() || email.split('@')[0] || email,
+      language: await this.languages.instance(),
       grantsAdmin: input.grantsAdmin ?? false,
       invitedById: input.invitedById ?? null,
       tokenHash: hashToken(token),
@@ -131,7 +134,7 @@ export class InvitationService {
 
     const link = `${this.config.APP_ORIGIN}/invitation/${token}`
     const mailSent = await this.mail.send(
-      resetMail(email, link, expiresAt, await this.mail.context()),
+      resetMail(email, link, expiresAt, await this.mail.contextFor(created.userId)),
     )
     await this.audit.record({
       actorId: input.requestedById ?? null,

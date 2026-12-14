@@ -12,6 +12,7 @@ import { PageIcon } from '@/components/ui/atoms/icons/PageIcon'
 import classes from '@/components/ui/molecules/pickers/IconPicker.module.css'
 import { ToneSwatches } from '@/components/ui/molecules/pickers/ToneSwatches'
 import type { IconPickerProps } from '@/components/ui/molecules/types/picker.types'
+import { lowerText } from '@/utils/locale.utils'
 
 /** Nombre d'icônes par ligne de la grille, pour les flèches haut et bas. */
 const COLUMNS: number = 8
@@ -34,10 +35,10 @@ export const IconPicker = ({
   const grid = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const dropdown = useRef<HTMLDivElement>(null)
-  const needle: string = query.trim().toLocaleLowerCase('fr')
+  const needle: string = lowerText(query.trim())
   const shown: readonly PageIconName[] = PAGE_ICONS.filter(
     (name: PageIconName): boolean =>
-      needle === '' || t(`ui.pageIcons.${name}`).toLocaleLowerCase('fr').includes(needle),
+      needle === '' || lowerText(t(`ui.pageIcons.${name}`)).includes(needle),
   )
 
   // Tant que le sélecteur est ouvert, le focus reste dans sa fenêtre : si un autre élément le prend (l'éditeur qui se

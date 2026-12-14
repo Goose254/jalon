@@ -20,3 +20,13 @@ try {
 } catch (error) {
   // Stockage indisponible : le thème du système s'applique.
 }
+
+/* Pose la langue gardée sur ce navigateur, pour que la page se déclare dans la bonne langue dès le chargement. */
+try {
+  var language = window.localStorage.getItem('jalon-language')
+  if (language === 'fr' || language === 'en') {
+    document.documentElement.setAttribute('lang', language)
+  }
+} catch (error) {
+  // Stockage indisponible : la page reste déclarée en français jusqu'au chargement.
+}

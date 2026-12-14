@@ -1,8 +1,8 @@
 // -- Imports bibliothèques --
 import type { ChangeEvent, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DATE_FORMATS } from '@jalon/shared'
-import type { DateFormat } from '@jalon/shared'
+import { DATE_FORMATS, LANGUAGE_NAMES, LANGUAGES } from '@jalon/shared'
+import type { DateFormat, Language } from '@jalon/shared'
 import { Stack } from '@mantine/core'
 
 // -- Imports internes --
@@ -12,7 +12,7 @@ import type { SelectOption } from '@/components/ui/atoms/types/select.types'
 import { sampleDate, timezoneOptions } from '@/pages/admin/settings/forms/draft.utils'
 import type { GeneralFieldsProps } from '@/pages/admin/settings/forms/types'
 
-/** Champs du nom, du fuseau horaire et du format de date, partagés par l'installation et les paramètres. */
+/** Champs du nom, du fuseau horaire, du format de date et de la langue par défaut, partagés par l'installation et les paramètres. */
 export const GeneralFields = ({
   draft,
   onChange,
@@ -27,6 +27,10 @@ export const GeneralFields = ({
   const formats: SelectOption[] = DATE_FORMATS.map((format: DateFormat): SelectOption => ({
     value: format,
     label: `${t(`fields.dateFormat.${format}`)} : ${sampleDate(draft.timezone, format, now)}`,
+  }))
+  const languages: SelectOption[] = LANGUAGES.map((language: Language): SelectOption => ({
+    value: language,
+    label: LANGUAGE_NAMES[language],
   }))
 
   return (
@@ -58,6 +62,16 @@ export const GeneralFields = ({
         disabled={disabled}
         onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
           onChange({ ...draft, dateFormat: event.currentTarget.value as DateFormat })
+        }
+      />
+      <SelectField
+        label={t('setup.instance.language')}
+        hint={t('setup.instance.languageHint')}
+        value={draft.language}
+        options={languages}
+        disabled={disabled}
+        onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
+          onChange({ ...draft, language: event.currentTarget.value as Language })
         }
       />
     </Stack>

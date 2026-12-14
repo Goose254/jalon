@@ -6,6 +6,7 @@ import {
   firstNameSchema,
   fontScaleSchema,
   jobTitleSchema,
+  languageSchema,
   lastNameSchema,
   preferredNameSchema,
   projectEntryPreferenceSchema,
@@ -45,6 +46,7 @@ export const preferencesBody = z
     fontScale: fontScaleSchema.nullable(),
     density: densitySchema.nullable(),
     shortcutsEnabled: z.boolean().nullable(),
+    language: languageSchema,
   })
   .partial()
   .strict()

@@ -18,6 +18,7 @@ import type {
 } from './access-request.types.js'
 import { AuditService } from '../audit/audit.service.js'
 import { GrantPolicy } from '../authz/grant-policy.js'
+import { LanguageService } from '../i18n/language.service.js'
 
 /** Demandes d'accès de personnes que le fournisseur d'identité connaît mais que l'instance n'a pas invitées. */
 @Injectable()
@@ -26,6 +27,7 @@ export class AccessRequestService {
     private readonly requests: AccessRequestRepo,
     private readonly audit: AuditService,
     private readonly policy: GrantPolicy,
+    private readonly languages: LanguageService,
   ) {}
 
   list(status?: AccessRequestStatus): Promise<AccessRequestRow[]> {
@@ -47,6 +49,7 @@ export class AccessRequestService {
       id,
       deciderId,
       await this.holdsEveryInstanceKey(deciderId),
+      await this.languages.instance(),
     )
     const request = this.settle(result)
     await this.audit.record({

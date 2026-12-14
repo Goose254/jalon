@@ -13,6 +13,7 @@ import { useInstance } from '@/hooks/useInstance'
 import classes from '@/pages/account/preferences/Preferences.module.css'
 import { timeZoneNames } from '@/pages/account/preferences/timeZones.utils'
 import type { PreferencesCardProps } from '@/pages/account/preferences/types'
+import { formatLocale } from '@/utils/locale.utils'
 
 /** Valeur du choix « celui de l'instance » : l'API reçoit null. */
 const INSTANCE: string = ''
@@ -38,7 +39,7 @@ export const DisplayCard = ({ preferences, onChange }: PreferencesCardProps): Re
     })),
   ]
   const sample = (format: (typeof DATE_FORMATS)[number]): string =>
-    new Intl.DateTimeFormat('fr-FR', {
+    new Intl.DateTimeFormat(formatLocale(), {
       dateStyle: format,
       timeZone: preferences.timeZone ?? instanceZone,
     }).format(sampleAt)

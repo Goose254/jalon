@@ -7,6 +7,7 @@ import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
 import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { GitlabError } from '@/pages/gitlab/shared/GitlabError'
 import type { ReconcileNoticeProps } from '@/pages/projects/settings/gitlab/links/links.types'
+import { formatLocale } from '@/utils/locale.utils'
 
 /** Où en est la dernière resynchronisation : en cours, refusée (limite de débit comprise) ou terminée avec ses comptes. */
 export const ReconcileNotice = ({
@@ -47,7 +48,9 @@ export const ReconcileNotice = ({
     <InlineAlert tone="ok">
       {t('links.reconcile.done', {
         repository: report.repository,
-        counts: new Intl.ListFormat('fr', { style: 'long', type: 'conjunction' }).format(counts),
+        counts: new Intl.ListFormat(formatLocale(), { style: 'long', type: 'conjunction' }).format(
+          counts,
+        ),
       })}
     </InlineAlert>
   )

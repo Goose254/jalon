@@ -109,6 +109,7 @@ describe('réglages : lecture, écriture et effet sans redémarrage', () => {
       name: 'Atelier',
       timezone: 'America/Montreal',
       dateFormat: 'short',
+      language: 'fr',
     })
     await context.invitations.create({ email: 'invite@example.test' })
     const mail = context.mail.sent.at(-1)!

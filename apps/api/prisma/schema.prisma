@@ -143,6 +143,8 @@ model User {
   fontScale         String?     @map("font_scale")
   density           String?
   shortcutsEnabled  Boolean?    @map("shortcuts_enabled")
+  /// Langue de l'interface et des courriels reçus (liste fermée dans `@jalon/shared`) ; un compte créé prend celle de l'instance.
+  language          String      @default("fr")
   /// Un seul courriel quotidien au lieu des courriels immédiats ; `digestSentAt` borne l'envoi à un par jour.
   digestEnabled     Boolean     @default(false) @map("digest_enabled")
   digestSentAt      DateTime?   @map("digest_sent_at") @db.Timestamptz(3)

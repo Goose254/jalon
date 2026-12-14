@@ -470,8 +470,7 @@
     "language": {
       "title": "Langue",
       "label": "Langue de l'interface",
-      "value": "Français",
-      "hint": "L'interface n'existe qu'en français pour le moment."
+      "choiceHint": "Elle vaut aussi pour les courriels que vous recevez."
     },
     "saved": "Préférences enregistrées.",
     "failed": "Les préférences n'ont pas pu être enregistrées. Veuillez réessayer."

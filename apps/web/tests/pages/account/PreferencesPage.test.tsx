@@ -1,7 +1,9 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import i18n, { applyLanguage } from '@/i18n'
+import { rememberLanguage } from '@/i18n/language'
 import { PreferencesPage } from '@/pages/account/preferences/PreferencesPage'
 import { useAuthStore } from '@/store/useAuthStore'
 import { mockAuthApi, FAKE_ME } from '@tests/utils/authApi'
@@ -11,13 +13,16 @@ const ME = (preferences: object) => ({ body: { ...FAKE_ME, avatarColor: null, pr
 
 const DEFAULTS = { timeZone: null, dateFormat: null, theme: null, startPage: 'home' }
 
-afterEach(() => {
+afterEach(async () => {
   vi.unstubAllGlobals()
   useAuthStore.getState().clear()
+  rememberLanguage('fr')
+  await applyLanguage('fr')
+  window.localStorage.clear()
 })
 
 describe('page Préférences', () => {
-  it("part des valeurs de l'instance, montre la langue en ligne fixe et enregistre chaque choix", async () => {
+  it("part des valeurs de l'instance, montre la langue du compte et enregistre chaque choix", async () => {
     const { sent } = mockAuthApi({
       'GET /api/auth/me': ME(DEFAULTS),
       'PATCH /api/account/preferences': { body: { ...DEFAULTS, timeZone: 'America/Toronto' } },
@@ -31,8 +36,7 @@ describe('page Préférences', () => {
     ).toBeInTheDocument()
     expect(screen.getByLabelText('Format de date')).toHaveValue('')
     expect(screen.getByLabelText('Page de départ')).toHaveValue('home')
-    expect(screen.getByText('Français')).toBeVisible()
-    expect(screen.queryByRole('combobox', { name: /Langue/ })).not.toBeInTheDocument()
+    expect(screen.getByLabelText("Langue de l'interface")).toHaveValue('fr')
 
     await userEvent.selectOptions(zone, 'America/Toronto')
 
@@ -87,6 +91,28 @@ describe('page Préférences', () => {
 
     await screen.findByText('Préférences enregistrées.')
     expect(sent['PATCH /api/account/preferences']).toEqual([{ projectEntryTab: 'backlog' }])
+  })
+
+  it("passe l'interface dans la langue choisie sans rechargement, nomme chaque langue dans la sienne et l'enregistre", async () => {
+    const { sent } = mockAuthApi({
+      'GET /api/auth/me': ME(DEFAULTS),
+      'PATCH /api/account/preferences': { body: { ...DEFAULTS, language: 'en' } },
+    })
+    renderWithProviders(<PreferencesPage />)
+
+    const field = await screen.findByLabelText("Langue de l'interface")
+    expect(
+      within(field)
+        .getAllByRole('option')
+        .map((option: HTMLElement) => option.textContent),
+    ).toEqual(['Français', 'English'])
+
+    await userEvent.selectOptions(field, 'en')
+
+    await waitFor(() => expect(i18n.language).toBe('en'))
+    expect(document.documentElement.lang).toBe('en')
+    expect(window.localStorage.getItem('jalon-language')).toBe('en')
+    expect(sent['PATCH /api/account/preferences']).toEqual([{ language: 'en' }])
   })
 
   it('enregistre le thème sur le compte', async () => {

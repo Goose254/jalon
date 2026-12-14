@@ -4,11 +4,11 @@ Self-hosted project management: tickets, boards, sprints, roadmaps and documents
 
 A _jalon_ is the surveyor's banded stake that marks a line across open ground, and the French word for a milestone. Jalon is the same idea for a project: plant the markers, see the line, know how far you are.
 
-Jalon is one web application backed by an API, PostgreSQL and Valkey, installed with a script as a Docker Compose stack. The interface is in French; its strings live in translation files, so other languages can be added.
+Jalon is one web application backed by an API, PostgreSQL and Valkey, installed with a script as a Docker Compose stack. The interface is in French and English, French by default; each person picks their language, and mail goes out in the recipient's ([adding a language](docs/translating.md)).
 
 ## Status
 
-The current version is `1.0.0`, the first release. Everything listed below is built and covered by tests. What each release holds is tracked in [`CHANGELOG.md`](CHANGELOG.md), and what Jalon does not do (high availability, point-in-time recovery, object storage, languages other than French) is in [Limits](docs/operations.md#limits).
+The current version is `1.0.0`, the first release. Everything listed below is built and covered by tests. What each release holds is tracked in [`CHANGELOG.md`](CHANGELOG.md), and what Jalon does not do (high availability, point-in-time recovery, object storage) is in [Limits](docs/operations.md#limits).
 
 ## What it does
 
@@ -41,7 +41,7 @@ The current version is `1.0.0`, the first release. Everything listed below is bu
 **Accounts and administration**
 
 - Accounts by invitation only; sign-in with a password and a second factor (authenticator app, passkey, recovery codes), and optional single sign-on through a GitLab instance (OpenID Connect).
-- An account area ("Mon compte"): profile with an avatar (initials, 16 built-in pictures or an own picture, cleaned of its metadata by the server), security (password, factors, passkeys, sessions, connected assistants, sensitive changes confirmed by the password or by a fresh sign-in at the provider), notifications, and preferences (time zone, date format, theme, start page, text size and density) ([guide](docs/account.md)).
+- An account area ("Mon compte"): profile with an avatar (initials, 16 built-in pictures or an own picture, cleaned of its metadata by the server), security (password, factors, passkeys, sessions, connected assistants, sensitive changes confirmed by the password or by a fresh sign-in at the provider), notifications, and preferences (language, time zone, date format, theme, start page, text size and density) ([guide](docs/account.md)).
 - Administration: users, invitations and access requests, roles, groups and grants per instance, project and space, all projects and spaces, restricted pages left without a reader, integrations, service accounts, instance settings and an append-only audit log.
 - A first-run screen that sets up the instance and its first administrator in the browser.
 
@@ -132,6 +132,7 @@ On a fresh database the API prints a first-run address (`Première configuration
 | [`docs/automation.md`](docs/automation.md)                                   | Automation rules per project: triggers, conditions, actions, limits, the run log               |
 | [`docs/calendar.md`](docs/calendar.md)                                       | The calendar of a project and of "Mes tickets": views, rescheduling, time zones, `.ics` export |
 | [`docs/ticket-export.md`](docs/ticket-export.md)                             | Exporting a ticket list as CSV or JSON                                                         |
+| [`docs/translating.md`](docs/translating.md)                                 | Languages: what is translated, what is not, and how to add a language                          |
 | [`docs/time-tracking.md`](docs/time-tracking.md)                             | Time tracking per project: permissions and privacy, durations, the report, the CSV export      |
 | [`docs/import-jira.md`](docs/import-jira.md)                                 | The Jira Cloud importer                                                                        |
 | [`docs/import-confluence.md`](docs/import-confluence.md)                     | The Confluence Cloud importer                                                                  |

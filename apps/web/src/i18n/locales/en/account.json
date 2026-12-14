@@ -1,0 +1,500 @@
+{
+  "state": {
+    "loading": "Loading",
+    "failedTitle": "Could not load this section.",
+    "failedText": "Check your connection, then try again.",
+    "retry": "Retry"
+  },
+  "errors": {
+    "wrongPassword": "Incorrect current password.",
+    "throttled": "Too many attempts, try again later.",
+    "unknown": "Something went wrong. Please try again.",
+    "reauthRequired": "Your identity confirmation has expired. Confirm it again, then try again."
+  },
+  "currentPassword": {
+    "label": "Current password",
+    "required": "Enter your current password.",
+    "continue": "Continue"
+  },
+  "password": {
+    "title": "Password",
+    "description": "Used with your email address to sign in.",
+    "change": "Change password",
+    "new": "New password",
+    "hint": "At least {{count}} characters.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "done": "Password changed. Your other sessions have been closed and your assistants signed out.",
+    "problems": {
+      "tooShort": "The password must contain at least 12 characters.",
+      "too_short": "The password must contain at least 12 characters.",
+      "too_long": "This password is too long.",
+      "common": "This password is too common. Choose another one."
+    },
+    "rules": {
+      "label": "Password rules",
+      "min": "At least {{count}} characters",
+      "max": "At most {{count}} characters",
+      "common": "A password that is too common is refused when saving.",
+      "confirm": "Confirm new password",
+      "mismatch": "The two passwords are not identical.",
+      "effects": "When you save, your other sessions will be closed and your connected assistants signed out."
+    },
+    "descriptionNone": "This account has no password. Set one to sign in with your email address, with a second factor.",
+    "set": "Set a password"
+  },
+  "identity": {
+    "title": "Sign-in with {{label}}",
+    "description": "Link your {{label}} account to sign in to Jalon with it, without switching accounts.",
+    "on": "Linked",
+    "off": "Not linked",
+    "rowOff": "No {{label}} account linked",
+    "rowOffHint": "You are asked for your password again, then {{label}} confirms your identity.",
+    "since": "Linked since {{date}}",
+    "link": "Link my account",
+    "unlink": "Unlink",
+    "linkDialog": {
+      "title": "Link my account to {{label}}",
+      "lead": "Enter your current password: you will then be sent to {{label}} to confirm your identity.",
+      "confirm": "Continue to {{label}}",
+      "already": "This account is already linked to {{label}}."
+    },
+    "unlinkDialog": {
+      "title": "Unlink my account from {{label}}?",
+      "lead": "You will no longer be able to sign in to Jalon with {{label}}. Confirm your identity to continue.",
+      "confirm": "Unlink",
+      "lastMethod": "Unlinking would leave no way to sign in: you must keep a password and a second verification.",
+      "done": "Your account is no longer linked to {{label}}."
+    },
+    "outcome": {
+      "linked": "Your account is now linked to {{label}}.",
+      "taken": "This {{label}} account is already linked to another Jalon account. Use a different one.",
+      "unverified": "{{label}} has not confirmed this account's email address. Confirm it with {{label}}, then try again.",
+      "unavailable": "{{label}} did not respond as expected. Try again; if this persists, tell an administrator.",
+      "failed": "Linking did not succeed. Try again from this page, without switching sessions in the meantime.",
+      "reauthenticated": "Your identity is confirmed by {{label}}. You can change a credential.",
+      "reauthFailed": "Your identity confirmation did not succeed. Use the {{label}} account linked to this account, then try again."
+    }
+  },
+  "totp": {
+    "title": "Authenticator app",
+    "description": "Six-digit code requested at each sign-in.",
+    "on": "Configured",
+    "off": "Not configured",
+    "rowLabel": "Authenticator app",
+    "rowActive": "Active on your account",
+    "rowInactive": "No app configured",
+    "replace": "Replace",
+    "setup": "Set up",
+    "remove": "Remove",
+    "lastFactor": "This is your only second verification: add a passkey first to be able to remove it.",
+    "replaceDialog": {
+      "title": "Replace authenticator app",
+      "setupTitle": "Set up authenticator app",
+      "passwordLead": "For your security, confirm your identity. The current app remains valid until the new code is confirmed.",
+      "scanLead": "Scan this code with your app, then enter the six-digit code it shows.",
+      "qr": "QR code to scan with your authenticator app",
+      "manual": "Cannot scan? Enter this key:",
+      "copyKey": "Copy key",
+      "keyCopied": "Key copied",
+      "code": "Six-digit code",
+      "confirm": "Verify and replace",
+      "incomplete": "Enter all six digits of the code.",
+      "invalid": "Incorrect code. Check your app and try again.",
+      "done": "Authenticator app replaced. Your assistants have been signed out."
+    },
+    "removeDialog": {
+      "title": "Remove the authenticator app?",
+      "lead": "Your account will no longer ask for a six-digit code when signing in with a password. Confirm your identity to continue.",
+      "confirm": "Remove",
+      "lastFactor": "This is your only second verification: it cannot be removed.",
+      "done": "Authenticator app removed."
+    }
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "description": "Fingerprint, PIN or physical security key.",
+    "add": "Add a passkey",
+    "empty": "No passkeys registered.",
+    "list": "Registered passkeys",
+    "remove": "Delete",
+    "removeLabel": "Delete passkey {{name}}",
+    "added": "Added on {{date}}",
+    "neverUsed": "never used",
+    "usedRelative": "used {{when}}",
+    "usedOn": "used on {{date}}",
+    "lastFactor": "This is your only second verification: add an authenticator app first to be able to delete it.",
+    "addFailed": "Adding the passkey did not succeed. Try again.",
+    "duplicate": "This passkey is already registered. Use another one.",
+    "addDone": "Passkey added.",
+    "addDialog": {
+      "title": "Add a passkey",
+      "lead": "Confirm your identity, then follow your browser's prompt to register the key.",
+      "confirm": "Continue"
+    },
+    "removeDialog": {
+      "title": "Delete this passkey?",
+      "lead": "The key \"{{name}}\" can no longer be used to sign in. Confirm your identity to continue.",
+      "confirm": "Delete",
+      "lastFactor": "This is your only second verification: it cannot be deleted.",
+      "done": "Passkey deleted."
+    },
+    "rename": "Rename",
+    "renameLabel": "Rename passkey {{name}}",
+    "renameDialog": {
+      "title": "Rename this passkey",
+      "lead": "The name helps you recognise the key in the list.",
+      "name": "Key name",
+      "confirm": "Rename",
+      "done": "Passkey renamed.",
+      "failed": "The key could not be renamed. Please try again."
+    }
+  },
+  "recovery": {
+    "title": "Recovery codes",
+    "left_one": "{{count}} of 10 codes left. Each code can be used only once.",
+    "left_other": "{{count}} of 10 codes left. Each code can be used only once.",
+    "warning": "Regenerating invalidates the old codes. The new ones are shown only once.",
+    "regenerate": "Regenerate codes",
+    "dialog": {
+      "title": "Regenerate recovery codes",
+      "lead": "Confirm your identity to generate ten new codes.",
+      "oldStop": "The old codes will stop working as soon as you confirm.",
+      "confirm": "Regenerate",
+      "newTitle": "New recovery codes",
+      "newLead": "Here are your ten new codes. They will never be shown again: save them in a safe place.",
+      "oldStopped": "The old codes no longer work.",
+      "list": "Recovery codes",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download",
+      "fileName": "jalon-recovery-codes.txt",
+      "fileHeader": "Jalon recovery codes",
+      "close": "Close"
+    }
+  },
+  "sessions": {
+    "title": "Active sessions",
+    "description": "Devices signed in to your account.",
+    "revokeOthers": "Sign out other sessions and assistants",
+    "noOthers": "No other open sessions.",
+    "caption": "Open sessions on your account",
+    "device": "Device",
+    "ip": "IP address",
+    "seen": "Last activity",
+    "now": "now",
+    "current": "Current session",
+    "deviceName": "{{browser}}, {{system}}",
+    "unknownDevice": "Unknown device",
+    "unknownIp": "Unknown",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke session {{device}}",
+    "signOut": "Sign out",
+    "revoked_one": "{{count}} other session has been closed.",
+    "revoked_other": "{{count}} other sessions have been closed.",
+    "failed": "The session could not be closed. Please try again.",
+    "signOutDialog": {
+      "title": "Close this session?",
+      "lead": "You will be signed out of Jalon on this device.",
+      "confirm": "Sign out"
+    },
+    "assistantsRevoked_one": "{{count}} assistant has been signed out.",
+    "assistantsRevoked_other": "{{count}} assistants have been signed out.",
+    "revokeOthersDialog": {
+      "title": "Sign out other sessions and assistants?",
+      "lead": "Your other devices will be signed out of Jalon, and every assistant connected to your account will lose access immediately: you will have to authorise them again. This session stays open.",
+      "confirm": "Sign out everywhere"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "For each event, choose to see it in the app, receive it by email, or both.",
+    "kinds": {
+      "title": "Events",
+      "assigned": "A ticket is assigned to me",
+      "mentioned": "I am mentioned in a ticket comment",
+      "comment": "A comment is added to a ticket I watch",
+      "status_changed": "The status of a ticket I watch changes",
+      "automation": "An automation rule flags a ticket to me",
+      "page_mentioned": "I am mentioned in a page comment"
+    },
+    "inApp": "In the app",
+    "email": "By email",
+    "digest": {
+      "title": "Daily digest",
+      "description": "A single email a day at {{hour}}:00 (instance time) listing what happened, instead of an email for each event. Nothing is sent when there is nothing to report.",
+      "label": "Receive a daily digest instead of immediate emails"
+    },
+    "own": "You are never notified of your own actions.",
+    "scope": "A preference grants access to nothing more: you only receive what your rights allow you to read.",
+    "saved": "Preference saved.",
+    "failed": "The preference could not be saved. Please try again."
+  },
+  "assistants": {
+    "title": "Connected assistants",
+    "description": "The assistants you have authorised to act on your behalf through the Jalon MCP server.",
+    "caption": "Assistants authorised on your account",
+    "client": "Application",
+    "declared": "(name declared by the application)",
+    "unnamed": "Unnamed application",
+    "access": "Access and scope",
+    "accessValue": {
+      "read": "Read only",
+      "write": "Read and write"
+    },
+    "scopeAll": "All your projects and spaces",
+    "scopeRemoved": "deleted item",
+    "activity": "Activity",
+    "usedAgo": "Used {{when}}",
+    "never": "Never used",
+    "expiresOn": "Access until {{date}}",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke access for {{name}}",
+    "empty": "No assistant is connected to your account.",
+    "failed": "Access could not be revoked. Please try again.",
+    "howTo": "To connect an assistant to your account, add the MCP server address below to it: it will open Jalon in your browser to ask for your consent. You will then choose what it can do.",
+    "address": "MCP server address for this instance",
+    "automation": "For automation that runs unattended, ask an administrator for a service account and its token instead.",
+    "dialog": {
+      "title": "Revoke access for {{name}}?",
+      "lead": "The assistant loses access immediately. To reconnect it, you will have to authorise it again.",
+      "confirm": "Revoke access"
+    },
+    "disabled": "The administrator of this instance has not enabled connecting an assistant to your account. An assistant already connected above can still be revoked."
+  },
+  "area": {
+    "title": "My account",
+    "subtitle": "Your profile, the security of your access, your notifications and your preferences.",
+    "navLabel": "Account sections",
+    "sections": {
+      "profile": "Profile",
+      "security": "Security",
+      "notifications": "Notifications",
+      "preferences": "Preferences"
+    }
+  },
+  "profile": {
+    "names": {
+      "title": "Identity",
+      "description": "Your name as it appears on tickets, comments and member lists.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "preferredName": "Display name",
+      "preferredHint": "Optional. If left empty, your name is shown as \"first name last name\".",
+      "jobTitle": "Job title",
+      "jobTitleHint": "Optional. Shown in member lists.",
+      "shownAs": "Shown as: {{name}}",
+      "save": "Save",
+      "saved": "Profile saved.",
+      "failed": "The profile could not be saved. Please try again.",
+      "problems": {
+        "firstRequired": "First name is required.",
+        "tooLong": "This text is too long.",
+        "forbidden": "This text contains a character that is not allowed."
+      }
+    },
+    "avatar": {
+      "title": "Avatar",
+      "description": "Your initials on a colour, an image from the app or your own photo, wherever your name appears.",
+      "legend": "Avatar colour",
+      "saved": "Colour saved.",
+      "failed": "The colour could not be saved. Please try again.",
+      "colors": {
+        "info": "Blue",
+        "accent": "Orange",
+        "ok": "Green",
+        "warn": "Amber",
+        "danger": "Red",
+        "neutral": "Grey"
+      },
+      "kindLabel": "Avatar type",
+      "kinds": {
+        "initials": "Initials",
+        "preset": "Images",
+        "image": "My photo"
+      },
+      "presetLegend": "App image",
+      "presetSaved": "Image saved.",
+      "presets": {
+        "orbit": "Orbit",
+        "prism": "Prism",
+        "wave": "Wave",
+        "peak": "Peak",
+        "leaf": "Leaf",
+        "spark": "Spark",
+        "bloom": "Bloom",
+        "tide": "Tide",
+        "arch": "Arch",
+        "dune": "Dune",
+        "ember": "Ember",
+        "grove": "Grove",
+        "haze": "Haze",
+        "kite": "Kite",
+        "mosaic": "Mosaic",
+        "pebble": "Pebble"
+      },
+      "photo": {
+        "help": "PNG, JPEG or WebP, 2 MB at most. Your browser crops the image to a square and shrinks it to 256 pixels; hidden information in the original photo (location, device, date) is removed. People on the instance see this image next to your name.",
+        "choose": "Choose a photo",
+        "remove": "Remove my photo",
+        "removed": "Photo removed: your initials are back.",
+        "saved": "Photo saved.",
+        "cropTitle": "Frame my photo",
+        "cropLabel": "Photo framing",
+        "cropHint": "Drag the image or use the arrow keys to move it. The circle shows what will be visible.",
+        "zoom": "Zoom",
+        "use": "Use this photo",
+        "errors": {
+          "type": "This file is not a PNG, JPEG or WebP image.",
+          "size": "This file is larger than 2 MB.",
+          "unreadable": "This file could not be read as an image.",
+          "tooLarge": "The uploaded image is too large.",
+          "unsupported_type": "Only PNG, JPEG and WebP images are accepted.",
+          "malformed": "This image is damaged or incomplete.",
+          "animated": "Animated images are not accepted.",
+          "dimensions": "The image dimensions are refused.",
+          "not_square": "The image must be square.",
+          "unknown": "The image could not be saved. Please try again."
+        }
+      }
+    },
+    "email": {
+      "title": "Email address",
+      "description": "The sign-in address, which also receives your emails.",
+      "change": "Edit",
+      "changeLabel": "Change email address",
+      "mailUnconfigured": "Mail is not configured on this instance: an administrator can change your address.",
+      "noPassword": "Your account signs in through an external provider: an administrator can change your address.",
+      "providerStays": "Your account is linked to {{label}}: this link stays in place, whatever your address.",
+      "providerStaysGeneric": "Your account is linked to a single sign-on provider: this link stays in place, whatever your address.",
+      "confirmed": "Address changed. Your other sessions have been closed and your assistants signed out.",
+      "confirmFailed": "This link is no longer valid. Request the address change again.",
+      "dialog": {
+        "title": "Change email address",
+        "lead": "A confirmation link is sent to the new address, and a notice to the current address. The change only takes effect when you open that link from your session.",
+        "newEmail": "New address",
+        "submit": "Send link",
+        "cancel": "Cancel",
+        "close": "Close",
+        "neutral": "If this address is available, a confirmation email has just been sent to it. When the link is opened, your other sessions and connected assistants will be signed out.",
+        "problems": {
+          "currentRequired": "Enter your current password.",
+          "emailInvalid": "Enter a valid email address."
+        },
+        "mailUnconfigured": "Mail is not configured on this instance."
+      }
+    },
+    "summary": {
+      "title": "Summary",
+      "description": "How you sign in and since when. Each method is managed on the Security page.",
+      "password": "Password",
+      "passwordOn": "Set",
+      "passwordOff": "None",
+      "authenticator": "Authenticator app",
+      "authenticatorOn": "Configured",
+      "authenticatorOff": "Not configured",
+      "passkeys": "Passkeys",
+      "passkeysCount_one": "{{count}} key registered",
+      "passkeysCount_other": "{{count}} keys registered",
+      "passkeysNone": "No keys",
+      "provider": "Single sign-on",
+      "providerOn": "Linked ({{username}})",
+      "providerOff": "Not linked",
+      "manage": "Manage",
+      "memberSince": "Member since {{date}}",
+      "roles": "Instance roles: {{roles}}",
+      "noRoles": "No instance role"
+    }
+  },
+  "preferences": {
+    "title": "Preferences",
+    "display": {
+      "title": "Dates and times",
+      "description": "The time zone and format are used to display dates in the app and in your emails.",
+      "timeZone": "Time zone",
+      "timeZoneInstance": "The instance's ({{zone}})",
+      "timeZoneInstanceUnknown": "The instance's",
+      "dateFormat": "Date format",
+      "dateFormatInstance": "The instance's",
+      "dateFormats": {
+        "long": "Long",
+        "medium": "Medium",
+        "short": "Short"
+      },
+      "sample": "{{label}}: {{date}}"
+    },
+    "appearance": {
+      "title": "Appearance and start-up",
+      "description": "The theme follows you from one browser to another. The start page opens when you sign in.",
+      "theme": "Theme",
+      "themes": {
+        "light": "Light",
+        "dark": "Dark",
+        "auto": "Follow system"
+      },
+      "startPage": "Start page",
+      "startPages": {
+        "home": "Home",
+        "projects": "The project list",
+        "my_tickets": "My tickets",
+        "last_project": "The last project opened"
+      },
+      "projectEntryTab": "Tab shown when opening a project",
+      "projectEntryTabHint": "The tab shown when you enter a project. If it does not exist in that project, the first tab opens.",
+      "projectEntryTabs": {
+        "project": "The one chosen by the project"
+      }
+    },
+    "scale": {
+      "title": "Text size and density",
+      "description": "Enlarge or tighten the interface. The choice applies immediately and follows you from one browser to another.",
+      "size": "Text size",
+      "sizes": {
+        "small": "Small",
+        "normal": "Normal",
+        "large": "Large",
+        "xlarge": "Extra large"
+      },
+      "density": "Density",
+      "densities": {
+        "compact": "Compact",
+        "normal": "Normal",
+        "airy": "Spacious"
+      },
+      "preview": "Preview",
+      "sampleTitle": "A section heading",
+      "sampleText": "Here is a sample paragraph: it follows the text size and density you choose.",
+      "samplePrimary": "Primary action",
+      "sampleSecondary": "Secondary action"
+    },
+    "language": {
+      "title": "Language",
+      "label": "Interface language",
+      "choiceHint": "It also applies to the emails you receive."
+    },
+    "saved": "Preferences saved.",
+    "failed": "The preferences could not be saved. Please try again."
+  },
+  "reauth": {
+    "recent": "Your identity is confirmed: no password is required for this change.",
+    "recentUntil": "Identity confirmed until {{time}}. It covers a single change.",
+    "or": "Or confirm your identity with your single sign-on provider, then start again.",
+    "noPassword": "This account has no password: confirm your identity with your single sign-on provider, then start again.",
+    "provider": "Confirm with {{label}}",
+    "explain": "To change a credential, enter your password or confirm your identity with {{label}}, which then asks you to authenticate again. The confirmation lasts five minutes and covers a single change."
+  },
+  "signIn": {
+    "title": "Sign-in",
+    "description": "The ways to sign in to Jalon with this account.",
+    "provider": "You can sign in with {{label}}",
+    "providerHint": "{{label}} recognises your identity: Jalon then asks for neither a password nor a second factor.",
+    "password": "You can sign in with your password and a second factor",
+    "passwordHint": "Password, then authenticator app, passkey or recovery code.",
+    "noPassword": "No password set",
+    "noPasswordHint": "Set one below to be able to sign in another way.",
+    "on": "Active",
+    "off": "Inactive",
+    "secondFactorRule": "A second factor set up in Jalon protects password sign-in. Signing in with {{label}} relies on the protection of {{label}}: its password and its second factor.",
+    "secondFactorRuleLocal": "A second factor is required at each password sign-in: authenticator app, passkey or recovery code."
+  }
+}

@@ -1,0 +1,363 @@
+{
+  "tabs": {
+    "board": "Board",
+    "backlog": "Backlog"
+  },
+  "errors": {
+    "forbidden": "You are not allowed to do this.",
+    "notFound": "This item no longer exists or is no longer accessible.",
+    "stale": "This ticket has been changed in the meantime.",
+    "transition_not_allowed": "The workflow does not allow this status change.",
+    "name_taken": "This name is already in use.",
+    "wip_limit_reached": "This column's WIP limit has been reached.",
+    "sprints_disabled": "Sprints are not enabled on this project.",
+    "sprints_in_use": "A sprint is active or tickets are still in a planned sprint: sprints cannot be disabled.",
+    "sprint_closed": "A closed sprint can no longer change.",
+    "sprint_not_planned": "This sprint is not planned.",
+    "sprint_not_active": "This sprint is not active.",
+    "sprint_not_closed": "This sprint is not closed: it does not have a report yet.",
+    "sprint_already_active": "A sprint is already active on this project: complete it before starting another.",
+    "invalid_destination": "Unfinished tickets go to the backlog or to a planned sprint of the project.",
+    "epic_in_sprint": "An epic cannot go into a sprint.",
+    "invalid": "A value was rejected. Check your input and try again.",
+    "generic": "The operation failed. Please try again.",
+    "loadTitle": "Unable to load the data",
+    "loadText": "An error occurred. Please try again.",
+    "retry": "Try again"
+  },
+  "board": {
+    "columnsLabel": "Board columns",
+    "filters": {
+      "label": "Board filters",
+      "assignee": "Assignee",
+      "anyone": "Anyone",
+      "me": "Me",
+      "unassigned": "Unassigned",
+      "epic": "Epic",
+      "anyEpic": "All epics",
+      "noEpic": "No epic",
+      "type": "Type",
+      "anyType": "All types",
+      "labelField": "Labels",
+      "labelPlaceholder": "front, api",
+      "labelHint": "Separated by commas: the ticket has all of them.",
+      "search": "Title",
+      "searchPlaceholder": "Search",
+      "clear": "Clear filters",
+      "open": "Filters",
+      "openCount_one": "Filters ({{count}})",
+      "openCount_other": "Filters ({{count}})"
+    },
+    "lanes": {
+      "label": "Group cards",
+      "none": "None",
+      "epic": "By epic",
+      "assignee": "By assignee"
+    },
+    "lane": {
+      "noEpic": "No epic",
+      "unassigned": "Unassigned",
+      "count_one": "{{count}} ticket",
+      "count_other": "{{count}} tickets"
+    },
+    "sprint": {
+      "label": "Active sprint",
+      "none": "No sprint is active: the board shows no tickets.",
+      "toBacklog": "Plan a sprint in the backlog",
+      "dates": "from {{start}} to {{end}}",
+      "progress": "Sprint progress",
+      "done_one": "{{done}} of {{total}} done",
+      "done_other": "{{done}} of {{total}} done"
+    },
+    "column": {
+      "count_one": "{{count}} ticket",
+      "count_other": "{{count}} tickets",
+      "points_one": "{{count}} point",
+      "points_other": "{{count}} points",
+      "beyond_one": "{{count}} more ticket is not shown.",
+      "beyond_other": "{{count}} more tickets are not shown.",
+      "seeList": "See in the list",
+      "older_one": "{{count}} older ticket",
+      "older_other": "{{count}} older tickets"
+    },
+    "cell": {
+      "blocked": "Move not allowed",
+      "empty": "No tickets"
+    },
+    "card": {
+      "grab": "Pick up {{key}} to move it",
+      "move": "Move {{key}}",
+      "moveShort": "Move",
+      "assignee": "Assigned to {{name}}",
+      "pending": "Saving",
+      "subtasks": "{{done}} of {{total}} sub-tasks done"
+    },
+    "move": {
+      "title": "Move {{key}}",
+      "hint": "Current status: {{status}}. Choose the target status.",
+      "loading": "Reading allowed statuses",
+      "failed": "The allowed statuses could not be read.",
+      "notAllowed": "{{name}} (not allowed)",
+      "close": "Close"
+    },
+    "drag": {
+      "instructions": "To pick up a ticket, press Space. The arrow keys choose a column or a position, Space drops the ticket, Escape cancels.",
+      "start": "Ticket {{key}} picked up.",
+      "over": "{{key}}: {{target}}.",
+      "column": "column {{name}}",
+      "card": "before or after {{key}}, column {{name}}",
+      "nowhere": "{{key}}: no column targeted.",
+      "dropped": "{{key}} dropped: {{target}}.",
+      "cancelled": "Move of {{key}} cancelled.",
+      "origin": "{{key}}: original position."
+    },
+    "wip": {
+      "ratio": "{{current}} / {{limit}}",
+      "label": {
+        "ok": "{{current}} tickets in progress out of {{limit}} at most",
+        "at": "{{current}} tickets in progress out of {{limit}} at most: limit reached",
+        "over": "{{current}} tickets in progress out of {{limit}} at most: limit exceeded"
+      },
+      "state": {
+        "at": "Limit reached",
+        "over": "Limit exceeded"
+      },
+      "exceeded": "The \"{{status}}\" column exceeds its WIP limit: {{current}} tickets for {{limit}} at most."
+    },
+    "refused": {
+      "wip_limit_reached": "The \"{{status}}\" column has reached its WIP limit: {{key}} stayed in place. Finish or move a ticket from this column first.",
+      "forbidden": "You cannot move {{key}} to \"{{status}}\". The ticket stayed in place.",
+      "notFound": "{{key}} no longer exists or is no longer accessible.",
+      "stale": "{{key}} was changed by someone else. The board has been reloaded: try the move again.",
+      "transition_not_allowed": "The workflow does not allow moving {{key}} to \"{{status}}\". The ticket stayed in place.",
+      "invalid": "The move of {{key}} was rejected. The ticket stayed in place.",
+      "generic": "The move of {{key}} failed. The ticket stayed in place.",
+      "sprint_closed": "{{key}} is in a closed sprint: it can no longer change.",
+      "dismiss": "Close"
+    },
+    "subtasks": {
+      "cards": "Sub-tasks as cards"
+    },
+    "archive": {
+      "action": "Archive done tickets",
+      "title": "Archive the done tickets of \"{{status}}\"",
+      "text_one": "This ticket, done for more than {{days}} days, will be archived: it leaves the board and the list, remains findable by its key and in search, and still counts in reports. You can unarchive it.",
+      "text_other": "These {{count}} tickets, done for more than {{days}} days, will be archived: they leave the board and the list, remain findable by their key and in search, and still count in reports. You can unarchive them.",
+      "confirm_one": "Archive the ticket",
+      "confirm_other": "Archive the {{count}} tickets"
+    }
+  },
+  "backlog": {
+    "create": "New ticket",
+    "readOnly": "You cannot rank this project's tickets: the list is read-only.",
+    "refused": {
+      "forbidden": "You are not allowed to do this with {{key}}. The ticket stayed in place.",
+      "notFound": "{{key}} no longer exists or is no longer accessible.",
+      "stale": "{{key}} was changed by someone else. The backlog has been reloaded: try again.",
+      "sprint_closed": "{{key}} is in a closed sprint: it can no longer change.",
+      "sprints_disabled": "Sprints are no longer enabled on this project. The backlog has been reloaded.",
+      "epic_in_sprint": "{{key}} is an epic: it cannot go into a sprint.",
+      "generic": "The move of {{key}} failed. The ticket stayed in place.",
+      "reorder": "The sprint order could not be changed.",
+      "dismiss": "Close"
+    },
+    "drag": {
+      "instructions": "To pick up a ticket, press Space. The arrow keys choose a position or a sprint, Space drops the ticket, Escape cancels.",
+      "start": "Ticket {{key}} picked up.",
+      "over": "{{key}}: {{target}}.",
+      "nowhere": "{{key}}: no group targeted.",
+      "dropped": "{{key}} dropped in {{target}}.",
+      "cancelled": "Move of {{key}} cancelled.",
+      "origin": "{{key}}: original position."
+    },
+    "group": {
+      "backlog": "Backlog",
+      "emptyBacklog": "The backlog is empty.",
+      "emptySprint": "No tickets in this sprint: drag one here.",
+      "more": "Load more",
+      "shown": "{{shown}} of {{total}} shown",
+      "dates": "from {{start}} to {{end}}",
+      "noDates": "No dates"
+    },
+    "row": {
+      "grab": "Pick up {{key}} to rank it",
+      "up": "Move up",
+      "down": "Move down",
+      "top": "To top",
+      "bottom": "To bottom",
+      "upNamed": "Move {{key}} up",
+      "downNamed": "Move {{key}} down",
+      "topNamed": "Move {{key}} to the top",
+      "bottomNamed": "Move {{key}} to the bottom",
+      "moveTo": "Move {{key}} to",
+      "moveToTarget": "Move to {{name}}"
+    },
+    "sprint": {
+      "state": {
+        "planned": "Planned",
+        "active": "Active",
+        "closed": "Closed"
+      },
+      "start": "Start",
+      "complete": "Complete",
+      "menu": {
+        "label": "Actions for sprint {{name}}",
+        "edit": "Edit {{name}}",
+        "up": "Move {{name}} up",
+        "down": "Move {{name}} down",
+        "delete": "Delete {{name}}"
+      }
+    }
+  },
+  "sprints": {
+    "title": "Sprints",
+    "onText": "Tickets are planned by sprint: only one sprint is active at a time and the board shows its tickets.",
+    "offText": "Sprints are disabled: the project works in continuous flow, with a ranked backlog and a board of all tickets.",
+    "create": "New sprint",
+    "enable": "Enable sprints",
+    "disable": "Disable sprints",
+    "form": {
+      "createTitle": "New sprint",
+      "editTitle": "Edit sprint",
+      "create": "Create",
+      "save": "Save",
+      "name": "Name",
+      "nameMissing": "Give the sprint a name.",
+      "goal": "Goal",
+      "start": "Start",
+      "end": "End",
+      "datesWrong": "The end must come after the start."
+    },
+    "start": {
+      "title": "Start {{name}}",
+      "confirm": "Start",
+      "text": "The sprint's tickets are counted as committed. Both dates are required.",
+      "alreadyActive": "The sprint \"{{name}}\" is already active. Complete it before starting another.",
+      "required": "This date is required."
+    },
+    "complete": {
+      "title": "Complete {{name}}",
+      "confirm": "Complete sprint",
+      "done": "Done",
+      "notDone": "Not done",
+      "toBacklog": "The backlog",
+      "destination": "Destination of unfinished tickets",
+      "destinationHint": "The closed sprint can no longer change: these tickets go elsewhere.",
+      "allDone": "All tickets in the sprint are done."
+    },
+    "delete": {
+      "title": "Delete {{name}}",
+      "confirm": "Delete",
+      "text_one": "The sprint is deleted and its ticket returns to the backlog.",
+      "text_other": "The sprint is deleted and its {{count}} tickets return to the backlog."
+    },
+    "toggle": {
+      "enableTitle": "Enable sprints",
+      "disableTitle": "Disable sprints",
+      "enable": "Enable",
+      "disable": "Disable",
+      "enableText": "The backlog is organised by sprint and backlog, a sprint is started then completed with its report, and the board only shows the active sprint's tickets.",
+      "disableText": "The project returns to continuous flow: a ranked backlog and a board of all tickets. Sprints already closed and their reports are kept.",
+      "blockedActive": "A sprint is active: complete it before disabling sprints.",
+      "blockedPlanned_one": "A planned sprint contains tickets: empty or delete it first.",
+      "blockedPlanned_other": "{{count}} planned sprints contain tickets: empty or delete them first."
+    },
+    "closed": {
+      "title_one": "Closed sprint ({{count}})",
+      "title_other": "Closed sprints ({{count}})",
+      "on": "closed on {{date}}",
+      "report": "Report",
+      "reportNamed": "Report for sprint {{name}}",
+      "totals_one": "{{done}} of {{total}} done",
+      "totals_other": "{{done}} of {{total}} done"
+    },
+    "report": {
+      "title": "Report for {{name}}",
+      "loading": "Reading the report",
+      "caption": "Sprint tickets",
+      "tickets_one": "{{count}} ticket",
+      "tickets_other": "{{count}} tickets",
+      "points_one": "{{count}} point",
+      "points_other": "{{count}} points",
+      "beyond_one": "{{count}} more ticket is not listed.",
+      "beyond_other": "{{count}} more tickets are not listed.",
+      "columns": {
+        "key": "Ticket",
+        "title": "Title",
+        "points": "Points",
+        "state": "Outcome"
+      },
+      "state": {
+        "done": "Done",
+        "carried": "Carried over",
+        "removed": "Removed",
+        "added": "Added during sprint"
+      },
+      "tally": {
+        "committed": "Committed at start",
+        "completed": "Completed",
+        "carriedOver": "Carried over",
+        "added": "Added during sprint",
+        "removed": "Removed during sprint"
+      }
+    }
+  },
+  "counts": {
+    "tickets_one": "{{count}} ticket",
+    "tickets_other": "{{count}} tickets",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "subtitle": "Tickets on their due date, sprints on their days and version releases.",
+    "mineSubtitle": "Tickets assigned to you, across all projects, on their due date.",
+    "grid": "Ticket calendar",
+    "count_one": "{{count}} ticket",
+    "count_other": "{{count}} tickets",
+    "move": "Change the due date",
+    "version": "Version {{name}}",
+    "undated": {
+      "title": "No due date",
+      "link": "See in the list"
+    },
+    "limited": "Limited display: {{shown}} of {{total}} tickets for this period. Narrow the filters to see everything.",
+    "export": {
+      "button": "Export (.ics)",
+      "hint": "A one-off file of the period shown, to import into a calendar application.",
+      "failed": "The export failed. Try again.",
+      "tooLarge": "The period has too many tickets for the export ({{max}} at most): narrow the filters."
+    },
+    "filters": {
+      "label": "Calendar filters",
+      "assignee": "Assignee",
+      "anyone": "Anyone",
+      "me": "Me",
+      "unassigned": "Unassigned",
+      "many": "Several",
+      "type": "Type",
+      "allTypes": "All types",
+      "epic": "Epic",
+      "allEpics": "All epics",
+      "noEpic": "No epic",
+      "hideDone": "Hide done"
+    },
+    "reschedule": {
+      "title": "Change the due date of {{key}}",
+      "date": "Due date",
+      "hint": "The ticket is placed on this day in the calendar.",
+      "confirm": "Save",
+      "required": "Choose a date."
+    },
+    "moved": "{{key}}: due on {{date}}.",
+    "refused": {
+      "forbidden": "You cannot change the due date of {{key}}. The ticket stayed in place.",
+      "notFound": "{{key}} no longer exists or is no longer accessible.",
+      "stale": "{{key}} was changed by someone else. The calendar has been reloaded: try again.",
+      "invalid": "The due date of {{key}} was rejected. The ticket stayed in place.",
+      "generic": "Changing the due date of {{key}} failed. The ticket stayed in place.",
+      "dismiss": "Close"
+    },
+    "error": "The calendar could not be loaded."
+  }
+}

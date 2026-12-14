@@ -1,0 +1,388 @@
+{
+  "tabs": {
+    "reports": "Reports"
+  },
+  "home": {
+    "title": "Home",
+    "subtitle": "What matters to you now: what is assigned to you, what has moved and what you opened recently.",
+    "failed": "Home could not be loaded.",
+    "retry": "Retry",
+    "create": {
+      "project": "Project",
+      "action": "Create ticket"
+    },
+    "assigned": {
+      "title": "Assigned to me",
+      "empty": "No tickets are assigned to you.",
+      "emptyHint": "Tickets assigned to you that are not done appear here, overdue ones first.",
+      "browse": "Browse projects",
+      "overdue": "Overdue since {{date}}",
+      "due": "Due: {{date}}",
+      "more_one": "{{count}} more ticket is not shown.",
+      "more_other": "{{count}} more tickets are not shown.",
+      "all": "See all my tickets"
+    },
+    "notifications": {
+      "title": "Mentions and assignments",
+      "empty": "No unread notifications.",
+      "emptyHint": "You are notified here when someone mentions you, assigns you a ticket or when a ticket you watch changes status.",
+      "summary": "{{tickets}} unread on tickets, {{pages}} mention(s) in pages.",
+      "open": "Open notifications",
+      "kinds": {
+        "assigned": "Assigned",
+        "mentioned": "Mention",
+        "comment": "Comment",
+        "status_changed": "Status",
+        "automation": "Automation"
+      }
+    },
+    "watched": {
+      "title": "Watched tickets that changed",
+      "since": "Since your last visit: {{date}}",
+      "sinceWeek": "Over the last seven days",
+      "empty": "No watched ticket has changed.",
+      "emptyHint": "Watch a ticket to see here what changes on it: the assignment, a status, a comment.",
+      "more_one": "{{count}} other watched ticket has changed.",
+      "more_other": "{{count}} other watched tickets have changed."
+    },
+    "sprints": {
+      "title": "Active sprints",
+      "empty": "No active sprints.",
+      "emptyHint": "A sprint started in one of your projects appears here with its progress.",
+      "until": "Until {{date}}",
+      "progressLabel": "Progress of sprint {{name}}",
+      "progress": "{{done}} of {{total}} ticket(s) done, {{points}} of {{totalPoints}} point(s)"
+    },
+    "pages": {
+      "title": "Pages",
+      "edited": "Edited by me",
+      "starred": "My favourites",
+      "empty": "No recent or favourite pages.",
+      "emptyHint": "The pages you edit and those you add to favourites appear here.",
+      "browse": "Browse documents"
+    },
+    "recents": {
+      "title": "Recently viewed",
+      "empty": "Nothing opened recently.",
+      "emptyHint": "The tickets and pages you open are remembered here. Ctrl or Cmd + K also suggests them first."
+    },
+    "activity": {
+      "title": "Activity in my projects"
+    },
+    "due": {
+      "title": "Due dates",
+      "empty": "No upcoming due dates.",
+      "emptyHint": "Tickets assigned to you that are not done, overdue or due within seven days appear here.",
+      "overdue": "Overdue: {{date}}",
+      "on": "Due: {{date}}",
+      "more_one": "{{count}} more ticket.",
+      "more_other": "{{count}} more tickets.",
+      "all": "See in My tickets"
+    },
+    "filter": {
+      "fallback": "Saved filter",
+      "empty": "No ticket matches this filter.",
+      "unavailable": "This filter is no longer available.",
+      "all": "See the full \"{{name}}\" list"
+    },
+    "customise": {
+      "start": "Customise",
+      "hint": "Show, hide and order the blocks of your home page. The layout is saved with your account.",
+      "add": "Add a block",
+      "blocks": "Blocks",
+      "allShown": "All blocks are shown.",
+      "filters": "Saved filters",
+      "noFilter": "No saved filters.",
+      "filtersFailed": "The saved filters could not be loaded.",
+      "filtersFull": "At most {{count}} filter blocks.",
+      "reset": "Restore the default layout",
+      "cancel": "Cancel",
+      "done": "Done",
+      "failed": "The layout could not be saved. Your changes are kept: try again.",
+      "pending": "The content appears after saving.",
+      "emptyColumn": "Empty column.",
+      "block": "{{name}} block",
+      "up": "Move the {{name}} block up",
+      "down": "Move the {{name}} block down",
+      "other": "Move the {{name}} block to the other column",
+      "hide": "Hide the {{name}} block",
+      "place": "column {{column}}, position {{position}} of {{count}}",
+      "placeStacked": "position {{position}} of {{count}}",
+      "moved": "{{name}} block moved: {{place}}.",
+      "added": "{{name}} block added: {{place}}.",
+      "hidden": "{{name}} block hidden.",
+      "resetDone": "Default layout restored. Click Done to save it.",
+      "cancelled": "Changes discarded.",
+      "saved": "Layout saved."
+    }
+  },
+  "activity": {
+    "loading": "Loading activity",
+    "failed": "The activity could not be loaded.",
+    "empty": "Nothing has happened here yet.",
+    "noMatch": "No event matches these filters.",
+    "more": "See more",
+    "kinds": {
+      "issue_created": "created",
+      "status_changed": "moved",
+      "assigned": "assigned",
+      "comment_added": "commented on",
+      "version_released": "Version released: {{name}}",
+      "sprint_started": "Sprint started: {{name}}",
+      "sprint_completed": "Sprint completed: {{name}}",
+      "page_created": "created the page",
+      "page_updated": "edited the page"
+    },
+    "detail": {
+      "status": "from \"{{from}}\" to \"{{to}}\"",
+      "assignedTo": "to {{name}}",
+      "unassigned": "(unassigned)"
+    },
+    "filters": {
+      "kind": "Type",
+      "allKinds": "All types",
+      "person": "Person",
+      "everyone": "Everyone",
+      "kinds": {
+        "issue_created": "Tickets created",
+        "status_changed": "Status changes",
+        "assigned": "Assignments",
+        "comment_added": "Comments",
+        "version_released": "Versions released",
+        "sprint_started": "Sprints started",
+        "sprint_completed": "Sprints completed",
+        "page_created": "Pages created",
+        "page_updated": "Pages edited"
+      }
+    }
+  },
+  "reports": {
+    "choose": "Report",
+    "views": {
+      "burndown": "Burndown",
+      "velocity": "Velocity",
+      "flow": "Cumulative flow",
+      "cycle": "Cycle time",
+      "version": "Version",
+      "time": "Time"
+    },
+    "loading": "Loading report",
+    "failed": "The report could not be loaded.",
+    "retry": "Retry",
+    "truncated": "This project's history is too large: the report covers only part of it.",
+    "none": {
+      "title": "No reports yet",
+      "description": "Reports appear as soon as the project has tickets, sprints or versions."
+    },
+    "metric": {
+      "label": "Measure",
+      "points": "Points",
+      "issues": "Tickets"
+    },
+    "unit": {
+      "points": "Points",
+      "issues": "Tickets",
+      "pointsShort": "pt"
+    },
+    "axis": {
+      "day": "Day",
+      "sprint": "Sprint"
+    },
+    "range": {
+      "from": "From",
+      "to": "To",
+      "invalid": "Invalid period: from must come before to, and the period cannot exceed 366 days."
+    },
+    "sprintState": {
+      "planned": "planned",
+      "active": "active",
+      "closed": "closed"
+    },
+    "versionState": {
+      "unreleased": "unreleased",
+      "released": "released",
+      "archived": "archived"
+    },
+    "burndown": {
+      "sprint": "Sprint",
+      "emptyTitle": "No started sprint",
+      "empty": "The burndown is read on a started sprint. Start a sprint from the backlog.",
+      "committed": "Committed at start",
+      "done": "Done",
+      "remaining": "Remaining",
+      "added": "Added during the sprint",
+      "removed": "Removed during the sprint",
+      "title": "Burndown of sprint {{name}}",
+      "description": "Remaining work at the end of each day ({{unit}}), against the ideal line. Triangles mark a scope change.",
+      "seriesRemaining": "Remaining",
+      "seriesIdeal": "Ideal line",
+      "seriesScope": "Scope",
+      "change": "{{added}} added, {{removed}} removed, estimate {{estimate}}",
+      "rules": "A ticket added to the sprint after it starts increases the scope on that day, by its value that day; a removed ticket decreases it. An estimate change alters the scope of the tickets present. A ticket without an estimate weighs zero points. A reopened ticket pushes the remaining work back up. Tickets carried over at closing do not count as removed. The ideal line starts from the initial scope and does not follow these changes. Days follow the instance time zone."
+    },
+    "velocity": {
+      "emptyTitle": "No closed sprint",
+      "empty": "Velocity is calculated on completed sprints.",
+      "averageCompleted": "Average completed",
+      "averageCommitted": "Average committed",
+      "perSprint": "points per sprint",
+      "sprints": "Sprints included",
+      "title": "Velocity of recent sprints",
+      "description": "Points committed at the start and points completed at the close of each closed sprint.",
+      "committed": "Committed",
+      "completed": "Completed",
+      "rules": "Committed is the sum of the points of tickets present at the start; completed, that of tickets done at closing, including those added during the sprint."
+    },
+    "flow": {
+      "emptyTitle": "No tickets",
+      "empty": "The cumulative flow is available as soon as the project has tickets.",
+      "group": "Grouping",
+      "groups": {
+        "category": "By category",
+        "status": "By status"
+      },
+      "categories": {
+        "todo": "To do",
+        "in_progress": "In progress",
+        "done": "Done"
+      },
+      "total": "Total tickets",
+      "title": "Cumulative flow",
+      "description": "Number of tickets in each state at the end of each day, stacked: the height of the stack is the total.",
+      "rules": "Epic tickets are excluded; subtasks count as tickets. A renamed status keeps its series; a deleted status keeps the name it had and counts as \"to do\" by category."
+    },
+    "cycle": {
+      "emptyTitle": "No tickets",
+      "empty": "Cycle time is available as soon as tickets are done.",
+      "median": "Median",
+      "p85": "85th percentile",
+      "count": "Tickets measured",
+      "withoutStart": "No start",
+      "withoutStartHint": "never moved to \"in progress\"",
+      "days_one": "{{value}} day",
+      "days_other": "{{value}} days",
+      "notEnough": "Not enough data: no ticket done in this period went through an \"in progress\" status.",
+      "scatterTitle": "Duration of each done ticket",
+      "scatterDescription": "Each dot is a ticket: its end date and its cycle time in days. The dashes mark the median and the 85th percentile.",
+      "histogramTitle": "Duration distribution",
+      "histogramDescription": "Number of tickets per duration bucket in days.",
+      "finishedOn": "Done on",
+      "axisDays": "Days",
+      "rules": "The duration runs from the ticket's first entry into an \"in progress\" status to its last entry into a \"done\" status; a reopened ticket keeps its first start. Only tickets currently done whose end falls within the period count. The median of an even count is the average of the two middle values; the 85th percentile is the smallest duration that covers 85% of tickets."
+    },
+    "version": {
+      "select": "Version",
+      "emptyTitle": "No versions",
+      "empty": "Create a version in the Versions tab to track its progress.",
+      "scope": "Scope",
+      "done": "Done",
+      "remaining": "Remaining",
+      "remainingIssues": "Remaining tickets",
+      "title": "Progress of version {{name}}",
+      "description": "Scope, done and remaining for the version at the end of each day ({{unit}}).",
+      "remainingTitle_one": "{{count}} remaining ticket",
+      "remainingTitle_other": "{{count}} remaining tickets",
+      "nothingLeft": "All tickets in this version are done.",
+      "clipped": "The period is limited to the last 366 days."
+    },
+    "time": {
+      "preset": "Period",
+      "presets": {
+        "thisWeek": "This week",
+        "lastWeek": "Last week",
+        "thisMonth": "This month",
+        "lastMonth": "Last month",
+        "custom": "Custom"
+      },
+      "group": "Group by",
+      "groups": {
+        "person": "Person",
+        "ticket": "Ticket",
+        "epic": "Epic",
+        "week": "Week"
+      },
+      "total": "Total time",
+      "rows": "Rows",
+      "ownOnly": "You only see your own time: everyone's time is reserved for people allowed to see it.",
+      "export": "Export as CSV",
+      "exportFailed": "The export failed. Please try again.",
+      "exportTooLarge": "The export exceeds {{max}} rows: choose a shorter period.",
+      "caption": "Time logged by {{group}}, from {{from}} to {{to}}",
+      "columns": {
+        "person": "Person",
+        "ticket": "Ticket",
+        "epic": "Epic",
+        "week": "Week",
+        "logged": "Time logged",
+        "estimate": "Estimate",
+        "share": "Share"
+      },
+      "noEpic": "No epic",
+      "unknownPerson": "Deleted account",
+      "weekOf": "Week of {{date}}",
+      "noEstimate": "-",
+      "over": "exceeded by {{value}}",
+      "emptyTitle": "No time logged",
+      "empty": "No time logged in this period."
+    }
+  },
+  "palette": {
+    "title": "Command palette",
+    "results": "Results",
+    "escape": "Esc",
+    "empty": "No results.",
+    "searching": "Searching",
+    "openKey": "Open {{key}}",
+    "input": {
+      "all": "Go to a project, a ticket, a page, or run an action",
+      "create": "Choose the project for the new ticket",
+      "status": "Choose the new status"
+    },
+    "groups": {
+      "recent": "Recent",
+      "action": "Actions",
+      "section": "Sections",
+      "project": "Projects",
+      "ticket": "Tickets",
+      "page": "Pages",
+      "choice": "Choices"
+    },
+    "actions": {
+      "create": "Create ticket",
+      "theme": "Toggle light or dark theme",
+      "textLarger": "Make text larger",
+      "textSmaller": "Make text smaller",
+      "densityAirier": "Loosen the display",
+      "densityTighter": "Tighten the display",
+      "profile": "Open my profile",
+      "assignToMe": "Assign to me",
+      "changeStatus": "Change status"
+    },
+    "keywords": {
+      "create": "new ticket create add",
+      "theme": "dark light mode appearance",
+      "text": "text font size large small zoom",
+      "density": "density spacing compact airy margins",
+      "profile": "account me",
+      "assign": "assign assignee",
+      "status": "status transition workflow"
+    }
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "close": "Close",
+    "then": "then",
+    "toggle": "Enable single-key shortcuts",
+    "toggleHint": "Kept in this browser, and on your account when you are signed in. Ctrl or Cmd + K stays active. Shortcuts never fire while you are typing in a field.",
+    "items": {
+      "palette": "Open the command palette",
+      "search": "Go to search",
+      "goHome": "Go to home",
+      "goProjects": "Go to projects",
+      "goMine": "Go to my tickets",
+      "create": "Create ticket",
+      "assignToMe": "Assign the open ticket to me",
+      "help": "Show this help"
+    }
+  }
+}

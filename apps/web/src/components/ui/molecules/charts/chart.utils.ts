@@ -5,6 +5,7 @@ import type {
   ChartMargin,
   LegendItem,
 } from '@/components/ui/molecules/types/chart.types'
+import { byLocale } from '@/utils/locale.utils'
 
 /** Marges du dessin à l'échelle de référence : de la place pour les graduations à gauche et les étiquettes en bas. */
 const BASE_MARGIN: ChartMargin = { top: 16, right: 20, bottom: 48, left: 56 }
@@ -128,12 +129,13 @@ export const formatDayMonth = (day: string): string => {
   return month === undefined || date === undefined ? day : `${date}/${month}`
 }
 
-const NUMBER_FORMAT: Intl.NumberFormat = new Intl.NumberFormat('fr-FR', {
-  maximumFractionDigits: 2,
-})
+const numberFormat: () => Intl.NumberFormat = byLocale(
+  (locale: string): Intl.NumberFormat =>
+    new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
+)
 
-/** Nombre à la française, deux décimales au plus : la même écriture partout (axes, info-bulles, tableau). */
-export const formatNumber = (value: number): string => NUMBER_FORMAT.format(value)
+/** Nombre dans la langue affichée, deux décimales au plus : la même écriture partout (axes, info-bulles, tableau). */
+export const formatNumber = (value: number): string => numberFormat().format(value)
 
 /** Valeur la plus haute des séries (les trous comptent pour rien). */
 export const maxOf = (series: readonly { values: readonly (number | null)[] }[]): number =>

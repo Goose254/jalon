@@ -95,6 +95,7 @@ describe('routes /api/auth', () => {
           fontScale: null,
           density: null,
           shortcutsEnabled: null,
+          language: 'fr',
         },
         instancePermissions: [
           'instance.audit.read',

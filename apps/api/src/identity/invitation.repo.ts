@@ -66,7 +66,9 @@ export class InvitationRepo {
       }
       const user =
         existing ??
-        (await tx.user.create({ data: { email: input.email, displayName: input.displayName } }))
+        (await tx.user.create({
+          data: { email: input.email, displayName: input.displayName, language: input.language },
+        }))
       await tx.invitation.updateMany({
         where: { userId: user.id, acceptedAt: null, revokedAt: null },
         data: { revokedAt: new Date() },

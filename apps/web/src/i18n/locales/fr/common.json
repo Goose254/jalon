@@ -326,5 +326,16 @@
       "dropped": "{{label}} déposé le {{date}}.",
       "cancelled": "Déplacement de {{label}} annulé."
     }
+  },
+  "language": {
+    "switch": "Langue"
+  },
+  "units": {
+    "byte": "{{value}} o",
+    "kilobyte": "{{value}} Ko",
+    "megabyte": "{{value}} Mo",
+    "gigabyte": "{{value}} Go",
+    "kibibyte": "{{value}} Kio",
+    "mebibyte": "{{value}} Mio"
   }
 }

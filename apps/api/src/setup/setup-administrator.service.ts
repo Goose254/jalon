@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { SETUP_TOKEN_LIFETIME_MS } from './setup-token.service.js'
 import { AuditService } from '../audit/audit.service.js'
 import { generateToken, hashToken } from '../crypto/token.js'
+import { LanguageService } from '../i18n/language.service.js'
 import { SettingRepo } from '../settings/setting.repo.js'
 
 export const administratorBody = z.object({
@@ -25,6 +26,7 @@ export class SetupAdministratorService {
   constructor(
     private readonly settings: SettingRepo,
     private readonly audit: AuditService,
+    private readonly languages: LanguageService,
   ) {}
 
   /** Le jeton de l'invitation, ou `null` : adresse déjà prise par un compte, ou installation finie entre-temps. */
@@ -34,6 +36,7 @@ export class SetupAdministratorService {
     const created = await this.settings.replaceSetupAdministrator({
       email: input.email.trim().toLowerCase(),
       displayName: input.displayName,
+      language: await this.languages.instance(),
       tokenHash: hashToken(token),
       expiresAt: new Date(now.getTime() + SETUP_TOKEN_LIFETIME_MS),
       at: now,

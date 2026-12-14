@@ -62,10 +62,11 @@ export class SettingsAdminService {
   ) {}
 
   async view(): Promise<SettingsView> {
-    const [name, timezone, dateFormat] = await Promise.all([
+    const [name, timezone, dateFormat, language] = await Promise.all([
       this.plain('instance.name'),
       this.plain('instance.timezone'),
       this.plain('instance.dateFormat'),
+      this.plain('instance.language'),
     ])
     const mail = {
       host: await this.nullable('mail.host'),
@@ -85,7 +86,7 @@ export class SettingsAdminService {
     }
 
     return {
-      general: { name, timezone, dateFormat },
+      general: { name, timezone, dateFormat, language },
       mail: { configured: mail.host.value !== null, ...mail },
       sso: {
         configured:
@@ -108,6 +109,7 @@ export class SettingsAdminService {
         { key: 'instance.name', value: input.name },
         { key: 'instance.timezone', value: input.timezone },
         { key: 'instance.dateFormat', value: input.dateFormat },
+        ...(input.language ? [{ key: 'instance.language' as const, value: input.language }] : []),
       ],
       actor,
     )
@@ -217,7 +219,8 @@ export class SettingsAdminService {
 
   /** Envoie un message d'essai et n'en rend que la classe du résultat. */
   async testMail(to: string, actor: SettingsActor): Promise<MailTestResult> {
-    const result = await this.mail.probe(testMail(to, await this.mail.context(), new Date()))
+    const context = await this.mail.contextFor(actor.userId)
+    const result = await this.mail.probe(testMail(to, context, new Date()))
     await this.audit.record({
       actorId: actor.userId,
       action: 'settings.mail_test',

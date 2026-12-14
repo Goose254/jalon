@@ -7,6 +7,7 @@ import { MailConfigService } from './mail-config.service.js'
 import { classifyMailFailure } from './mail-failure.js'
 import { MAIL_TRANSPORT } from './mail.types.js'
 import type { DatePreferences, MailContent, MailContext, MailTransport } from './mail.types.js'
+import { UserProfileRepo } from '../identity/user-profile.repo.js'
 
 /** Envoi de courriels : une panne ou une absence de configuration n'est jamais une erreur pour l'appelant. */
 @Injectable()
@@ -16,6 +17,7 @@ export class MailService {
   constructor(
     private readonly config: MailConfigService,
     @Inject(MAIL_TRANSPORT) private readonly transport: MailTransport,
+    private readonly profiles: UserProfileRepo,
   ) {}
 
   /** Vrai si le courriel a été remis au serveur SMTP ; faux sinon, sans lever d'erreur. */
@@ -52,5 +54,12 @@ export class MailService {
   /** Nom de l'instance et format des dates que les courriels reprennent, ceux de la personne quand elle en a choisi. */
   context(preferences?: DatePreferences): Promise<MailContext> {
     return this.config.context(preferences)
+  }
+
+  /** Contexte d'un courriel adressé à un compte : son fuseau, son format de date et sa langue, à défaut ceux de l'instance. */
+  async contextFor(userId: string | null): Promise<MailContext> {
+    const preferences = userId === null ? null : await this.profiles.findPreferences(userId)
+
+    return this.config.context(preferences ?? {})
   }
 }

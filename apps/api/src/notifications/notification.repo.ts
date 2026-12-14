@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
-import { formatIssueKey } from '@jalon/shared'
+import { DEFAULT_LANGUAGE, formatIssueKey, isLanguage } from '@jalon/shared'
+import type { Language } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -175,10 +176,17 @@ export class NotificationRepo {
   }
 
   /** Adresse des comptes actifs parmi `userIds`. */
-  async mailTargets(userIds: readonly string[]): Promise<{ id: string; email: string }[]> {
-    return this.prisma.user.findMany({
+  async mailTargets(
+    userIds: readonly string[],
+  ): Promise<{ id: string; email: string; language: Language }[]> {
+    const rows = await this.prisma.user.findMany({
       where: { id: { in: [...userIds] }, status: 'active', kind: 'person' },
-      select: { id: true, email: true },
+      select: { id: true, email: true, language: true },
     })
+
+    return rows.map((row) => ({
+      ...row,
+      language: isLanguage(row.language) ? row.language : DEFAULT_LANGUAGE,
+    }))
   }
 }

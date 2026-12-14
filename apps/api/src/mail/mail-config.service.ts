@@ -1,10 +1,12 @@
 // -- Imports bibliothèques --
+import { DEFAULT_LANGUAGE } from '@jalon/shared'
 import { Inject, Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import type { DatePreferences, MailContext } from './mail.types.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
+import { localeFor, messagesFor } from '../i18n/messages.js'
 import { SettingsService } from '../settings/settings.service.js'
 
 /** Un nom d'expéditeur sans caractère spécial s'écrit sans guillemets. */
@@ -69,19 +71,21 @@ export class MailConfigService {
   }
 
   /**
-   * Nom de l'instance et formateur de dates des courriels : fuseau et format des réglages, ou ceux de la personne
-   * destinataire quand elle en a choisi.
+   * Nom de l'instance, langue et formateur de dates des courriels : fuseau, format et langue des réglages, ou ceux de
+   * la personne destinataire quand elle en a choisi.
    */
   async context(preferences: DatePreferences = {}): Promise<MailContext> {
     const timeZone =
       preferences.timeZone ?? (await this.settings.value('instance.timezone')) ?? 'Europe/Paris'
     const dateFormat =
       preferences.dateFormat ?? (await this.settings.value('instance.dateFormat')) ?? 'long'
-    const key = `${timeZone}|${dateFormat}`
+    const language =
+      preferences.language ?? (await this.settings.value('instance.language')) ?? DEFAULT_LANGUAGE
+    const key = `${timeZone}|${dateFormat}|${language}`
     if (this.formatter?.key !== key) {
       this.formatter = {
         key,
-        format: new Intl.DateTimeFormat('fr-FR', {
+        format: new Intl.DateTimeFormat(localeFor(language), {
           dateStyle: dateFormat,
           timeStyle: 'short',
           timeZone,
@@ -92,6 +96,8 @@ export class MailConfigService {
 
     return {
       instanceName: (await this.settings.value('instance.name')) ?? 'Jalon',
+      language,
+      messages: messagesFor(language),
       formatDate: (date: Date): string => format.format(date),
       preferencesUrl: `${this.config.APP_ORIGIN}/compte/notifications`,
     }

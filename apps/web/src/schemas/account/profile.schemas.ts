@@ -3,8 +3,10 @@ import {
   AVATAR_COLORS,
   DATE_FORMATS,
   DEFAULT_PROJECT_ENTRY_PREFERENCE,
+  DEFAULT_LANGUAGE,
   DENSITIES,
   FONT_SCALES,
+  LANGUAGES,
   PROJECT_ENTRY_PREFERENCES,
   START_PAGES,
   THEME_PREFERENCES,
@@ -48,6 +50,7 @@ const preferencesSchema = z.object({
   fontScale: z.enum(FONT_SCALES).nullable().default(null),
   density: z.enum(DENSITIES).nullable().default(null),
   shortcutsEnabled: z.boolean().nullable().default(null),
+  language: z.enum(LANGUAGES).default(DEFAULT_LANGUAGE),
 })
 
 /** Lit GET et PATCH /api/account/profile. */

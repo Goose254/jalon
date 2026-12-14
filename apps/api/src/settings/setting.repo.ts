@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import type { Language } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -133,6 +134,7 @@ export class SettingRepo {
   async replaceSetupAdministrator(input: {
     email: string
     displayName: string
+    language: Language
     tokenHash: string
     expiresAt: Date
     at: Date
@@ -159,7 +161,7 @@ export class SettingRepo {
         return null
       }
       const user = await tx.user.create({
-        data: { email: input.email, displayName: input.displayName },
+        data: { email: input.email, displayName: input.displayName, language: input.language },
       })
       const invitation = await tx.invitation.create({
         data: {

@@ -10,6 +10,7 @@ import { InvitationService } from './invitation.service.js'
 import { UserProfileRepo } from './user-profile.repo.js'
 import { UserRepo } from './user.repo.js'
 import { UserService } from './user.service.js'
+import { LanguageService } from '../i18n/language.service.js'
 
 @Global()
 @Module({
@@ -22,6 +23,7 @@ import { UserService } from './user.service.js'
     InvitationService,
     AccessRequestRepo,
     AccessRequestService,
+    LanguageService,
   ],
   exports: [
     UserRepo,
@@ -30,6 +32,7 @@ import { UserService } from './user.service.js'
     ExternalIdentityRepo,
     InvitationService,
     AccessRequestService,
+    LanguageService,
   ],
 })
 export class IdentityModule {}

@@ -7,6 +7,7 @@ import type {
   Version,
   VersionSummary,
 } from '@/types/releases/releases.types'
+import { compareText } from '@/utils/locale.utils'
 
 /** Date d'une version pour le tri : une version sans date passe après les autres. */
 const byDate =
@@ -15,10 +16,10 @@ const byDate =
     const left: string | null = pick(a)
     const right: string | null = pick(b)
     if (left === null || right === null) {
-      return left === right ? a.name.localeCompare(b.name, 'fr') : left === null ? 1 : -1
+      return left === right ? compareText(a.name, b.name) : left === null ? 1 : -1
     }
 
-    return sign * left.localeCompare(right) || a.name.localeCompare(b.name, 'fr')
+    return sign * left.localeCompare(right) || compareText(a.name, b.name)
   }
 
 /**

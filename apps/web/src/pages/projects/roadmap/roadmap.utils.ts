@@ -17,6 +17,7 @@ import type {
 } from '@/pages/projects/roadmap/roadmap.types'
 import type { Epic, Version } from '@/types/releases/releases.types'
 import { addMonths, daysBetween, isCalendarDate, startOfMonth } from '@/utils/calendarDate.utils'
+import { compareText } from '@/utils/locale.utils'
 
 /** Rang absolu d'un mois : l'année et le mois en un seul nombre, pour compter des mois entre deux dates. */
 const monthIndexOf = (date: string): number =>
@@ -50,8 +51,7 @@ export const splitVersions = (versions: readonly Version[]): SplitVersions => ({
     .filter((version: Version): boolean => validDate(version.releaseDate))
     .sort(
       (a: Version, b: Version): number =>
-        (a.releaseDate ?? '').localeCompare(b.releaseDate ?? '') ||
-        a.name.localeCompare(b.name, 'fr'),
+        (a.releaseDate ?? '').localeCompare(b.releaseDate ?? '') || compareText(a.name, b.name),
     ),
   undated: versions.filter((version: Version): boolean => !validDate(version.releaseDate)),
 })

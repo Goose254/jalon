@@ -1,0 +1,427 @@
+{
+  "common": {
+    "add": "Add",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "close": "Close"
+  },
+  "errors": {
+    "address_invalid": "The address must be that of a GitLab instance, over http or https.",
+    "address_https_required": "The address must start with https://.",
+    "address_private_network": "This address is on an internal network, which this Jalon instance refuses. An administrator can allow it in the server configuration.",
+    "token_scope_missing": "The token does not have the api scope. Create one with this scope.",
+    "connection_in_use": "Projects are still linked to this connection. Unlink them first.",
+    "gitlab_link_exists": "This GitLab repository is already linked to this project.",
+    "gitlab_project_not_found": "This GitLab project does not exist, or the connection token has no access to it.",
+    "hook_forbidden": "GitLab refused to create the webhook and the repository was not linked: the connection token cannot manage the webhooks of this GitLab project. Its account needs the Maintainer or Owner role there (a GitLab administrator token also works). Check its role on this project, or link the repository without a webhook.",
+    "hook_url_rejected": "GitLab refused the address {{origin}} without giving a reason. Check that GitLab can reach this address, or link the repository without a webhook.",
+    "hook_url_rejected_local_address": "GitLab refused the address {{origin}}: by default it does not let a webhook call a local or private network address. A GitLab administrator can allow it (Admin area, Settings, Network, Outbound requests: \"Allow requests to the local network from webhooks and integrations\"), or Jalon's public address must be the one GitLab reaches. Otherwise, link the repository without a webhook.",
+    "hook_url_rejected_unresolved_host": "GitLab refused the address {{origin}}: it cannot resolve the host name. Check that this name is known to the GitLab server, or link the repository without a webhook.",
+    "hook_url_rejected_invalid_url": "GitLab refused the address {{origin}}: it does not consider it valid. Check Jalon's address in the server configuration (APP_ORIGIN, over http or https), or link the repository without a webhook.",
+    "app_origin_unreachable": "Jalon is configured at {{origin}}, a local address that GitLab cannot call: a webhook would never arrive. Give Jalon an address that GitLab can reach (APP_ORIGIN in the server configuration), or link the repository without a webhook: Jalon will then read GitLab again on request.",
+    "webhook_exists": "This repository already receives its events by webhook.",
+    "originUnknown": "Jalon's address",
+    "link_disabled": "The link with this repository is disabled. Enable it in the project settings.",
+    "link_required": "Several repositories are linked to this project: choose one.",
+    "no_link": "No GitLab repository is linked to this project.",
+    "branch_exists": "A branch with this name already exists in this repository. Choose another name.",
+    "branch_missing": "This branch no longer exists in GitLab.",
+    "ref_not_found": "The starting branch, tag or commit cannot be found in this repository.",
+    "merge_request_exists": "A merge request already exists for this branch.",
+    "merge_request_rejected": "GitLab refused the merge request. The source branch may have no difference from the target.",
+    "automation_invalid": "This rule is not valid: the repository, the status or the branch pattern is refused. Check them and try again.",
+    "event_not_dead": "This event is no longer failed: it has already been replayed or processed.",
+    "gitlab_unreachable": "GitLab cannot be reached. Check the address and that the server is online, then try again.",
+    "gitlab_token_rejected": "GitLab refused the token. It may be expired or revoked.",
+    "gitlab_forbidden": "The token does not have the required rights in GitLab for this action on this project.",
+    "gitlab_error": "GitLab refused the request.",
+    "gitlab_unexpected": "GitLab's response does not have the expected shape. The GitLab version may be too old or too recent.",
+    "forbidden": "You are no longer allowed to perform this action.",
+    "notFound": "This item no longer exists. The list will reload.",
+    "rateLimited": "Too many requests in a short time. Wait a moment before trying again.",
+    "generic": "The action failed. Please try again."
+  },
+  "admin": {
+    "title": "Integrations",
+    "subtitle": "Connect Jalon to your organisation's development tools.",
+    "add": "Add a connection",
+    "section": {
+      "title": "GitLab connections",
+      "text": "A connection is a GitLab address and the token of a bot account. Projects then choose the repositories they link from these connections."
+    },
+    "table": {
+      "caption": "GitLab connections",
+      "name": "Connection",
+      "bot": "Bot account",
+      "token": "Token",
+      "projects": "Projects",
+      "actions": "Actions",
+      "tokenEnds": "Token ending in",
+      "noExpiry": "No known expiry",
+      "expiresOn": "Expires on {{date}}",
+      "expiresSoon_one": "Expires in {{count}} day",
+      "expiresSoon_other": "Expires in {{count}} days",
+      "expired": "Expired",
+      "linkCount_one": "{{count}} project",
+      "linkCount_other": "{{count}} projects",
+      "editLabel": "Edit connection {{name}}",
+      "deleteLabel": "Delete connection {{name}}"
+    },
+    "empty": {
+      "title": "No GitLab connections",
+      "text": "Add a connection so that projects can link their GitLab repositories."
+    },
+    "dialog": {
+      "addTitle": "Add a GitLab connection",
+      "editTitle": "Edit connection",
+      "help": "Use the access token of an account that can manage the webhooks of the repositories to link: the Maintainer or Owner role on those repositories, or a GitLab administrator account. Required scope: api. A dedicated account (a bot) is recommended, so that Jalon's actions are not attributed to a person. The token is stored encrypted and is never shown again.",
+      "name": "Connection name",
+      "nameMissing": "Give the connection a name.",
+      "baseUrl": "GitLab address",
+      "baseUrlHint": "The instance address, possibly with a path (https://example.com/gitlab). In production it must use https.",
+      "baseUrlPlaceholder": "https://gitlab.example.com",
+      "baseUrlMissing": "Enter the GitLab address.",
+      "addressLocked": "The address cannot change while projects are linked to this connection.",
+      "token": "Access token",
+      "tokenHint": "Created in GitLab, under Settings, Access tokens.",
+      "tokenEditHint": "Leave empty to keep the current token (it ends in {{hint}}).",
+      "tokenMissing": "Enter the access token (at least eight characters).",
+      "tokenCleared": "The token was cleared from the field after sending. Enter it again to retry."
+    },
+    "delete": {
+      "title": "Delete connection \"{{name}}\"?",
+      "text": "The stored token is deleted from Jalon. It remains valid on GitLab: revoke it there if you no longer use it.",
+      "inUse_one": "{{count}} project is still linked to this connection: unlink it first, otherwise the deletion will be refused.",
+      "inUse_other": "{{count}} projects are still linked to this connection: unlink them first, otherwise the deletion will be refused."
+    }
+  },
+  "links": {
+    "title": "Linked repositories",
+    "description": "The GitLab repositories this project follows: their branches, commits and merge requests appear on the tickets that mention a project key.",
+    "add": "Link a repository",
+    "empty": {
+      "title": "No linked repositories",
+      "text": "Link a GitLab repository to see its branches, commits and merge requests on tickets, and to automate statuses."
+    },
+    "table": {
+      "caption": "GitLab repositories linked to the project",
+      "repository": "Repository",
+      "state": "State",
+      "sync": "Releases",
+      "actions": "Actions",
+      "menu": "Actions for repository {{repository}}",
+      "neverReconciled": "Never resynced",
+      "reconciledAt": "Resynced {{date}}"
+    },
+    "state": {
+      "enabled": "Active",
+      "disabled": "Disabled"
+    },
+    "health": {
+      "checking": "Checking",
+      "failed": {
+        "label": "Not checked",
+        "text": "The link health could not be read. Reload the page to try again."
+      },
+      "ok": {
+        "label": "Working",
+        "text": "The webhook is in place and the repository responds."
+      },
+      "hook_missing": {
+        "label": "Webhook missing",
+        "text": "The webhook no longer exists on GitLab. Unlink the repository then link it again to recreate it."
+      },
+      "hook_disabled": {
+        "label": "Webhook inactive",
+        "text": "GitLab disabled the webhook after failures. Re-enable it in the webhook settings of the GitLab project."
+      },
+      "hook_url_changed": {
+        "label": "Webhook changed",
+        "text": "The webhook points to an address other than this Jalon instance. Fix it on GitLab or link the repository again."
+      },
+      "project_missing": {
+        "label": "Repository missing",
+        "text": "The GitLab project no longer exists, or the token no longer has access to it."
+      },
+      "token_rejected": {
+        "label": "Token refused",
+        "text": "GitLab refuses the connection token. An instance administrator must replace it."
+      },
+      "unreachable": {
+        "label": "Unreachable",
+        "text": "Jalon could not reach GitLab. Try again later."
+      },
+      "no_webhook": {
+        "label": "Manual sync",
+        "text": "No webhook: Jalon reads GitLab again when you click Resync. Pipelines, live pushes and automation rules on merge request opening are not tracked."
+      }
+    },
+    "sync": {
+      "in": "Read releases",
+      "out": "Create releases"
+    },
+    "actions": {
+      "enable": "Enable link",
+      "disable": "Disable link",
+      "reconcile": "Resync",
+      "unlink": "Unlink repository",
+      "register": "Enable webhook"
+    },
+    "reconcile": {
+      "pending": "Resyncing {{repository}}.",
+      "done": "Resync of {{repository}} finished: {{counts}}.",
+      "mergeRequests_one": "{{count}} merge request read",
+      "mergeRequests_other": "{{count}} merge requests read",
+      "tags_one": "{{count}} tag read",
+      "tags_other": "{{count}} tags read",
+      "branches_one": "{{count}} branch linked to a ticket",
+      "branches_other": "{{count}} branches linked to a ticket",
+      "commits_one": "{{count}} commit read",
+      "commits_other": "{{count}} commits read"
+    },
+    "dialog": {
+      "title": "Link a GitLab repository",
+      "confirm": "Link repository",
+      "connection": "Connection",
+      "connectionChoose": "Choose a connection",
+      "connectionMissing": "Choose a connection.",
+      "project": "GitLab project",
+      "projectHint": "Its full path (group/project) or its numeric ID.",
+      "projectPlaceholder": "group/project",
+      "projectMissing": "Enter the path or ID of the GitLab project.",
+      "syncIn": "A GitLab release or tag named after a version marks that version as released in Jalon.",
+      "syncOut": "Releasing a version in Jalon creates the GitLab release with the same name, if a tag with that name exists.",
+      "noConnection": {
+        "title": "No GitLab connections",
+        "admin": "No connection is configured on this instance. Add one in the administration, then come back to link the repository.",
+        "member": "No connection is configured on this instance. Ask an instance administrator to add one.",
+        "open": "Open integrations"
+      },
+      "mode": {
+        "label": "Receiving events",
+        "webhook": {
+          "title": "Receive events by webhook",
+          "text": "GitLab notifies Jalon live: pipelines, pushes and automation rules on opening. GitLab must be able to reach Jalon and the token must be able to manage the repository's webhooks."
+        },
+        "manual": {
+          "title": "No webhook, manual sync",
+          "text": "Nothing is registered on GitLab. Branches, commits and merge requests are read again on request with Resync; no pipelines or rules on opening."
+        }
+      },
+      "withoutWebhook": "Link without webhook"
+    },
+    "unlink": {
+      "title": "Unlink repository {{repository}}?",
+      "confirm": "Unlink",
+      "text": "The webhook will be deleted on GitLab: Jalon will no longer receive anything from this repository, and the automation rules targeting it will be deleted.",
+      "history": "Branches, commits and merge requests already linked to tickets disappear from the tickets.",
+      "hookRemoved": "The repository is unlinked and the webhook has been deleted on GitLab.",
+      "hookKept": "The repository is unlinked, but GitLab did not respond: the webhook remains there. Delete it manually in the webhook settings of the GitLab project.",
+      "textManual": "This repository is linked without a webhook: nothing needs removing on GitLab. The automation rules targeting it will be deleted.",
+      "hookNone": "The repository is unlinked. It had no webhook: nothing remains on GitLab."
+    },
+    "mode": {
+      "manual": "Manual sync"
+    },
+    "register": {
+      "pending": "Registering the webhook for {{repository}}.",
+      "done": "The webhook for {{repository}} is registered: GitLab will now send its events to Jalon."
+    }
+  },
+  "automations": {
+    "title": "Automations",
+    "description": "A rule moves a ticket to a status when a merge request is opened, merged or closed.",
+    "add": "Add a rule",
+    "workflowNote": "A rule only moves a ticket if the workflow has a transition to that status from its current status. The roles allowed on the transition are ignored: the rule prevails. A done ticket is only moved if the rule says so.",
+    "rulesNote": "The project's other automation rules (on ticket creation, on due date, when subtasks are done) are set in the \"Automation\" section of the settings.",
+    "readOnly": "You can view the rules. Only people who manage the workflow can edit them.",
+    "empty": {
+      "title": "No rules",
+      "text": "Add a rule so that tickets move forward on their own with merge requests.",
+      "noLink": "No repository is linked to this project: a linked repository is needed before creating a rule."
+    },
+    "event": {
+      "merge_request_opened": "opened",
+      "merge_request_merged": "merged",
+      "merge_request_closed": "closed"
+    },
+    "trigger": {
+      "merge_request_opened": "A merge request is opened",
+      "merge_request_merged": "A merge request is merged",
+      "merge_request_closed": "A merge request is closed"
+    },
+    "sentence": {
+      "when": "When a merge request is {{event}}",
+      "towards": " into ",
+      "on": " on ",
+      "then": ", move the ticket to ",
+      "end": "."
+    },
+    "fromDoneNote": "Also applies to tickets already done.",
+    "table": {
+      "caption": "Automation rules",
+      "rule": "Rule",
+      "enabled": "Enabled",
+      "switch": "Active",
+      "on": "Active",
+      "off": "Disabled",
+      "actions": "Actions",
+      "edit": "Edit the rule for repository {{repository}}",
+      "delete": "Delete the rule for repository {{repository}}"
+    },
+    "delete": {
+      "title": "Delete this rule?",
+      "text": "Tickets already moved by this rule stay in their status."
+    },
+    "dialog": {
+      "addTitle": "Add a rule",
+      "editTitle": "Edit rule",
+      "workflowNote": "The rule only moves a ticket if the workflow has a transition to the chosen status.",
+      "link": "Repository",
+      "linkChoose": "Choose a repository",
+      "linkDisabled": "{{repository}} (disabled)",
+      "linkFixed": "A rule's repository does not change: delete the rule to target another one.",
+      "linkMissing": "Choose a repository.",
+      "trigger": "When",
+      "pattern": "Target branch",
+      "patternHint": "Optional: leave empty for all branches. A pattern accepts * for any sequence of characters and ? for a single one, for example release/*.",
+      "patternPlaceholder": "main",
+      "patternInvalid": "Use letters, digits, . _ - /, and the wildcards * and ? (100 characters at most).",
+      "status": "Move the ticket to",
+      "statusChoose": "Choose a status",
+      "statusMissing": "Choose the target status.",
+      "category": "Status category:",
+      "fromDone": "Also from a done status",
+      "fromDoneHint": "Without this option, a ticket that is already done is not moved.",
+      "enabled": "Rule active"
+    },
+    "manualNote": "No repository in this project has a webhook: rules only apply when a repository is resynced. A merged or closed merge request applies its rules; a merge request that is only opened is recorded without triggering the \"opened\" rule."
+  },
+  "events": {
+    "title": "Failed events",
+    "description": "The events GitLab sent that Jalon could not process after several attempts. Replay them once the cause is fixed.",
+    "count_one": "{{count}} event",
+    "count_other": "{{count}} events",
+    "empty": {
+      "title": "No failed events",
+      "text": "Everything GitLab sent has been processed."
+    },
+    "table": {
+      "caption": "Failed GitLab events",
+      "repository": "Repository",
+      "kind": "Type",
+      "received": "Received on",
+      "attempts": "Attempts",
+      "attemptCount_one": "{{count}} attempt",
+      "attemptCount_other": "{{count}} attempts",
+      "error": "Cause",
+      "actions": "Actions",
+      "replayLabel": "Replay the event from repository {{repository}}"
+    },
+    "kind": {
+      "push": "Commit push",
+      "tag": "Tag",
+      "merge_request": "Merge request",
+      "pipeline": "Pipeline",
+      "release": "Release",
+      "unknown": "Other"
+    },
+    "error": {
+      "shape": "Content not understood: a replay will fail again, report it",
+      "gitlab_unreachable": "GitLab unreachable",
+      "gitlab_server_error": "GitLab server error",
+      "gitlab_rate_limited": "GitLab rate-limited the requests",
+      "gitlab_unauthorized": "Token refused by GitLab",
+      "gitlab_forbidden": "Insufficient rights on GitLab",
+      "internal": "Jalon internal error",
+      "unknown": "Unknown cause"
+    },
+    "replay": "Replay",
+    "replayed": "The event from repository {{repository}} has been queued again: it will be processed in a few moments."
+  },
+  "development": {
+    "empty": {
+      "title": "Nothing is linked to this ticket yet",
+      "text": "A branch, commit or merge request whose name or message mentions {{key}} appears here."
+    },
+    "actions": {
+      "branch": "Create branch",
+      "mergeRequest": "Create merge request"
+    },
+    "pipeline": {
+      "label": "Pipeline: {{status}}",
+      "status": {
+        "created": "created",
+        "waiting_for_resource": "waiting for resources",
+        "preparing": "preparing",
+        "pending": "pending",
+        "running": "running",
+        "success": "passed",
+        "failed": "failed",
+        "canceled": "cancelled",
+        "skipped": "skipped",
+        "manual": "manual",
+        "scheduled": "scheduled",
+        "unknown": "unknown"
+      }
+    },
+    "mergeRequests": {
+      "title_one": "Merge request ({{count}})",
+      "title_other": "Merge requests ({{count}})",
+      "towards": " into ",
+      "state": {
+        "opened": "Open",
+        "merged": "Merged",
+        "closed": "Closed",
+        "locked": "Locked",
+        "unknown": "Unknown state"
+      }
+    },
+    "branches": {
+      "title_one": "Branch ({{count}})",
+      "title_other": "Branches ({{count}})",
+      "deleted": "Deleted",
+      "lastPush_one": "{{count}} commit in the last push",
+      "lastPush_other": "{{count}} commits in the last push"
+    },
+    "commits": {
+      "title_one": "Commit ({{count}})",
+      "title_other": "Commits ({{count}})",
+      "truncated": "Commits ({{shown}} of {{total}})"
+    },
+    "releases": {
+      "title_one": "Release ({{count}})",
+      "title_other": "Releases ({{count}})"
+    },
+    "dialog": {
+      "repository": "Repository"
+    },
+    "branch": {
+      "title": "Create branch",
+      "confirm": "Create branch",
+      "name": "Branch name",
+      "nameHint": "Suggested from the ticket key and title.",
+      "nameInvalid": "Invalid name: letters, digits, . _ - and /, without \"..\" or \"//\", and {{max}} characters at most.",
+      "ref": "Starting branch",
+      "refHint": "Optional: a branch, a tag or a commit.",
+      "refPlaceholder": "Repository default branch",
+      "refInvalid": "Use letters, digits, . _ - and /.",
+      "created": "The branch has been created on GitLab."
+    },
+    "mergeRequest": {
+      "title": "Create merge request",
+      "confirm": "Create merge request",
+      "source": "Source branch",
+      "sourceChoose": "Choose a branch of the ticket",
+      "sourceMissing": "Choose the branch to merge.",
+      "noBranch": "No branch of this repository is linked to this ticket. Create one first, or name it with the ticket key.",
+      "target": "Target branch",
+      "targetHint": "Optional: the branch that should receive the changes.",
+      "targetPlaceholder": "Repository default branch",
+      "titleLabel": "Title",
+      "titleMissing": "Give the merge request a title.",
+      "created": "The merge request has been created on GitLab."
+    }
+  }
+}

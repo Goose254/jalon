@@ -6,7 +6,9 @@ vaut dans toute session.
 ## Présentation
 
 Gestion de projet auto-hébergée : tickets, tableaux, sprints, documents. Monorepo pnpm : API NestJS, SPA React 19,
-paquet partagé. Interface **uniquement en français** (i18next, `apps/web/src/i18n/locales/fr/common.json`).
+paquet partagé. Interface **en français et en anglais**, français par défaut (i18next, `apps/web/src/i18n/locales/{fr,en}/`) :
+toute clé existe dans les deux langues, ce que vérifie `apps/web/tests/i18n/locales.test.ts` ; les courriels passent par
+le catalogue `apps/api/src/i18n/` (voir `docs/translating.md`).
 Identifiants en anglais ; commentaires, documentation, aide du Makefile et textes d'interface en français, avec accents.
 Versions exactes : les `package.json` (aucun `^` ni `~`).
 

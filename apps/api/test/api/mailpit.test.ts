@@ -2,6 +2,7 @@ import { connect } from 'node:net'
 
 import { describe, expect, it } from 'vitest'
 
+import { fr } from '../../src/i18n/messages.fr.js'
 import type { MailConfigService } from '../../src/mail/mail-config.service.js'
 import { invitationMail } from '../../src/mail/mail.templates.js'
 import { SmtpTransport } from '../../src/mail/smtp-transport.js'
@@ -38,6 +39,8 @@ describe.skipIf(!mailpitUp)('envoi réel vers Mailpit', () => {
     const transport = new SmtpTransport(config, { requireHttps: false, allowPrivateNetworks: true })
     const context = {
       instanceName: 'Jalon',
+      language: 'fr' as const,
+      messages: fr,
       formatDate: (date: Date) => date.toISOString(),
       preferencesUrl: 'http://localhost/compte/notifications',
     }

@@ -15,6 +15,8 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'on-first-retry',
+    // Un navigateur réglé en français : la langue du navigateur ne départage qu'en dernier recours.
+    locale: 'fr-FR',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   // Le build des essais (`--mode e2e`) est servi par `vite preview` : aucune page n'est compilée à la première visite,

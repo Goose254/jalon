@@ -14,6 +14,7 @@ import type { MovePageDialogProps, TreeData } from '@/pages/spaces/tree/tree.typ
 import { ancestorIdsOf, isInside } from '@/pages/spaces/tree/tree.utils'
 import { usePageTreeData } from '@/pages/spaces/tree/usePageTreeData'
 import type { PageNode, SpaceView } from '@/types/spaces/spaces.types'
+import { compareText } from '@/utils/locale.utils'
 
 const ROOT: string = 'root'
 
@@ -64,7 +65,7 @@ export const MovePageDialog = ({
     const pages: SelectOption[] = [...shown.byId.values()]
       .filter((node: PageNode): boolean => crossing || !isInside(shown.byId, node.id, page.id))
       .map((node: PageNode): SelectOption => ({ value: node.id, label: pathLabel(shown, node) }))
-      .sort((a: SelectOption, b: SelectOption): number => a.label.localeCompare(b.label, 'fr'))
+      .sort((a: SelectOption, b: SelectOption): number => compareText(a.label, b.label))
 
     return [{ value: ROOT, label: t('tree.move.root') }, ...pages]
   }, [shown, crossing, page, t])

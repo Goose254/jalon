@@ -152,6 +152,8 @@
       "timezone": "Fuseau horaire",
       "timezoneHint": "Pour les dates des courriels et l'affichage par défaut.",
       "dateFormat": "Format des dates",
+      "language": "Langue par défaut",
+      "languageHint": "Celle des nouveaux comptes, des invitations et des écrans de connexion. Chaque personne peut ensuite choisir la sienne.",
       "submit": "Enregistrer et continuer",
       "nameRequired": "Saisissez un nom."
     },

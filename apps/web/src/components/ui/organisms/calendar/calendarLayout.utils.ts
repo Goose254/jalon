@@ -11,6 +11,7 @@ import type {
   CalendarWeek,
 } from '@/components/ui/organisms/types/calendar.types'
 import { addDays, addMonths, daysBetween } from '@/utils/calendarDate.utils'
+import { compareText } from '@/utils/locale.utils'
 
 /** Un intervalle ramené à une rangée : sa colonne de départ et sa longueur. */
 type Placed = { span: CalendarInterval; column: number; length: number }
@@ -23,7 +24,7 @@ export const isSpan = (item: CalendarItem, view: CalendarViewMode, showPeriods: 
   view === 'month' && showPeriods && item.start !== null && item.start < item.date
 
 const byOrder = (a: CalendarItem, b: CalendarItem): number =>
-  Number(a.done) - Number(b.done) || a.label.localeCompare(b.label, 'fr', { numeric: true })
+  Number(a.done) - Number(b.done) || compareText(a.label, b.label, { numeric: true })
 
 /** Éléments posés sur leur jour, les terminés en dernier ; ceux qui se dessinent en barres n'y sont pas. */
 export const placeByDay = (

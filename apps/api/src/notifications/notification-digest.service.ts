@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { DIGEST_HOUR } from '@jalon/shared'
+import { DIGEST_HOUR, isLanguage } from '@jalon/shared'
 import { Inject, Injectable, Logger } from '@nestjs/common'
 
 // -- Imports internes --
@@ -8,6 +8,7 @@ import type { DigestPerson, DigestRow } from './notification-digest.types.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
+import { fill } from '../i18n/messages.js'
 import { MailService } from '../mail/mail.service.js'
 import { digestMail } from '../mail/mail.templates.js'
 import type { DigestLine } from '../mail/mail.templates.js'
@@ -17,15 +18,6 @@ import { SettingsService } from '../settings/settings.service.js'
 const HOUR_MS = 60 * 60 * 1000
 /** Un résumé par jour : un second ne part pas avant ce délai, quelle que soit la fréquence des passages. */
 const MIN_GAP_MS = 20 * HOUR_MS
-
-const ACTIONS: Record<DigestRow['kind'], string> = {
-  assigned: 'vous a attribué',
-  mentioned: 'vous a mentionné(e) dans',
-  comment: 'a commenté',
-  status_changed: 'a changé le statut de',
-  automation: "Règle d'automatisation sur",
-  page_mentioned: 'vous a mentionné(e) dans la page',
-}
 
 /** Heure locale (0 à 23) d'un instant dans un fuseau. */
 const localHour = (at: Date, timeZone: string): number =>
@@ -77,6 +69,7 @@ export class NotificationDigestService {
     const context = await this.mail.context({
       timeZone: person.timeZone,
       dateFormat: person.dateFormat as 'long' | 'medium' | 'short' | null,
+      language: isLanguage(person.language) ? person.language : null,
     })
     const delivered = await this.mail.send(
       digestMail(person.email, this.lines(visible, context), context),
@@ -111,15 +104,24 @@ export class NotificationDigestService {
 
   private lines(rows: readonly DigestRow[], context: MailContext): DigestLine[] {
     return rows.map((row) => {
+      const { digest } = context.messages
       const actor = row.actorName === null ? '' : `${row.actorName} `
-      const target = row.source === 'issue' ? `${row.issueKey} : ${row.title}` : row.title
+      const target =
+        row.source === 'issue'
+          ? fill(digest.issue, { key: row.issueKey, title: row.title })
+          : row.title
       const link =
         row.source === 'issue'
           ? `${this.config.APP_ORIGIN}/projets/${row.projectId}/tickets/${row.number}`
           : `${this.config.APP_ORIGIN}/espaces/${row.spaceKey}/pages/${row.pageId}`
 
       return {
-        text: `${context.formatDate(row.createdAt)} : ${actor}${ACTIONS[row.kind]} ${target}`,
+        text: fill(digest.line, {
+          date: context.formatDate(row.createdAt),
+          actor,
+          action: digest.actions[row.kind],
+          target,
+        }),
         link,
       }
     })

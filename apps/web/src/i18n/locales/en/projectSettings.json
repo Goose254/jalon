@@ -1,0 +1,541 @@
+{
+  "tabs": {
+    "workflow": "Workflow",
+    "fields": "Fields"
+  },
+  "common": {
+    "add": "Add",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down"
+  },
+  "errors": {
+    "name_taken": "This name is already used in this project: choose another one.",
+    "limit_reached": "The maximum number of active fields or active options has been reached: archive or delete one before adding more.",
+    "last_status": "This is the project's last status: it cannot be deleted. Add another status first.",
+    "last_done_status": "This is the only status in the Done category: it can be neither deleted nor moved to another category. Create another Done status first.",
+    "status_in_use": "Tickets are still in this status: choose the status that receives them.",
+    "type_in_use": "Tickets still have this type: it cannot be deleted while they exist.",
+    "epic_has_children": "Tickets of this type still have child tickets: this type must remain an epic.",
+    "field_in_use": "Tickets still have a value for this field: it cannot be deleted. Archive it instead, its values are kept.",
+    "option_in_use": "Tickets have still chosen this option: it cannot be deleted. Archive it instead.",
+    "template_limit": "The project's maximum number of templates has been reached: delete one before adding more.",
+    "automation_limit": "The project has reached the maximum number of automation rules: delete one before adding more.",
+    "automation_invalid": "The rule refers to a status, type or person that is not available in this project: check its fields.",
+    "forbidden": "You are no longer allowed to edit these settings.",
+    "notFound": "This item no longer exists. The list has just been reloaded.",
+    "generic": "The action failed. Please try again."
+  },
+  "workflow": {
+    "live": "Workflow changes apply immediately, for everyone. No button undoes them: to go back, you have to make the opposite change.",
+    "categories": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "statuses": {
+      "title": "Statuses",
+      "description": "The steps a ticket goes through, in the order they are displayed.",
+      "add": "Add a status",
+      "tickets_one": "{{count}} ticket",
+      "tickets_other": "{{count}} tickets",
+      "edit": "Edit the status {{name}}",
+      "delete": "Delete the status {{name}}",
+      "noLimit": "None",
+      "wipBlocking": {
+        "label": "Refuse entry into a full column",
+        "hint": "When off, a column that reaches its WIP limit is only flagged on the board. When on, moving a ticket into a full column is refused, by the board and by transitions alike."
+      },
+      "table": {
+        "caption": "Project statuses",
+        "name": "Status",
+        "category": "Category",
+        "tickets": "Tickets",
+        "wipLimit": "WIP limit",
+        "order": "Order",
+        "actions": "Actions"
+      },
+      "dialog": {
+        "addTitle": "Add a status",
+        "editTitle": "Edit status",
+        "name": "Name",
+        "nameMissing": "Enter the status name.",
+        "category": "Category",
+        "categoryHint": "It groups statuses: to do, in progress or done.",
+        "wipLimit": "WIP limit",
+        "wipLimitHint": "Maximum number of tickets in the board column. Leave empty for no limit.",
+        "wipLimitInvalid": "Enter a whole number from 1 to {{max}}, or leave empty.",
+        "liveNote": "The change applies immediately to all tickets in this status."
+      },
+      "deleteDialog": {
+        "title": "Delete the status \"{{name}}\"?",
+        "live": "Deletion is immediate and permanent for everyone.",
+        "transitions": "Transitions from or to this status are deleted with it.",
+        "choose": "Choose a status",
+        "moveTo_one": "{{count}} ticket is in this status. Where should it go?",
+        "moveTo_other": "{{count}} tickets are in this status. Where should they go?",
+        "moveToMissing": "Choose the status that receives the tickets."
+      }
+    },
+    "transitions": {
+      "title": "Transitions",
+      "description": "The allowed moves from one status to another, and the roles that can make them.",
+      "add": "Add a transition",
+      "rules": "A ticket can only move from one status to another through a transition in this list. Without a transition leading to a status, nobody can move a ticket there.",
+      "route": "From {{from}} to {{to}}",
+      "routeAny": "From any status to {{to}}",
+      "everyone": "Anyone who can move tickets",
+      "unknownRoles_one": "{{count}} other role",
+      "unknownRoles_other": "{{count}} other roles",
+      "edit": "Edit the transition {{name}}",
+      "delete": "Delete the transition {{name}}",
+      "table": {
+        "caption": "Project transitions",
+        "route": "Move",
+        "who": "Who can make it",
+        "actions": "Actions"
+      },
+      "empty": {
+        "title": "No transitions",
+        "text": "Without a transition, no ticket can change status. Add one."
+      },
+      "warnings": {
+        "label": "Transition warnings",
+        "unreachable": "No transition leads to \"{{status}}\": nobody can move a ticket there.",
+        "pointless": "The restricted transition \"{{name}}\" to \"{{status}}\" serves no purpose: a transition open to anyone who can move tickets already leads to this status."
+      },
+      "dialog": {
+        "addTitle": "Add a transition",
+        "editTitle": "Edit transition",
+        "name": "Name",
+        "nameMissing": "Enter the transition name.",
+        "from": "From",
+        "fromAny": "Any status",
+        "to": "To",
+        "roles": "Allowed roles",
+        "rolesHint": "With no role ticked, anyone who can move tickets can make this move.",
+        "rolesFailed": "Your permissions do not allow reading the project's roles. This transition's roles will stay unchanged.",
+        "rolesLoading": "Loading roles.",
+        "restrictNote": "Once saved, this move is reserved for the ticked roles, for everyone."
+      },
+      "deleteDialog": {
+        "title": "Delete the transition \"{{name}}\"?",
+        "live": "This move immediately stops being possible for everyone."
+      }
+    },
+    "types": {
+      "title": "Ticket types",
+      "description": "The kinds of tickets in the project, with their appearance. An epic can group other tickets.",
+      "add": "Add a type",
+      "epic": "Epic",
+      "subtask": "Sub-task",
+      "tickets_one": "{{count}} ticket",
+      "tickets_other": "{{count}} tickets",
+      "look": "Icon {{icon}}, colour {{color}}",
+      "icons": {
+        "task": "Task",
+        "story": "Story",
+        "bug": "Bug",
+        "epic": "Lightning",
+        "subtask": "Sub-task",
+        "improvement": "Improvement",
+        "question": "Question"
+      },
+      "colors": {
+        "blue": "Blue",
+        "green": "Green",
+        "red": "Red",
+        "amber": "Amber",
+        "orange": "Orange",
+        "violet": "Violet",
+        "grey": "Grey"
+      },
+      "edit": "Edit the type {{name}}",
+      "delete": "Delete the type {{name}}",
+      "table": {
+        "caption": "Project ticket types",
+        "name": "Type",
+        "look": "Appearance",
+        "tickets": "Tickets",
+        "actions": "Actions"
+      },
+      "dialog": {
+        "addTitle": "Add a type",
+        "editTitle": "Edit type",
+        "name": "Name",
+        "nameMissing": "Enter the type name.",
+        "icon": "Icon",
+        "color": "Colour",
+        "preview": "Type preview",
+        "isEpic": "Epic",
+        "isEpicHint": "An epic can be the parent of other tickets.",
+        "isSubtask": "Sub-task",
+        "isSubtaskHint": "A ticket of this type always has a parent, which is neither an epic nor a sub-task. This setting can no longer change once tickets have the type."
+      },
+      "deleteDialog": {
+        "title": "Delete the type \"{{name}}\"?",
+        "live": "Deletion is immediate and permanent. A type that tickets still have cannot be deleted."
+      }
+    },
+    "archive": {
+      "title": "Archiving done tickets",
+      "description": "An archived ticket leaves the board, the backlog and the default list; it remains findable by its key and in search, and it still counts in reports.",
+      "label": "Automatically archive tickets done for",
+      "hint": "Once a day. Never a ticket in the active sprint, an epic or a ticket with a sub-task that is not done. Archived tickets are unarchived one by one.",
+      "never": "Never",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    }
+  },
+  "fields": {
+    "live": "Field changes apply immediately, for everyone. An archived field disappears from tickets but its values are kept: it can be restored.",
+    "title": "Fields",
+    "description": "The fields added to the project's tickets, in the order they are displayed.",
+    "add": "Add a field",
+    "archivedTitle": "Archived fields",
+    "archivedDescription": "These fields no longer appear on tickets. Restore one to put it back in use.",
+    "kinds": {
+      "text": "Short text",
+      "long_text": "Long text",
+      "number": "Number",
+      "date": "Date",
+      "select": "Single choice",
+      "multi_select": "Multiple choice"
+    },
+    "table": {
+      "caption": "Project custom fields",
+      "archivedCaption": "Archived custom fields",
+      "name": "Field and targeted ticket types",
+      "kind": "Kind",
+      "order": "Order",
+      "actions": "Actions",
+      "allTypes": "All types",
+      "required": "Required",
+      "optional": "Optional"
+    },
+    "empty": {
+      "title": "No fields",
+      "text": "Add a field to ask for information specific to your project.",
+      "archivedTitle": "No archived fields",
+      "archivedText": "Archived fields appear here."
+    },
+    "edit": "Edit the field {{name}}",
+    "archive": "Archive the field {{name}}",
+    "restore": "Restore the field {{name}}",
+    "archiveLabel": "Archive",
+    "restoreLabel": "Restore",
+    "delete": "Delete the field {{name}}",
+    "dialog": {
+      "addTitle": "Add a field",
+      "editTitle": "Edit field",
+      "name": "Name",
+      "nameMissing": "Enter the field name.",
+      "kind": "Kind",
+      "kindHintNew": "The kind cannot be changed after the field is created.",
+      "kindHintFixed": "A field's kind cannot be changed.",
+      "required": "Required",
+      "requiredHint": "A value is required on the tickets concerned.",
+      "types": "Ticket types",
+      "typesHint": "With no type ticked, the field applies to all types.",
+      "typesFailed": "The project's types could not be loaded: the field's types will stay unchanged."
+    },
+    "deleteDialog": {
+      "title": "Delete the field \"{{name}}\"?",
+      "text": "Deletion is immediate and permanent. A field that tickets have a value for cannot be deleted: archive it instead."
+    },
+    "options": {
+      "label": "Options",
+      "open": "Manage the options of the field {{name}}",
+      "title": "Options of \"{{name}}\"",
+      "intro": "An archived option is no longer offered, but tickets that chose it keep it. An option chosen by a ticket cannot be deleted.",
+      "newLabel": "New option",
+      "labelMissing": "Enter the option label.",
+      "activeTitle": "Offered options",
+      "archivedTitle": "Archived options",
+      "none": "No options yet.",
+      "rename": "New label for the option {{name}}",
+      "renameOpen": "Rename the option {{name}}",
+      "renameLabel": "Rename",
+      "archive": "Archive the option {{name}}",
+      "restore": "Restore the option {{name}}",
+      "delete": "Delete the option {{name}}",
+      "deleteDialog": {
+        "title": "Delete the option \"{{name}}\"?",
+        "text": "Deletion is immediate and permanent. An option chosen by tickets cannot be deleted: archive it instead."
+      }
+    }
+  },
+  "templates": {
+    "title": "Ticket templates",
+    "description": "A template pre-fills ticket creation: start of the title, description, priority and labels. A type's default template applies as soon as that type is chosen.",
+    "add": "Add a template",
+    "full": "The project has reached the maximum of {{count}} templates: delete one to add another.",
+    "copySuffix": " (copy)",
+    "edit": "Edit the template {{name}}",
+    "menu": "Actions for the template {{name}}",
+    "duplicate": "Duplicate",
+    "setDefault": "Set as default",
+    "unsetDefault": "Stop using as default",
+    "table": {
+      "caption": "Project ticket templates",
+      "name": "Template",
+      "type": "Type",
+      "order": "Order",
+      "actions": "Actions",
+      "default": "Default"
+    },
+    "empty": {
+      "title": "No templates",
+      "text": "A template saves rewriting the same structure for each ticket: for example \"[Bug]\" at the start of the title and the steps to reproduce in the description. Add one; ticket creation will offer it for its type."
+    },
+    "dialog": {
+      "addTitle": "Add a template",
+      "editTitle": "Edit template",
+      "duplicateTitle": "Duplicate template",
+      "name": "Name",
+      "nameMissing": "Enter the template name.",
+      "summary": "Help text",
+      "summaryHint": "Shown under the template choice when creating a ticket.",
+      "type": "Ticket type",
+      "isDefault": "Default template for this type",
+      "isDefaultHint": "It applies as soon as this type is chosen. Only one default template per type: the previous one stops being the default.",
+      "titlePrefix": "Start of the title",
+      "titlePrefixHint": "Spaces count: \"[Bug]\" followed by a space.",
+      "description": "Description",
+      "descriptionPlaceholder": "Structure suggested in the ticket description",
+      "priority": "Priority",
+      "noPriority": "None (usual priority)"
+    },
+    "deleteDialog": {
+      "title": "Delete the template \"{{name}}\"?",
+      "text": "The template is no longer offered at creation. Tickets already created with it do not change."
+    }
+  },
+  "automation": {
+    "title": "Automation rules",
+    "description": "A rule acts on its own on the project's tickets: when an event occurs and its conditions are met, it performs up to three actions, in order. Changes made by a rule do not trigger any other rule.",
+    "gitlabNote": "Rules tied to merge requests (moving a ticket when a merge request is merged, for example) are set up in the GitLab section.",
+    "add": "Add a rule",
+    "full": "The project has reached the maximum of {{count}} rules: delete one to add another.",
+    "copySuffix": " (copy)",
+    "edit": "Edit the rule {{name}}",
+    "menu": "Actions for the rule {{name}}",
+    "duplicate": "Duplicate",
+    "runs": "View runs",
+    "switch": "Active",
+    "toFix": "Needs fixing",
+    "problems": {
+      "status_missing": "A status in the rule no longer exists.",
+      "type_missing": "A ticket type in the rule no longer exists.",
+      "member_unavailable": "A person in the rule can no longer be chosen in this project."
+    },
+    "table": {
+      "caption": "Project automation rules",
+      "rule": "Rule",
+      "enabled": "Active",
+      "lastRun": "Last run",
+      "order": "Order",
+      "actions": "Actions"
+    },
+    "lastRun": {
+      "never": "Never",
+      "ok": "Succeeded",
+      "failed": "Failed",
+      "detail": "{{key}}, {{when}}"
+    },
+    "empty": {
+      "title": "No rules",
+      "text": "A rule does repetitive work on tickets for you. Start from an example, which opens pre-filled, or add your own.",
+      "examples": "Examples"
+    },
+    "examples": {
+      "closeParent": "Close the parent when all sub-tasks are done",
+      "assignLead": "Assign to the project lead on creation",
+      "warnDue": "Notify the lead 2 days before the due date"
+    },
+    "triggerTypes": {
+      "created": "A ticket is created",
+      "transitioned": "A ticket changes status",
+      "assigned": "A ticket's assignee changes",
+      "subtasksDone": "All of a ticket's sub-tasks are done",
+      "stale": "A ticket has not changed for a while",
+      "due": "A ticket's due date is approaching or has passed"
+    },
+    "actionTypes": {
+      "assign": "Assign",
+      "transition": "Change status",
+      "priority": "Change priority",
+      "labelAdd": "Add a label",
+      "labelRemove": "Remove a label",
+      "due": "Set the due date",
+      "comment": "Add a comment",
+      "notify": "Notify"
+    },
+    "assignTargets": {
+      "user": "A chosen person",
+      "lead": "The project lead",
+      "reporter": "The reporter",
+      "nobody": "Nobody (remove the assignee)"
+    },
+    "notifyTargets": {
+      "assignee": "The assignee",
+      "lead": "The project lead",
+      "reporter": "The reporter",
+      "user": "A chosen person"
+    },
+    "dialog": {
+      "addTitle": "Add a rule",
+      "editTitle": "Edit rule",
+      "duplicateTitle": "Duplicate rule",
+      "name": "Name",
+      "preview": "Preview",
+      "trigger": "Trigger",
+      "triggerType": "When",
+      "toStatus": "To status",
+      "anyStatus": "Any status",
+      "toCategory": "To category",
+      "anyCategory": "Any category",
+      "staleDays": "Unchanged for (days)",
+      "dueWhen": "Timing",
+      "dueBefore": "Before the due date",
+      "dueAfter": "After the due date",
+      "dueDays": "Number of days",
+      "dueBeforeHint": "The rule acts once per due date, as soon as it is this many days away or fewer.",
+      "dueAfterHint": "The rule acts once per due date, when it has passed by at least this many days.",
+      "scheduledHint": "Checked every hour; the rule acts once per ticket as long as it does not change.",
+      "conditions": "Conditions",
+      "conditionsHint": "All must be met. With no condition, the rule applies to all tickets.",
+      "types": "Ticket type",
+      "priorities": "Priority",
+      "label": "Has the label",
+      "categories": "Status category",
+      "subtask": "Sub-task",
+      "subtaskAny": "Either",
+      "subtaskYes": "Only sub-tasks",
+      "subtaskNo": "Never a sub-task",
+      "unassigned": "Only if nobody is assigned",
+      "actions": "Actions",
+      "actionsHint": "Performed in order; an action that fails stops the following ones.",
+      "addAction": "Add an action",
+      "actionN": "Action {{index}}",
+      "actionType": "Do",
+      "removeAction": "Remove action {{index}}",
+      "moveUp": "Move action {{index}} up",
+      "moveDown": "Move action {{index}} down",
+      "target": "Who",
+      "person": "Person",
+      "choosePerson": "Choose a person",
+      "status": "Status",
+      "chooseStatus": "Choose a status",
+      "priority": "Priority",
+      "labelName": "Label",
+      "days": "In how many days",
+      "text": "Comment text",
+      "textHint": "Plain text, {{max}} characters at most. The comment is signed \"Automation\"."
+    },
+    "validation": {
+      "name": "Enter the rule name.",
+      "nameLong": "The name is {{max}} characters at most.",
+      "staleDays": "Enter a number of days between 1 and 365.",
+      "dueDays": "Enter a number of days between 0 and 30.",
+      "person": "Choose a person.",
+      "status": "Choose a status.",
+      "label": "Enter a label.",
+      "offset": "Enter a number of days between 0 and 365.",
+      "text": "Enter the comment text.",
+      "textLong": "The comment is {{max}} characters at most.",
+      "actions": "Add at least one action.",
+      "rule": "The rule is not valid: check its fields."
+    },
+    "deleteDialog": {
+      "title": "Delete the rule \"{{name}}\"?",
+      "text": "The rule stops acting and its run log is cleared. The changes it has already made to tickets remain."
+    },
+    "runsDialog": {
+      "title": "Runs of \"{{name}}\"",
+      "text": "The last 50 runs, kept for 30 days. A ticket excluded by the conditions is not recorded.",
+      "empty": "No runs yet.",
+      "caption": "Rule runs",
+      "issue": "Ticket",
+      "outcome": "Result",
+      "close": "Close"
+    },
+    "failures": {
+      "status_missing": "The target status no longer exists.",
+      "no_transition": "The workflow has no transition to this status.",
+      "member_unavailable": "The person can no longer be chosen in this project.",
+      "no_lead": "The project has no lead.",
+      "no_reporter": "The ticket has no reporter.",
+      "no_assignee": "Nobody is assigned to the ticket.",
+      "not_reader": "The person to notify cannot read the ticket.",
+      "issue_archived": "The ticket is archived.",
+      "issue_missing": "The ticket no longer exists.",
+      "rejected": "The change was refused.",
+      "stale": "The ticket changed during the run.",
+      "rate_limited": "Too many runs in one minute in this project: the following ones were dropped.",
+      "interrupted": "The run was interrupted.",
+      "error": "Unexpected error."
+    },
+    "sentence": {
+      "rule": "When {{trigger}}{{conditions}}, {{actions}}.",
+      "if": ", if {{conditions}}",
+      "or": " or ",
+      "and": " and ",
+      "quoted": "\"{{name}}\"",
+      "missingStatus": "a deleted status",
+      "missingType": "a deleted type",
+      "missingPerson": "a removed person",
+      "nothing": "do nothing",
+      "trigger": {
+        "created": "a ticket is created",
+        "transitioned": "a ticket changes status",
+        "toStatus": "a ticket moves to {{status}}",
+        "toCategory": "a ticket moves to the \"{{category}}\" category",
+        "assigned": "a ticket's assignee changes",
+        "subtasksDone": "all of a ticket's sub-tasks are done",
+        "stale_one": "a ticket has not changed for {{count}} day",
+        "stale_other": "a ticket has not changed for {{count}} days",
+        "dueBefore_zero": "a ticket's due date is today",
+        "dueBefore_one": "a ticket's due date is {{count}} day away or less",
+        "dueBefore_other": "a ticket's due date is {{count}} days away or less",
+        "dueAfter_zero": "a ticket's due date is reached",
+        "dueAfter_one": "a ticket's due date has passed by {{count}} day",
+        "dueAfter_other": "a ticket's due date has passed by {{count}} days"
+      },
+      "condition": {
+        "types": "the type is {{types}}",
+        "priorities": "the priority is {{priorities}}",
+        "label": "the ticket has the label \"{{label}}\"",
+        "categories": "the status is in the category {{categories}}",
+        "subtask": "it is a sub-task",
+        "notSubtask": "it is not a sub-task",
+        "unassigned": "nobody is assigned"
+      },
+      "action": {
+        "assignUser": "assign to {{name}}",
+        "assign": {
+          "lead": "assign to the project lead",
+          "reporter": "assign to the reporter",
+          "nobody": "assign to nobody"
+        },
+        "transition": "move to {{status}}",
+        "priority": "set the priority to {{priority}}",
+        "labelAdd": "add the label \"{{label}}\"",
+        "labelRemove": "remove the label \"{{label}}\"",
+        "due_zero": "set the due date to today",
+        "due_one": "set the due date {{count}} day from now",
+        "due_other": "set the due date {{count}} days from now",
+        "comment": "add a comment",
+        "notifyUser": "notify {{name}}",
+        "notify": {
+          "assignee": "notify the assignee",
+          "lead": "notify the project lead",
+          "reporter": "notify the reporter"
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
-const LOCALE: string = 'fr-FR'
+// -- Imports internes --
+import { byLocale } from '@/utils/locale.utils'
 
 const DAY_MS: number = 24 * 60 * 60 * 1000
 
@@ -7,51 +8,68 @@ const PATTERN: RegExp = /^(\d{4})-(\d{2})-(\d{2})$/
 /** Styles d'affichage d'une date calendaire. */
 export type CalendarDateStyle = 'short' | 'medium' | 'long'
 
-const FORMATS: Record<CalendarDateStyle, Intl.DateTimeFormat> = {
-  short: new Intl.DateTimeFormat(LOCALE, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone: 'UTC',
+const formats: () => Record<CalendarDateStyle, Intl.DateTimeFormat> = byLocale(
+  (locale: string): Record<CalendarDateStyle, Intl.DateTimeFormat> => ({
+    short: new Intl.DateTimeFormat(locale, {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
+    medium: new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
+    long: new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
   }),
-  medium: new Intl.DateTimeFormat(LOCALE, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }),
-  long: new Intl.DateTimeFormat(LOCALE, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }),
-}
+)
 
-const monthFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
-  month: 'short',
-  timeZone: 'UTC',
-})
-const fullFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-const weekdayFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
-  weekday: 'short',
-  timeZone: 'UTC',
-})
-const weekdayLongFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
-  weekday: 'long',
-  timeZone: 'UTC',
-})
-const monthYearFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
+const monthFormat: () => Intl.DateTimeFormat = byLocale(
+  (locale: string): Intl.DateTimeFormat =>
+    new Intl.DateTimeFormat(locale, {
+      month: 'short',
+      timeZone: 'UTC',
+    }),
+)
+const fullFormat: () => Intl.DateTimeFormat = byLocale(
+  (locale: string): Intl.DateTimeFormat =>
+    new Intl.DateTimeFormat(locale, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
+)
+const weekdayFormat: () => Intl.DateTimeFormat = byLocale(
+  (locale: string): Intl.DateTimeFormat =>
+    new Intl.DateTimeFormat(locale, {
+      weekday: 'short',
+      timeZone: 'UTC',
+    }),
+)
+const weekdayLongFormat: () => Intl.DateTimeFormat = byLocale(
+  (locale: string): Intl.DateTimeFormat =>
+    new Intl.DateTimeFormat(locale, {
+      weekday: 'long',
+      timeZone: 'UTC',
+    }),
+)
+const monthYearFormat: () => Intl.DateTimeFormat = byLocale(
+  (locale: string): Intl.DateTimeFormat =>
+    new Intl.DateTimeFormat(locale, {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
+)
 
 /** Instant UTC minuit d'un jour calendaire ; `setUTCFullYear` évite que les années de 0 à 99 passent à 19xx. */
 const utcMidnight = (year: number, month: number, day: number): Date => {
@@ -127,24 +145,24 @@ export const todayDate = (now: Date = new Date()): string =>
  * « 03/03/2026 » (short). Un texte qui n'est pas une date est rendu tel quel.
  */
 export const formatCalendarDate = (date: string, style: CalendarDateStyle = 'long'): string =>
-  isCalendarDate(date) ? FORMATS[style].format(new Date(toDayNumber(date) * DAY_MS)) : date
+  isCalendarDate(date) ? formats()[style].format(new Date(toDayNumber(date) * DAY_MS)) : date
 
 /** Mois en lettres abrégées (« nov. ») d'une date calendaire. */
 export const formatMonthShort = (date: string): string =>
-  isCalendarDate(date) ? monthFormat.format(new Date(toDayNumber(date) * DAY_MS)) : date
+  isCalendarDate(date) ? monthFormat().format(new Date(toDayNumber(date) * DAY_MS)) : date
 
 /** Mois et année en toutes lettres (« novembre 2026 »). */
 export const formatMonthYear = (date: string): string =>
-  isCalendarDate(date) ? monthYearFormat.format(new Date(toDayNumber(date) * DAY_MS)) : date
+  isCalendarDate(date) ? monthYearFormat().format(new Date(toDayNumber(date) * DAY_MS)) : date
 
 /** Jour de la semaine, le mois et l'année en toutes lettres (« jeudi 10 décembre 2026 »). */
 export const formatFullDate = (date: string): string =>
-  isCalendarDate(date) ? fullFormat.format(new Date(toDayNumber(date) * DAY_MS)) : date
+  isCalendarDate(date) ? fullFormat().format(new Date(toDayNumber(date) * DAY_MS)) : date
 
 /** Jour de la semaine d'une date, abrégé (« lun. ») ou en toutes lettres (« lundi »). */
 export const formatWeekday = (date: string, style: 'short' | 'long' = 'short'): string =>
   isCalendarDate(date)
-    ? (style === 'short' ? weekdayFormat : weekdayLongFormat).format(
+    ? (style === 'short' ? weekdayFormat() : weekdayLongFormat()).format(
         new Date(toDayNumber(date) * DAY_MS),
       )
     : date

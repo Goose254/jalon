@@ -2,6 +2,7 @@
 import type { TransitionWarning } from '@/pages/projects/settings/workflow/workflow.types'
 import type { GrantableRole } from '@/types/projects/projects.types'
 import type { IssueStatus, Transition } from '@/types/workflow/workflow.types'
+import { compareText } from '@/utils/locale.utils'
 import { roleLabel } from '@/utils/roleLabels'
 
 /** Statuts dans l'ordre d'affichage : par position. */
@@ -22,7 +23,7 @@ export const sortedTransitions = (
     (a: Transition, b: Transition): number =>
       rank(a.toStatusId) - rank(b.toStatusId) ||
       rank(a.fromStatusId) - rank(b.fromStatusId) ||
-      a.name.localeCompare(b.name, 'fr'),
+      compareText(a.name, b.name),
   )
 }
 

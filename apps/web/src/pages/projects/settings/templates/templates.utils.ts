@@ -9,12 +9,13 @@ import type {
 import { TEMPLATE_NAME_MAX } from '@/schemas/templates/templates.schemas'
 import type { IssueTemplate, TemplateInput } from '@/types/templates/templates.types'
 import type { IssueType } from '@/types/workflow/workflow.types'
+import { compareText } from '@/utils/locale.utils'
 
 /** Modèles dans l'ordre de la liste : position, puis nom. */
 export const sortedTemplates = (templates: readonly IssueTemplate[]): IssueTemplate[] =>
   [...templates].sort(
     (a: IssueTemplate, b: IssueTemplate): number =>
-      a.position - b.position || a.name.localeCompare(b.name, 'fr'),
+      a.position - b.position || compareText(a.name, b.name),
   )
 
 /** Nom d'une copie : le nom suivi du suffixe, raccourci pour tenir dans la longueur maximale. */

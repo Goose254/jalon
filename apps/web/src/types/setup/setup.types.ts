@@ -1,6 +1,7 @@
 // -- Imports bibliothèques --
 import type {
   DateFormat,
+  Language,
   MailSettingsInput,
   MailTestResult,
   SetupCheck,
@@ -18,6 +19,8 @@ export type SetupInstanceInput = {
   timezone: string
   /** Format des dates */
   dateFormat: DateFormat
+  /** Langue des nouveaux comptes et des écrans hors connexion */
+  language: Language
 }
 
 /** Courrier sortant saisi à l'étape « Courriel » */

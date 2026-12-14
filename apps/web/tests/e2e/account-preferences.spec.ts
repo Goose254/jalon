@@ -13,8 +13,7 @@ test.describe('préférences du compte', () => {
     await expect(page.getByLabel('Fuseau horaire')).toHaveValue('')
     await expect(page.getByLabel('Format de date')).toHaveValue('')
     await expect(page.getByLabel('Page de départ')).toHaveValue('projects')
-    await expect(page.getByText('Français', { exact: true })).toBeVisible()
-    await expect(page.getByRole('combobox', { name: /Langue/ })).toHaveCount(0)
+    await expect(page.getByLabel("Langue de l'interface")).toHaveValue('fr')
 
     await page.getByLabel('Fuseau horaire').selectOption('Asia/Tokyo')
     await expect(page.getByText('Préférences enregistrées.')).toBeVisible()

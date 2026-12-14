@@ -1,12 +1,13 @@
 // -- Imports internes --
 import type { NotificationKind } from './notification.types.js'
 
-/** Personne qui reçoit un résumé, avec son affichage des dates. */
+/** Personne qui reçoit un résumé, avec son affichage des dates et sa langue. */
 export type DigestPerson = {
   id: string
   email: string
   timeZone: string | null
   dateFormat: string | null
+  language: string
 }
 
 /** Un événement en attente d'un résumé : un ticket ou une page. */

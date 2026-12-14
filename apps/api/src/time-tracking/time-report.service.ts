@@ -13,6 +13,8 @@ import { AuditService } from '../audit/audit.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { conflict, conflictWith } from '../authz/conflict.js'
+import { LanguageService } from '../i18n/language.service.js'
+import { fill } from '../i18n/messages.js'
 import { BOM, csvLine } from '../issue-actions/export/export-format.js'
 
 export type TimeExport = { fileName: string; stream: Readable }
@@ -41,6 +43,7 @@ export class TimeReportService {
     private readonly reports: TimeReportRepo,
     private readonly authz: AuthzService,
     private readonly audit: AuditService,
+    private readonly languages: LanguageService,
   ) {}
 
   async report(
@@ -91,7 +94,11 @@ export class TimeReportService {
     ]
 
     return {
-      fileName: `${projectKey}-temps-${query.from}-${query.to}.csv`,
+      fileName: fill((await this.languages.messagesOf(caller.userId)).files.timeExport, {
+        key: projectKey,
+        from: query.from,
+        to: query.to,
+      }),
       stream: Readable.from(lines),
     }
   }

@@ -3,8 +3,11 @@ import type { CustomInput } from '@/pages/projects/tickets/shared/shared.types'
 import type { FieldDefinition, FieldOption } from '@/types/issues/definitions.types'
 import type { ChoiceValue, CustomValue } from '@/types/issues/issues.types'
 import { formatLongDate } from '@/utils/date.utils'
+import { byLocale } from '@/utils/locale.utils'
 
-const numberFormat: Intl.NumberFormat = new Intl.NumberFormat('fr-FR')
+const numberFormat: () => Intl.NumberFormat = byLocale(
+  (locale: string): Intl.NumberFormat => new Intl.NumberFormat(locale),
+)
 
 /** Champs qui s'appliquent à un type : ni archivés, ni limités à d'autres types ; dans l'ordre du projet. */
 export const applicableFields = (
@@ -104,5 +107,5 @@ export const displayValue = (field: FieldDefinition, value: CustomValue | undefi
     return formatLongDate(`${String(value)}T12:00:00`)
   }
 
-  return typeof value === 'number' ? numberFormat.format(value) : value
+  return typeof value === 'number' ? numberFormat().format(value) : value
 }

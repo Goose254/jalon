@@ -16,6 +16,8 @@ import { AuthzService } from '../authz/authz.service.js'
 import { conflictWith } from '../authz/conflict.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
+import { LanguageService } from '../i18n/language.service.js'
+import { fill } from '../i18n/messages.js'
 import { UserProfileRepo } from '../identity/user-profile.repo.js'
 import type { ListQuery } from '../issues/issue.types.js'
 import { ProjectRepo } from '../projects/project.repo.js'
@@ -42,6 +44,7 @@ export class CalendarService {
     private readonly settings: SettingsService,
     private readonly projects: ProjectRepo,
     private readonly audit: AuditService,
+    private readonly languages: LanguageService,
     @Inject(APP_CONFIG) private readonly config: Env,
   ) {}
 
@@ -65,7 +68,8 @@ export class CalendarService {
     if (view.total > CALENDAR_ISSUE_MAX) {
       throw conflictWith('export_too_large', { total: view.total, max: CALENDAR_ISSUE_MAX })
     }
-    let name = 'mes-tickets'
+    const messages = await this.languages.messagesOf(caller.userId)
+    let name = messages.files.personalCalendar
     if (projectId !== null) {
       const project = await this.projects.findRow(projectId)
       if (project === null) {
@@ -89,7 +93,7 @@ export class CalendarService {
     })
 
     return {
-      fileName: `${name}-calendrier-${view.from}.ics`,
+      fileName: fill(messages.files.calendar, { name, from: view.from }),
       body: writeIcs(`${name} ${view.from} ${view.to}`, events, new Date()),
     }
   }

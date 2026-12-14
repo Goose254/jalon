@@ -528,7 +528,7 @@ While the instance is not set up, every address of the application except the fi
 
 ## Instance settings
 
-Administration > **Paramètres de l'instance** (key `instance.settings.manage`, held by the instance administrator role) sets what used to need `.env`: the instance name, the default time zone and date format (interface and mail), the outgoing mail server, and single sign-on through an OpenID Connect provider. Changes apply at once, without a restart.
+Administration > **Paramètres de l'instance** (key `instance.settings.manage`, held by the instance administrator role) sets what used to need `.env`: the instance name, the default time zone and date format (interface and mail), the default language (new accounts, invitations, sign-in screens), the outgoing mail server, and single sign-on through an OpenID Connect provider. Changes apply at once, without a restart.
 
 - **Precedence.** An environment variable, when present, wins and locks that setting in the screen ("Défini par la configuration du serveur"); otherwise the value saved in the interface; otherwise the default. `SMTP_URL` locks the whole mail server (host, port, security, account, password), `MAIL_FROM` the sender, `OIDC_ISSUER` the three single sign-on values. Empty variables count as absent.
 - **Secrets** (the mail password, the single sign-on client secret) are encrypted with `APP_ENCRYPTION_KEY` and never returned: the screen only says whether one is set, and since when. Without a key, saving a secret is refused. `jalon secrets-rotate` re-seals them with the other stored secrets.
@@ -572,7 +572,7 @@ To check that it works:
 - Run an NTP client on the host. Authenticator codes are valid for the current 30-second step and one step either side, so a clock that is more than about 30 seconds off locks people out of the second factor.
 - The database stores timestamps with their time zone, and the application compares instants, so the server's time zone does not change what is stored or when a session expires. The containers, and the database session, run in UTC (checked).
 - Backup directories are named in UTC (`20260101T023000Z`). Cron runs in the host's time zone.
-- Dates in outgoing mail (invitation and reset expiry) are written in French in the instance time zone and date format (`Europe/Paris` and the long format until changed in Administration > Paramètres de l'instance), whatever the server's. The interface uses the same time zone by default.
+- Dates in outgoing mail (invitation and reset expiry) are written in the recipient's language (the instance default language for an invitation) in the instance time zone and date format (`Europe/Paris` and the long format until changed in Administration > Paramètres de l'instance), whatever the server's. The interface uses the same time zone by default.
 - Sessions expire after 2 hours idle or 12 hours in all.
 
 ## Troubleshooting
@@ -623,4 +623,4 @@ Jalon does not do the following today. Do not plan on it.
 - **No downgrade command.** Going back is a restore.
 - **No built-in log rotation, metrics endpoint or alerting.**
 - **No object storage for attachments.** They are files on a Docker volume.
-- **Interface and mail in French only.**
+- **Two languages.** The interface and mail exist in French and English only; another language is added in the code ([how](translating.md)). Data people type, the seeded workflow and type names, the documentation and logs are not translated.

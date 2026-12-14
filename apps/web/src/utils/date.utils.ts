@@ -1,4 +1,5 @@
-const LOCALE: string = 'fr-FR'
+// -- Imports internes --
+import { byLocale, formatLocale } from '@/utils/locale.utils'
 
 const MINUTE_MS: number = 60 * 1000
 const HOUR_MS: number = 60 * MINUTE_MS
@@ -22,16 +23,18 @@ type DateFormats = {
 }
 
 let cached: {
+  locale: string
   timeZone: string | undefined
   dateFormat: string | undefined
   formats: DateFormats
 } | null = null
 
 const buildFormats = (
+  locale: string,
   timeZone: string | undefined,
   dateFormat: 'long' | 'medium' | 'short' | undefined,
 ): DateFormats => ({
-  dateTime: new Intl.DateTimeFormat(LOCALE, {
+  dateTime: new Intl.DateTimeFormat(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -39,37 +42,40 @@ const buildFormats = (
     minute: '2-digit',
     timeZone,
   }),
-  short: new Intl.DateTimeFormat(LOCALE, {
+  short: new Intl.DateTimeFormat(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
     timeZone,
   }),
-  medium: new Intl.DateTimeFormat(LOCALE, {
+  medium: new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
     timeZone,
   }),
   long: new Intl.DateTimeFormat(
-    LOCALE,
+    locale,
     dateFormat === undefined
       ? { day: 'numeric', month: 'long', year: 'numeric', timeZone }
       : { dateStyle: dateFormat, timeZone },
   ),
-  time: new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone }),
+  time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone }),
 })
 
 const formats = (): DateFormats => {
+  const locale: string = formatLocale()
   if (
     cached === null ||
+    cached.locale !== locale ||
     cached.timeZone !== defaultTimeZone ||
     cached.dateFormat !== preferredDateFormat
   ) {
     cached = {
+      locale,
       timeZone: defaultTimeZone,
       dateFormat: preferredDateFormat,
-      formats: buildFormats(defaultTimeZone, preferredDateFormat),
+      formats: buildFormats(locale, defaultTimeZone, preferredDateFormat),
     }
   }
 
@@ -80,7 +86,7 @@ const formats = (): DateFormats => {
 export const setDefaultTimeZone = (timeZone: string | undefined): void => {
   try {
     if (timeZone !== undefined) {
-      new Intl.DateTimeFormat(LOCALE, { timeZone })
+      new Intl.DateTimeFormat(formatLocale(), { timeZone })
     }
     defaultTimeZone = timeZone
   } catch {
@@ -105,14 +111,14 @@ export const setPreferredDateFormat = (format: 'long' | 'medium' | 'short' | und
   preferredDateFormat = format
 }
 
-const shortRelative: Intl.RelativeTimeFormat = new Intl.RelativeTimeFormat(LOCALE, {
-  numeric: 'auto',
-  style: 'short',
-})
-const longRelative: Intl.RelativeTimeFormat = new Intl.RelativeTimeFormat(LOCALE, {
-  numeric: 'auto',
-  style: 'long',
-})
+const shortRelative: () => Intl.RelativeTimeFormat = byLocale(
+  (locale: string): Intl.RelativeTimeFormat =>
+    new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' }),
+)
+const longRelative: () => Intl.RelativeTimeFormat = byLocale(
+  (locale: string): Intl.RelativeTimeFormat =>
+    new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'long' }),
+)
 
 /** Date et heure complètes, par exemple « 16/11/2026 09:12 ». */
 export const formatDateTime = (iso: string): string => formats().dateTime.format(new Date(iso))
@@ -139,25 +145,25 @@ const relativeText = (iso: string, now: Date): string => {
   const elapsed: number = now.getTime() - date.getTime()
 
   if (elapsed < MINUTE_MS) {
-    return shortRelative.format(0, 'second')
+    return shortRelative().format(0, 'second')
   }
   if (elapsed < HOUR_MS) {
-    return shortRelative.format(-Math.floor(elapsed / MINUTE_MS), 'minute')
+    return shortRelative().format(-Math.floor(elapsed / MINUTE_MS), 'minute')
   }
 
   const days: number = calendarDaysBetween(date, now)
   if (days <= 1) {
-    return `${longRelative.format(-days, 'day')}, ${formats().time.format(date)}`
+    return `${longRelative().format(-days, 'day')}, ${formats().time.format(date)}`
   }
   if (days < RELATIVE_DAYS_MAX) {
-    return longRelative.format(-days, 'day')
+    return longRelative().format(-days, 'day')
   }
 
   return formats().medium.format(date)
 }
 
 /**
- * Date relative en français : « il y a 4 min », « aujourd'hui, 08:37 », « hier, 18:12 »,
+ * Date relative dans la langue affichée : « il y a 4 min », « aujourd'hui, 08:37 », « hier, 18:12 »,
  * « il y a 3 jours », puis « 13 nov. 2026 » au-delà d'une semaine.
  */
 export const formatRelative = (iso: string, now: Date = new Date()): string =>
@@ -165,4 +171,4 @@ export const formatRelative = (iso: string, now: Date = new Date()): string =>
 
 /** Met la première lettre en capitale, pour une date en début de cellule. */
 export const capitalizeFirst = (text: string): string =>
-  text === '' ? text : `${text.charAt(0).toLocaleUpperCase(LOCALE)}${text.slice(1)}`
+  text === '' ? text : `${text.charAt(0).toLocaleUpperCase(formatLocale())}${text.slice(1)}`

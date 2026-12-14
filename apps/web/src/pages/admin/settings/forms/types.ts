@@ -1,7 +1,7 @@
 // -- Imports bibliothèques --
-import type { DateFormat, MailSecurity } from '@jalon/shared'
+import type { DateFormat, Language, MailSecurity } from '@jalon/shared'
 
-/** Brouillon du nom, du fuseau et du format de date */
+/** Brouillon du nom, du fuseau, du format de date et de la langue par défaut */
 export type GeneralDraft = {
   /** Nom de l'instance */
   name: string
@@ -9,6 +9,8 @@ export type GeneralDraft = {
   timezone: string
   /** Format des dates */
   dateFormat: DateFormat
+  /** Langue des nouveaux comptes et des écrans hors connexion */
+  language: Language
 }
 
 /** Brouillon du courrier sortant ; le mot de passe n'est jamais prérempli */

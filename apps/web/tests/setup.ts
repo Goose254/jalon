@@ -4,6 +4,9 @@ import { afterEach, beforeEach, vi } from 'vitest'
 
 import { loadIntegrationsNamespace, loadSettingsNamespace, loadSpacesNamespace } from '@/i18n'
 
+// Les essais simulent un navigateur réglé en français : la langue du navigateur ne départage qu'en dernier recours.
+Object.defineProperty(window.navigator, 'languages', { configurable: true, value: ['fr-FR'] })
+
 // Les textes des documents se chargent avec leurs écrans : les essais les attendent une fois pour tous.
 await loadSpacesNamespace()
 await loadIntegrationsNamespace()

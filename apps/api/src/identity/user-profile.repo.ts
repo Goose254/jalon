@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { DEFAULT_LANGUAGE, isLanguage } from '@jalon/shared'
 import type { AvatarColor, DisplayPreferences } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
@@ -37,6 +38,7 @@ const PREFERENCES_SELECT = {
   fontScale: true,
   density: true,
   shortcutsEnabled: true,
+  language: true,
 } as const
 
 type ProfileRow = Omit<UserProfile, 'avatarColor' | 'avatar'> & AvatarColumns
@@ -50,6 +52,7 @@ type PreferenceRow = {
   fontScale: string | null
   density: string | null
   shortcutsEnabled: boolean | null
+  language: string
 }
 
 // Les colonnes sont du texte : la validité des valeurs est tenue à l'écriture, par les schémas de `@jalon/shared`.
@@ -73,6 +76,7 @@ const toPreferences = (row: PreferenceRow): UserPreferences => ({
   fontScale: row.fontScale as DisplayPreferences['fontScale'],
   density: row.density as DisplayPreferences['density'],
   shortcutsEnabled: row.shortcutsEnabled,
+  language: isLanguage(row.language) ? row.language : DEFAULT_LANGUAGE,
 })
 
 const isUniqueViolation = (error: unknown): boolean =>

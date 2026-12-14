@@ -204,6 +204,7 @@ describe('profil et préférences du compte connecté', () => {
         fontScale: null,
         density: null,
         shortcutsEnabled: null,
+        language: 'fr',
       })
       const changed = await call(context, 'patch', '/api/account/preferences', who.cookie).send({
         timeZone: 'America/Toronto',
@@ -214,6 +215,7 @@ describe('profil et préférences du compte connecté', () => {
         fontScale: 'large',
         density: 'airy',
         shortcutsEnabled: false,
+        language: 'en',
       })
       const me = await call(context, 'get', '/api/auth/me', who.cookie)
       const reset = await call(context, 'patch', '/api/account/preferences', who.cookie).send({
@@ -230,6 +232,7 @@ describe('profil et préférences du compte connecté', () => {
         fontScale: 'large',
         density: 'airy',
         shortcutsEnabled: false,
+        language: 'en',
       })
       expect(me.body.preferences).toEqual(changed.body)
       expect(reset.body).toMatchObject({ timeZone: null, dateFormat: null, theme: 'dark' })
@@ -259,7 +262,9 @@ describe('profil et préférences du compte connecté', () => {
       ['une taille de texte inconnue', { fontScale: 'enorme' }],
       ['une densité inconnue', { density: 'dense' }],
       ['des raccourcis qui ne sont pas un booléen', { shortcutsEnabled: 'oui' }],
-      ['un champ inconnu', { language: 'en' }],
+      ['une langue inconnue', { language: 'de' }],
+      ['une langue nulle', { language: null }],
+      ['un champ inconnu', { locale: 'en' }],
       ['un corps vide', {}],
     ])('refuse %s (400)', async (_label, body) => {
       const who = await person(context, `bad${SUFFIX}`)

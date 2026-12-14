@@ -1,0 +1,658 @@
+{
+  "errors": {
+    "forbidden": "You are not allowed to perform this action.",
+    "notFound": "This item no longer exists or is no longer accessible.",
+    "invalid": "This value is not accepted.",
+    "tooLarge": "This file is too large.",
+    "generic": "The action failed. Try again in a moment.",
+    "key_taken": "This key is already used by a project or a space.",
+    "space_archived": "This space is archived: it is read-only.",
+    "page_has_children": "This page has subpages. Archive them along with it or move them first.",
+    "page_subtree_protected": "Some pages below are protected: this set can neither be archived nor moved to another space. Ask someone who has access to them, or move those pages first.",
+    "page_restriction_unreadable": "Restrictions on these pages list nobody who can read the destination space.",
+    "page_restriction_lost": "This move would lift restrictions inherited by the page.",
+    "restriction_empty": "A restriction must name at least one person or group. To remove it, lift it.",
+    "restriction_lockout": "This list would exclude you: you could no longer access the page.",
+    "attachment_in_use": "This attachment is still shown in the page. Remove the image from the page before deleting it.",
+    "page_attachment_limit": "This page has reached the maximum number of attachments.",
+    "page_stale": "The page has changed since you opened it. Reload it.",
+    "content_flagged": "The content of this page must be checked before any other action.",
+    "version_invalid": "This version cannot be restored: its content is no longer valid.",
+    "last_admin": "A space must keep at least one administrator.",
+    "already_granted": "This role is already granted.",
+    "inactive_user": "This account is deactivated.",
+    "role_not_grantable": "You cannot grant this role: it exceeds your own rights.",
+    "page_not_empty": "This page has content, comments, attachments or versions: it cannot become a folder.",
+    "page_is_folder": "A folder has no content: this action applies to a page.",
+    "relation_exists": "These items are already linked."
+  },
+  "failure": {
+    "title": "Unable to load.",
+    "text": "The data could not be read.",
+    "retry": "Retry",
+    "forbidden": {
+      "title": "Access denied",
+      "text": "You do not have access to these documents."
+    }
+  },
+  "notFound": {
+    "title": "Space not found",
+    "text": "This space does not exist, or you are not allowed to read it.",
+    "back": "Back to spaces"
+  },
+  "list": {
+    "title": "Documents",
+    "subtitle": "The document spaces you can read: project knowledge bases and standalone spaces.",
+    "create": "New space",
+    "filter": {
+      "label": "Filter spaces",
+      "active": "Active",
+      "archived": "Archived",
+      "all": "All"
+    },
+    "search": {
+      "label": "Search for a space",
+      "placeholder": "Search for a space"
+    },
+    "kind": {
+      "standalone": "Space",
+      "knowledgeBase": "Knowledge base"
+    },
+    "table": {
+      "caption": "Document spaces",
+      "key": "Key",
+      "name": "Name",
+      "kind": "Type",
+      "archived": "Archived"
+    },
+    "empty": {
+      "title": "No spaces",
+      "none": "You do not have access to any space yet.",
+      "filtered": "No space matches this filter or search."
+    },
+    "favourites": "Favourites"
+  },
+  "create": {
+    "title": "New space",
+    "submit": "Create space",
+    "name": "Name",
+    "namePlaceholder": "For example: Internal guides",
+    "key": "Key",
+    "keyHint": "Letters and digits, 2 to 10 characters. It can never change and cannot be used by a project.",
+    "description": "Description",
+    "errors": {
+      "name": "Enter a name of 120 characters at most.",
+      "key": "The key must start with a letter and have 2 to 10 letters or digits.",
+      "key_taken": "This key is already used by a project or a space.",
+      "forbidden": "You are not allowed to create a space.",
+      "generic": "The space could not be created. Try again in a moment."
+    }
+  },
+  "space": {
+    "archivedBanner": "This space is archived: it is read-only, no page can be created or edited in it.",
+    "empty": {
+      "title": "This space is empty",
+      "text": "No page has been written here yet.",
+      "textCreate": "No page has been written here yet. Create the first one."
+    },
+    "pick": {
+      "title": "Choose a page",
+      "text": "Open a page in the tree on the left to read or edit it."
+    }
+  },
+  "tree": {
+    "title": "Pages",
+    "label": "Page tree",
+    "loading": "Loading pages",
+    "childrenFailed": "The subpages could not be loaded.",
+    "empty": "No pages.",
+    "newPage": "New page",
+    "archivedButton": "Archived pages",
+    "settings": "Space settings",
+    "truncated": "This space has many pages: subpages load when you expand a page.",
+    "row": {
+      "expand": "Expand {{title}}",
+      "collapse": "Collapse {{title}}",
+      "actions": "Actions on {{title}}",
+      "newChild": "New subpage",
+      "move": "Move",
+      "up": "Move up",
+      "down": "Move down",
+      "viewRestricted": "Page with a view restriction",
+      "editRestricted": "Page with an edit restriction",
+      "newInFolder": "New page here",
+      "newFolder": "New subfolder",
+      "importHere": "Import here"
+    },
+    "new": {
+      "titleRoot": "New page",
+      "titleChild": "New subpage of {{title}}",
+      "name": "Page title",
+      "required": "Give the page a title.",
+      "submit": "Create page",
+      "folderTitleRoot": "New folder",
+      "folderTitleChild": "New folder in {{title}}",
+      "folderName": "Folder name",
+      "folderSubmit": "Create folder"
+    },
+    "move": {
+      "title": "Move {{title}}",
+      "space": "Destination space",
+      "parent": "New parent",
+      "root": "Space root",
+      "place": "Position among its siblings",
+      "top": "First",
+      "bottom": "Last",
+      "submit": "Move"
+    },
+    "lost": {
+      "title": "Lift inherited restrictions?",
+      "text": "This move takes the page out of the restrictions it inherited from its current parent.",
+      "textKinds": "This move takes the page out of the restrictions it inherited from its current parent ({{kinds}}).",
+      "view": "view",
+      "edit": "edit",
+      "noRight": "Only someone who can set restrictions can confirm this move.",
+      "confirm": "Move and lift restrictions"
+    },
+    "archived": {
+      "title": "Archived pages",
+      "close": "Close",
+      "none": "No archived pages.",
+      "failed": "The archived pages could not be loaded.",
+      "restore": "Restore"
+    },
+    "dnd": {
+      "start": "{{title}} picked up. Drop it on another page.",
+      "over": "{{title}} is over {{target}}.",
+      "refused": "{{title}} cannot be dropped on {{target}}: a page cannot go under itself.",
+      "moved": "{{title}} was dropped on {{target}}.",
+      "dropped": "{{title}} was dropped outside the tree.",
+      "cancel": "Move of {{title}} cancelled."
+    },
+    "newFolder": "New folder",
+    "importButton": "Import Markdown"
+  },
+  "page": {
+    "connecting": "Connecting to the page",
+    "editorLabel": "Page content",
+    "readOnly": "Read-only",
+    "backToSpace": "Back to the space",
+    "notFound": {
+      "title": "Page not found",
+      "text": "This page does not exist, or you are not allowed to read it."
+    },
+    "lost": {
+      "title": "This page is no longer accessible",
+      "text": "Your rights have changed or the page has been archived: you can no longer open it."
+    },
+    "path": {
+      "label": "Page path",
+      "more": "Intermediate pages of the path"
+    },
+    "presence": {
+      "label_one": "{{count}} other person connected",
+      "label_other": "{{count}} other people connected"
+    },
+    "connection": {
+      "connecting": "Connecting",
+      "connected": "Connected",
+      "reconnecting": "Reconnecting",
+      "offline": "Offline",
+      "stopped": "Disconnected"
+    },
+    "meta": {
+      "editedBy": "Last edited by",
+      "editedDate": ", {{date}}",
+      "unknown": "No saved edits"
+    },
+    "title": {
+      "edit": "Edit title: {{title}}",
+      "label": "Page title"
+    },
+    "actions": {
+      "label": "Page actions",
+      "restrictions": "Restrictions",
+      "move": "Move",
+      "duplicate": "Duplicate",
+      "export": "Export as Markdown",
+      "print": "Print",
+      "archive": "Archive",
+      "toFolder": "Convert to folder",
+      "toPage": "Convert to page",
+      "convertRefused": "Conversion not possible",
+      "duplicateRefused": "Copy not possible",
+      "convertClose": "Got it",
+      "importHere": "Import here"
+    },
+    "archive": {
+      "title": "Archive {{title}}?",
+      "text": "The page disappears from the tree and can no longer be edited. It can be restored from the list of archived pages.",
+      "withChildren": "Also archive subpages",
+      "withChildrenHint": "A page with subpages cannot be archived on its own.",
+      "confirm": "Archive"
+    },
+    "banner": {
+      "archived": "This page is archived: it is read-only.",
+      "restore": "Restore page",
+      "flagged": "The latest state of the page is not a valid document: the content shown is the last valid one. Fix the page or restore a version.",
+      "restored": "This page has been restored to an earlier version",
+      "downgraded": "Your right to edit this page has been removed: it is now read-only.",
+      "offline": "You are offline: editing is paused until the connection is back.",
+      "reconnecting": "Connection lost: reconnecting. Editing resumes as soon as it is restored."
+    },
+    "stop": {
+      "signin": "Your session has ended. Sign in again to continue.",
+      "signinAction": "Sign in again",
+      "tooLarge": "The page is too large to be saved: an edit exceeds the allowed size. Reduce the content (images, tables) or reload the page.",
+      "unavailable": "The connection to the page is failing. Check your network, then try again.",
+      "retry": "Retry"
+    },
+    "icon": {
+      "change": "Change icon"
+    },
+    "favourite": {
+      "add": "Add to favourites",
+      "remove": "Remove from favourites"
+    },
+    "layout": {
+      "fullWidth": "Full-width text",
+      "fullWidthOn": "Extend text to full width",
+      "fullWidthOff": "Back to the reading column",
+      "focus": "Focus mode",
+      "focusEnter": "Enter focus mode (Esc to exit)",
+      "focusLeave": "Exit focus mode"
+    }
+  },
+  "editor": {
+    "placeholder": "Write here. Type @ to mention, # for a ticket, [[ for a page.",
+    "table": {
+      "menu": "Table",
+      "insert": "Insert table",
+      "addRowBefore": "Add row above",
+      "addRowAfter": "Add row below",
+      "deleteRow": "Delete row",
+      "addColumnBefore": "Add column before",
+      "addColumnAfter": "Add column after",
+      "deleteColumn": "Delete column",
+      "toggleHeaderRow": "Header row",
+      "deleteTable": "Delete table"
+    },
+    "callout": {
+      "menu": "Callout",
+      "remove": "Remove callout",
+      "kind": {
+        "info": "Information",
+        "note": "Note",
+        "success": "Success",
+        "warning": "Warning",
+        "danger": "Danger"
+      }
+    },
+    "image": {
+      "insert": "Insert image",
+      "altGroup": "Image alternative text",
+      "alt": "Alternative text",
+      "altHint": "Describe the image for people who cannot see it.",
+      "altApply": "Apply",
+      "dismiss": "Close",
+      "errors": {
+        "unsupported": "This file is not an image the page can display: only PNG, JPEG, GIF and WebP are accepted.",
+        "tooLarge": "This image is too large.",
+        "limit": "This page has reached the maximum number of attachments.",
+        "forbidden": "You are not allowed to add an image to this page.",
+        "archived": "This space is archived: no image can be added to it.",
+        "generic": "The image could not be uploaded. Try again in a moment."
+      }
+    },
+    "pageRef": {
+      "insert": "Reference a page"
+    }
+  },
+  "sections": {
+    "comments": "Comments",
+    "attachments": "Attachments",
+    "history": "History",
+    "references": "References"
+  },
+  "comments": {
+    "loading": "Loading comments",
+    "none": "No comments yet.",
+    "noneFiltered": "No comment matches this filter.",
+    "loadMore": "Load more",
+    "add": "Add a comment",
+    "submit": "Comment",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "edited": "edited",
+    "delete": "Delete",
+    "deleteTitle": "Delete this comment?",
+    "deleteText": "The comment is permanently removed.",
+    "resolve": "Resolve",
+    "reopen": "Reopen",
+    "resolved": "Resolved",
+    "resolvedBy": "Resolved by {{name}}",
+    "unknownAuthor": "Deleted account",
+    "placeholder": "Write a comment. Type @ to mention.",
+    "invalid": "This comment cannot be saved as it is.",
+    "filter": {
+      "label": "Filter comments",
+      "all": "All",
+      "open": "Open",
+      "resolved": "Resolved"
+    }
+  },
+  "attachments": {
+    "loading": "Loading attachments",
+    "none": "No attachments.",
+    "drop": "Drop files here or",
+    "add": "Add files",
+    "cancel": "Cancel",
+    "dismiss": "Close",
+    "progress": "Uploading {{name}}",
+    "open": "Open {{name}}",
+    "download": "Download {{name}}",
+    "delete": "Delete",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteText": "The file is permanently removed from the page."
+  },
+  "history": {
+    "loading": "Loading history",
+    "none": "No saved versions yet.",
+    "loadMore": "Load more",
+    "number": "Version {{number}}",
+    "origin": {
+      "close": "Saved when the page was closed",
+      "idle": "Saved after a period of inactivity",
+      "manual": "Saved on request",
+      "restore": "Saved before a restore"
+    },
+    "unknownAuthor": "Unknown author",
+    "by": "By",
+    "with": "with",
+    "preview": "Preview",
+    "previewLabel": "Preview of version {{number}}",
+    "previewTitle": "Version {{number}}",
+    "previewLoading": "Loading version",
+    "previewFailed": "This version could not be loaded.",
+    "label": "Label",
+    "labelAction": "Label of version {{number}}",
+    "restore": "Restore",
+    "restoreLabel": "Restore version {{number}}",
+    "save": {
+      "open": "Save a version",
+      "title": "Save a version",
+      "text": "The current state of the page is kept in the history, with the label you give.",
+      "label": "Label (optional)",
+      "hint": "For example: Before review.",
+      "confirm": "Save",
+      "unchanged": "Nothing has changed since the last version: the label was set on it."
+    },
+    "labelDialog": {
+      "title": "Label of version {{number}}",
+      "field": "Label",
+      "confirm": "Save",
+      "clear": "Remove label"
+    },
+    "restoreDialog": {
+      "title": "Restore version {{number}}?",
+      "text": "A version of the current state is saved first, then the page content becomes that of this version. People who have the page open see the change.",
+      "confirm": "Restore"
+    }
+  },
+  "references": {
+    "loading": "Loading",
+    "mentionedIn": "Mentioned in",
+    "mentionedInNone": "No page or ticket you can read references this page.",
+    "cites": "References",
+    "citesNone": "This page references no page or ticket you can read."
+  },
+  "restrictions": {
+    "title": "Page restrictions",
+    "close": "Close",
+    "loading": "Loading restrictions",
+    "group": "Group",
+    "user": "Person",
+    "inactive": "Inactive",
+    "add": "Add a person or a group",
+    "addAction": "Add",
+    "pickerPlaceholder": "Search space members",
+    "pickerHint": "Only space members are suggested.",
+    "pickerEmpty": "No member matches.",
+    "pickerLoading": "Searching",
+    "pickerError": "The search failed.",
+    "pickerClear": "Clear selection",
+    "remove": "Remove {{name}} from the list",
+    "removeAction": "Remove",
+    "view": {
+      "title": "Who can view the page",
+      "none": "No view restriction: anyone who can read the space sees this page.",
+      "inherited": "Viewing is already restricted by:",
+      "consequence": "Only these people will see this page and its subpages; an instance administrator will not see it either.",
+      "lift": "Lift the view restriction"
+    },
+    "edit": {
+      "title": "Who can edit the page",
+      "none": "No edit restriction: anyone who can write in the space can edit this page.",
+      "inherited": "Editing is already restricted by:",
+      "consequence": "Only these people will be able to edit this page and its subpages; others will be able to read it.",
+      "lift": "Lift the edit restriction"
+    }
+  },
+  "settings": {
+    "nav": {
+      "label": "Space settings",
+      "general": "General",
+      "members": "Members"
+    },
+    "knowledgeBase": {
+      "title": "Project knowledge base",
+      "text": "The members and settings of this space are those of project {{key}}.",
+      "link": "Open project members"
+    },
+    "general": {
+      "title": "Space settings",
+      "subtitle": "The name and description. The key never changes.",
+      "name": "Name",
+      "key": "Key",
+      "keyNote": "The key is shared between projects and spaces: it cannot be changed.",
+      "description": "Description",
+      "save": "Save",
+      "saved": "Settings saved.",
+      "errors": {
+        "name": "Enter a name of 120 characters at most."
+      }
+    },
+    "archive": {
+      "title": "Archiving",
+      "textActive": "An archived space stays readable but no longer accepts any writes.",
+      "textArchived": "This space is archived: it is read-only. Restoring it reopens writing.",
+      "archive": "Archive space",
+      "restore": "Restore space",
+      "archiveTitle": "Archive {{name}}?",
+      "restoreTitle": "Restore {{name}}?",
+      "archiveConfirm": "Archive",
+      "restoreConfirm": "Restore",
+      "archiveBody": "Pages stay readable, but nobody can edit or create them any more. Ongoing editing sessions become read-only.",
+      "restoreBody": "The space becomes editable again for people who have the right."
+    },
+    "members": {
+      "subtitle": "The accounts and groups that have a role in this space.",
+      "hint": "A space always keeps at least one administrator."
+    }
+  },
+  "admin": {
+    "spaces": {
+      "title": "Instance spaces",
+      "subtitle": "All document spaces, how to recognise them and, for a standalone space, audited access to enter it.",
+      "hint": "Access to a standalone space is logged and visible to its administrators. A project knowledge base is joined through the project.",
+      "search": {
+        "label": "Search for a space",
+        "placeholder": "Search for a space"
+      },
+      "table": {
+        "caption": "Instance spaces",
+        "key": "Key",
+        "name": "Name",
+        "kind": "Type",
+        "members": "Members",
+        "memberCount_zero": "No members",
+        "memberCount_one": "{{count}} member",
+        "memberCount_other": "{{count}} members",
+        "pages": "Pages",
+        "pageCount_zero": "No pages",
+        "pageCount_one": "{{count}} page",
+        "pageCount_other": "{{count}} pages",
+        "state": "State",
+        "action": "Action",
+        "grantLabel": "Grant myself access to {{name}}"
+      },
+      "state": {
+        "active": "Active",
+        "archived": "Archived"
+      },
+      "empty": {
+        "title": "No spaces",
+        "none": "No space exists yet.",
+        "text": "No space matches this search."
+      },
+      "grant": {
+        "open": "Grant myself access",
+        "title": "Grant myself access to {{key}}",
+        "lead": "You receive a role on space {{name}}. Without this grant, an instance administrator does not read the content.",
+        "role": "Role on the space",
+        "audit": "This grant is logged and visible to the space administrators.",
+        "confirm": "Grant myself access",
+        "close": "Close",
+        "done": "You have been granted the {{role}} role on {{name}}.",
+        "openSpace": "Open space {{key}}",
+        "forbidden": "You are not allowed to grant yourself this role."
+      }
+    },
+    "orphans": {
+      "title": "Restricted pages without readers",
+      "subtitle": "Pages whose restriction no longer lets anyone read them. The title is not shown: only the space is.",
+      "hint": "Lifting the restriction gives the page back to everyone who reads the space. The reason is logged.",
+      "table": {
+        "caption": "Restricted pages without readers",
+        "space": "Space",
+        "page": "Page",
+        "since": "Since",
+        "action": "Action",
+        "liftLabel": "Lift the restriction on a page in space {{space}}"
+      },
+      "empty": {
+        "title": "No orphan pages",
+        "text": "All restricted pages still have at least one reader."
+      },
+      "lift": {
+        "open": "Lift restriction",
+        "title": "Lift the restriction on a page in {{space}}",
+        "lead": "The page becomes readable again by everyone who reads the space.",
+        "reason": "Reason",
+        "reasonHint": "It is logged with the action.",
+        "reasonShort": "The reason must be at least {{min}} characters.",
+        "audit": "This action is logged with your name and the reason.",
+        "confirm": "Lift restriction",
+        "forbidden": "You are not allowed to lift this restriction."
+      }
+    }
+  },
+  "sidebar": {
+    "allSpaces": "All spaces",
+    "project": "Project",
+    "favourites": "Favourites",
+    "recents": "Recent",
+    "filter": {
+      "label": "Filter pages by title",
+      "placeholder": "Filter by title",
+      "results": "Matching pages",
+      "none": "No page matches."
+    }
+  },
+  "folder": {
+    "loading": "Loading content",
+    "empty": "This folder is empty.",
+    "truncated": "The list is truncated: only the first items are shown.",
+    "newPage": "New page",
+    "newFolder": "New folder",
+    "sort": {
+      "label": "Sort by",
+      "manual_asc": "Tree order",
+      "title_asc": "Title (A to Z)",
+      "title_desc": "Title (Z to A)",
+      "updated_desc": "Most recently edited",
+      "updated_asc": "Least recently edited"
+    },
+    "table": {
+      "caption": "Folder content",
+      "title": "Title",
+      "kind": "Type",
+      "updated": "Edited",
+      "editor": "By"
+    },
+    "kind": {
+      "page": "Page",
+      "folder": "Folder"
+    }
+  },
+  "panel": {
+    "label": "Page information",
+    "title": "Details",
+    "toggle": "Page panel",
+    "hintOpen": "Open the page panel",
+    "hintClose": "Close the page panel",
+    "close": "Close panel"
+  },
+  "relations": {
+    "title": "Linked pages",
+    "none": "No linked pages.",
+    "add": "Link a page, a folder or a ticket",
+    "placeholder": "Title or ticket key",
+    "hint": "Searches everything you can read, across all spaces.",
+    "empty": "No results.",
+    "searching": "Searching",
+    "searchFailed": "The search failed.",
+    "clear": "Clear selection",
+    "note": "Note (optional)",
+    "submit": "Link",
+    "remove": "Remove the link to {{title}}",
+    "removeShort": "Remove"
+  },
+  "import": {
+    "titleRoot": "Import Markdown",
+    "titleChild": "Import into {{title}}",
+    "files": "Markdown files to import",
+    "drop": "Drop .md, .markdown or .txt files here, or click to choose them.",
+    "rules": "Each file becomes a page: its leading level-1 heading, or its name, gives the title. 20 files at most; images are not imported.",
+    "submit_one": "Import {{count}} file",
+    "submit_other": "Import {{count}} files",
+    "open": "Open the first page",
+    "close": "Close",
+    "list": "Selected files",
+    "pageTitle": "Page title",
+    "pageTitleOf": "Title of the page from {{name}}",
+    "titleRequired": "Give the page a title.",
+    "remove": "Remove",
+    "removeOf": "Remove {{name}}",
+    "progress": "{{done}} of {{total}} processed",
+    "summary_one": "{{count}} page imported.",
+    "summary_other": "{{count}} pages imported.",
+    "failedCount_one": "{{count}} file refused.",
+    "failedCount_other": "{{count}} files refused.",
+    "status": {
+      "waiting": "To import",
+      "sending": "Uploading",
+      "done": "Imported",
+      "failed": "Refused"
+    },
+    "refusal": {
+      "type": "Only .md, .markdown and .txt files are imported.",
+      "tooLarge": "This file is too large for a page.",
+      "binary": "This file is not text.",
+      "empty": "This file is empty.",
+      "tooMany": "An import has 20 files at most."
+    },
+    "invalid": "The content could not be converted: it is too long or too deeply nested for a page."
+  }
+}

@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import type { Language } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -120,7 +121,12 @@ export class AccessRequestRepo {
    * seule voie qui rattache à un compte existant. Un compte de service, un compte désactivé ou déjà rattaché,
    * une identité déjà prise sont des conflits ; un compte administrateur n'est rattaché que si `mayLinkAdmin`.
    */
-  async approve(id: string, deciderId: string, mayLinkAdmin: boolean): Promise<DecisionResult> {
+  async approve(
+    id: string,
+    deciderId: string,
+    mayLinkAdmin: boolean,
+    language: Language,
+  ): Promise<DecisionResult> {
     try {
       return await this.prisma.$transaction(async (tx) => {
         const decided = await tx.accessRequest.updateMany({
@@ -176,6 +182,7 @@ export class AccessRequestRepo {
             email,
             displayName: request.name,
             status: 'active',
+            language,
             externalIdentities: {
               create: {
                 provider: request.provider,

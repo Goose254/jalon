@@ -18,6 +18,7 @@ import {
 } from '@/pages/projects/settings/workflow/workflow.constants'
 import type { TypesTableProps } from '@/pages/projects/settings/workflow/workflow.types'
 import type { IssueType } from '@/types/workflow/workflow.types'
+import { lowerText } from '@/utils/locale.utils'
 
 /** Types de ticket : icône et couleur (nommées en toutes lettres), drapeau epic, nombre de tickets, modification et suppression. */
 export const TypesTable = ({ types, onEdit, onDelete }: TypesTableProps): ReactElement => {
@@ -29,8 +30,8 @@ export const TypesTable = ({ types, onEdit, onDelete }: TypesTableProps): ReactE
     const colorKey = TYPE_COLOR_KEYS[type.color as keyof typeof TYPE_COLOR_KEYS]
 
     return t('workflow.types.look', {
-      icon: (iconKey === undefined ? type.icon : t(iconKey)).toLocaleLowerCase('fr'),
-      color: (colorKey === undefined ? type.color : t(colorKey)).toLocaleLowerCase('fr'),
+      icon: lowerText(iconKey === undefined ? type.icon : t(iconKey)),
+      color: lowerText(colorKey === undefined ? type.color : t(colorKey)),
     })
   }
 

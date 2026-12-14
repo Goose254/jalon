@@ -1,0 +1,279 @@
+{
+  "common": {
+    "retry": "Try again",
+    "back": "Back to projects",
+    "error": {
+      "title": "Unable to load the projects",
+      "text": "An error occurred. Please try again."
+    },
+    "forbidden": {
+      "title": "Access denied",
+      "text": "You do not have access to this information."
+    }
+  },
+  "list": {
+    "title": "Projects",
+    "subtitle": "The projects you have access to.",
+    "create": "New project",
+    "filter": {
+      "label": "Show projects",
+      "active": "Active",
+      "archived": "Archived",
+      "all": "All"
+    },
+    "search": {
+      "label": "Search for a project",
+      "placeholder": "Project name or key"
+    },
+    "table": {
+      "caption": "Projects",
+      "key": "Key",
+      "name": "Project",
+      "category": "Category",
+      "lead": "Lead",
+      "role": "Your role",
+      "open": "Open the project",
+      "noCategory": "No category",
+      "noLead": "No lead",
+      "archived": "Archived"
+    },
+    "role": {
+      "admin": "Administrator",
+      "lead": "Project lead",
+      "member": "Member",
+      "viewer": "Viewer"
+    },
+    "empty": {
+      "title": "No projects yet",
+      "textCreate": "Create a first project to bring your team together.",
+      "textJoin": "You join a project when one of its administrators invites you.",
+      "filteredTitle": "No results",
+      "filteredText": "No project matches this search or filter."
+    }
+  },
+  "create": {
+    "title": "New project",
+    "submit": "Create project",
+    "name": "Name",
+    "namePlaceholder": "Portal redesign",
+    "key": "Key",
+    "keyHint": "From 2 to 10 characters: capital letters and digits, starting with a letter. It cannot be changed later.",
+    "category": "Category",
+    "categoryHint": "Optional, free text.",
+    "description": "Description",
+    "lead": "Lead",
+    "errors": {
+      "name": "Enter the project name.",
+      "key": "The key must have 2 to 10 characters, capital letters and digits, the first being a letter.",
+      "key_taken": "This key is already used by another project.",
+      "inactive_user": "This account is not active: choose another lead.",
+      "forbidden": "You are no longer allowed to create projects.",
+      "generic": "The project could not be created. Please try again."
+    },
+    "leadHint": "If you choose no one, you will be the lead."
+  },
+  "notFound": {
+    "title": "Project not found",
+    "text": "This project does not exist or you do not have access to it."
+  },
+  "header": {
+    "archived": "Archived"
+  },
+  "tabs": {
+    "tickets": "Tickets",
+    "overview": "Overview",
+    "settings": "Settings",
+    "members": "Members",
+    "documents": "Documents"
+  },
+  "overview": {
+    "activity": "Activity",
+    "description": "Description",
+    "noDescription": "This project has no description yet.",
+    "facts": "Information",
+    "lead": "Lead",
+    "noLead": "No lead",
+    "category": "Category",
+    "noCategory": "No category",
+    "created": "Created",
+    "archived": "Archived",
+    "members": "Members",
+    "membersCount_one": "{{count}} access granted",
+    "membersCount_other": "{{count}} accesses granted",
+    "membersUnknown": "Unavailable",
+    "about": "About",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "dashboard": {
+      "loading": "Loading the dashboard",
+      "failed": {
+        "title": "Unable to load the dashboard.",
+        "text": "The description and activity are still available."
+      },
+      "statuses": {
+        "title": "Tickets by status",
+        "total_one": "{{count}} active ticket",
+        "total_other": "{{count}} active tickets",
+        "share": "{{count}} ({{percent}}%)",
+        "categories": {
+          "todo": "To do",
+          "in_progress": "In progress",
+          "done": "Done"
+        },
+        "list": "Tickets by workflow status",
+        "statusLink_one": "{{name}}: {{count}} ticket, see the list",
+        "statusLink_other": "{{name}}: {{count}} tickets, see the list",
+        "all": "See all tickets",
+        "empty": "No active tickets. Create the first one to track progress here.",
+        "create": "Create a ticket"
+      },
+      "sprint": {
+        "title": "Active sprint",
+        "dates": "From {{start}} to {{end}}",
+        "noDates": "No planned dates",
+        "left_one": "{{count}} day left",
+        "left_other": "{{count}} days left",
+        "lastDay": "Last day of the sprint",
+        "over_one": "End passed by {{count}} day",
+        "over_other": "End passed by {{count}} days",
+        "noEnd": "No end date",
+        "board": "Open the sprint board",
+        "empty": "No sprint in progress. Start one from the backlog.",
+        "backlog": "Go to the backlog"
+      },
+      "due": {
+        "title": "Due dates",
+        "overdue": "Overdue",
+        "soon": "Within {{days}} days",
+        "overdueLink_one": "{{count}} overdue ticket, see the list",
+        "overdueLink_other": "{{count}} overdue tickets, see the list",
+        "soonLink_one": "{{count}} ticket due within {{days}} days, see the list",
+        "soonLink_other": "{{count}} tickets due within {{days}} days, see the list",
+        "list": "Upcoming due dates",
+        "late": "Overdue since {{date}}",
+        "on": "Due on {{date}}",
+        "empty": "No past or upcoming due dates. Set a due date on a ticket to track it here."
+      },
+      "version": {
+        "title": "Next version",
+        "date": "Release planned for {{date}}",
+        "noDate": "No release date",
+        "open": "Open version {{name}}",
+        "empty": "No version to release. Create one to track its progress here.",
+        "versions": "Go to versions"
+      },
+      "workload": {
+        "title": "Workload by assignee",
+        "list": "Unfinished tickets by assignee",
+        "count_one": "{{count}} ticket",
+        "count_other": "{{count}} tickets",
+        "link_one": "{{name}}: {{count}} unfinished ticket, see the list",
+        "link_other": "{{name}}: {{count}} unfinished tickets, see the list",
+        "unassigned": "Unassigned",
+        "others": "Other assignees",
+        "empty": "No unfinished tickets: nobody has work in progress."
+      }
+    }
+  },
+  "settings": {
+    "title": "Project information",
+    "subtitle": "These settings are visible to everyone who can read the project.",
+    "name": "Name",
+    "category": "Category",
+    "description": "Description",
+    "lead": "Lead",
+    "leadHint": "The lead is the contact person. It grants no permissions.",
+    "key": "Key",
+    "keyNote": "The key identifies the project in links and tickets: it never changes.",
+    "entryTab": "Default opening tab",
+    "entryTabHint": "The tab shown when entering the project. Everyone can choose another tab in their preferences.",
+    "timeTracking": "Time tracking",
+    "timeTrackingHint": "Estimate and time spent on tickets, and the \"Time\" report. Turning it off hides the logged time without deleting it.",
+    "save": "Save",
+    "saved": "The settings have been saved.",
+    "archive": {
+      "title": "Archiving",
+      "textActive": "An archived project leaves the list of active projects. Nothing is deleted and it can be restored at any time.",
+      "textArchived": "This project is archived. Restoring it puts it back in the list of active projects.",
+      "archive": "Archive project",
+      "restore": "Restore project",
+      "archiveTitle": "Archive \"{{name}}\"?",
+      "archiveBody": "The project leaves the list of active projects. Its members and data are kept.",
+      "archiveConfirm": "Archive",
+      "restoreTitle": "Restore \"{{name}}\"?",
+      "restoreBody": "The project returns to the list of active projects.",
+      "restoreConfirm": "Restore"
+    },
+    "errors": {
+      "name": "Enter the project name.",
+      "inactive_user": "This account is not active: choose another lead.",
+      "forbidden": "You are not allowed to edit this project.",
+      "notFound": "This project is no longer accessible.",
+      "generic": "The action did not succeed. Please try again."
+    }
+  },
+  "members": {
+    "title": "Members",
+    "subtitle": "The people and groups who have a role on this project.",
+    "add": "Add a member",
+    "hint": "This list shows direct access and access given to groups. Removing direct access does not remove what a person holds through a group.",
+    "table": {
+      "caption": "Project members",
+      "member": "Member",
+      "role": "Role",
+      "actions": "Actions",
+      "group": "Group",
+      "groupMembers_one": "{{count}} person",
+      "groupMembers_other": "{{count}} people",
+      "inactive": "Inactive",
+      "inactiveNote": "Account deactivated or invited: the access is kept but unusable.",
+      "selfGranted": "Self-granted",
+      "selfGrantedNote": "An instance administrator granted this role to themselves.",
+      "roleOf": "Role of {{name}}",
+      "remove": "Remove {{name}}",
+      "roleReason": "{{role}} (permissions you do not have)"
+    },
+    "empty": {
+      "title": "No members",
+      "text": "This project has no access granted yet."
+    },
+    "addDialog": {
+      "title": "Add a member",
+      "submit": "Add",
+      "kind": "Member type",
+      "user": "A person",
+      "group": "A group",
+      "role": "Role",
+      "rolesLoading": "Loading roles",
+      "rolesFailed": "The roles could not be loaded. Close the dialog and try again.",
+      "choose": "Choose a person or a group.",
+      "added": "Access added."
+    },
+    "removeDialog": {
+      "title": "Remove {{name}} from the project?",
+      "body": "{{name}} loses the \"{{role}}\" role granted directly on this project.",
+      "groupBody": "The people in this group lose the \"{{role}}\" role granted through this group on this project.",
+      "other": "A role held through other access, for example through a group, stays in place.",
+      "confirm": "Remove"
+    },
+    "errors": {
+      "last_admin": "The project's last administrator can be neither removed nor demoted. Appoint another administrator first.",
+      "inactive_user": "This account is not active: it cannot receive a role.",
+      "already_member": "This person or group already has a role on this project. Change their role in the list.",
+      "forbidden": "You cannot grant a role that carries permissions you do not have.",
+      "notFound": "This access no longer exists. The list has been refreshed.",
+      "generic": "The action did not succeed. Please try again."
+    }
+  },
+  "settingsNav": {
+    "label": "Settings sections",
+    "general": "General",
+    "members": "Members",
+    "workflow": "Workflow",
+    "fields": "Fields",
+    "templates": "Ticket templates",
+    "automation": "Automation",
+    "gitlab": "GitLab",
+    "webhooks": "Webhooks"
+  }
+}

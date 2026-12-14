@@ -30,7 +30,7 @@ export class NotificationDigestRepo {
           },
         ],
       },
-      select: { id: true, email: true, timeZone: true, dateFormat: true },
+      select: { id: true, email: true, timeZone: true, dateFormat: true, language: true },
       orderBy: { id: 'asc' },
     })
   }

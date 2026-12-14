@@ -1,0 +1,341 @@
+{
+  "errors": {
+    "unknown": "Something went wrong. Please try again.",
+    "unauthorized": "Your session has expired. Please sign in again.",
+    "forbidden": "You do not have access to this resource.",
+    "notFound": "The requested resource could not be found."
+  },
+  "ui": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "soon": "Soon",
+    "soonTitle": "Coming soon",
+    "loading": "Loading",
+    "charts": {
+      "total": "Total"
+    },
+    "skipToContent": "Skip to content",
+    "field": {
+      "togglePassword": "Show or hide the password",
+      "codeDigit": "Digit"
+    },
+    "copy": {
+      "action": "Copy",
+      "done": "Copied"
+    },
+    "editor": {
+      "toolbar": "Formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "strike": "Strikethrough",
+      "code": "Inline code",
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "bulletList": "Bulleted list",
+      "orderedList": "Numbered list",
+      "taskList": "Task list",
+      "blockquote": "Quote",
+      "codeBlock": "Code block",
+      "link": "Link",
+      "horizontalRule": "Divider",
+      "linkUrl": "Link address",
+      "linkHint": "An http, https or mailto address.",
+      "linkApply": "Apply",
+      "linkRemove": "Remove link",
+      "linkCancel": "Close",
+      "linkInvalid": "This address is not valid: only http, https and mailto are accepted.",
+      "mentionList": "People to mention",
+      "mentionUnknown": "user",
+      "issueList": "Tickets to reference",
+      "noResult": "No results",
+      "invalidContent": "This content cannot be saved as it is.",
+      "pageList": "Pages to cite",
+      "pageRefLoading": "Page",
+      "pageRefInaccessible": "Inaccessible page"
+    },
+    "tabsMore": "More",
+    "application": "Application",
+    "serviceAccountHint": "Service accounts are not added here: their grants are managed from administration.",
+    "serviceAccountLink": "Manage service accounts",
+    "iconPicker": {
+      "search": "Search for an icon",
+      "icons": "Icons",
+      "colors": "Colour",
+      "none": "No icon matches.",
+      "reset": "Default icon"
+    },
+    "pageIcons": {
+      "folder": "Folder",
+      "book": "Book",
+      "rocket": "Rocket",
+      "bug": "Bug",
+      "calendar": "Calendar",
+      "shield": "Shield",
+      "lightbulb": "Light bulb",
+      "star": "Star",
+      "flag": "Flag",
+      "target": "Target",
+      "chart": "Chart",
+      "code": "Code",
+      "database": "Database",
+      "cloud": "Cloud",
+      "globe": "Globe",
+      "key": "Key",
+      "lock": "Padlock",
+      "users": "Team",
+      "user": "Person",
+      "mail": "Mail",
+      "chat": "Chat",
+      "bell": "Bell",
+      "bookmark": "Bookmark",
+      "clipboard": "Clipboard",
+      "checklist": "Checklist",
+      "settings": "Settings",
+      "wrench": "Spanner",
+      "tag": "Tag",
+      "heart": "Heart",
+      "home": "House",
+      "image": "Image",
+      "link": "Link",
+      "map": "Map",
+      "package": "Parcel",
+      "puzzle": "Puzzle",
+      "search": "Magnifying glass",
+      "server": "Server",
+      "terminal": "Terminal",
+      "trophy": "Trophy",
+      "bolt": "Lightning"
+    },
+    "pageIconColors": {
+      "none": "No colour"
+    },
+    "toneColors": {
+      "accent": "Vermilion",
+      "info": "Blue",
+      "ok": "Green",
+      "warn": "Amber",
+      "danger": "Red",
+      "neutral": "Grey",
+      "orange": "Orange",
+      "olive": "Olive",
+      "teal": "Teal",
+      "sky": "Sky blue",
+      "violet": "Violet",
+      "magenta": "Magenta"
+    }
+  },
+  "authLayout": {
+    "headline": "Every project moves forward, milestone by milestone.",
+    "tagline": "The team's workspace, to track projects and keep documents in one place.",
+    "footer": "Access to Jalon is by administrator invitation."
+  },
+  "session": {
+    "loading": "Loading your session",
+    "failed": "Could not reach the server. Please try again.",
+    "retry": "Retry"
+  },
+  "shell": {
+    "nav": {
+      "label": "Main navigation",
+      "workspace": "Workspace",
+      "home": "Home",
+      "projects": "Projects",
+      "documents": "Documents",
+      "administration": "Administration",
+      "users": "Users",
+      "audit": "Audit log",
+      "roles": "Roles",
+      "groups": "Groups",
+      "grants": "Grants",
+      "allProjects": "Instance projects",
+      "integrations": "Integrations",
+      "mine": "My tickets",
+      "allSpaces": "Instance spaces",
+      "pageOrphans": "Restricted pages without readers",
+      "serviceAccounts": "Service accounts",
+      "settings": "Instance settings",
+      "open": "Open navigation",
+      "collapse": "Collapse navigation",
+      "expand": "Expand navigation",
+      "resize": "Navigation width"
+    },
+    "topbar": {
+      "search": "Search for a ticket or page (key /)",
+      "searchLabel": "Search tickets and pages",
+      "notifications": "Notifications",
+      "searchScope": "Search this project only",
+      "searchPrompt": "Enter at least two characters.",
+      "searchEmpty": "No results match.",
+      "searchFailed": "The search failed. Try again.",
+      "searchLoading": "Searching",
+      "searchResults": "Search results",
+      "searchCount_zero": "No results",
+      "searchCount_one": "{{count}} result",
+      "searchCount_other": "{{count}} results",
+      "bell_zero": "Notifications, none unread",
+      "bell_one": "Notifications, {{count}} unread",
+      "bell_other": "Notifications, {{count}} unread",
+      "kindPage": "Page",
+      "kindFolder": "Folder",
+      "archived": "archived"
+    },
+    "crumbs": {
+      "label": "Breadcrumb",
+      "home": "Home",
+      "administration": "Administration",
+      "users": "Users",
+      "audit": "Audit log",
+      "account": "My account",
+      "security": "Security",
+      "profile": "Profile",
+      "accountNotifications": "Notifications",
+      "accountPreferences": "Preferences",
+      "roles": "Roles",
+      "groups": "Groups",
+      "grants": "Grants",
+      "allProjects": "Instance projects",
+      "integrations": "Integrations",
+      "projects": "Projects",
+      "mine": "My tickets",
+      "settings": "Settings",
+      "allSpaces": "Instance spaces",
+      "pageOrphans": "Restricted pages without readers",
+      "documents": "Documents",
+      "spaceGeneral": "General",
+      "spaceMembers": "Members",
+      "serviceAccounts": "Service accounts",
+      "serviceAccountDetail": "Details"
+    },
+    "userMenu": {
+      "profile": "My profile",
+      "security": "Security",
+      "signOut": "Sign out",
+      "theme": "Theme",
+      "themeLight": "Light",
+      "themeDark": "Dark",
+      "themeAuto": "System"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "markAll": "Mark all as read",
+      "loadMore": "Load more",
+      "empty": "No notifications yet.",
+      "failed": "Notifications could not be loaded.",
+      "retry": "Retry",
+      "loading": "Loading notifications",
+      "unread": "Unread",
+      "list": "Notification list",
+      "unknownActor": "A deleted account",
+      "kind": {
+        "assigned": "{{actor}} assigned you the ticket {{key}}",
+        "assigned_automation": "The rule \"{{rule}}\" assigned you the ticket {{key}}",
+        "mentioned": "{{actor}} mentioned you in {{key}}",
+        "comment": "{{actor}} commented on {{key}}",
+        "status_changed": "{{actor}} changed the status of {{key}}",
+        "status_changed_system": "The status of {{key}} changed automatically",
+        "status_changed_gitlab": "Moved to {{status}} by merge request !{{iid}} ({{repository}})",
+        "automation": "The rule \"{{rule}}\" flags {{key}} to you"
+      },
+      "pageMentioned": "{{actor}} mentioned you in a page"
+    },
+    "appName": "Jalon"
+  },
+  "roles": {
+    "system": {
+      "instance-admin": "Instance admin",
+      "project-creator": "Project creator",
+      "project-viewer": "Viewer",
+      "project-member": "Member",
+      "project-lead": "Project lead",
+      "project-admin": "Project admin",
+      "space-creator": "Space creator",
+      "space-viewer": "Space viewer",
+      "space-member": "Space member",
+      "space-admin": "Space admin"
+    }
+  },
+  "pickers": {
+    "user": {
+      "label": "Person",
+      "placeholder": "Search by name or address",
+      "hint": "Enter at least two letters.",
+      "empty": "No one found.",
+      "loading": "Searching",
+      "error": "The search failed. Please try again.",
+      "clear": "Remove the selected person"
+    },
+    "group": {
+      "label": "Group",
+      "placeholder": "Search for a group by name",
+      "hint": "Enter at least two letters.",
+      "empty": "No group found.",
+      "loading": "Searching",
+      "error": "The search failed. Please try again.",
+      "clear": "Remove the selected group",
+      "members_one": "{{count}} member",
+      "members_other": "{{count}} members"
+    },
+    "assignee": {
+      "placeholder": "Search for a person",
+      "empty": "No one found.",
+      "loading": "Searching",
+      "error": "The search failed. Please try again.",
+      "change": "Change: {{field}}"
+    },
+    "self": {
+      "hint": "(me)"
+    }
+  },
+  "calendar": {
+    "today": "Today",
+    "previous": {
+      "month": "Previous month",
+      "week": "Previous week"
+    },
+    "next": {
+      "month": "Next month",
+      "week": "Next week"
+    },
+    "weekTitle": "Week {{number}}, {{from}} to {{to}}",
+    "view": "Calendar view",
+    "month": "Month",
+    "weekView": "Week",
+    "showPeriods": "Show periods",
+    "week": "Week",
+    "weekShort": "Wk",
+    "weekNumber": "Week {{number}}",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "more_one": "+ {{count}} more",
+    "more_other": "+ {{count}} more",
+    "moreLabel_one": "{{count}} more item on {{date}}",
+    "moreLabel_other": "{{count}} more items on {{date}}",
+    "done": "done",
+    "overdue": "Overdue",
+    "period": "{{from}} to {{to}}",
+    "move": "Change date",
+    "emptyDay": "Nothing on this day.",
+    "undatedEmpty": "None.",
+    "undatedMore": "{{shown}} shown out of {{total}}.",
+    "drag": {
+      "instructions": "Drag an item with the mouse onto another day. With the keyboard or touch, use the item's \"Change date\" button.",
+      "start": "{{label}} picked up.",
+      "over": "{{label}} over {{date}}.",
+      "nowhere": "{{label}} outside the calendar.",
+      "dropped": "{{label}} dropped on {{date}}.",
+      "cancelled": "Moving {{label}} cancelled."
+    }
+  },
+  "language": {
+    "switch": "Language"
+  },
+  "units": {
+    "byte": "{{value}} B",
+    "kilobyte": "{{value}} KB",
+    "megabyte": "{{value}} MB",
+    "gigabyte": "{{value}} GB",
+    "kibibyte": "{{value}} KiB",
+    "mebibyte": "{{value}} MiB"
+  }
+}

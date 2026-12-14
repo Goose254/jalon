@@ -18,6 +18,7 @@ const view = (overrides: Partial<SettingsView> = {}): SettingsView => ({
     name: { value: 'Atelier', source: 'database', locked: false },
     timezone: { value: 'Europe/Paris', source: 'default', locked: false },
     dateFormat: { value: 'long', source: 'default', locked: false },
+    language: { value: 'fr', source: 'default', locked: false },
   },
   mail: {
     configured: true,

@@ -1,0 +1,308 @@
+{
+  "lock": {
+    "badge": "Set by the server configuration",
+    "hint": "This value comes from an environment variable: it cannot be changed here."
+  },
+  "mailTest": {
+    "delivered": "The message was handed to the mail server. Check the inbox of {{to}}.",
+    "not_configured": "No mail server is set up. Save the server first.",
+    "address_refused": "This server is refused: it is on an internal network that this instance does not allow. A server administrator can allow it (OUTBOUND_ALLOW_PRIVATE_NETWORKS).",
+    "unreachable": "The mail server cannot be reached. Check the host, the port and the firewall.",
+    "timeout": "The mail server did not respond in time. Check the host and the port.",
+    "tls_failed": "The encrypted connection failed. Check the encryption mode and the server's certificate.",
+    "auth_failed": "The server refused the username or password.",
+    "rejected": "The server refused the message. Check the sender address.",
+    "failed": "Sending failed for a reason the server does not specify."
+  },
+  "ssoTest": {
+    "ok": "The provider responds and its discovery document is valid.",
+    "not_configured": "No issuer is set up.",
+    "address_refused": "This address is refused: it is on an internal network that this instance does not allow.",
+    "unreachable": "The provider cannot be reached. Check the issuer address.",
+    "timeout": "The provider did not respond in time.",
+    "invalid_document": "The provider responded, but not with an OpenID Connect discovery document valid for this issuer.",
+    "origin_mismatch": "The discovery document points to an origin other than the issuer: Jalon refuses it.",
+    "https_required": "This instance requires an https address."
+  },
+  "errors": {
+    "locked": "A setting is enforced by the server configuration: reload the page.",
+    "encryption_key_missing": "The server's encryption key is missing: a secret cannot be saved.",
+    "secret_required": "Enter the client secret.",
+    "address_taken": "An account already exists for this address.",
+    "invalid": "A value is invalid. Correct the fields and try again.",
+    "generic": "Saving failed. Try again."
+  },
+  "fields": {
+    "dateFormat": {
+      "long": "Long",
+      "medium": "Medium",
+      "short": "Short"
+    },
+    "security": {
+      "none": "No encryption",
+      "starttls": "STARTTLS (port 587)",
+      "tls": "Direct TLS (port 465)",
+      "automatic": "Automatic"
+    }
+  },
+  "setup": {
+    "side": {
+      "headline": "Your instance, ready in a few minutes."
+    },
+    "steps": {
+      "welcome": {
+        "title": "Welcome",
+        "description": "Checks"
+      },
+      "instance": {
+        "title": "Instance",
+        "description": "Name and time"
+      },
+      "mail": {
+        "title": "Email",
+        "description": "Optional"
+      },
+      "administrator": {
+        "title": "Administrator",
+        "description": "The first account"
+      },
+      "security": {
+        "title": "Account security",
+        "description": "Password and second factor"
+      },
+      "done": {
+        "title": "Done",
+        "description": "What next?"
+      }
+    },
+    "missing": {
+      "title": "Installation link required",
+      "lead": "This page only opens with the installation link, which is only available on the server.",
+      "command": "On the server, run the following command, then open the address it shows:"
+    },
+    "invalid": {
+      "title": "Invalid or expired installation link",
+      "lead": "This link is no longer valid. It lasts 24 hours and a new link replaces the old one.",
+      "command": "On the server, run the following command, then open the new address:"
+    },
+    "failed": "The server is not responding. Try again in a moment.",
+    "retry": "Retry",
+    "back": "Back",
+    "welcome": {
+      "title": "Welcome",
+      "lead": "A few checks before you start. Nothing is saved until you confirm a step.",
+      "checking": "Checking",
+      "recheck": "Check again",
+      "next": "Start",
+      "blocked": "Fix the failed checks, then check again.",
+      "status": {
+        "ok": "Passed",
+        "warning": "Warning",
+        "failure": "Failed"
+      },
+      "checks": {
+        "origin": {
+          "label": "Site address",
+          "ok": "The browser's address matches the server's.",
+          "warning": "The browser's address differs from the server's.",
+          "failure": "The browser is on {{browser}} but the server expects {{configured}}: cookies and links will not work. Correct APP_ORIGIN, restart, then reopen the installation link."
+        },
+        "https": {
+          "label": "HTTPS",
+          "ok": "The site is served over HTTPS.",
+          "warning": "The site is not served over HTTPS: acceptable for a trial, never in production.",
+          "failure": "HTTPS is mandatory in production: serve the site over HTTPS (see jalon doctor) before continuing."
+        },
+        "encryptionKey": {
+          "label": "Encryption key",
+          "ok": "The encryption key is set.",
+          "warning": "The encryption key is missing or is a sample key: generate one with \"openssl rand -base64 32\" (APP_ENCRYPTION_KEY).",
+          "failure": "The encryption key is missing or is a published sample key: generate one with \"openssl rand -base64 32\" (APP_ENCRYPTION_KEY) and restart."
+        },
+        "mail": {
+          "label": "Mail",
+          "ok": "Mail is configured.",
+          "warning": "Mail is not configured: the Email step can do it, or you can skip it.",
+          "failure": "Mail is in error."
+        },
+        "migrations": {
+          "label": "Database",
+          "ok": "Migrations are up to date.",
+          "warning": "Migrations are not up to date.",
+          "failure": "The database is not up to date: run \"jalon start\", which applies the migrations, then check again."
+        },
+        "attachments": {
+          "label": "Attachments",
+          "ok": "The attachments folder is writable.",
+          "warning": "The attachments folder needs checking.",
+          "failure": "The attachments folder is not writable: check its permissions (ATTACHMENTS_PATH)."
+        },
+        "clock": {
+          "label": "Server time",
+          "ok": "The server's time and the browser's time match.",
+          "warning": "The server's time differs from the browser's by {{minutes}} minutes. Authentication codes depend on it: set the server clock (NTP).",
+          "failure": "The server's time is inconsistent."
+        }
+      }
+    },
+    "instance": {
+      "title": "Your instance",
+      "lead": "The name appears in page titles, on the sign-in screen and in emails. You can change everything later in the settings.",
+      "name": "Instance name",
+      "timezone": "Time zone",
+      "timezoneHint": "For dates in emails and the default display.",
+      "dateFormat": "Date format",
+      "language": "Default language",
+      "languageHint": "Used for new accounts, invitations and the sign-in screens. Each person can then choose their own.",
+      "submit": "Save and continue",
+      "nameRequired": "Enter a name."
+    },
+    "mail": {
+      "title": "Outgoing mail",
+      "lead": "Jalon sends invitations and notifications by email. This step is optional: without mail, invitation links are only shown to the administrator who creates them.",
+      "fromEnvironment": "Mail is set by the server configuration: nothing to enter here.",
+      "host": "Server",
+      "port": "Port",
+      "security": "Encryption",
+      "user": "Username",
+      "userHint": "Leave empty if the server does not require one.",
+      "password": "Password",
+      "passwordSet": "A password is saved; leave empty to keep it.",
+      "fromName": "Sender name",
+      "fromNameHint": "Empty: the instance name.",
+      "fromAddress": "Sender address",
+      "save": "Save server",
+      "saved": "The mail server is saved.",
+      "testTitle": "Test",
+      "testTo": "Send the test message to",
+      "testSend": "Send a test message",
+      "next": "Continue",
+      "skip": "Skip this step",
+      "required": "Fill in the server and the sender address."
+    },
+    "administrator": {
+      "title": "First administrator",
+      "lead": "This account administers the instance. You will then choose its password and second factor.",
+      "email": "Email address",
+      "displayName": "Display name",
+      "submit": "Create account",
+      "required": "Fill in the address and the name."
+    },
+    "done": {
+      "title": "Your instance is ready",
+      "lead": "You are signed in as administrator. Here is where to go next.",
+      "inviteTitle": "Invite people",
+      "inviteText": "Create your team's accounts.",
+      "projectTitle": "Create a project",
+      "projectText": "Open a first project and its tickets.",
+      "ssoTitle": "Single sign-on",
+      "ssoText": "Connect an OpenID Connect provider in the settings.",
+      "gitlabTitle": "GitLab",
+      "gitlabText": "Connect your repositories and your webhooks.",
+      "backupsTitle": "Backups",
+      "backupsText": "On the server, \"jalon backup\" backs up the database and the attachments. Schedule it.",
+      "open": "Open"
+    }
+  },
+  "page": {
+    "title": "Instance settings",
+    "subtitle": "What you set here takes effect immediately, without a restart. A value enforced by the server configuration can be read but not changed.",
+    "loadFailed": "The settings could not be loaded.",
+    "retry": "Retry",
+    "saved": "Saved.",
+    "save": "Save",
+    "general": {
+      "title": "General",
+      "description": "Name, time zone and date format for the interface and emails.",
+      "name": "Instance name",
+      "timezone": "Time zone",
+      "dateFormat": "Date format"
+    },
+    "mail": {
+      "title": "Email",
+      "description": "The server through which Jalon sends invitations and notifications.",
+      "status": {
+        "configured": "Configured",
+        "none": "Not configured"
+      },
+      "host": "Server",
+      "port": "Port",
+      "security": "Encryption",
+      "user": "Username",
+      "userHint": "Leave empty if the server does not require one.",
+      "password": "Password",
+      "passwordSetAt": "Saved on {{date}}. Leave empty to keep it, or enter a new one.",
+      "passwordNone": "No password saved.",
+      "passwordEnvironment": "Set by the server configuration.",
+      "clearPassword": "Clear password",
+      "fromName": "Sender name",
+      "fromNameHint": "Empty: the instance name.",
+      "fromAddress": "Sender address",
+      "test": "Send a test message",
+      "testHint": "The message is sent to your address, using the last saved settings.",
+      "clear": "Delete configuration",
+      "required": "Fill in the server and the sender address.",
+      "testDelivered": "The message was handed to the mail server. Check your inbox."
+    },
+    "sso": {
+      "title": "Single sign-on",
+      "description": "An OpenID Connect provider (GitLab, for example) to sign in without a Jalon password. The provider enforces its own second factor.",
+      "status": {
+        "configured": "Configured",
+        "none": "Not configured"
+      },
+      "callback": "Redirect address to declare with the provider",
+      "issuer": "Issuer address",
+      "issuerHint": "For example https://gitlab.example.com. Jalon reads its discovery document, from this origin only.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretSetAt": "Saved on {{date}}. Leave empty to keep it.",
+      "secretNone": "No secret saved.",
+      "secretEnvironment": "Set by the server configuration.",
+      "buttonLabel": "Button label",
+      "buttonLabelHint": "Shown on the sign-in screen: \"Continue with ...\".",
+      "accessRequests": "An unknown first sign-in creates an access request",
+      "accessRequestsHint": "Otherwise, a person who has not been invited is refused.",
+      "test": "Test configuration",
+      "testHint": "Reads the discovery document at the address entered, without saving.",
+      "clear": "Delete single sign-on",
+      "required": "Fill in the address, the client ID and the client secret."
+    },
+    "environment": {
+      "title": "Environment",
+      "description": "Set by the server configuration, read-only. To change it, edit the .env file and restart.",
+      "appOrigin": "Public address of the instance",
+      "originOk": "This browser's address matches.",
+      "originDifferent": "This browser is on {{browser}}: the public address does not match.",
+      "nodeEnv": "Mode",
+      "name": "Setting",
+      "value": "Value",
+      "durations": {
+        "ms": "{{value}} ms"
+      },
+      "labels": {
+        "SESSION_IDLE": "Inactivity before a session expires",
+        "SESSION_ABSOLUTE": "Maximum session duration",
+        "RATE_WINDOW": "Attempt limit window",
+        "PASSWORD_PER_ADDRESS": "Password attempts per address",
+        "PASSWORD_PER_ACCOUNT": "Password attempts per account",
+        "SECOND_FACTOR_ATTEMPTS": "Second-factor attempts per sign-in",
+        "INVITATION_PER_ADDRESS": "Invitation requests per address",
+        "OIDC_PER_ADDRESS": "Single sign-on requests per address",
+        "ATTACHMENT_MAX_BYTES": "Maximum attachment size",
+        "COLLAB_MAX_UPDATE_BYTES": "Maximum size of an editing update",
+        "COLLAB_MAX_DOCUMENT_BYTES": "Maximum size of a page being edited",
+        "COLLAB_MAX_OPEN_DOCUMENTS": "Pages open for editing at the same time",
+        "COLLAB_MAX_DOCUMENTS_PER_USER": "Open pages per account",
+        "COLLAB_STORE_DELAY_MS": "Page save delay",
+        "COLLAB_UPGRADES_PER_USER": "Editing connections per minute per account",
+        "COLLAB_UPGRADES_PER_ADDRESS": "Editing connections per minute per address",
+        "PAGE_VERSION_MAX": "Versions kept per page",
+        "PAGE_VERSION_IDLE_MS": "Delay before a page version is saved",
+        "WEBHOOK_DISABLE_AFTER": "Failures before a webhook is disabled",
+        "TRUSTED_PROXY_HOPS": "Trusted proxies in front of the API",
+        "OUTBOUND_ALLOW_PRIVATE_NETWORKS": "Outgoing calls to private networks"
+      }
+    }
+  }
+}

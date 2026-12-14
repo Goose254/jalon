@@ -4,6 +4,7 @@ import type { DateFormat, MailSecurity, MailSettingsInput, SettingsView } from '
 
 // -- Imports internes --
 import type { GeneralDraft, MailDraft } from '@/pages/admin/settings/forms/types'
+import { formatLocale } from '@/utils/locale.utils'
 
 /** Port proposé selon le chiffrement choisi. */
 export const DEFAULT_PORTS: Record<MailSecurity, string> = {
@@ -39,6 +40,7 @@ export const generalDraftFrom = (general: SettingsView['general']): GeneralDraft
   name: general.name.value,
   timezone: general.timezone.value,
   dateFormat: general.dateFormat.value,
+  language: general.language.value,
 })
 
 /** Vrai quand le chiffrement saisi est un des trois modes connus. */
@@ -82,7 +84,7 @@ export const timezoneOptions = (current: string): string[] => {
 /** La même date dans le fuseau et le format choisis, pour que le choix se lise. */
 export const sampleDate = (timeZone: string, dateFormat: DateFormat, at: Date): string => {
   try {
-    return new Intl.DateTimeFormat('fr-FR', {
+    return new Intl.DateTimeFormat(formatLocale(), {
       dateStyle: dateFormat,
       timeStyle: 'short',
       timeZone,

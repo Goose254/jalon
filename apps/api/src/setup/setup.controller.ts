@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import { mailSettingsSchema, generalSettingsSchema } from '@jalon/shared'
+import { DEFAULT_LANGUAGE, mailSettingsSchema, generalSettingsSchema } from '@jalon/shared'
 import type { DateFormat, MailTestResult, SetupState } from '@jalon/shared'
 import {
   Body,
@@ -58,6 +58,7 @@ export class SetupController {
     const name = await this.settings.resolve('instance.name')
     const timezone = await this.settings.resolve('instance.timezone')
     const dateFormat = await this.settings.resolve('instance.dateFormat')
+    const language = await this.settings.value('instance.language')
 
     return {
       checks: await this.checks.run(),
@@ -67,6 +68,7 @@ export class SetupController {
         name: name.value ?? 'Jalon',
         timezone: timezone.value ?? 'Europe/Paris',
         dateFormat: (dateFormat.value ?? 'long') as DateFormat,
+        language: language ?? DEFAULT_LANGUAGE,
         saved: name.source === 'database',
       },
       mail: {

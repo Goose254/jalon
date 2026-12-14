@@ -6,6 +6,7 @@
 // -- Imports bibliothèques --
 import { z } from 'zod'
 
+import type { Language } from './language.js'
 import { DATE_FORMATS, isTimeZone } from './settings.js'
 
 /** Couleurs d'avatar proposées : des noms de la palette du thème, jamais une valeur hexadécimale. */
@@ -144,4 +145,6 @@ export type DisplayPreferences = {
   fontScale: FontScale | null
   density: Density | null
   shortcutsEnabled: boolean | null
+  /** Langue de l'interface et des courriels reçus ; jamais nulle, un compte qui n'a rien choisi garde la sienne. */
+  language: Language
 }

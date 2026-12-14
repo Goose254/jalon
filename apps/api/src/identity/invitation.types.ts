@@ -1,3 +1,6 @@
+// -- Imports bibliothèques --
+import type { Language } from '@jalon/shared'
+
 export type InvitationPurpose = 'invite' | 'reset'
 
 /**
@@ -23,6 +26,8 @@ export type InvitationRow = OpenInvitation & {
 export type NewInvitation = {
   email: string
   displayName: string
+  /** Langue d'un compte créé par l'invitation : celle de l'instance. */
+  language: Language
   grantsAdmin: boolean
   invitedById: string | null
   tokenHash: string
