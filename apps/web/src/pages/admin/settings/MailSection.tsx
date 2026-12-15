@@ -66,7 +66,9 @@ export const MailSection = ({ view, mutations }: SettingsSectionProps<'mail'>): 
       <Box className={classes['form']}>
         {(save.isError || clear.isError) && (
           <InlineAlert tone="danger">
-            {t(`errors.${settingsErrorKey((save.error ?? clear.error) as Error)}`)}
+            {settingsErrorKey((save.error ?? clear.error) as Error) === 'secret_required'
+              ? t('page.mail.passwordRequired')
+              : t(`errors.${settingsErrorKey((save.error ?? clear.error) as Error)}`)}
           </InlineAlert>
         )}
         {save.isSuccess && <InlineAlert tone="ok">{t('page.saved')}</InlineAlert>}

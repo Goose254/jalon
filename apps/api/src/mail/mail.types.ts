@@ -9,6 +9,9 @@ export type MailContent = {
   to: string
   subject: string
   text: string
+  /** Adresse de réponse : celle du courriel entrant, pour qu'une réponse devienne un commentaire. */
+  replyTo?: string
+  headers?: Record<string, string>
 }
 
 /** Envoi effectif d'un courriel ; remplaçable dans les tests. */

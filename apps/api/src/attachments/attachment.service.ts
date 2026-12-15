@@ -1,5 +1,5 @@
 // -- Imports bibliothèques --
-import type { Readable } from 'node:stream'
+import { Readable } from 'node:stream'
 
 import {
   ForbiddenException,
@@ -12,10 +12,15 @@ import {
 import type { Request } from 'express'
 
 // -- Imports internes --
-import { AttachmentStorage, AttachmentMissingError } from './attachment-storage.js'
+import {
+  AttachmentStorage,
+  AttachmentMissingError,
+  UploadTooLargeError,
+} from './attachment-storage.js'
 import { AttachmentRepo } from './attachment.repo.js'
 import { ATTACHMENTS_MAX } from './attachment.types.js'
 import type { AttachmentRecord, AttachmentView } from './attachment.types.js'
+import { displayFileName } from './file-name.js'
 import { receiveUpload } from './multipart.js'
 import { sniffType } from './sniff.js'
 import { AuditService } from '../audit/audit.service.js'
@@ -83,6 +88,58 @@ export class AttachmentService {
       })
       if (created === null) {
         throw conflict('attachment_limit')
+      }
+
+      return created
+    } catch (error) {
+      await this.storage.remove(stored.key)
+      throw error
+    }
+  }
+
+  /**
+   * Range un fichier déjà en mémoire (une pièce jointe d'un courriel reçu) avec les mêmes règles qu'un envoi : ticket
+   * actif, nombre de pièces jointes, taille, nom nettoyé, type reconnu d'après le contenu. Le droit `issue.attach` est
+   * vérifié par l'appelant. Rend un motif de refus au lieu de lever.
+   */
+  async attachData(
+    caller: AuthzCaller,
+    projectId: string,
+    number: number,
+    declaredName: string,
+    data: Buffer,
+  ): Promise<AttachmentView | 'archived' | 'limit' | 'too_large'> {
+    const issue = await this.issue(projectId, number)
+    if (issue.archivedAt !== null) {
+      return 'archived'
+    }
+    if (issue.attachmentCount >= ATTACHMENTS_MAX) {
+      return 'limit'
+    }
+    if (data.length > this.config.ATTACHMENT_MAX_BYTES) {
+      return 'too_large'
+    }
+    let stored
+    try {
+      stored = await this.storage.save(Readable.from([data]), this.config.ATTACHMENT_MAX_BYTES)
+    } catch (error) {
+      if (error instanceof UploadTooLargeError) {
+        return 'too_large'
+      }
+      throw error
+    }
+    try {
+      const created = await this.attachments.create(issue.id, caller.userId, {
+        fileName: displayFileName(declaredName),
+        contentType: sniffType(stored.head),
+        size: stored.size,
+        sha256: stored.sha256,
+        storageKey: stored.key,
+      })
+      if (created === null) {
+        await this.storage.remove(stored.key)
+
+        return 'limit'
       }
 
       return created

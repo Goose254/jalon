@@ -444,6 +444,8 @@ model Project {
   automationRules   AutomationRule[]
   guestScopes       GuestScope[]
   guestShares       GuestShare[]
+  mailInbox         ProjectMailInbox?
+  inboundMailLog    InboundMailLog[]
 
   @@index([leadId])
   @@map("project")
@@ -501,6 +503,7 @@ model IssueType {
   project   Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
   issues    Issue[]
   templates IssueTemplate[]
+  mailInbox ProjectMailInbox[]
 
   @@unique([projectId, name])
   @@map("issue_type")
@@ -2057,4 +2060,73 @@ model GuestShare {
   @@index([projectId])
   @@index([spaceId])
   @@map("guest_share")
+}
+
+/// Courriel entrant d'un projet : l'interrupteur, le jeton de son adresse (empreinte SHA-256 pour la recherche, valeur
+/// chiffrée pour l'affichage), le type des tickets créés (nul : le type par défaut du projet) et l'application du modèle
+/// par défaut de ce type. Régénérer le jeton remplace les deux colonnes : l'ancienne adresse ne mène plus nulle part.
+model ProjectMailInbox {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  projectId     String   @unique @map("project_id") @db.Uuid
+  enabled       Boolean  @default(false)
+  tokenHash     String   @unique @map("token_hash")
+  tokenSealed   String   @map("token_sealed")
+  typeId        String?  @map("type_id") @db.Uuid
+  applyTemplate Boolean  @default(true) @map("apply_template")
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type    IssueType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
+
+  @@index([typeId])
+  @@map("project_mail_inbox")
+}
+
+/// Un message relevé dans la boîte du courriel entrant, par l'empreinte de la boîte et de son `Message-ID` : il sert au
+/// dédoublonnage et compte les échecs inattendus avant que le message soit mis de côté. Purgé après 30 jours.
+model InboundMailMessage {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  messageKey    String    @unique @map("message_key")
+  attempts      Int       @default(0)
+  /// Posée quand le message est traité (accepté ou refusé) ou mis de côté : il ne sera plus traité.
+  doneAt        DateTime? @map("done_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastAttemptAt DateTime  @default(now()) @map("last_attempt_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("inbound_mail_message")
+}
+
+/// Journal des messages reçus, pour l'administrateur : jamais de sujet ni de corps. L'adresse de l'expéditeur n'est
+/// gardée que pour un message accepté ou venu d'un compte connu ; sinon son domaine seul. Purgé après 30 jours.
+model InboundMailLog {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  sender       String?
+  senderDomain String?  @map("sender_domain")
+  /// `ticket` ou `reply` quand l'adresse visée est reconnue.
+  kind         String?
+  projectId    String?  @map("project_id") @db.Uuid
+  /// Clé et numéro du ticket créé ou commenté, gardés tels quels : la ligne survit au ticket.
+  issueKey     String?  @map("issue_key")
+  issueNumber  Int?     @map("issue_number")
+  /// `accepted`, `refused` ou `failed`.
+  outcome      String
+  reason       String?
+
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt, id])
+  @@index([projectId])
+  @@map("inbound_mail_log")
+}
+
+/// La dernière relève de la boîte : une seule ligne (`id` = 1). Le résultat est une classe, jamais un message d'erreur.
+model InboundMailPoll {
+  id        Int      @id
+  polledAt  DateTime @map("polled_at") @db.Timestamptz(3)
+  result    String
+  processed Int      @default(0)
+
+  @@map("inbound_mail_poll")
 }

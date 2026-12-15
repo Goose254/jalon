@@ -111,6 +111,26 @@ describe('AdminSettingsPage', () => {
     expect(body).not.toHaveProperty('password')
   })
 
+  it('demande de ressaisir le mot de passe quand le serveur refuse de le garder', async () => {
+    const user = userEvent.setup()
+    mockApi({
+      'GET /api/admin/settings': () => ({ body: view() }),
+      'PUT /api/admin/settings/mail': () => ({
+        status: 400,
+        body: { message: 'Secret requis.', reason: 'secret_required' },
+      }),
+    })
+    renderWithProviders(<AdminSettingsPage />)
+
+    const mailCard = (await screen.findByRole('heading', { name: 'Courriel' })).closest(
+      'section',
+    ) as HTMLElement
+    await user.click(within(mailCard).getByRole('button', { name: 'Enregistrer' }))
+    expect(
+      await screen.findByText(/Saisissez de nouveau le mot de passe : le serveur/),
+    ).toBeInTheDocument()
+  })
+
   it("rend la classe du résultat d'un message d'essai en phrase, sans détail du serveur", async () => {
     const user = userEvent.setup()
     mockApi({

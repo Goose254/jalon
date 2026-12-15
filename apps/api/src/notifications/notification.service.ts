@@ -20,6 +20,7 @@ import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
 import type { DomainEvent } from '../domain-events/domain-event.types.js'
 import { DomainEvents } from '../domain-events/domain-events.service.js'
+import { InboundKeyService } from '../inbound-mail/inbound-key.service.js'
 import { MailService } from '../mail/mail.service.js'
 import {
   assignedMail,
@@ -50,6 +51,7 @@ export class NotificationService implements OnModuleInit {
     private readonly preferences: NotificationPreferenceService,
     private readonly events: DomainEvents,
     @Inject(APP_CONFIG) private readonly config: Env,
+    private readonly inbound: InboundKeyService,
   ) {}
 
   /** Les changements de statut n'envoient leurs courriels qu'une fois écrits : ils passent par le canal des changements. */
@@ -169,7 +171,11 @@ export class NotificationService implements OnModuleInit {
         const target = targets.find((candidate) => candidate.id === userId)
         if (target !== undefined) {
           const context = await this.mail.context({ language: target.language })
-          await this.mail.send(build[kind](target.email, context))
+          const replyTo = await this.inbound.replyTo(userId, issue.id)
+          await this.mail.send({
+            ...build[kind](target.email, context),
+            ...(replyTo === undefined ? {} : { replyTo }),
+          })
         }
       }
     } catch (error) {

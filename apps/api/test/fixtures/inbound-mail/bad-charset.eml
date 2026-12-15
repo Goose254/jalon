@@ -1,0 +1,8 @@
+From: camille@example.com
+To: jalon+abcdefghijklmnopqrstuvwxyz@example.net
+Subject: Jeu de caracteres inconnu
+Message-ID: <charset-1@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=x-inconnu-42
+
+Texte lisible malgre tout.

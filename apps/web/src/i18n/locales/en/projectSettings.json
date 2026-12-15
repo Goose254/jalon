@@ -537,5 +537,29 @@
         }
       }
     }
+  },
+  "mail": {
+    "title": "Email",
+    "description": "An address of the project's own: a message written to it becomes a ticket.",
+    "instanceOff": "Incoming email is not turned on for this instance: an instance administrator must set it up before messages are read.",
+    "failed": "Saving failed. Try again.",
+    "saved": "Settings saved.",
+    "enabled": "Create tickets by email",
+    "enabledHint": "When off, messages written to the project address are dropped.",
+    "noAddress": "The address will appear once the instance has an incoming email address.",
+    "address": "Project address",
+    "addressHint": "Share it with members only: it cannot be guessed, and regenerating it cuts off the old one.",
+    "defaultType": "Project default type",
+    "type": "Type of created tickets",
+    "applyTemplate": "Apply the type's default template",
+    "applyTemplateHint": "The template's title prefix, description, priority and labels complete the message.",
+    "rulesTitle": "Who can write:",
+    "ruleWho": "members allowed to create tickets in this project;",
+    "ruleFrom": "from the address of their account, checked by the mail server (DMARC);",
+    "ruleReplies": "a reply to a ticket notification becomes a comment by its author;",
+    "ruleDropped": "any other message is dropped without a reply.",
+    "regenerate": "Regenerate the address",
+    "regenerateTitle": "Regenerate the project address?",
+    "regenerateBody": "The current address stops working at once: messages written to it will be dropped. Replies to notifications are not affected."
   }
 }

@@ -7,13 +7,15 @@ import type { MaintenanceJob } from './maintenance.types.js'
 import { IDEMPOTENCY_TTL_MS } from '../api-v1/core/idempotency.service.js'
 import { AttachmentStorage } from '../attachments/attachment-storage.js'
 import { AutomationSchedule } from '../automation/automation-schedule.service.js'
+import { InboundMailService } from '../inbound-mail/inbound-mail.service.js'
 import { IssueAutoArchiveService } from '../issues/issue-auto-archive.service.js'
 import { NotificationDigestService } from '../notifications/notification-digest.service.js'
 import { READ_RETENTION_DAYS } from '../notifications/notification.service.js'
 import { IDLE_CLIENT_TTL_MS, UNUSED_CLIENT_TTL_MS } from '../oauth/oauth.constants.js'
 import { ARCHIVE_RETENTION_DAYS } from '../pages/page-archive.service.js'
 
-const HOUR_MS = 60 * 60 * 1000
+const MINUTE_MS = 60 * 1000
+const HOUR_MS = 60 * MINUTE_MS
 const HALF_HOUR_MS = HOUR_MS / 2
 const DAY_MS = 24 * HOUR_MS
 /** Les lignes remises de l'outbox des changements se gardent ce temps, pour qu'on puisse encore les consulter. */
@@ -52,6 +54,7 @@ export class MaintenanceTasks {
     private readonly digests: NotificationDigestService,
     private readonly autoArchive: IssueAutoArchiveService,
     private readonly automation: AutomationSchedule,
+    private readonly inboundMail: InboundMailService,
   ) {
     this.jobs = [
       {
@@ -68,6 +71,18 @@ export class MaintenanceTasks {
         name: 'automation.prune-runs',
         everyMs: DAY_MS,
         run: (now) => this.automation.prune(now),
+      },
+      {
+        // À chaque tour du planificateur (une minute) : la relève suit elle-même l'intervalle réglé dans
+        // l'administration. Une période juste sous la minute évite qu'un tour sur deux tombe avant l'échéance.
+        name: 'mail.inbound',
+        everyMs: MINUTE_MS - 10_000,
+        run: (now) => this.inboundMail.run(now),
+      },
+      {
+        name: 'mail.inbound-prune',
+        everyMs: DAY_MS,
+        run: (now) => drain(() => this.inboundMail.prune(now, BATCH_SIZE)),
       },
       {
         name: 'pages.purge-archived',

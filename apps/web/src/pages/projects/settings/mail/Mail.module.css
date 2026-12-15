@@ -1,0 +1,17 @@
+/* ==== Courriel entrant d'un projet : adresse, réglages, explication ==== */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3);
+  align-items: center;
+}
+
+.rules {
+  display: grid;
+  gap: var(--jl-s2);
+  padding-left: var(--jl-s5);
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}

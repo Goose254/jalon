@@ -344,7 +344,8 @@
     "deleteTitle": "Supprimer ce commentaire ?",
     "deleteText": "Le commentaire disparaît définitivement.",
     "unknownAuthor": "Compte supprimé",
-    "ruleAuthor": "Automatisation : {{name}}"
+    "ruleAuthor": "Automatisation : {{name}}",
+    "viaMail": "Reçu par courriel"
   },
   "attachments": {
     "loading": "Chargement des pièces jointes",
@@ -441,7 +442,8 @@
       "shown": "a rendu un commentaire visible par les invités",
       "hidden": "a rendu un commentaire interne",
       "reset": "a modifié un commentaire visible par les invités, qui est redevenu interne"
-    }
+    },
+    "viaMail": "Créé par courriel"
   },
   "side": {
     "label": "Champs du ticket",

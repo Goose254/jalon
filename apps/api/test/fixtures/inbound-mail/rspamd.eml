@@ -1,0 +1,18 @@
+Authentication-Results: mx.example.net;
+	dkim=pass header.d=example.com header.s=sel header.b=AbCd1234;
+	spf=pass (mx.example.net: domain of "camille@example.com" designates 192.0.2.10 as permitted sender) smtp.mailfrom="camille@example.com";
+	dmarc=pass (policy=reject) header.from=example.com
+X-Rspamd-Server: mx
+X-Rspamd-Action: no action
+Received: from mail.example.com (mail.example.com [192.0.2.10])
+	by mx.example.net (Postfix) with ESMTPS id 4AbCd
+	for <jalon+abcdefghijklmnopqrstuvwxyz@example.net>; Mon, 14 Dec 2026 10:00:00 +0000
+From: Camille Test <camille@example.com>
+To: jalon+abcdefghijklmnopqrstuvwxyz@example.net
+Subject: Format rspamd
+Message-ID: <rspamd-1@example.com>
+Date: Mon, 14 Dec 2026 10:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Bonjour.

@@ -22,7 +22,7 @@ import { GuestMailService } from '../guests/guest-mail.service.js'
 import { GuestScopeRepo } from '../guests/guest-scope.repo.js'
 import { IssueRefsService } from '../issues/issue-refs.service.js'
 import { IssueRepo } from '../issues/issue.repo.js'
-import type { IssueView } from '../issues/issue.types.js'
+import type { IssueView, MailOrigin } from '../issues/issue.types.js'
 import { NotificationService } from '../notifications/notification.service.js'
 import { GuestSwitchService } from '../settings/guest-switch.service.js'
 
@@ -70,14 +70,15 @@ export class CommentService {
 
   /**
    * Un commentaire n'est visible des invités que sur demande explicite (`guestVisible`), qui exige
-   * `project.guests.manage` et un partage vivant du ticket ; sans elle, il reste interne.
+   * `project.guests.manage` et un partage vivant du ticket ; sans elle, il reste interne. `origin` marque une réponse
+   * reçue par courriel.
    */
   async create(
     caller: AuthzCaller,
     projectId: string,
     number: number,
     body: Document,
-    options: { guestVisible?: boolean } = {},
+    options: { guestVisible?: boolean; origin?: MailOrigin } = {},
   ): Promise<CommentView> {
     const issue = await this.writable(projectId, number)
     const guestVisible = options.guestVisible === true
@@ -99,7 +100,7 @@ export class CommentService {
         issue: toIssueRef(issue),
         commentId: comment.id,
       }),
-      undefined,
+      options.origin,
       { visible: guestVisible },
     )
     await this.notifications.deliver(plan, issue)

@@ -1,0 +1,14 @@
+Authentication-Results: mx.example.net; dmarc=pass header.from=example.com
+Received: from mail.example.com (mail.example.com [192.0.2.10])
+	by mx.example.net with ESMTPS; Mon, 14 Dec 2026 10:00:00 +0000
+From: Camille Test <camille@example.com>
+To: jalon+abcdefghijklmnopqrstuvwxyz@example.net
+Subject: Ticket en attente
+Message-ID: <ooo-1@example.com>
+Date: Mon, 14 Dec 2026 10:00:00 +0000
+X-Autoreply: yes
+X-Auto-Response-Suppress: All
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Je suis absente jusqu'au 4 janvier.

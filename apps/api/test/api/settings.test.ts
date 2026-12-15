@@ -165,11 +165,24 @@ describe('réglages : lecture, écriture et effet sans redémarrage', () => {
     await call(context, 'put', '/api/admin/settings/mail', admin.session).send({
       ...MAIL,
       password: undefined,
-      port: 2525,
+      fromName: 'Autre nom',
     })
     let view = await call(context, 'get', '/api/admin/settings', admin.session)
     expect(view.body.mail.password.set).toBe(true)
-    expect(view.body.mail.port.value).toBe(2525)
+    expect(view.body.mail.fromName.value).toBe('Autre nom')
+
+    for (const change of [{ host: 'autre.example.com' }, { port: 2525 }, { user: 'autre' }]) {
+      const refused = await call(context, 'put', '/api/admin/settings/mail', admin.session).send({
+        ...MAIL,
+        password: undefined,
+        ...change,
+      })
+      expect(refused.status).toBe(400)
+      expect(refused.body.reason).toBe('secret_required')
+    }
+    view = await call(context, 'get', '/api/admin/settings', admin.session)
+    expect(view.body.mail.host.value).toBe(MAIL.host)
+    expect(view.body.mail.password.set).toBe(true)
 
     await call(context, 'put', '/api/admin/settings/mail', admin.session).send({
       ...MAIL,

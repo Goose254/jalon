@@ -7,6 +7,7 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
 import { ActorName } from '@/components/ui/atoms/feedback/ActorName'
+import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
 import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useHistoryQuery } from '@/hooks/issues/useIssueQueries'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
@@ -82,10 +83,10 @@ export const HistorySection = ({ context }: TicketSectionProps): ReactElement =>
                   <span>
                     <strong>
                       {change.actor === null ? (
-                        change.origin === undefined ? (
-                          t('history.unknownActor')
-                        ) : (
+                        change.origin?.kind === 'rule' ? (
                           t('history.ruleActor', { name: change.origin.rule.name })
+                        ) : (
+                          t('history.unknownActor')
                         )
                       ) : (
                         <ActorName
@@ -97,6 +98,12 @@ export const HistorySection = ({ context }: TicketSectionProps): ReactElement =>
                       )}
                     </strong>{' '}
                     {line.summary}
+                    {change.origin?.kind === 'mail' && (
+                      <>
+                        {' '}
+                        <StatusBadge tone="outline">{t('history.viaMail')}</StatusBadge>
+                      </>
+                    )}
                   </span>
                 ) : (
                   <AutomaticMove

@@ -8,6 +8,7 @@ import { MAIL_TRANSPORT } from './mail.types.js'
 import { SmtpTransport } from './smtp-transport.js'
 import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
+import { InboundKeyService } from '../inbound-mail/inbound-key.service.js'
 import { outboundPolicyOf } from '../outbound/outbound-policy.js'
 
 @Global()
@@ -21,7 +22,8 @@ import { outboundPolicyOf } from '../outbound/outbound-policy.js'
         new SmtpTransport(config, outboundPolicyOf(env)),
     },
     MailService,
+    InboundKeyService,
   ],
-  exports: [MailService, MailConfigService],
+  exports: [MailService, MailConfigService, InboundKeyService],
 })
 export class MailModule {}

@@ -12,7 +12,7 @@ import type { DomainEvent } from '../domain-events/domain-event.types.js'
 import { USER_REF_SELECT, toUserRefOrNull } from '../identity/user-ref.js'
 import type { UserRefRow } from '../identity/user-ref.js'
 import { readChangeOrigin } from '../issues/issue-data.repo.js'
-import type { ChangeOrigin } from '../issues/issue.types.js'
+import type { RecordedOrigin } from '../issues/issue.types.js'
 import { insertNotifications } from '../notifications/notification.repo.js'
 import { EMPTY_PLAN } from '../notifications/notification.types.js'
 import type { NotificationPlan } from '../notifications/notification.types.js'
@@ -134,7 +134,7 @@ export class CommentRepo {
     mentioned: readonly string[],
     notifications: NotificationPlan = EMPTY_PLAN,
     event?: (comment: CommentView) => DomainEvent,
-    origin?: ChangeOrigin,
+    origin?: RecordedOrigin,
     guest: { visible?: boolean; byGuest?: boolean } = {},
   ): Promise<CommentView> {
     const byGuest = guest.byGuest === true

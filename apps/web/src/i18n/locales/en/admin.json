@@ -600,6 +600,12 @@
             "label": "Manage guests",
             "description": "Allow guests on the project or space, invite outside people, share tickets and pages with them, and make comments visible to them."
           }
+        },
+        "mail": {
+          "manage": {
+            "label": "Manage incoming email",
+            "description": "Turn on the project's email address, choose the type of created tickets and regenerate the address."
+          }
         }
       },
       "instance": {

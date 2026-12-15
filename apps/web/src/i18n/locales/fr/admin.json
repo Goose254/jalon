@@ -600,6 +600,12 @@
             "label": "Gérer les invités",
             "description": "Autoriser les invités sur le projet ou l'espace, inviter des personnes extérieures, leur partager des tickets et des pages, et rendre des commentaires visibles pour elles."
           }
+        },
+        "mail": {
+          "manage": {
+            "label": "Gérer le courriel entrant",
+            "description": "Activer l'adresse de courriel du projet, choisir le type des tickets créés et régénérer l'adresse."
+          }
         }
       },
       "instance": {

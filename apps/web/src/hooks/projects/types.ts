@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import type { ProjectMailSettingsInput, ProjectMailView } from '@jalon/shared'
 import type { UseMutationResult } from '@tanstack/react-query'
 
 // -- Imports internes --
@@ -26,4 +27,10 @@ export type MemberMutations = {
   add: UseMutationResult<ProjectMember, Error, AddMemberInput>
   change: UseMutationResult<ProjectMember, Error, ChangeRoleInput>
   remove: UseMutationResult<void, Error, string>
+}
+
+/** Écriture du courriel entrant d'un projet et régénération de son adresse */
+export type ProjectMailMutations = {
+  save: UseMutationResult<ProjectMailView, Error, ProjectMailSettingsInput>
+  regenerate: UseMutationResult<ProjectMailView, Error, void>
 }

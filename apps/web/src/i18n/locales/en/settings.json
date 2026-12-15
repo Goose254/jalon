@@ -242,7 +242,8 @@
       "testHint": "The message is sent to your address, using the last saved settings.",
       "clear": "Delete configuration",
       "required": "Fill in the server and the sender address.",
-      "testDelivered": "The message was handed to the mail server. Check your inbox."
+      "testDelivered": "The message was handed to the mail server. Check your inbox.",
+      "passwordRequired": "Enter the password again: the server, port or username has changed."
     },
     "sso": {
       "title": "Single sign-on",
@@ -303,6 +304,124 @@
         "TRUSTED_PROXY_HOPS": "Trusted proxies in front of the API",
         "OUTBOUND_ALLOW_PRIVATE_NETWORKS": "Outgoing calls to private networks"
       }
+    },
+    "mailIn": {
+      "title": "Incoming email",
+      "description": "Jalon reads one IMAP mailbox: a message written to a project's address becomes a ticket, a reply to a notification becomes a comment.",
+      "status": {
+        "on": "On",
+        "off": "Off",
+        "none": "Not configured"
+      },
+      "trust": "Only messages that your mail server has checked (DMARC passed, written in the Authentication-Results header under the identifier below) and that come from the address of an active account are accepted. Others are dropped without a reply.",
+      "enabled": "Read the mailbox",
+      "enabledHint": "When off, nothing is read and notifications no longer carry a reply address.",
+      "host": "IMAP server",
+      "port": "Port",
+      "security": "Encryption",
+      "securityHint": "The server's certificate is always checked; a plain connection is not possible.",
+      "securities": {
+        "tls": "TLS from the start (993)",
+        "starttls": "STARTTLS (143)"
+      },
+      "user": "Username",
+      "password": "Password",
+      "passwordRequired": "Enter the mailbox password: it is required the first time and whenever the server, port or username changes.",
+      "folder": "Folder to read",
+      "address": "Mailbox address",
+      "addressHint": "The address people write to, without a tag (at most 14 characters before the @). The server must deliver tagged addresses (address+tag@domain) to this mailbox.",
+      "authservId": "Trusted authentication server",
+      "authservIdHint": "The first word of the Authentication-Results header that your mail server adds (for example mx.example.com).",
+      "interval": "Check interval (minutes)",
+      "intervalHint": "Between 1 and 15 minutes.",
+      "afterLabel": "After processing",
+      "after": {
+        "move": "Mark read and move to a folder",
+        "delete": "Delete"
+      },
+      "processedFolder": "Folder for processed messages",
+      "invalid": {
+        "host": "Enter the server.",
+        "port": "A port between 1 and 65535.",
+        "user": "Enter the username.",
+        "address": "An address without a tag, at most 14 characters before the @.",
+        "authservId": "A server name, without spaces.",
+        "interval": "Between 1 and 15 minutes.",
+        "password": "Enter the mailbox password."
+      },
+      "never": "Last check: never.",
+      "lastPollValue_one": "Last check: {{date}}, {{result}}, {{count}} message processed.",
+      "lastPollValue_other": "Last check: {{date}}, {{result}}, {{count}} messages processed.",
+      "test": "Test the connection",
+      "pollResults": {
+        "ok": "succeeded",
+        "not_configured": "settings incomplete",
+        "address_refused": "server refused",
+        "unreachable": "server unreachable",
+        "timeout": "timed out",
+        "tls_failed": "encryption failed",
+        "auth_failed": "credentials refused",
+        "folder_missing": "folder missing",
+        "failed": "failed"
+      },
+      "headerWarning": "Your mail server must remove, on arrival, any Authentication-Results header that already carries its own identifier. Otherwise a sender can slip a forged DMARC result under the real one. Check this before turning the mailbox on (see the documentation)."
+    },
+    "mailInLog": {
+      "title": "Received email",
+      "description": "Messages read in the last 30 days. Neither subject nor content is kept; for a sender without an account, only the domain.",
+      "at": "Received",
+      "sender": "Sender",
+      "target": "Project or ticket",
+      "outcome": "Outcome",
+      "unknown": "Unknown",
+      "domainOnly": "Someone at {{domain}}",
+      "none": "None",
+      "empty": "No email received",
+      "emptyHint": "Messages read from the mailbox will appear here.",
+      "loadMore": "Show more",
+      "outcomes": {
+        "accepted": "Accepted",
+        "refused": "Dropped",
+        "failed": "Failed"
+      },
+      "reasons": {
+        "malformed": "Unreadable message",
+        "duplicate": "Already processed",
+        "auto_submitted": "Automatic reply",
+        "bulk": "Bulk mail",
+        "mailing_list": "Mailing list",
+        "null_sender": "Delivery notice",
+        "own_mail": "Email sent by Jalon",
+        "no_target": "No project or reply address",
+        "ambiguous_target": "Several addresses targeted",
+        "auth_missing": "No check by the trusted server",
+        "dmarc_failed": "DMARC did not pass",
+        "from_invalid": "Sender missing or several",
+        "unknown_sender": "No account with this address",
+        "account_ineligible": "Account that cannot write by email",
+        "unknown_token": "Unknown or regenerated project address",
+        "project_disabled": "Email turned off for this project",
+        "token_invalid": "Invalid reply address",
+        "token_expired": "Expired reply address",
+        "issue_missing": "Ticket deleted",
+        "issue_archived": "Ticket archived",
+        "no_permission": "Missing permission",
+        "too_large": "Message too large",
+        "empty_body": "Empty message",
+        "rate_limited": "Too many messages",
+        "interrupted": "Writing interrupted: set aside, not written again"
+      }
     }
+  },
+  "mailInTest": {
+    "ok": "Connection succeeded: the folder can be read.",
+    "not_configured": "The mailbox is not fully set up. Save every field first.",
+    "address_refused": "This server is refused: it is on an internal network that this instance does not allow. A server administrator can allow it (OUTBOUND_ALLOW_PRIVATE_NETWORKS).",
+    "unreachable": "The mail server cannot be reached. Check the host, the port and the firewall.",
+    "timeout": "The mail server did not respond in time. Check the host and the port.",
+    "tls_failed": "The encrypted connection failed. Check the encryption mode and the server's certificate.",
+    "auth_failed": "The server refused the username or password.",
+    "folder_missing": "The folder does not exist on the server.",
+    "failed": "The connection failed for a reason the server does not specify."
   }
 }

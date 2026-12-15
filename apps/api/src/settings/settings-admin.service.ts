@@ -17,6 +17,7 @@ import { SETTING_DEFAULTS } from '@jalon/shared'
 import { Inject, Injectable } from '@nestjs/common'
 
 // -- Imports internes --
+import { refuseMovedSecret } from './secret-move.js'
 import { environmentItems } from './settings-view.js'
 import { SettingsService } from './settings.service.js'
 import { SettingsRefusal } from './settings.types.js'
@@ -128,6 +129,7 @@ export class SettingsAdminService {
         throw new SettingsRefusal('locked')
       }
     } else {
+      await refuseMovedSecret(this.settings, 'mail', input)
       changes.push(
         { key: 'mail.host', value: input.host },
         { key: 'mail.port', value: input.port },
@@ -270,7 +272,8 @@ export class SettingsAdminService {
     }
   }
 
-  private async write(
+  /** Écrit les changements d'une section et les inscrit au journal, sans jamais un secret. */
+  async write(
     section: string,
     changes: readonly SettingChange[],
     actor: SettingsActor,
@@ -302,7 +305,7 @@ export class SettingsAdminService {
   }
 
   /** Un réglage qui a toujours une valeur : celle de l'environnement, de la base ou le défaut. */
-  private async plain<K extends PlainSettingKey>(key: K): Promise<SettingView<SettingValues[K]>> {
+  async plain<K extends PlainSettingKey>(key: K): Promise<SettingView<SettingValues[K]>> {
     const resolved = await this.settings.resolve(key)
     const fallback = (SETTING_DEFAULTS as Partial<SettingValues>)[key]
 
@@ -314,9 +317,7 @@ export class SettingsAdminService {
   }
 
   /** Un réglage qui peut manquer : `null` alors. */
-  private async nullable<K extends PlainSettingKey>(
-    key: K,
-  ): Promise<SettingView<SettingValues[K] | null>> {
+  async nullable<K extends PlainSettingKey>(key: K): Promise<SettingView<SettingValues[K] | null>> {
     const resolved = await this.settings.resolve(key)
 
     return {
@@ -326,7 +327,7 @@ export class SettingsAdminService {
     }
   }
 
-  private async secret(key: SecretSettingKey): Promise<SecretView> {
+  async secret(key: SecretSettingKey): Promise<SecretView> {
     const state: SecretState = await this.settings.secretState(key)
 
     return {

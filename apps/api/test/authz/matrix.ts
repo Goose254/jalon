@@ -6,6 +6,7 @@ import { DOCUMENT_ROWS } from './matrix.documents.js'
 import { FIELD_ROWS } from './matrix.fields.js'
 import { GITLAB_ROWS } from './matrix.gitlab.js'
 import { GUEST_ROWS, withGuest } from './matrix.guests.js'
+import { INBOUND_MAIL_ROWS } from './matrix.inbound-mail.js'
 import { OAUTH_ROWS } from './matrix.oauth.js'
 import { OVERVIEW_ROWS } from './matrix.overview.js'
 import { PLANNING_ROWS } from './matrix.planning.js'
@@ -294,6 +295,9 @@ export const MATRIX: Record<string, Row> = withGuest({
 
   // Règles d'automatisation : lignes dans matrix.automation.ts.
   ...AUTOMATION_ROWS,
+
+  // Courriel entrant : lignes dans matrix.inbound-mail.ts.
+  ...INBOUND_MAIL_ROWS,
 
   // Classement, backlog, tableau, sprints, versions, epics et feuille de route : lignes dans matrix.planning.ts.
   ...PLANNING_ROWS,

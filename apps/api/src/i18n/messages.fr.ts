@@ -127,6 +127,33 @@ export const fr = {
       'Pour ne plus recevoir ces courriels, décochez « Recevoir les courriels » dans votre compte invité.',
     ],
   },
+  inbound: {
+    untitled: '(sans objet)',
+    created: {
+      subject: 'Ticket créé : {key}',
+      body: ['Votre message a créé le ticket {key} : {title}', '', '{link}'],
+    },
+    refusedAttachments: 'Pièces jointes non ajoutées : {names}',
+    refused: {
+      subject: 'Message non traité par {instance}',
+      body: [
+        "Votre message à {instance} n'a pas été traité : {reason}",
+        '',
+        "Vous pouvez faire la même chose depuis l'application : {link}",
+      ],
+    },
+    reasons: {
+      no_permission: "votre compte n'a pas le droit de le faire sur ce projet.",
+      project_disabled: "ce projet n'accepte pas les messages.",
+      unknown_token: 'cette adresse ne mène plus à aucun projet.',
+      token_invalid: "cette adresse de réponse n'est pas valable pour votre compte.",
+      token_expired: 'cette adresse de réponse a expiré.',
+      issue_missing: "le ticket n'existe plus.",
+      issue_archived: 'le ticket est archivé.',
+      too_large: 'le message est trop volumineux.',
+      empty_body: 'le message ne contient aucun texte.',
+    },
+  },
   guest: {
     pageReference: 'page interne',
     memberReference: "un membre de l'équipe",

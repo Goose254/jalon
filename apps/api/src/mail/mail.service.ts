@@ -8,6 +8,8 @@ import { classifyMailFailure } from './mail-failure.js'
 import { MAIL_TRANSPORT } from './mail.types.js'
 import type { DatePreferences, MailContent, MailContext, MailTransport } from './mail.types.js'
 import { UserProfileRepo } from '../identity/user-profile.repo.js'
+import { InboundKeyService } from '../inbound-mail/inbound-key.service.js'
+import { OWN_MAIL_HEADER } from '../inbound-mail/message-filter.js'
 
 /** Envoi de courriels : une panne ou une absence de configuration n'est jamais une erreur pour l'appelant. */
 @Injectable()
@@ -18,6 +20,7 @@ export class MailService {
     private readonly config: MailConfigService,
     @Inject(MAIL_TRANSPORT) private readonly transport: MailTransport,
     private readonly profiles: UserProfileRepo,
+    private readonly keys: InboundKeyService,
   ) {}
 
   /** Vrai si le courriel a été remis au serveur SMTP ; faux sinon, sans lever d'erreur. */
@@ -38,11 +41,29 @@ export class MailService {
       return 'not_configured'
     }
     try {
-      await this.transport.send({ ...content, from: await this.config.sender() })
+      await this.transport.send({
+        ...content,
+        from: await this.config.sender(),
+        headers: this.headersOf(content),
+      })
 
       return 'delivered'
     } catch (error) {
       return (this.transport.classify ?? classifyMailFailure)(error)
+    }
+  }
+
+  /**
+   * En-têtes de tout courriel de l'instance : envoyé par une machine (RFC 3834), et marqué pour que la relève du
+   * courriel entrant écarte ce qui lui en reviendrait.
+   */
+  private headersOf(content: MailContent): Record<string, string> {
+    const tag = this.keys.ownMailTag()
+
+    return {
+      'Auto-Submitted': 'auto-generated',
+      ...content.headers,
+      ...(tag === null ? {} : { [OWN_MAIL_HEADER]: tag }),
     }
   }
 

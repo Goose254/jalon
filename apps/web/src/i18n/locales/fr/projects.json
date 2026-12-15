@@ -275,6 +275,7 @@
     "automation": "Automatisation",
     "gitlab": "GitLab",
     "webhooks": "Webhooks",
-    "guests": "Invités"
+    "guests": "Invités",
+    "mail": "Courriel"
   }
 }

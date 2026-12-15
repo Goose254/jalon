@@ -1,6 +1,8 @@
 // -- Imports bibliothèques --
 import type {
   GeneralSettingsInput,
+  InboundMailSettingsInput,
+  InboundTestResult,
   MailSettingsInput,
   MailTestResult,
   OidcSettingsInput,
@@ -24,4 +26,12 @@ export type SettingsMutations = {
   clearSso: UseMutationResult<unknown, Error, void>
   /** Essaie un émetteur ; sans adresse, celui qui est enregistré */
   testSso: UseMutationResult<OidcTestResult, Error, string | undefined>
+}
+
+/** Écriture et essai de la section du courriel entrant */
+export type InboundMailMutations = {
+  /** Écrit la section ; sans mot de passe, celui qui est enregistré reste */
+  save: UseMutationResult<unknown, Error, InboundMailSettingsInput>
+  /** Se connecte à la boîte enregistrée */
+  test: UseMutationResult<InboundTestResult, Error, void>
 }

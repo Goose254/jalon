@@ -129,6 +129,33 @@ export const en: Messages = {
       'To stop receiving these emails, untick "Receive emails" in your guest account.',
     ],
   },
+  inbound: {
+    untitled: '(no subject)',
+    created: {
+      subject: 'Ticket created: {key}',
+      body: ['Your message created the ticket {key}: {title}', '', '{link}'],
+    },
+    refusedAttachments: 'Attachments not added: {names}',
+    refused: {
+      subject: 'Message not processed by {instance}',
+      body: [
+        'Your message to {instance} was not processed: {reason}',
+        '',
+        'You can do the same from the application: {link}',
+      ],
+    },
+    reasons: {
+      no_permission: 'your account is not allowed to do this in this project.',
+      project_disabled: 'this project does not accept messages.',
+      unknown_token: 'this address no longer leads to a project.',
+      token_invalid: 'this reply address is not valid for your account.',
+      token_expired: 'this reply address has expired.',
+      issue_missing: 'the ticket no longer exists.',
+      issue_archived: 'the ticket is archived.',
+      too_large: 'the message is too large.',
+      empty_body: 'the message contains no text.',
+    },
+  },
   guest: {
     pageReference: 'internal page',
     memberReference: 'a team member',

@@ -28,6 +28,7 @@ import { GuestsModule } from './guests/guests.module.js'
 import { HealthModule } from './health/health.module.js'
 import { HomeModule } from './home/home.module.js'
 import { IdentityModule } from './identity/identity.module.js'
+import { InboundMailModule } from './inbound-mail/inbound-mail.module.js'
 import { IssueActionsModule } from './issue-actions/issue-actions.module.js'
 import { IssueTemplatesModule } from './issue-templates/issue-templates.module.js'
 import { IssuesModule } from './issues/issues.module.js'
@@ -112,6 +113,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     FieldsModule,
     IssueTemplatesModule,
     AutomationModule,
+    InboundMailModule,
     IssuesModule,
     IssueActionsModule,
     CalendarModule,

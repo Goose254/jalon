@@ -226,11 +226,11 @@ export type Transition = {
   toStatus: IssueStatusRef
 }
 
-/** Règle d'automatisation à l'origine d'un changement ou d'un commentaire sans auteur */
-export type ChangeOrigin = {
-  kind: 'rule'
-  rule: { id: string; name: string }
-}
+/**
+ * Origine d'un changement ou d'un commentaire : une règle d'automatisation (sans auteur), ou un courriel reçu de son
+ * auteur
+ */
+export type ChangeOrigin = { kind: 'rule'; rule: { id: string; name: string } } | { kind: 'mail' }
 
 /** Changement d'un champ dans l'historique */
 export type HistoryChange = {

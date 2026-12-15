@@ -49,11 +49,14 @@ export const CommentItem = ({
           emptyText={
             comment.byGuest
               ? t('guests:comments.removedGuest')
-              : comment.origin === undefined
-                ? t('comments.unknownAuthor')
-                : t('comments.ruleAuthor', { name: comment.origin.rule.name })
+              : comment.origin?.kind === 'rule'
+                ? t('comments.ruleAuthor', { name: comment.origin.rule.name })
+                : t('comments.unknownAuthor')
           }
         />
+        {comment.origin?.kind === 'mail' && (
+          <StatusBadge tone="outline">{t('comments.viaMail')}</StatusBadge>
+        )}
         {comment.byGuest && (
           <StatusBadge tone="outline">{t('guests:comments.guestBadge')}</StatusBadge>
         )}

@@ -537,5 +537,29 @@
         }
       }
     }
+  },
+  "mail": {
+    "title": "Courriel",
+    "description": "Une adresse propre au projet : un message qui y est écrit devient un ticket.",
+    "instanceOff": "Le courriel entrant n'est pas activé pour cette instance : un administrateur de l'instance doit le régler avant que les messages soient relevés.",
+    "failed": "L'enregistrement a échoué. Réessayez.",
+    "saved": "Réglages enregistrés.",
+    "enabled": "Créer des tickets par courriel",
+    "enabledHint": "Coupé, les messages écrits à l'adresse du projet sont écartés.",
+    "noAddress": "L'adresse apparaîtra quand l'instance aura une adresse de courriel entrant.",
+    "address": "Adresse du projet",
+    "addressHint": "Ne la diffusez qu'aux membres : elle ne se devine pas, et la régénérer coupe l'ancienne.",
+    "defaultType": "Type par défaut du projet",
+    "type": "Type des tickets créés",
+    "applyTemplate": "Appliquer le modèle par défaut du type",
+    "applyTemplateHint": "Le préfixe du titre, la description, la priorité et les étiquettes du modèle complètent le message.",
+    "rulesTitle": "Qui peut écrire :",
+    "ruleWho": "les membres qui ont le droit de créer des tickets dans ce projet ;",
+    "ruleFrom": "depuis l'adresse de leur compte, vérifiée par le serveur de courrier (DMARC) ;",
+    "ruleReplies": "une réponse à une notification d'un ticket devient un commentaire de son auteur ;",
+    "ruleDropped": "tout autre message est écarté sans réponse.",
+    "regenerate": "Régénérer l'adresse",
+    "regenerateTitle": "Régénérer l'adresse du projet ?",
+    "regenerateBody": "L'adresse actuelle cesse aussitôt de fonctionner : les messages qui y sont écrits seront écartés. Les réponses aux notifications ne changent pas."
   }
 }

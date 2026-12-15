@@ -86,6 +86,8 @@ export type IssueView = {
 }
 
 export type NewIssue = {
+  /** Présente pour un ticket reçu par courriel : la ligne de création la porte. */
+  origin?: RecordedOrigin
   typeId: string
   title: string
   description: JsonObject | null
@@ -123,6 +125,12 @@ export type IssueFields = {
 /** La règle d'automatisation qui a fait un changement ou écrit un commentaire, nommée comme elle l'était alors. */
 export type ChangeOrigin = { kind: 'rule'; rule: { id: string; name: string } }
 
+/** Un ticket créé ou un commentaire écrit par courriel, par la personne qui l'a envoyé. */
+export type MailOrigin = { kind: 'mail' }
+
+/** L'origine d'une ligne d'historique ou d'un commentaire, telle qu'elle s'écrit et se relit. */
+export type RecordedOrigin = ChangeOrigin | MailOrigin
+
 /** Une ligne d'historique à écrire : le champ, sa valeur avant et sa valeur après. */
 export type ChangeRow = { field: string; before: JsonValue; after: JsonValue }
 
@@ -133,8 +141,8 @@ export type IssueChangeView = {
   before: JsonValue
   after: JsonValue
   actor: UserRef | null
-  /** Présente pour un changement fait par une règle d'automatisation. */
-  origin?: ChangeOrigin
+  /** Présente pour un changement fait par une règle d'automatisation ou reçu par courriel. */
+  origin?: RecordedOrigin
   createdAt: Date
 }
 

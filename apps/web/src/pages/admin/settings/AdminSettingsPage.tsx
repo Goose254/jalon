@@ -10,13 +10,17 @@ import { PageHeader } from '@/components/ui/molecules/cards/PageHeader'
 import { useSettingsMutations, useSettingsQuery } from '@/hooks/settings/useSettings'
 import { EnvironmentSection } from '@/pages/admin/settings/EnvironmentSection'
 import { GeneralSection } from '@/pages/admin/settings/GeneralSection'
+import { InboundMailArea } from '@/pages/admin/settings/InboundMailArea'
 import { MailSection } from '@/pages/admin/settings/MailSection'
 import classes from '@/pages/admin/settings/Settings.module.css'
 import { SsoSection } from '@/pages/admin/settings/SsoSection'
 import { AdminFailure } from '@/pages/admin/shared/AdminFailure'
 import { TableSkeleton } from '@/pages/admin/shared/TableSkeleton'
 
-/** Paramètres de l'instance : Général, Courriel, Connexion unique, puis l'environnement en lecture seule. */
+/**
+ * Paramètres de l'instance : Général, Courriel, Courriel entrant et son journal, Connexion unique, puis l'environnement
+ * en lecture seule.
+ */
 export const AdminSettingsPage = (): ReactElement => {
   const { t } = useTranslation('settings')
   const query: UseQueryResult<SettingsView, Error> = useSettingsQuery()
@@ -48,6 +52,7 @@ export const AdminSettingsPage = (): ReactElement => {
             view={view.mail}
             mutations={mutations}
           />
+          <InboundMailArea />
           <SsoSection
             key={`sso-${JSON.stringify(view.sso)}`}
             view={view.sso}

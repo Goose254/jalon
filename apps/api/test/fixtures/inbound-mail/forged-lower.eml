@@ -1,0 +1,10 @@
+Authentication-Results: mx.example.net; dkim=fail header.d=example.com; dmarc=fail header.from=example.com
+Received: from attacker.example.org by mx.example.net; Mon, 14 Dec 2026 10:00:00 +0000
+Authentication-Results: mx.example.net; dmarc=pass header.from=example.com
+From: camille@example.com
+To: jalon+abcdefghijklmnopqrstuvwxyz@example.net
+Subject: Faux en-tete
+Message-ID: <forged-1@example.com>
+Content-Type: text/plain
+
+Texte.

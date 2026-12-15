@@ -1,0 +1,9 @@
+From: camille@example.com
+To: jalon+abcdefghijklmnopqrstuvwxyz@example.net
+Subject: HTML seul
+Message-ID: <html-1@example.com>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><head><title>Titre cache</title><style>p { color: red }</style><script>alert(1)</script></head>
+<body><p>Bonjour &amp; merci&nbsp;!</p><img src="https://tracker.example.org/pixel.gif" alt="pixel"><p>Ligne deux</p></body></html>

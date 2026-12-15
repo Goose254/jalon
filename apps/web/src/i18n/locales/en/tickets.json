@@ -344,7 +344,8 @@
     "deleteTitle": "Delete this comment?",
     "deleteText": "The comment is permanently removed.",
     "unknownAuthor": "Deleted account",
-    "ruleAuthor": "Automation: {{name}}"
+    "ruleAuthor": "Automation: {{name}}",
+    "viaMail": "Received by email"
   },
   "attachments": {
     "loading": "Loading attachments",
@@ -441,7 +442,8 @@
       "shown": "made a comment visible to guests",
       "hidden": "made a comment internal",
       "reset": "edited a comment visible to guests, which became internal again"
-    }
+    },
+    "viaMail": "Created by email"
   },
   "side": {
     "label": "Ticket fields",

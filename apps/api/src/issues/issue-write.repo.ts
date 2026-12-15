@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common'
 // -- Imports internes --
 import { claimIssue, readIssue } from './issue-claim.repo.js'
 import { assertFieldsActive } from './issue-custom.repo.js'
-import { toChangeData, toData, toDate } from './issue-data.repo.js'
+import { creationRow, toChangeData, toData, toDate } from './issue-data.repo.js'
 import { replaceLabels } from './issue-labels.repo.js'
 import {
   RejectedError,
@@ -115,11 +115,12 @@ export class IssueWriteRepo {
         await replaceLabels(tx, projectId, created.id, input.labels)
         await addWatchers(tx, created.id, [input.reporterId, input.assigneeId])
         await tx.issueChange.create({
-          data: toChangeData(created.id, input.reporterId, {
-            field: 'created',
-            before: null,
-            after: { title: input.title, type, status, priority: input.priority },
-          }),
+          data: toChangeData(
+            created.id,
+            input.reporterId,
+            creationRow(input, type, status),
+            input.origin,
+          ),
         })
         await tx.issueChange.createMany({
           data: [

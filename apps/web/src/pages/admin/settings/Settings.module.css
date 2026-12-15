@@ -44,3 +44,18 @@
   text-align: right;
   overflow-wrap: anywhere;
 }
+
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2);
+  align-items: center;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}
+
+.poll {
+  margin: 0;
+  font-size: var(--jl-fs-small);
+  color: var(--jl-muted);
+}

@@ -113,6 +113,7 @@ describe('rôles système', () => {
       expect(keys).not.toContain('project.fields.manage')
       expect(keys).not.toContain('project.templates.manage')
       expect(keys).not.toContain('project.automation.manage')
+      expect(keys).not.toContain('project.mail.manage')
     }
     expect(keysOfSystemRole('project-admin')).toEqual(
       expect.arrayContaining([
@@ -122,6 +123,7 @@ describe('rôles système', () => {
         'project.fields.manage',
         'project.templates.manage',
         'project.automation.manage',
+        'project.mail.manage',
       ]),
     )
   })

@@ -39,6 +39,33 @@ export const isTimeZone = (value: string): boolean => {
 
 const HOST_PATTERN = /^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$|^\[[0-9A-Fa-f:.]{2,45}\]$/
 
+/**
+ * Courriel entrant : TLS d'emblée ou STARTTLS exigé, jamais en clair. Après traitement, un message est déplacé (et lu)
+ * ou supprimé.
+ */
+export const MAIL_IN_SECURITIES = ['tls', 'starttls'] as const
+
+export type MailInSecurity = (typeof MAIL_IN_SECURITIES)[number]
+
+export const MAIL_IN_AFTER = ['move', 'delete'] as const
+
+export type MailInAfter = (typeof MAIL_IN_AFTER)[number]
+
+/**
+ * Longueur maximale de la partie locale de l'adresse de base : une adresse de réponse y ajoute `+r.` et un jeton de
+ * 47 caractères, et une partie locale ne dépasse pas 64 caractères.
+ */
+export const MAIL_IN_LOCAL_MAX = 14
+
+/** Nom de dossier IMAP : sans caractère de contrôle ni joker. */
+const mailFolder = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .refine(noControl)
+  .refine((value) => !/[*%"\\]/.test(value))
+
 const sender = z
   .string()
   .trim()
@@ -64,10 +91,34 @@ export const settingSchemas = {
   'oidc.buttonLabel': z.string().trim().min(1).max(40).refine(noControl),
   'oidc.accessRequests': z.boolean(),
   'guests.enabled': z.boolean(),
+  'mailIn.enabled': z.boolean(),
+  'mailIn.host': z.string().trim().min(1).max(253).regex(HOST_PATTERN),
+  'mailIn.port': z.number().int().min(1).max(65535),
+  'mailIn.security': z.enum(MAIL_IN_SECURITIES),
+  'mailIn.user': z.string().trim().min(1).max(200).refine(noControl),
+  'mailIn.folder': mailFolder,
+  'mailIn.address': z
+    .email()
+    .max(254)
+    .refine((value) => (value.split('@')[0] ?? '').length <= MAIL_IN_LOCAL_MAX)
+    .refine((value) => !(value.split('@')[0] ?? '').includes('+')),
+  'mailIn.authservId': z
+    .string()
+    .trim()
+    .min(1)
+    .max(253)
+    .regex(/^[A-Za-z0-9._-]+$/),
+  'mailIn.intervalMinutes': z.number().int().min(1).max(15),
+  'mailIn.afterProcessing': z.enum(MAIL_IN_AFTER),
+  'mailIn.processedFolder': mailFolder,
 } as const
 
 /** Réglages qui se chiffrent au repos et ne sont jamais renvoyés. */
-export const SECRET_SETTING_KEYS = ['mail.password', 'oidc.clientSecret'] as const
+export const SECRET_SETTING_KEYS = [
+  'mail.password',
+  'oidc.clientSecret',
+  'mailIn.password',
+] as const
 
 export type SecretSettingKey = (typeof SECRET_SETTING_KEYS)[number]
 
@@ -89,6 +140,13 @@ export const SETTING_DEFAULTS = {
   'oidc.buttonLabel': 'GitLab',
   'oidc.accessRequests': true,
   'guests.enabled': false,
+  'mailIn.enabled': false,
+  'mailIn.port': 993,
+  'mailIn.security': 'tls',
+  'mailIn.folder': 'INBOX',
+  'mailIn.intervalMinutes': 5,
+  'mailIn.afterProcessing': 'move',
+  'mailIn.processedFolder': 'Jalon',
 } as const satisfies Partial<SettingValues>
 
 export const isPlainSettingKey = (key: string): key is PlainSettingKey =>

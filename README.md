@@ -131,6 +131,7 @@ On a fresh database the API prints a first-run address (`Première configuration
 | [`docs/webhooks.md`](docs/webhooks.md)                                       | Outgoing webhooks: events, payloads, signatures, retries, guarantees                           |
 | [`docs/gitlab.md`](docs/gitlab.md)                                           | The GitLab link: bot token, connections, project links with or without webhook, rules          |
 | [`docs/automation.md`](docs/automation.md)                                   | Automation rules per project: triggers, conditions, actions, limits, the run log               |
+| [`docs/inbound-mail.md`](docs/inbound-mail.md) | Incoming email: project addresses, replies to notifications, who may write in, the mailbox setup |
 | [`docs/calendar.md`](docs/calendar.md)                                       | The calendar of a project and of "Mes tickets": views, rescheduling, time zones, `.ics` export |
 | [`docs/ticket-export.md`](docs/ticket-export.md)                             | Exporting a ticket list as CSV or JSON                                                         |
 | [`docs/translating.md`](docs/translating.md)                                 | Languages: what is translated, what is not, and how to add a language                          |

@@ -1,5 +1,6 @@
 // -- Imports internes --
-import type { ChangeOrigin, ChangeRow, IssueFields } from './issue.types.js'
+import type { ChangeRow, IssueFields, NewIssue, RecordedOrigin } from './issue.types.js'
+import type { JsonValue } from '../audit/audit.types.js'
 import { Prisma } from '../database/generated/client.js'
 import type { StoredCustom } from '../fields/fields.types.js'
 
@@ -44,7 +45,7 @@ export const toChangeData = (
   issueId: string,
   actorId: string | null,
   change: ChangeRow,
-  origin?: ChangeOrigin,
+  origin?: RecordedOrigin,
 ): Prisma.IssueChangeCreateManyInput => ({
   issueId,
   actorId,
@@ -54,9 +55,26 @@ export const toChangeData = (
   ...(origin === undefined ? {} : { origin: origin as Prisma.InputJsonObject }),
 })
 
+/** La ligne d'historique de la création d'un ticket. */
+export const creationRow = (
+  input: Pick<NewIssue, 'title' | 'priority'>,
+  type: JsonValue,
+  status: JsonValue,
+): ChangeRow => ({
+  field: 'created',
+  before: null,
+  after: { title: input.title, type, status, priority: input.priority },
+})
+
 /** Relit l'origine enregistrée d'une ligne ; une valeur illisible est ignorée. */
-export const readChangeOrigin = (stored: unknown): ChangeOrigin | undefined => {
-  if (typeof stored !== 'object' || stored === null || !('rule' in stored)) {
+export const readChangeOrigin = (stored: unknown): RecordedOrigin | undefined => {
+  if (typeof stored !== 'object' || stored === null) {
+    return undefined
+  }
+  if ('kind' in stored && stored.kind === 'mail') {
+    return { kind: 'mail' }
+  }
+  if (!('rule' in stored)) {
     return undefined
   }
   const rule: unknown = stored.rule

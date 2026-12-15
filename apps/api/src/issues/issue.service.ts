@@ -10,7 +10,7 @@ import { IssueRemoveRepo } from './issue-remove.repo.js'
 import { IssueWriteRepo } from './issue-write.repo.js'
 import { IssueRepo } from './issue.repo.js'
 import type { CreateIssueBody } from './issue.schemas.js'
-import type { IssueView, ListQuery } from './issue.types.js'
+import type { IssueView, ListQuery, MailOrigin } from './issue.types.js'
 import { AttachmentStorage } from '../attachments/attachment-storage.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
@@ -99,8 +99,16 @@ export class IssueService {
     return issue
   }
 
-  /** Crée le ticket au nom de l'appelant ; désigner un autre responsable que soi demande `issue.assign`. */
-  async create(caller: AuthzCaller, projectId: string, body: CreateIssueBody): Promise<IssueView> {
+  /**
+   * Crée le ticket au nom de l'appelant ; désigner un autre responsable que soi demande `issue.assign`. `origin` marque
+   * la ligne de création d'un ticket reçu par courriel.
+   */
+  async create(
+    caller: AuthzCaller,
+    projectId: string,
+    body: CreateIssueBody,
+    origin?: MailOrigin,
+  ): Promise<IssueView> {
     const assigneeId = body.assigneeId ?? null
     if (assigneeId !== null || body.sprintId != null) {
       const keys = await this.authz.keysAt(caller, { projectId })
@@ -134,6 +142,7 @@ export class IssueService {
         labels: body.labels ?? [],
         custom,
         reporterId: caller.userId,
+        ...(origin === undefined ? {} : { origin }),
       },
       plan,
       (issue) => ({

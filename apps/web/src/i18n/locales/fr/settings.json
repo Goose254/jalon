@@ -242,7 +242,8 @@
       "testHint": "Le message est envoyé à votre adresse, avec le dernier enregistrement.",
       "clear": "Supprimer la configuration",
       "required": "Renseignez le serveur et l'adresse de l'expéditeur.",
-      "testDelivered": "Le message a été remis au serveur de courrier. Vérifiez votre boîte de réception."
+      "testDelivered": "Le message a été remis au serveur de courrier. Vérifiez votre boîte de réception.",
+      "passwordRequired": "Saisissez de nouveau le mot de passe : le serveur, le port ou l'identifiant a changé."
     },
     "sso": {
       "title": "Connexion unique",
@@ -303,6 +304,124 @@
         "TRUSTED_PROXY_HOPS": "Relais de confiance devant l'API",
         "OUTBOUND_ALLOW_PRIVATE_NETWORKS": "Appels sortants vers les réseaux privés"
       }
+    },
+    "mailIn": {
+      "title": "Courriel entrant",
+      "description": "Jalon relève une boîte IMAP : un message écrit à l'adresse d'un projet devient un ticket, une réponse à une notification devient un commentaire.",
+      "status": {
+        "on": "Activé",
+        "off": "Désactivé",
+        "none": "Non configuré"
+      },
+      "trust": "Seuls les messages que votre serveur de courrier a vérifiés (DMARC réussi, inscrit dans l'en-tête Authentication-Results sous l'identifiant ci-dessous) et qui viennent de l'adresse d'un compte actif sont acceptés. Les autres sont écartés sans réponse.",
+      "enabled": "Relever la boîte",
+      "enabledHint": "Coupé, rien n'est relevé et les notifications ne portent plus d'adresse de réponse.",
+      "host": "Serveur IMAP",
+      "port": "Port",
+      "security": "Chiffrement",
+      "securityHint": "Le certificat du serveur est toujours vérifié ; une connexion en clair n'est pas possible.",
+      "securities": {
+        "tls": "TLS dès la connexion (993)",
+        "starttls": "STARTTLS (143)"
+      },
+      "user": "Identifiant",
+      "password": "Mot de passe",
+      "passwordRequired": "Saisissez le mot de passe de la boîte : il est exigé au premier enregistrement et chaque fois que le serveur, le port ou l'identifiant change.",
+      "folder": "Dossier relevé",
+      "address": "Adresse de la boîte",
+      "addressHint": "L'adresse à laquelle on écrit, sans étiquette (14 caractères au plus avant le @). Le serveur doit livrer les adresses étiquetées (adresse+étiquette@domaine) dans cette boîte.",
+      "authservId": "Serveur d'authentification de confiance",
+      "authservIdHint": "Le premier mot de l'en-tête Authentication-Results que votre serveur de courrier ajoute (par exemple mx.example.com).",
+      "interval": "Intervalle de relève (minutes)",
+      "intervalHint": "Entre 1 et 15 minutes.",
+      "afterLabel": "Après traitement",
+      "after": {
+        "move": "Marquer lu et déplacer dans un dossier",
+        "delete": "Supprimer"
+      },
+      "processedFolder": "Dossier des messages traités",
+      "invalid": {
+        "host": "Renseignez le serveur.",
+        "port": "Un port entre 1 et 65535.",
+        "user": "Renseignez l'identifiant.",
+        "address": "Une adresse sans étiquette, 14 caractères au plus avant le @.",
+        "authservId": "Un nom de serveur, sans espace.",
+        "interval": "Entre 1 et 15 minutes.",
+        "password": "Saisissez le mot de passe de la boîte."
+      },
+      "never": "Dernière relève : jamais.",
+      "lastPollValue_one": "Dernière relève : {{date}}, {{result}}, {{count}} message traité.",
+      "lastPollValue_other": "Dernière relève : {{date}}, {{result}}, {{count}} messages traités.",
+      "test": "Tester la connexion",
+      "pollResults": {
+        "ok": "réussie",
+        "not_configured": "réglages incomplets",
+        "address_refused": "serveur refusé",
+        "unreachable": "serveur injoignable",
+        "timeout": "délai dépassé",
+        "tls_failed": "échec du chiffrement",
+        "auth_failed": "identifiants refusés",
+        "folder_missing": "dossier absent",
+        "failed": "échec"
+      },
+      "headerWarning": "Votre serveur de courrier doit retirer, à l'arrivée, tout en-tête Authentication-Results qui porte déjà son propre identifiant. Sinon, un expéditeur peut glisser un faux résultat DMARC sous le vrai. Vérifiez-le avant d'activer la relève (voir la documentation)."
+    },
+    "mailInLog": {
+      "title": "Courriels reçus",
+      "description": "Les messages relevés des 30 derniers jours. Ni sujet ni contenu ne sont gardés ; d'un expéditeur sans compte, seul le domaine.",
+      "at": "Reçu",
+      "sender": "Expéditeur",
+      "target": "Projet ou ticket",
+      "outcome": "Résultat",
+      "unknown": "Inconnu",
+      "domainOnly": "Quelqu'un de {{domain}}",
+      "none": "Aucun",
+      "empty": "Aucun courriel reçu",
+      "emptyHint": "Les messages relevés apparaîtront ici.",
+      "loadMore": "Afficher plus",
+      "outcomes": {
+        "accepted": "Accepté",
+        "refused": "Écarté",
+        "failed": "En échec"
+      },
+      "reasons": {
+        "malformed": "Message illisible",
+        "duplicate": "Déjà traité",
+        "auto_submitted": "Réponse automatique",
+        "bulk": "Envoi en nombre",
+        "mailing_list": "Liste de diffusion",
+        "null_sender": "Avis de non-remise",
+        "own_mail": "Courriel envoyé par Jalon",
+        "no_target": "Aucune adresse de projet ni de réponse",
+        "ambiguous_target": "Plusieurs adresses visées",
+        "auth_missing": "Pas de vérification du serveur de confiance",
+        "dmarc_failed": "DMARC non réussi",
+        "from_invalid": "Expéditeur absent ou multiple",
+        "unknown_sender": "Aucun compte à cette adresse",
+        "account_ineligible": "Compte qui ne peut pas écrire par courriel",
+        "unknown_token": "Adresse de projet inconnue ou régénérée",
+        "project_disabled": "Courriel coupé pour ce projet",
+        "token_invalid": "Adresse de réponse invalide",
+        "token_expired": "Adresse de réponse expirée",
+        "issue_missing": "Ticket supprimé",
+        "issue_archived": "Ticket archivé",
+        "no_permission": "Droit manquant",
+        "too_large": "Message trop gros",
+        "empty_body": "Message vide",
+        "rate_limited": "Trop de messages",
+        "interrupted": "Écriture interrompue : mis de côté sans être réécrit"
+      }
     }
+  },
+  "mailInTest": {
+    "ok": "Connexion réussie : le dossier est lisible.",
+    "not_configured": "La boîte n'est pas entièrement réglée. Enregistrez d'abord tous les champs.",
+    "address_refused": "Ce serveur est refusé : il se trouve sur un réseau interne que cette instance n'autorise pas. Un administrateur du serveur peut l'autoriser (OUTBOUND_ALLOW_PRIVATE_NETWORKS).",
+    "unreachable": "Le serveur de courrier est injoignable. Vérifiez le serveur, le port et le pare-feu.",
+    "timeout": "Le serveur de courrier n'a pas répondu à temps. Vérifiez le serveur et le port.",
+    "tls_failed": "La connexion chiffrée a échoué. Vérifiez le chiffrement et le certificat du serveur.",
+    "auth_failed": "Le serveur a refusé l'identifiant ou le mot de passe.",
+    "folder_missing": "Le dossier n'existe pas sur le serveur.",
+    "failed": "La connexion a échoué pour une raison que le serveur ne précise pas."
   }
 }
