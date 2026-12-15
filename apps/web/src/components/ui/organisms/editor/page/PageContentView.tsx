@@ -34,9 +34,15 @@ const NO_BRIDGE: SuggestionBridge = {
 
 /**
  * Contenu d'une page affiché sans saisie, avec le rendu de l'éditeur : l'aperçu d'une version. Un éditeur
- * Tiptap non modifiable, sans connexion, qui lit un document déjà validé par le serveur.
+ * Tiptap non modifiable, sans connexion, qui lit un document déjà validé par le serveur. Il sert aussi l'espace invité,
+ * qui passe sa propre route d'image.
  */
-const PageContentView = ({ pageId, content, label }: PageContentViewProps): ReactElement => {
+const PageContentView = ({
+  pageId,
+  content,
+  label,
+  imageUrl,
+}: PageContentViewProps): ReactElement => {
   const navigate: NavigateFunction = useNavigate()
   const client: QueryClient = useQueryClient()
   const extensions: AnyExtension[] = useMemo(
@@ -48,9 +54,11 @@ const PageContentView = ({ pageId, content, label }: PageContentViewProps): Reac
           getMembers: (): readonly EditorMember[] => [],
           searchIssues: (): Promise<IssueSuggestion[]> => Promise.resolve([]),
           getPages: (): readonly PageRefOption[] => [],
-          resolvePage: (id: string): Promise<ResolvedPageRef | null> => resolvePageRef(client, id),
+          resolvePage: (id: string): Promise<ResolvedPageRef | null> =>
+            imageUrl === undefined ? resolvePageRef(client, id) : Promise.resolve(null),
           openPage: (page: ResolvedPageRef): void =>
             void navigate(spacePagePath(page.spaceKey, page.id)),
+          imageUrl,
         },
         NO_BRIDGE,
       ),

@@ -28,8 +28,11 @@ export type SettingsSection = {
     | 'settingsNav.automation'
     | 'settingsNav.gitlab'
     | 'settingsNav.webhooks'
+    | 'settingsNav.guests'
   /** Permission de projet qui ouvre la section ; absente, tout membre la lit */
   permission?: PermissionKey
   /** Permissions dont une seule suffit à ouvrir la section ; elle s'ajoute à `permission` */
   anyPermission?: readonly PermissionKey[]
+  /** Section des invités : cachée tant que l'accès invité de l'instance est éteint */
+  guestsOnly?: true
 }

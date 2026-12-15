@@ -103,6 +103,8 @@ export type PageExtensionOptions = PageRefOptions & {
   searchIssues: (query: string) => Promise<IssueSuggestion[]>
   getPages: () => readonly PageRefOption[]
   placeholder: string
+  /** Adresse d'une image ; absente, la route d'image des membres */
+  imageUrl?: (attachmentId: string) => string
 }
 
 /** Propriétés de l'éditeur collaboratif d'une page */
@@ -129,6 +131,11 @@ export type PageContentViewProps = {
   /** Document de page enregistré */
   content: unknown
   label: string
+  /**
+   * Adresse d'une image ; présente, l'aperçu ne demande rien d'autre au serveur : une référence de page n'est pas
+   * résolue et reste son libellé
+   */
+  imageUrl?: (attachmentId: string) => string
 }
 
 /** Propriétés de la barre d'outils propre aux pages */

@@ -23,8 +23,9 @@ export type Admission =
  * Décide du sort d'une identité vérifiée du fournisseur. Seules trois voies ouvrent une session : une
  * identité déjà rattachée à un compte actif, ou une invitation en attente pour l'adresse confirmée. Une
  * adresse qui coïncide avec un compte local actif ne rattache rien : celui qui contrôle le compte du
- * fournisseur ne prend pas pour autant le compte local. Tout autre cas devient une demande d'accès, sauf si
- * l'instance a désactivé les demandes.
+ * fournisseur ne prend pas pour autant le compte local. Il en va de même d'un compte invité, sans aucune différence
+ * visible du dehors : l'invitation d'un invité ne s'accepte jamais par le fournisseur, et l'approbation d'une demande
+ * à son adresse est un conflit. Tout autre cas devient une demande d'accès, sauf si l'instance a désactivé les demandes.
  */
 @Injectable()
 export class OidcAdmissionService {

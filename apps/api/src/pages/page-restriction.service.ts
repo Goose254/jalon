@@ -55,6 +55,15 @@ export class PageRestrictionService {
           targetId: pageId,
           data: { kind, principals: principals.length },
         })
+        for (const shareId of result.revokedGuestShares) {
+          await this.audit.record({
+            actorId: caller.userId,
+            action: 'guest.share_revoked',
+            targetType: 'guest_share',
+            targetId: shareId,
+            data: { pageId, reason: 'restricted' },
+          })
+        }
 
         return this.current(pageId)
     }

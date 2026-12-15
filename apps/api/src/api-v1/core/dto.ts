@@ -14,14 +14,16 @@ export const dateOnly = z.iso.date().describe('ISO 8601 date.')
 export const isoOrNull = (date: Date | null): string | null =>
   date === null ? null : date.toISOString()
 
-/** Qui a fait quelque chose : une personne ou un compte de service, désigné par son nom. */
+/** Qui a fait quelque chose : une personne, un compte de service ou un invité, désigné par son nom. */
 export const actorSchema = z
   .object({
     id: z.uuid(),
     displayName: z.string(),
-    kind: z.enum(['person', 'service_account']).describe('`service_account` for an application.'),
+    kind: z
+      .enum(['person', 'service_account', 'guest'])
+      .describe('`service_account` for an application, `guest` for an outside guest account.'),
   })
-  .meta({ id: 'Actor', description: 'A person or a service account.' })
+  .meta({ id: 'Actor', description: 'A person, a service account or a guest.' })
 
 export type ActorDto = z.infer<typeof actorSchema>
 

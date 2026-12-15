@@ -236,7 +236,7 @@ export class BindingRepo {
   /**
    * Un compte actif, un compte de service actif ou un groupe existant peut recevoir un accord ; tout le reste est
    * inconnu ou inactif. Le genre du compte doit être celui du type demandé : une personne n'est pas un
-   * `service_account` et inversement.
+   * `service_account` et inversement, et un invité n'est jamais rien de tout cela (ni accord, ni groupe).
    */
   async principalState(type: PrincipalType, id: string): Promise<PrincipalState> {
     if (type === 'group') {
@@ -246,7 +246,10 @@ export class BindingRepo {
       where: { id },
       select: { status: true, kind: true },
     })
-    if (user === null || (user.kind === 'service_account') !== (type === 'service_account')) {
+    if (
+      user === null ||
+      user.kind !== (type === 'service_account' ? 'service_account' : 'person')
+    ) {
       return 'unknown'
     }
 

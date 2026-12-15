@@ -1,10 +1,11 @@
 // -- Imports bibliothèques --
 import type { Language } from '@jalon/shared'
 
-export type InvitationPurpose = 'invite' | 'reset'
+/** `guest` : l'invitation d'un compte invité, qui ne s'accepte que par mot de passe et second facteur. */
+export type InvitationPurpose = 'invite' | 'reset' | 'guest'
 
 /**
- * Invitation encore utilisable : ni acceptée, ni révoquée, ni expirée. Une invitation (`invite`) vise un
+ * Invitation encore utilisable : ni acceptée, ni révoquée, ni expirée. Une invitation (`invite`, `guest`) vise un
  * compte encore invité ; une réinitialisation (`reset`) vise un compte actif.
  */
 export type OpenInvitation = {
@@ -28,6 +29,8 @@ export type NewInvitation = {
   displayName: string
   /** Langue d'un compte créé par l'invitation : celle de l'instance. */
   language: Language
+  /** Genre du compte : une invitation ne réutilise qu'un compte encore invité du même genre. */
+  kind: 'person' | 'guest'
   grantsAdmin: boolean
   invitedById: string | null
   tokenHash: string
@@ -54,6 +57,8 @@ export type CreatedReset =
 export type InvitationInput = {
   email: string
   displayName?: string
+  /** Absent : une personne. */
+  kind?: 'person' | 'guest'
   grantsAdmin?: boolean
   invitedById?: string | null
 }

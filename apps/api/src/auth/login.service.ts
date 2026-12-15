@@ -17,9 +17,10 @@ import { PasswordService } from '../credentials/password.service.js'
 import { RecoveryCodeService } from '../credentials/recovery-code.service.js'
 import { TotpService } from '../credentials/totp.service.js'
 import { UserService } from '../identity/user.service.js'
-import type { UserRecord } from '../identity/user.types.js'
+import type { SignInAccount, UserRecord } from '../identity/user.types.js'
 import { PendingExpiredException } from '../pending/pending-expired.exception.js'
 import { PendingService } from '../pending/pending.service.js'
+import { GuestSwitchService } from '../settings/guest-switch.service.js'
 
 export type SecondFactor = 'totp' | 'passkey' | 'recovery'
 
@@ -50,6 +51,7 @@ export class LoginService {
     private readonly pending: PendingService,
     private readonly opener: SessionOpenerService,
     private readonly audit: AuditService,
+    private readonly guestSwitch: GuestSwitchService,
   ) {}
 
   /** Premier facteur : renvoie l'état en attente et les seconds facteurs du compte, ou lève la 401 générique. */
@@ -61,7 +63,7 @@ export class LoginService {
     const account = accountKey(email)
     await this.throttle.passwordStep(origin.ip, account)
 
-    const user = await this.users.findByEmail(account)
+    const user = await this.signInAccount(account)
     const hash = user?.status === 'active' ? await this.credentials.findPasswordHash(user.id) : null
     // Un compte absent, pas encore actif ou désactivé paie le même coût qu'un mauvais mot de passe.
     const matches =
@@ -136,6 +138,19 @@ export class LoginService {
     )
   }
 
+  /**
+   * Le compte qui se connecte par cette adresse : une personne, ou un invité tant que l'instance en accepte. Un invité
+   * quand l'interrupteur est éteint est traité comme une adresse inconnue.
+   */
+  private async signInAccount(account: string): Promise<SignInAccount | null> {
+    const user = await this.users.findSignInByEmail(account)
+    if (user?.kind === 'guest' && !(await this.guestSwitch.enabled())) {
+      return null
+    }
+
+    return user
+  }
+
   /** Seconds facteurs réellement présents : authentificateur confirmé, clés d'accès, codes de secours restants. */
   private async factorsOf(userId: string): Promise<SecondFactor[]> {
     const totp = await this.credentials.findTotp(userId)
@@ -166,7 +181,7 @@ export class LoginService {
     }
     await this.throttle.secondFactorAttempt(pendingId)
 
-    const user = await this.users.findById(pending.userId)
+    const user = await this.users.findSignInById(pending.userId)
     if (user === null || user.status !== 'active') {
       await this.pending.destroy(pendingId)
       throw new UnauthorizedException()

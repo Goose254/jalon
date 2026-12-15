@@ -11,17 +11,20 @@ import {
 // -- Imports internes --
 import { CommentRepo } from './comment.repo.js'
 import { MENTIONS_MAX } from './comment.schemas.js'
-import type { CommentRecord, CommentView } from './comment.types.js'
+import type { CommentEditView, CommentRecord, CommentView } from './comment.types.js'
 import { decodeCursor, encodeCursor } from '../audit/audit-cursor.js'
 import { AuditService } from '../audit/audit.service.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { conflict } from '../authz/conflict.js'
 import { toIssueRef } from '../domain-events/issue-event-data.js'
+import { GuestMailService } from '../guests/guest-mail.service.js'
+import { GuestScopeRepo } from '../guests/guest-scope.repo.js'
 import { IssueRefsService } from '../issues/issue-refs.service.js'
 import { IssueRepo } from '../issues/issue.repo.js'
 import type { IssueView } from '../issues/issue.types.js'
 import { NotificationService } from '../notifications/notification.service.js'
+import { GuestSwitchService } from '../settings/guest-switch.service.js'
 
 export type CommentPage = { comments: CommentView[]; nextCursor: string | null }
 
@@ -35,6 +38,9 @@ export class CommentService {
     private readonly authz: AuthzService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationService,
+    private readonly guestShares: GuestScopeRepo,
+    private readonly guestMail: GuestMailService,
+    private readonly guestSwitch: GuestSwitchService,
   ) {}
 
   /** Du plus ancien au plus récent ; `nextCursor` est celui du dernier commentaire servi quand il en reste. */
@@ -62,13 +68,22 @@ export class CommentService {
     }
   }
 
+  /**
+   * Un commentaire n'est visible des invités que sur demande explicite (`guestVisible`), qui exige
+   * `project.guests.manage` et un partage vivant du ticket ; sans elle, il reste interne.
+   */
   async create(
     caller: AuthzCaller,
     projectId: string,
     number: number,
     body: Document,
+    options: { guestVisible?: boolean } = {},
   ): Promise<CommentView> {
     const issue = await this.writable(projectId, number)
+    const guestVisible = options.guestVisible === true
+    if (guestVisible) {
+      await this.requireGuestAudience(caller, projectId, issue.id)
+    }
     const mentioned = await this.mentions(projectId, body)
     const plan = await this.notifications.forComment(projectId, issue.id, caller.userId, mentioned)
     const created = await this.comments.create(
@@ -84,20 +99,67 @@ export class CommentService {
         issue: toIssueRef(issue),
         commentId: comment.id,
       }),
+      undefined,
+      { visible: guestVisible },
     )
     await this.notifications.deliver(plan, issue)
+    if (guestVisible) {
+      await this.guestMail.commentVisible(issue, created.body)
+    }
 
     return created
   }
 
-  /** Seul l'auteur modifie son commentaire ; la date de modification est posée à chaque écriture. */
+  /**
+   * Rend le commentaire d'un membre visible ou non des invités du ticket ; le geste est audité. Le commentaire d'un
+   * invité reste toujours visible des invités.
+   */
+  async setGuestVisible(
+    caller: AuthzCaller,
+    projectId: string,
+    number: number,
+    commentId: string,
+    visible: boolean,
+  ): Promise<CommentView> {
+    const issue = await this.writable(projectId, number)
+    const current = await this.require(issue.id, commentId)
+    if (current.byGuest) {
+      throw conflict('guest_comment_fixed')
+    }
+    if (visible) {
+      await this.requireGuestAudience(caller, projectId, issue.id)
+    }
+    const updated = await this.comments.setGuestVisible(issue.id, commentId, visible, caller.userId)
+    if (updated === null) {
+      throw new NotFoundException()
+    }
+    if (current.guestVisible !== visible) {
+      await this.audit.record({
+        actorId: caller.userId,
+        action: 'guest.comment_visibility',
+        targetType: 'comment',
+        targetId: commentId,
+        data: { projectId, issueId: issue.id, visible },
+      })
+      if (visible) {
+        await this.guestMail.commentVisible(issue, updated.body)
+      }
+    }
+
+    return updated
+  }
+
+  /**
+   * Seul l'auteur modifie son commentaire ; la date de modification est posée à chaque écriture. Un commentaire de
+   * l'équipe visible des invités redevient interne (audité, sans courriel) : qui détient la clé le rend visible à nouveau.
+   */
   async update(
     caller: AuthzCaller,
     projectId: string,
     number: number,
     commentId: string,
     body: Document,
-  ): Promise<CommentView> {
+  ): Promise<CommentEditView> {
     const issue = await this.writable(projectId, number)
     const current = await this.require(issue.id, commentId)
     if (current.authorId !== caller.userId) {
@@ -121,9 +183,18 @@ export class CommentService {
     if (updated === null) {
       throw new NotFoundException()
     }
+    if (updated.reset) {
+      await this.audit.record({
+        actorId: caller.userId,
+        action: 'guest.comment_visibility',
+        targetType: 'comment',
+        targetId: commentId,
+        data: { projectId, issueId: issue.id, visible: false, cause: 'edited' },
+      })
+    }
     await this.notifications.deliver(plan, issue)
 
-    return updated
+    return { ...updated.view, guestVisibilityReset: updated.reset }
   }
 
   /** L'auteur supprime le sien ; un autre compte doit détenir `issue.comment.moderate`, et son geste est audité. */
@@ -150,6 +221,23 @@ export class CommentService {
         targetId: commentId,
         data: { projectId, issueId, authorId: current.authorId },
       })
+    }
+  }
+
+  /** Montrer aux invités exige la clé de gestion des invités et au moins un partage vivant du ticket. */
+  private async requireGuestAudience(
+    caller: AuthzCaller,
+    projectId: string,
+    issueId: string,
+  ): Promise<void> {
+    if (!(await this.authz.can(caller, 'project.guests.manage', { projectId }))) {
+      throw new ForbiddenException()
+    }
+    const live =
+      (await this.guestSwitch.enabled()) &&
+      (await this.guestShares.liveCount({ kind: 'issue', issueId, projectId }, new Date())) > 0
+    if (!live) {
+      throw conflict('no_guest_share')
     }
   }
 

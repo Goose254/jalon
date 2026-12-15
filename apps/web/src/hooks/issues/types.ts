@@ -10,7 +10,13 @@ import type {
   IssuePatch,
   UserRef,
 } from '@/types/issues/issues.types'
-import type { Attachment, Comment, CreateLinkInput, IssueLink } from '@/types/issues/related.types'
+import type {
+  Attachment,
+  Comment,
+  CreateLinkInput,
+  EditedComment,
+  IssueLink,
+} from '@/types/issues/related.types'
 
 /** Création d'un ticket */
 export type CreateIssueMutation = UseMutationResult<Issue, Error, CreateIssueInput>
@@ -43,10 +49,17 @@ export type EditCommentVariables = {
   body: Document
 }
 
+/** Variables de l'ajout d'un commentaire */
+export type AddCommentVariables = {
+  body: Document
+  /** Vrai quand le commentaire est rendu lisible par les invités du ticket */
+  guestVisible: boolean
+}
+
 /** Mutations sur les commentaires, les liens et les pièces jointes d'un ticket */
 export type RelatedMutations = {
-  addComment: UseMutationResult<Comment, Error, Document>
-  editComment: UseMutationResult<Comment, Error, EditCommentVariables>
+  addComment: UseMutationResult<Comment, Error, AddCommentVariables>
+  editComment: UseMutationResult<EditedComment, Error, EditCommentVariables>
   removeComment: UseMutationResult<void, Error, string>
   addLink: UseMutationResult<IssueLink, Error, CreateLinkInput>
   removeLink: UseMutationResult<void, Error, string>

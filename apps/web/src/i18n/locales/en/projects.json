@@ -274,6 +274,7 @@
     "templates": "Ticket templates",
     "automation": "Automation",
     "gitlab": "GitLab",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "guests": "Guests"
   }
 }

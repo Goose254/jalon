@@ -4736,13 +4736,13 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["person", "service_account"],
-            "description": "`service_account` for an application."
+            "enum": ["person", "service_account", "guest"],
+            "description": "`service_account` for an application, `guest` for an outside guest account."
           }
         },
         "required": ["id", "displayName", "kind"],
         "additionalProperties": false,
-        "description": "A person or a service account."
+        "description": "A person, a service account or a guest."
       },
       "ArchiveResult": {
         "type": "object",

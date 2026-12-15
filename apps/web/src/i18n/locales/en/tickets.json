@@ -436,6 +436,11 @@
       "added": "Time was logged.",
       "edited": "A time entry was edited.",
       "deleted": "A time entry was deleted."
+    },
+    "guestVisibility": {
+      "shown": "made a comment visible to guests",
+      "hidden": "made a comment internal",
+      "reset": "edited a comment visible to guests, which became internal again"
     }
   },
   "side": {

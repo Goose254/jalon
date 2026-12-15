@@ -204,6 +204,12 @@
       "title": "Déconnecter les autres sessions et les assistants ?",
       "lead": "Vos autres appareils seront déconnectés de Jalon, et tous les assistants connectés à votre compte perdront l'accès aussitôt : il faudra les autoriser de nouveau. Cette session reste ouverte.",
       "confirm": "Tout déconnecter"
+    },
+    "revokeOthersOnly": "Déconnecter les autres sessions",
+    "revokeOthersOnlyDialog": {
+      "title": "Déconnecter les autres sessions ?",
+      "lead": "Vos autres appareils seront déconnectés. Cette session reste ouverte.",
+      "confirm": "Déconnecter"
     }
   },
   "notifications": {

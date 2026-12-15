@@ -22,7 +22,7 @@ import { UserService } from '../identity/user.service.js'
 import { clientAddress } from '../security/client-address.js'
 import { CurrentPrincipal } from '../security/principal.js'
 import type { Principal } from '../security/principal.js'
-import { Authenticated } from '../security/route-markers.js'
+import { Authenticated, GuestAllowed } from '../security/route-markers.js'
 import { clearSessionCookie } from '../session/session-cookie.js'
 import { SessionService } from '../session/session.service.js'
 import type { SignInMethod } from '../session/session.types.js'
@@ -85,6 +85,7 @@ export class AuthController {
   }
 
   @Authenticated()
+  @GuestAllowed('GST-01')
   @Post('logout')
   @HttpCode(204)
   async logout(

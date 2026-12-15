@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
 import { UserRepo } from './user.repo.js'
-import type { AccountIdentity, UserRecord, UserStatus } from './user.types.js'
+import type { AccountIdentity, SignInAccount, UserRecord, UserStatus } from './user.types.js'
 import { AuthzService } from '../authz/authz.service.js'
 import { ConnectionService } from '../oauth/connection.service.js'
 import { SessionService } from '../session/session.service.js'
@@ -24,6 +24,16 @@ export class UserService {
   /** Les adresses sont stockées en minuscules : la recherche l'est aussi. */
   findByEmail(email: string): Promise<UserRecord | null> {
     return this.users.findByEmail(email.trim().toLowerCase())
+  }
+
+  /** La personne ou l'invité qui se connecte ou porte la session ; voir `UserRepo.findSignInById`. */
+  findSignInById(id: string): Promise<SignInAccount | null> {
+    return this.users.findSignInById(id)
+  }
+
+  /** Même lecture par l'adresse, comparée en minuscules. */
+  findSignInByEmail(email: string): Promise<SignInAccount | null> {
+    return this.users.findSignInByEmail(email.trim().toLowerCase())
   }
 
   /** Identité d'affichage des comptes donnés ; un compte supprimé n'y figure pas. */

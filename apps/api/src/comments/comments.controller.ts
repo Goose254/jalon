@@ -1,11 +1,12 @@
 // -- Imports bibliothèques --
+import { guestVisibilitySchema } from '@jalon/shared'
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common'
 
 // -- Imports internes --
-import { commentBody, commentsQuery } from './comment.schemas.js'
+import { commentBody, commentsQuery, createCommentBody } from './comment.schemas.js'
 import { CommentService } from './comment.service.js'
 import type { CommentPage } from './comment.service.js'
-import type { CommentView } from './comment.types.js'
+import type { CommentEditView, CommentView } from './comment.types.js'
 import { resourceId } from '../admin/admin-params.js'
 import { parseBody } from '../auth/request-context.js'
 import { issueNumber } from '../issues/issue-params.js'
@@ -40,11 +41,28 @@ export class CommentsController {
     @Param('number') number: string,
     @Body() body: unknown,
   ): Promise<CommentView> {
-    return this.comments.create(
+    const parsed = parseBody(createCommentBody, body)
+
+    return this.comments.create(principal, projectId, issueNumber(number), parsed.body, {
+      guestVisible: parsed.guestVisible === true,
+    })
+  }
+
+  @RequirePermission('project.guests.manage', PROJECT)
+  @Patch(':commentId/guest-visibility')
+  setGuestVisible(
+    @CurrentPrincipal() principal: Principal,
+    @Param('projectId') projectId: string,
+    @Param('number') number: string,
+    @Param('commentId') commentId: string,
+    @Body() body: unknown,
+  ): Promise<CommentView> {
+    return this.comments.setGuestVisible(
       principal,
       projectId,
       issueNumber(number),
-      parseBody(commentBody, body).body,
+      resourceId(commentId),
+      parseBody(guestVisibilitySchema, body).visible,
     )
   }
 
@@ -56,7 +74,7 @@ export class CommentsController {
     @Param('number') number: string,
     @Param('commentId') commentId: string,
     @Body() body: unknown,
-  ): Promise<CommentView> {
+  ): Promise<CommentEditView> {
     return this.comments.update(
       principal,
       projectId,

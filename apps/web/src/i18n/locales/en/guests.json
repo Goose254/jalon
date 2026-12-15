@@ -1,0 +1,182 @@
+{
+  "space": {
+    "items": {
+      "title": "Shared with you",
+      "subtitle": "The tickets and pages the team chose to show you.",
+      "caption": "Items shared with you",
+      "item": "Item",
+      "scope": "Project or space",
+      "level": "Access",
+      "updated": "Updated",
+      "emptyTitle": "Nothing is shared with you yet",
+      "emptyText": "When the team shares a ticket or a page, you will find it here.",
+      "failed": "The list could not be loaded. Try again."
+    },
+    "kind": {
+      "ticket": "Ticket",
+      "page": "Page"
+    },
+    "level": {
+      "read": "Read",
+      "comment": "Read and comment"
+    },
+    "back": "Shared with you",
+    "missingTitle": "This item is not available",
+    "missingText": "It is no longer shared with you, or its share has expired.",
+    "ticket": {
+      "project": "Project",
+      "type": "Type",
+      "priority": "Priority",
+      "dueDate": "Due date",
+      "assignee": "Assignee",
+      "unassigned": "Nobody",
+      "noDueDate": "None",
+      "created": "Created",
+      "updated": "Updated",
+      "description": "Description",
+      "noDescription": "No description."
+    },
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet.",
+      "team": "Team",
+      "guest": "Guest",
+      "you": "You",
+      "removed": "Removed guest",
+      "add": "Add a comment",
+      "placeholder": "Your comment, as plain text",
+      "submit": "Send",
+      "readOnly": "You can read this ticket, without commenting.",
+      "failed": "The comment could not be sent. Try again.",
+      "limited": "Too many comments in a short time. Try again later.",
+      "tooLong": "The comment is longer than {{max}} characters."
+    },
+    "page": {
+      "meta": "Space {{space}}, updated {{updated}}"
+    },
+    "account": {
+      "title": "My account",
+      "subtitle": "Your password, your second factor, your sessions and your preferences.",
+      "preferences": "Preferences",
+      "language": "Language",
+      "emails": "Receive emails",
+      "emailsHint": "An email when an item is shared with you, when the team makes a comment visible to you or when a ticket changes status.",
+      "saveFailed": "The preference could not be saved. Try again."
+    },
+    "failed": "This screen could not be loaded. Try again.",
+    "retry": "Try again"
+  },
+  "share": {
+    "banner_one": "Visible to {{count}} guest",
+    "banner_other": "Visible to {{count}} guests",
+    "manage": "Share with a guest",
+    "title": "Shared with",
+    "lead": "A guest reads only this item: not the rest of the project, not the internal comments.",
+    "caption": "Guests with access to this item",
+    "guest": "Guest",
+    "level": "Access",
+    "expiry": "Expires on (optional)",
+    "expiryHint": "Without a date, the share lasts until it is revoked.",
+    "expires": "Until {{date}}",
+    "noExpiry": "No expiry",
+    "inert": "Inactive",
+    "add": "Share",
+    "revoke": "Revoke",
+    "none": "No guest has access to this item.",
+    "noCandidates": "No guest belongs to this project or space: invite one from its settings.",
+    "pick": "Choose a guest",
+    "readOnlyPage": "A page is shared read only.",
+    "close": "Close",
+    "errors": {
+      "guests_disabled": "Guest access is turned off for the instance or for this project.",
+      "guest_unknown": "This guest does not belong to this project or space.",
+      "guest_inactive": "This guest account is deactivated.",
+      "guest_share_limit": "This guest has reached the maximum number of shares.",
+      "page_restricted": "A page with restricted reading cannot be shared.",
+      "page_not_shareable": "This page cannot be shared.",
+      "invalidExpiry": "The expiry date must be in the future, within a year.",
+      "forbidden": "You can no longer manage the shares of this item.",
+      "generic": "The operation failed. Try again."
+    }
+  },
+  "comments": {
+    "toggle": "Visible to guests",
+    "toggleHint": "The guests with access to the ticket will read this comment.",
+    "visibleBadge": "Visible to guests",
+    "guestBadge": "Guest",
+    "removedGuest": "Removed guest",
+    "show": "Show to guests",
+    "hide": "Make internal",
+    "failed": "The visibility could not be changed. Try again.",
+    "visibilityReset": "The comment is no longer visible to guests: it was edited."
+  },
+  "scope": {
+    "title": "Guests",
+    "subtitle": "Outside people, invited by name, who read only the tickets and pages you share with them.",
+    "instanceOff": "Guest access is turned off on the instance: an administrator can turn it on.",
+    "switch": "Allow guests",
+    "switchHint": "Off, no guest reads anything here any more, and no share is lost.",
+    "caption": "Guests of this project or space",
+    "guest": "Guest",
+    "status": "Status",
+    "shares": "Shares",
+    "noShares": "None",
+    "empty": "No guest attached here yet.",
+    "revoke": "Revoke the share",
+    "statuses": {
+      "invited": "Invited, not activated yet",
+      "active": "Active",
+      "deactivated": "Deactivated"
+    },
+    "errors": {
+      "guests_disabled": "Guest access is turned off on the instance.",
+      "guest_email_refused": "This address cannot be invited.",
+      "guest_limit": "This project or space has reached the maximum number of guests.",
+      "forbidden": "You can no longer manage guests here.",
+      "generic": "The operation failed. Try again."
+    },
+    "attachedByAdmin": "Guests are invited and attached to this project or space by the instance administration. You share tickets and pages with them."
+  },
+  "admin": {
+    "title": "Guests",
+    "subtitle": "The instance's outside accounts and what they read. Guest access stays closed until it is turned on here.",
+    "switch": "Turn on guest access",
+    "switchHint": "Off, no guest can sign in or read anything, and nothing can be shared.",
+    "caption": "Guest accounts",
+    "guest": "Guest",
+    "status": "Status",
+    "shares": "Shares",
+    "created": "Created",
+    "lastSignIn": "Last sign-in",
+    "never": "Never",
+    "empty": "No guest accounts.",
+    "deactivate": "Deactivate",
+    "activate": "Reactivate",
+    "delete": "Delete",
+    "deactivateTitle": "Deactivate {{name}}?",
+    "deactivateText": "Their sessions are closed at once and their shares stop working.",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteText": "The account and its shares are deleted. Their comments stay, signed \"removed guest\".",
+    "failed": "The operation failed. Try again.",
+    "inviteTitle": "Invite a guest",
+    "inviteHint": "A named outside account that reads only what a team shares with it. It receives an invitation by email.",
+    "name": "Name",
+    "email": "Email address",
+    "scope": "Project or space",
+    "noScope": "None for now",
+    "chooseScope": "Choose a project or a space",
+    "invite": "Invite",
+    "invited": "The invitation was sent.",
+    "kinds": {
+      "project": "Project",
+      "space": "Space"
+    },
+    "scopes": "Projects and spaces",
+    "noScopes": "None",
+    "scopesAction": "Attachments",
+    "scopesTitle": "Projects and spaces of {{name}}",
+    "attach": "Attach",
+    "detach": "Detach",
+    "detachHint": "Detaching removes their shares in this project or space at once. Attaching tells them by email."
+  }
+}

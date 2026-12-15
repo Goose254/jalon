@@ -75,13 +75,17 @@ export class AuthzRepo {
 
   /**
    * Accords du compte : les siens et ceux de ses groupes, avec le rôle de chacun. Un compte de service ne reçoit que
-   * ses propres accords de projet et d'espace : ni groupe, ni rôle d'instance.
+   * ses propres accords de projet et d'espace : ni groupe, ni rôle d'instance. Un invité n'en reçoit aucun, quoi que
+   * disent les tables : il ne lit que par ses partages.
    */
   async grantsOf(userId: string): Promise<GrantRow[]> {
     const account = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { kind: true },
     })
+    if (account?.kind === 'guest') {
+      return []
+    }
     const service = account?.kind === 'service_account'
     const memberships = service
       ? []

@@ -15,7 +15,7 @@ import type { Request } from 'express'
 import { isLoopbackAddress } from './loopback.js'
 import { principalOf } from './principal.js'
 import type { Principal } from './principal.js'
-import { resolveMarker } from './route-markers.js'
+import { guestSurfaceOf, resolveMarker } from './route-markers.js'
 import type { RouteMarker } from './route-markers.js'
 import { AuthzService } from '../authz/authz.service.js'
 import type { Decision } from '../authz/authz.types.js'
@@ -29,7 +29,9 @@ const PARAMS_PREFIX = 'params.'
  * de projet, d'espace ou de page résout la ressource depuis le paramètre du chemin, répond 404 (le même corps
  * que pour une ressource inexistante) à qui ne peut pas la lire et 403 à qui la lit sans avoir la clé. Toute
  * erreur de l'évaluateur, ou un paramètre de ressource absent de la requête, est un refus. `@Internal` ne regarde que l'adresse de la
- * socket : les en-têtes de relais (X-Forwarded-For et autres) et `request.ip` sont ignorés.
+ * socket : les en-têtes de relais (X-Forwarded-For et autres) et `request.ip` sont ignorés. Un principal invité n'atteint
+ * qu'une route `@Authenticated()` marquée `@GuestAllowed` : la garde de session l'a déjà refusé ailleurs, celle-ci le
+ * refuse encore.
  */
 @Injectable()
 export class PermissionGuard implements CanActivate {
@@ -46,6 +48,13 @@ export class PermissionGuard implements CanActivate {
         throw new ForbiddenException()
       }
       const marker = resolveMarker(context.getHandler())
+      const principal = principalOf(context.switchToHttp().getRequest<Request>())
+      if (
+        principal?.guest === true &&
+        (marker?.kind !== 'authenticated' || guestSurfaceOf(context.getHandler()) === null)
+      ) {
+        throw new ForbiddenException()
+      }
       switch (marker?.kind) {
         case 'public':
         case 'authenticated':

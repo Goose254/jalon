@@ -93,6 +93,14 @@ export type CommentItemProps = {
   onRemoveError: (error: Error | null) => void
 }
 
+/** Propriétés du bouton qui montre un commentaire aux invités ou le rend interne */
+export type CommentGuestToggleProps = {
+  comment: Comment
+  context: TicketContext
+  /** Appelé après chaque essai : vrai quand le serveur a refusé ou échoué */
+  onFailure: (failed: boolean) => void
+}
+
 /** Propriétés du champ d'ajout d'un commentaire */
 export type CommentComposerProps = {
   context: TicketContext

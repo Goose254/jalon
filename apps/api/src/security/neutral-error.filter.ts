@@ -4,6 +4,7 @@ import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common'
 import type { Request, Response } from 'express'
 
 // -- Imports internes --
+import { GUEST_ONLY_REASON, GuestOnlyException } from './guest-only.exception.js'
 import { isMcpPath } from './mcp-route.js'
 import { v1ErrorOf } from './v1-error.js'
 import { fullPathOf, isV1Path } from './v1-route.js'
@@ -41,7 +42,7 @@ const mcpChallenge = (
  * Réponse d'erreur uniforme : un code et un texte neutre pour 401, 403, 404 et les erreurs
  * inattendues (jamais de trace ni de nom de framework). Les autres erreurs HTTP gardent leur corps. Seules
  * exceptions : le motif `pending_expired` d'un second facteur sans état en attente, et `personal_disabled` de l'écran
- * de consentement quand les connexions personnelles sont coupées. Sous `/api/v1` et sur `/api/mcp`, toute
+ * de consentement quand les connexions personnelles sont coupées, et `guest_only` d'une session d'invité hors de sa surface. Sous `/api/v1` et sur `/api/mcp`, toute
  * erreur prend le corps de l'API publique : `{ error: { status, reason, message } }` ; un 401 du serveur MCP porte aussi
  * l'en-tête `WWW-Authenticate`.
  */
@@ -73,6 +74,10 @@ export class NeutralErrorFilter implements ExceptionFilter {
         response
           .status(status)
           .json({ statusCode: status, message, reason: PENDING_EXPIRED_REASON })
+        return
+      }
+      if (exception instanceof GuestOnlyException) {
+        response.status(status).json({ statusCode: status, message, reason: GUEST_ONLY_REASON })
         return
       }
       if (exception instanceof PersonalDisabledException) {

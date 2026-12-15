@@ -21,7 +21,7 @@ import type { TotpEnrollment } from '../credentials/totp.service.js'
 import { InvitationService } from '../identity/invitation.service.js'
 import type { OpenInvitation } from '../identity/invitation.types.js'
 import { UserService } from '../identity/user.service.js'
-import type { UserRecord } from '../identity/user.types.js'
+import type { SignInAccount, UserRecord } from '../identity/user.types.js'
 import { ConnectionService } from '../oauth/connection.service.js'
 import { PendingService } from '../pending/pending.service.js'
 import type { PendingData } from '../pending/pending.types.js'
@@ -34,6 +34,10 @@ export type EnrollmentState = {
   invitation: OpenInvitation
   user: UserRecord
 }
+
+/** Une invitation d'invité ne s'accepte que pour un compte invité, une invitation ordinaire que pour une personne. */
+const kindMatches = (invitation: OpenInvitation, user: SignInAccount): boolean =>
+  invitation.purpose === 'reset' || (invitation.purpose === 'guest') === (user.kind === 'guest')
 
 /** Issue de l'inscription d'une clé d'accès : les codes de secours (vides s'ils ont déjà été délivrés) ou le refus. */
 export type PasskeyEnrollment =
@@ -114,11 +118,12 @@ export class EnrollmentService {
       return null
     }
     const invitation = await this.invitations.findOpenById(pending.invitationId)
-    const user = invitation === null ? null : await this.users.findById(pending.userId)
+    const user = invitation === null ? null : await this.users.findSignInById(pending.userId)
     if (
       invitation === null ||
       user === null ||
       user.status !== (invitation.purpose === 'reset' ? 'active' : 'invited') ||
+      !kindMatches(invitation, user) ||
       invitation.userId !== user.id
     ) {
       await this.pending.destroy(pendingId)

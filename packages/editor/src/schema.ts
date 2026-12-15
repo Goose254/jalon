@@ -5,7 +5,7 @@
  */
 
 // -- Imports bibliothèques --
-import { parseIssueKey } from '@jalon/shared'
+import { containsNul, parseIssueKey } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -44,7 +44,11 @@ const marksSchema = z
   .max(MARKS_MAX)
   .refine((marks) => new Set(marks.map((mark) => mark.type)).size === marks.length)
 
-const text = z.string().min(1)
+// Le caractère nul n'entre pas dans un JSON de PostgreSQL : un document qui en porte est refusé à l'entrée.
+const text = z
+  .string()
+  .min(1)
+  .refine((value) => !containsNul(value))
 
 const inlineMembers: Member[] = [
   z.strictObject({ type: z.literal('text'), text, marks: marksSchema.optional() }),

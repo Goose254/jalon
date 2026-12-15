@@ -126,6 +126,11 @@ export class IssueMoveRepo {
       await tx.issueWatcher.deleteMany({
         where: { issueId: { in: ids }, userId: { notIn: [...input.keepWatchers] } },
       })
+      // Un partage avec un invité vaut pour le projet d'origine : il ne suit pas le ticket.
+      await tx.guestShare.updateMany({
+        where: { issueId: { in: ids }, revokedAt: null },
+        data: { revokedAt: new Date() },
+      })
       await insertNotifications(tx, main.id, input.actorId, input.notification)
       const moved: IssueView[] = []
       for (const id of ids) {

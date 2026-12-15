@@ -436,6 +436,11 @@
       "added": "Du temps a été saisi.",
       "edited": "Une saisie de temps a été modifiée.",
       "deleted": "Une saisie de temps a été supprimée."
+    },
+    "guestVisibility": {
+      "shown": "a rendu un commentaire visible par les invités",
+      "hidden": "a rendu un commentaire interne",
+      "reset": "a modifié un commentaire visible par les invités, qui est redevenu interne"
     }
   },
   "side": {

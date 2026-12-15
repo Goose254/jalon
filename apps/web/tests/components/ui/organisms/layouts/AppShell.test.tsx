@@ -90,7 +90,7 @@ describe('AppShell', () => {
   })
 
   it.each([
-    ['instance.users.manage', ['Utilisateurs']],
+    ['instance.users.manage', ['Utilisateurs', 'Invités']],
     ['instance.audit.read', ["Journal d'audit"]],
     ['instance.roles.manage', ['Rôles', 'Accords']],
     ['instance.groups.manage', ['Groupes']],

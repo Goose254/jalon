@@ -11,6 +11,7 @@ import type {
   UserChange,
   UserChangeResult,
   UserFilter,
+  SignInAccount,
   UserListItem,
   UserRecord,
   UserStatus,
@@ -82,8 +83,11 @@ class LastAdminError extends Error {}
 
 type CoreRecord = Omit<UserRecord, 'isInstanceAdmin'>
 
-/** Seules les personnes se connectent, se listent et se désignent : un compte de service a son propre dépôt. */
+/** Seules les personnes se listent et se désignent : un compte de service et un invité ont leur propre dépôt. */
 const PERSON = { kind: 'person' } as const
+
+/** Les comptes qui se connectent : les personnes et les invités, jamais un compte de service. */
+const SIGN_IN = { kind: { in: ['person', 'guest'] as ('person' | 'guest')[] } }
 
 /**
  * Comptes (les personnes). L'indicateur `isInstanceAdmin` n'est pas une colonne lue : il est dérivé du rôle
@@ -113,6 +117,29 @@ export class UserRepo {
     })
 
     return user === null ? null : this.withFlag(user)
+  }
+
+  /**
+   * Le compte qui se connecte ou porte la session : une personne ou un invité. Réservé à la connexion, aux gardes et
+   * aux identifiants du compte ; tout le reste ne connaît que les personnes (`findById`).
+   */
+  async findSignInById(id: string): Promise<SignInAccount | null> {
+    const user = await this.prisma.user.findFirst({
+      where: { id, ...SIGN_IN },
+      select: { ...SELECTION, kind: true },
+    })
+
+    return user === null ? null : this.withSignInKind(user)
+  }
+
+  /** Même lecture par l'adresse (en minuscules), pour l'étape du mot de passe. */
+  async findSignInByEmail(email: string): Promise<SignInAccount | null> {
+    const user = await this.prisma.user.findFirst({
+      where: { email, ...SIGN_IN },
+      select: { ...SELECTION, kind: true },
+    })
+
+    return user === null ? null : this.withSignInKind(user)
   }
 
   /** Vrai quand au moins un administrateur d'instance est actif. */
@@ -279,6 +306,18 @@ export class UserRepo {
       }
       throw error
     }
+  }
+
+  /** Un invité n'est jamais administrateur : son indicateur reste faux sans lecture des accords. */
+  private async withSignInKind(
+    user: CoreRecord & { kind: 'person' | 'service_account' | 'guest' },
+  ): Promise<SignInAccount> {
+    const { kind, ...core } = user
+    if (kind === 'guest') {
+      return { ...core, isInstanceAdmin: false, kind }
+    }
+
+    return { ...(await this.withFlag(core)), kind: 'person' }
   }
 
   private async withFlag(user: CoreRecord, db?: Db): Promise<UserRecord> {

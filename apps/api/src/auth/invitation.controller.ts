@@ -53,7 +53,8 @@ export class InvitationController {
       throw new NotFoundException()
     }
 
-    return { email: invitation.email, purpose: invitation.purpose }
+    // L'invitation d'un invité s'accepte comme une autre : la réponse publique ne dit pas de quel genre est le compte.
+    return { email: invitation.email, purpose: invitation.purpose === 'reset' ? 'reset' : 'invite' }
   }
 
   @Public('EXP-06')

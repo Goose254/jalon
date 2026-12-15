@@ -12,6 +12,7 @@ import admin from '@/i18n/locales/fr/admin.json'
 import auth from '@/i18n/locales/fr/auth.json'
 import common from '@/i18n/locales/fr/common.json'
 import gitlab from '@/i18n/locales/fr/gitlab.json'
+import guests from '@/i18n/locales/fr/guests.json'
 import overview from '@/i18n/locales/fr/overview.json'
 import planning from '@/i18n/locales/fr/planning.json'
 import projectSettings from '@/i18n/locales/fr/projectSettings.json'
@@ -27,7 +28,8 @@ export const DEFAULT_NAMESPACE: string = 'common'
 // invitation, activation), `admin` (administration), `account` (sécurité du compte), `projects` (projets),
 // `projectSettings` (workflow et champs d'un projet), `tickets` (liste, création et fiche d'un ticket),
 // `releases` (versions, epics et feuille de route), `planning` (tableau, backlog et sprints), `gitlab` (lien avec GitLab :
-// intégrations de l'instance, réglages d'un projet et panneau de développement d'un ticket). `spaces` (documents :
+// intégrations de l'instance, réglages d'un projet et panneau de développement d'un ticket), `guests` (accès invité :
+// l'espace des invités, les partages et les réglages côté membres). `spaces` (documents :
 // espaces, arbre de pages, éditeur collaboratif, historique, restrictions) se charge à part, avec les écrans qui le lisent.
 export const NAMESPACES: readonly string[] = [
   DEFAULT_NAMESPACE,
@@ -41,6 +43,7 @@ export const NAMESPACES: readonly string[] = [
   'planning',
   'gitlab',
   'overview',
+  'guests',
 ]
 
 type LocaleModule = { default: ResourceKey }
@@ -118,6 +121,7 @@ void i18n
         planning,
         gitlab,
         overview,
+        guests,
       },
     },
     interpolation: { escapeValue: false },

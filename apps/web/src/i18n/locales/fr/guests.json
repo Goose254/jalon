@@ -1,0 +1,182 @@
+{
+  "space": {
+    "items": {
+      "title": "Partagé avec vous",
+      "subtitle": "Les tickets et les pages que l'équipe a choisi de vous montrer.",
+      "caption": "Éléments partagés avec vous",
+      "item": "Élément",
+      "scope": "Projet ou espace",
+      "level": "Accès",
+      "updated": "Mis à jour",
+      "emptyTitle": "Rien n'est partagé avec vous pour l'instant",
+      "emptyText": "Quand l'équipe partagera un ticket ou une page, vous le trouverez ici.",
+      "failed": "La liste n'a pas pu être chargée. Réessayez."
+    },
+    "kind": {
+      "ticket": "Ticket",
+      "page": "Page"
+    },
+    "level": {
+      "read": "Lecture",
+      "comment": "Lecture et commentaires"
+    },
+    "back": "Partagé avec vous",
+    "missingTitle": "Cet élément n'est pas disponible",
+    "missingText": "Il n'est plus partagé avec vous, ou son partage a expiré.",
+    "ticket": {
+      "project": "Projet",
+      "type": "Type",
+      "priority": "Priorité",
+      "dueDate": "Échéance",
+      "assignee": "Responsable",
+      "unassigned": "Personne",
+      "noDueDate": "Aucune",
+      "created": "Créé",
+      "updated": "Mis à jour",
+      "description": "Description",
+      "noDescription": "Aucune description."
+    },
+    "comments": {
+      "title": "Commentaires",
+      "empty": "Aucun commentaire pour l'instant.",
+      "team": "Équipe",
+      "guest": "Invité",
+      "you": "Vous",
+      "removed": "Invité supprimé",
+      "add": "Ajouter un commentaire",
+      "placeholder": "Votre commentaire, en texte simple",
+      "submit": "Envoyer",
+      "readOnly": "Vous pouvez lire ce ticket, sans le commenter.",
+      "failed": "Le commentaire n'a pas pu être envoyé. Réessayez.",
+      "limited": "Trop de commentaires en peu de temps. Réessayez plus tard.",
+      "tooLong": "Le commentaire dépasse {{max}} caractères."
+    },
+    "page": {
+      "meta": "Espace {{space}}, mis à jour {{updated}}"
+    },
+    "account": {
+      "title": "Mon compte",
+      "subtitle": "Votre mot de passe, votre seconde vérification, vos sessions et vos préférences.",
+      "preferences": "Préférences",
+      "language": "Langue",
+      "emails": "Recevoir les courriels",
+      "emailsHint": "Un courriel quand un élément est partagé avec vous, quand l'équipe rend un commentaire visible pour vous ou quand un ticket change de statut.",
+      "saveFailed": "La préférence n'a pas pu être enregistrée. Réessayez."
+    },
+    "failed": "Cet écran n'a pas pu être chargé. Réessayez.",
+    "retry": "Réessayer"
+  },
+  "share": {
+    "banner_one": "Visible par {{count}} invité",
+    "banner_other": "Visible par {{count}} invités",
+    "manage": "Partager avec un invité",
+    "title": "Partagé avec",
+    "lead": "Un invité ne lit que cet élément : ni le reste du projet, ni les commentaires internes.",
+    "caption": "Invités qui ont accès à cet élément",
+    "guest": "Invité",
+    "level": "Accès",
+    "expiry": "Expire le (facultatif)",
+    "expiryHint": "Sans date, le partage dure jusqu'à son retrait.",
+    "expires": "Jusqu'au {{date}}",
+    "noExpiry": "Sans échéance",
+    "inert": "Inactif",
+    "add": "Partager",
+    "revoke": "Retirer",
+    "none": "Aucun invité n'a accès à cet élément.",
+    "noCandidates": "Aucun invité n'est rattaché à ce projet ou à cet espace : invitez-en un depuis ses paramètres.",
+    "pick": "Choisir un invité",
+    "readOnlyPage": "Une page se partage en lecture seule.",
+    "close": "Fermer",
+    "errors": {
+      "guests_disabled": "L'accès invité est désactivé pour l'instance ou pour ce projet.",
+      "guest_unknown": "Cet invité n'est pas rattaché à ce projet ou à cet espace.",
+      "guest_inactive": "Ce compte invité est désactivé.",
+      "guest_share_limit": "Cet invité a atteint le nombre maximal de partages.",
+      "page_restricted": "Une page dont la lecture est restreinte ne peut pas être partagée.",
+      "page_not_shareable": "Cette page ne peut pas être partagée.",
+      "invalidExpiry": "La date d'expiration doit être à venir, dans l'année.",
+      "forbidden": "Vous ne pouvez plus gérer les partages de cet élément.",
+      "generic": "L'opération a échoué. Réessayez."
+    }
+  },
+  "comments": {
+    "toggle": "Visible par les invités",
+    "toggleHint": "Les invités qui ont accès au ticket liront ce commentaire.",
+    "visibleBadge": "Visible par les invités",
+    "guestBadge": "Invité",
+    "removedGuest": "Invité supprimé",
+    "show": "Montrer aux invités",
+    "hide": "Rendre interne",
+    "failed": "La visibilité n'a pas pu être changée. Réessayez.",
+    "visibilityReset": "Le commentaire n'est plus visible par les invités : il a été modifié."
+  },
+  "scope": {
+    "title": "Invités",
+    "subtitle": "Des personnes extérieures, invitées par leur nom, qui lisent seulement les tickets et les pages que vous leur partagez.",
+    "instanceOff": "L'accès invité est désactivé sur l'instance : un administrateur peut l'activer.",
+    "switch": "Autoriser les invités",
+    "switchHint": "Éteint, aucun invité ne lit plus rien ici, sans que les partages soient perdus.",
+    "caption": "Invités de ce projet ou de cet espace",
+    "guest": "Invité",
+    "status": "État",
+    "shares": "Partages",
+    "noShares": "Aucun",
+    "empty": "Aucun invité rattaché ici pour l'instant.",
+    "revoke": "Retirer le partage",
+    "statuses": {
+      "invited": "Invité, pas encore activé",
+      "active": "Actif",
+      "deactivated": "Désactivé"
+    },
+    "errors": {
+      "guests_disabled": "L'accès invité est désactivé sur l'instance.",
+      "guest_email_refused": "Cette adresse ne peut pas être invitée.",
+      "guest_limit": "Ce projet ou cet espace a atteint le nombre maximal d'invités.",
+      "forbidden": "Vous ne pouvez plus gérer les invités ici.",
+      "generic": "L'opération a échoué. Réessayez."
+    },
+    "attachedByAdmin": "Les invités sont invités et rattachés à ce projet ou cet espace par l'administration de l'instance. Vous partagez avec eux des tickets et des pages."
+  },
+  "admin": {
+    "title": "Invités",
+    "subtitle": "Les comptes extérieurs de l'instance et ce qu'ils lisent. L'accès invité est fermé tant qu'il n'est pas activé ici.",
+    "switch": "Activer l'accès invité",
+    "switchHint": "Éteint, aucun invité ne peut se connecter ni lire quoi que ce soit, et rien ne peut être partagé.",
+    "caption": "Comptes invités",
+    "guest": "Invité",
+    "status": "État",
+    "shares": "Partages",
+    "created": "Créé",
+    "lastSignIn": "Dernière connexion",
+    "never": "Jamais",
+    "empty": "Aucun compte invité.",
+    "deactivate": "Désactiver",
+    "activate": "Réactiver",
+    "delete": "Supprimer",
+    "deactivateTitle": "Désactiver {{name}} ?",
+    "deactivateText": "Ses sessions sont fermées tout de suite et ses partages cessent d'agir.",
+    "deleteTitle": "Supprimer {{name}} ?",
+    "deleteText": "Le compte et ses partages sont supprimés. Ses commentaires restent, signés « invité supprimé ».",
+    "failed": "L'opération a échoué. Réessayez.",
+    "inviteTitle": "Inviter un invité",
+    "inviteHint": "Un compte extérieur, nommé, qui ne lit que ce qu'une équipe lui partage. Il reçoit une invitation par courriel.",
+    "name": "Nom",
+    "email": "Adresse e-mail",
+    "scope": "Projet ou espace",
+    "noScope": "Aucun pour l'instant",
+    "chooseScope": "Choisir un projet ou un espace",
+    "invite": "Inviter",
+    "invited": "L'invitation est envoyée.",
+    "kinds": {
+      "project": "Projet",
+      "space": "Espace"
+    },
+    "scopes": "Projets et espaces",
+    "noScopes": "Aucun",
+    "scopesAction": "Rattachements",
+    "scopesTitle": "Projets et espaces de {{name}}",
+    "attach": "Rattacher",
+    "detach": "Détacher",
+    "detachHint": "Détacher retire tout de suite ses partages de ce projet ou de cet espace. Rattacher le prévient par courriel."
+  }
+}

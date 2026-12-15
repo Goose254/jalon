@@ -45,3 +45,18 @@ describe("UserAvatar d'application", () => {
     expect(screen.getByText('AA')).toBeInTheDocument()
   })
 })
+
+describe("ActorName d'un invité", () => {
+  it('ajoute la mention « Invité », sans lien', () => {
+    renderWithProviders(
+      <ActorName
+        name="Claire Externe"
+        kind="guest"
+      />,
+    )
+
+    expect(screen.getByText('Claire Externe')).toBeInTheDocument()
+    expect(screen.getByText('Invité')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+})

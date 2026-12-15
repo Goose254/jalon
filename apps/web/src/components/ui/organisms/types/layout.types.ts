@@ -51,6 +51,7 @@ export type NavEntry = {
     | 'shell.nav.pageOrphans'
     | 'shell.nav.integrations'
     | 'shell.nav.serviceAccounts'
+    | 'shell.nav.guests'
     | 'shell.nav.settings'
   /** Icône de l'entrée */
   icon: IconName
@@ -108,4 +109,14 @@ export type SidebarProps = {
 export type AppShellProps = {
   /** Section de navigation propre au contexte, affichée sous les entrées principales */
   sidebarSection?: ReactNode
+}
+
+/** Propriétés de la coque de l'espace invité */
+export type GuestShellProps = {
+  /** Nom de l'invité connecté */
+  name: string
+  /** Appelé au clic sur « Se déconnecter » */
+  onSignOut: () => void
+  /** Écran affiché sous la barre */
+  children: ReactNode
 }

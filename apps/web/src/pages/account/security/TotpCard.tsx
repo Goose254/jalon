@@ -14,10 +14,13 @@ import classes from '@/pages/account/security/Security.module.css'
 import { TotpRemoveDialog } from '@/pages/account/security/TotpRemoveDialog'
 import { TotpReplaceDialog } from '@/pages/account/security/TotpReplaceDialog'
 import { isLastTotp } from '@/pages/account/security/security.utils'
-import type { SummaryCardProps } from '@/pages/account/security/types'
+import type { TotpCardProps } from '@/pages/account/security/types'
 
-/** Application d'authentification : état, remplacement et retrait (refusé tant qu'elle est le dernier second facteur). */
-export const TotpCard = ({ summary }: SummaryCardProps): ReactElement => {
+/**
+ * Application d'authentification : état, remplacement et retrait (refusé tant qu'elle est le dernier second facteur).
+ * Avec `removable` à faux (un invité), seul le remplacement est proposé.
+ */
+export const TotpCard = ({ summary, removable = true }: TotpCardProps): ReactElement => {
   const { t } = useTranslation('account')
   const [dialog, setDialog] = useState<'replace' | 'remove' | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -47,7 +50,7 @@ export const TotpCard = ({ summary }: SummaryCardProps): ReactElement => {
         icon="phone"
         label={t('totp.rowLabel')}
         sublabel={
-          lastFactor
+          lastFactor && removable
             ? `${t('totp.rowActive')}. ${t('totp.lastFactor')}`
             : summary.totpEnrolled
               ? t('totp.rowActive')
@@ -64,7 +67,7 @@ export const TotpCard = ({ summary }: SummaryCardProps): ReactElement => {
             >
               {summary.totpEnrolled ? t('totp.replace') : t('totp.setup')}
             </DefaultButton>
-            {summary.totpEnrolled && (
+            {summary.totpEnrolled && removable && (
               <DangerButton
                 size="sm"
                 disabled={lastFactor}

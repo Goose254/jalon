@@ -88,6 +88,30 @@ export const recomputeRestrictors = async (
     FROM sub WHERE "page"."id" = sub."id"`
 }
 
+/**
+ * Révoque les partages d'invité des pages du sous-arbre qu'une restriction de lecture couvre désormais, ou qui ont
+ * quitté l'espace où elles ont été partagées ; renvoie les partages révoqués. À appeler après `recomputeRestrictors`,
+ * dans la même transaction.
+ */
+export const revokeHiddenGuestShares = async (
+  tx: Prisma.TransactionClient,
+  rootId: string,
+): Promise<string[]> => {
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    WITH RECURSIVE sub AS (
+      SELECT p."id" FROM "page" p WHERE p."id" = ${rootId}::uuid
+      UNION ALL
+      SELECT c."id" FROM "page" c JOIN sub ON c."parent_id" = sub."id"
+    )
+    UPDATE "guest_share" s SET "revoked_at" = now()
+    FROM "page" p
+    WHERE s."page_id" = p."id" AND p."id" IN (SELECT "id" FROM sub) AND s."revoked_at" IS NULL
+      AND (cardinality(p."view_restrictors") > 0 OR p."space_id" IS DISTINCT FROM s."space_id")
+    RETURNING s."id"`
+
+  return rows.map((row) => row.id)
+}
+
 /** Vrai quand `candidate` est la page `pageId` ou l'un de ses descendants. */
 export const isInSubtree = async (
   tx: Prisma.TransactionClient,

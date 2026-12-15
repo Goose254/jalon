@@ -3,6 +3,7 @@ import { Controller, Get, Post, SetMetadata } from '@nestjs/common'
 import { McpController } from '../../src/security/mcp-route.js'
 import {
   Authenticated,
+  GuestAllowed,
   Internal,
   Public,
   RequirePermission,
@@ -37,6 +38,13 @@ export class MarkedFixtureController {
     return { ok: true }
   }
 
+  @Authenticated()
+  @GuestAllowed('GST-90')
+  @Get('guest')
+  guestOpen(): { ok: true } {
+    return { ok: true }
+  }
+
   @RequirePermission('issue.create', { project: 'params.projectId' })
   @Post('permission/:projectId')
   permission(): { ok: true } {
@@ -57,6 +65,28 @@ export class MarkedFixtureController {
 
   helper(): string {
     return 'pas une route'
+  }
+}
+
+/** Une ouverture aux invités sur une route que garde une permission : refusée au démarrage. */
+@Controller('guest-permission')
+export class GuestOnPermissionFixtureController {
+  @RequirePermission('instance.users.manage')
+  @GuestAllowed('GST-91')
+  @Get()
+  leak(): { ok: true } {
+    return { ok: true }
+  }
+}
+
+/** Deux routes qui portent le même identifiant d'ouverture aux invités : refusées au démarrage. */
+@Controller('guest-twice')
+export class GuestDuplicateFixtureController {
+  @Authenticated()
+  @GuestAllowed('GST-90')
+  @Get()
+  again(): { ok: true } {
+    return { ok: true }
   }
 }
 

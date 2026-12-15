@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import {
+  COMMENT_GUEST_VISIBILITY_FIELD,
   formatDuration,
   isEpicColor,
   TIME_ESTIMATE_FIELD,
@@ -103,6 +104,13 @@ export const describeChange = (
     return change.actor === null
       ? { summary: t(`history.timeLogHidden.${action}`), system: true }
       : { summary: t(`history.timeLog.${action}`) }
+  }
+  if (field === COMMENT_GUEST_VISIBILITY_FIELD) {
+    const after: Loose = isObject(change.after) ? change.after : {}
+    const state: 'shown' | 'hidden' | 'reset' =
+      after['visible'] === true ? 'shown' : after['cause'] === 'edited' ? 'reset' : 'hidden'
+
+    return { summary: t(`history.guestVisibility.${state}`) }
   }
   if (field === 'archived') {
     const archiving: boolean = change.after === true

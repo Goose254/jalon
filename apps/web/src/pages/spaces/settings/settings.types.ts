@@ -10,9 +10,11 @@ export type SpaceSettingsFormProps = {
 /** Section de la zone des paramètres d'un espace autonome */
 export type SpaceSettingsSection = {
   value: string
-  labelKey: 'settings.nav.general' | 'settings.nav.members'
+  labelKey: 'settings.nav.general' | 'settings.nav.members' | 'settings.nav.guests'
   /** Permission d'espace qui ouvre la section ; absente, tout lecteur la voit */
-  permission?: 'space.settings.manage'
+  permission?: 'space.settings.manage' | 'project.guests.manage'
+  /** Section des invités : cachée tant que l'accès invité de l'instance est éteint */
+  guestsOnly?: true
 }
 
 /** Propriétés de la boîte d'ajout d'un membre d'espace */

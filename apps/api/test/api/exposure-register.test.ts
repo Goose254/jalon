@@ -167,6 +167,7 @@ describe('lecture du registre', () => {
     markerCount: 1,
     v1: false,
     mcp: false,
+    guestSurface: null,
   })
 
   it('détecte un identifiant inconnu, une route en trop et une route manquante', () => {

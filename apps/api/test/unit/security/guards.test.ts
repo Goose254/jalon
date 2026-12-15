@@ -77,6 +77,8 @@ const guardWith = (doubles: SecurityDoubles): SessionGuard =>
     {
       authenticate: () => Promise.reject(new UnauthorizedException()),
     } as unknown as McpBearerAuthenticator,
+    doubles.asGuestSwitch(),
+    doubles.asRateLimits(),
   )
 
 describe('SessionGuard', () => {
@@ -192,6 +194,89 @@ describe('SessionGuard', () => {
   })
 })
 
+describe('SessionGuard et les invités', () => {
+  const guestDoubles = (): SecurityDoubles => {
+    const doubles = new SecurityDoubles()
+    doubles.addUser({ id: 'g1', kind: 'guest' })
+    doubles.addSession('g1', SESSION_ID, { method: 'local', guest: true })
+
+    return doubles
+  }
+  const asGuest = (doubles: SecurityDoubles, handler: () => unknown): Promise<boolean> =>
+    guardWith(doubles).canActivate(contextOf({ handler, headers: cookieOf(SESSION_ID) }))
+
+  it('admet un invité sur une route @GuestAllowed et pose un principal invité', async () => {
+    const doubles = guestDoubles()
+    const request: { headers: Record<string, string>; principal?: Principal } = {
+      headers: cookieOf(SESSION_ID),
+    }
+    const context = {
+      getType: () => 'http',
+      getHandler: () => proto.guestOpen,
+      getClass: () => MarkedFixtureController,
+      switchToHttp: () => ({ getRequest: () => request }),
+    } as unknown as ExecutionContext
+
+    await expect(guardWith(doubles).canActivate(context)).resolves.toBe(true)
+    expect(request.principal).toEqual({
+      userId: 'g1',
+      sessionId: SESSION_ID,
+      isInstanceAdmin: false,
+      guest: true,
+    })
+  })
+
+  it.each(['session', 'sessionWrite', 'permission', 'instancePermission'] as const)(
+    'refuse en 403 un invité sur la route %s, qui ne porte pas @GuestAllowed',
+    async (name) => {
+      await expect(asGuest(guestDoubles(), proto[name])).rejects.toThrow(ForbiddenException)
+    },
+  )
+
+  it("refuse en 401 la session d'un invité quand l'instance n'accepte plus d'invités", async () => {
+    const doubles = guestDoubles()
+    doubles.guestsEnabled = false
+
+    await expect(asGuest(doubles, proto.guestOpen)).rejects.toThrow(UnauthorizedException)
+  })
+
+  it("refuse en 401 une session d'invité ouverte par le fournisseur, ou sans la marque d'invité", async () => {
+    const byProvider = new SecurityDoubles()
+    byProvider.addUser({ id: 'g1', kind: 'guest' })
+    byProvider.addSession('g1', SESSION_ID, { method: 'gitlab', guest: true })
+    const unmarked = new SecurityDoubles()
+    unmarked.addUser({ id: 'g1', kind: 'guest' })
+    unmarked.addSession('g1', SESSION_ID)
+
+    await expect(asGuest(byProvider, proto.guestOpen)).rejects.toThrow(UnauthorizedException)
+    await expect(asGuest(unmarked, proto.guestOpen)).rejects.toThrow(UnauthorizedException)
+  })
+
+  it("refuse en 401 la marque d'invité sur la session d'une personne", async () => {
+    const doubles = new SecurityDoubles()
+    doubles.addUser({ id: 'u1' })
+    doubles.addSession('u1', SESSION_ID, { method: 'local', guest: true })
+
+    await expect(asGuest(doubles, proto.session)).rejects.toThrow(UnauthorizedException)
+  })
+
+  it('refuse en 429 un invité qui dépasse sa limite de débit', async () => {
+    const doubles = guestDoubles()
+    doubles.guestBudget = 1
+
+    await expect(asGuest(doubles, proto.guestOpen)).resolves.toBe(true)
+    await expect(asGuest(doubles, proto.guestOpen)).rejects.toMatchObject({ status: 429 })
+  })
+
+  it('laisse une personne passer sur une route ouverte aux invités, sans la marquer comme invitée', async () => {
+    const doubles = new SecurityDoubles()
+    doubles.addUser({ id: 'u1' })
+    doubles.addSession('u1', SESSION_ID)
+
+    await expect(asGuest(doubles, proto.guestOpen)).resolves.toBe(true)
+  })
+})
+
 const PROJECT = '00000000-0000-7000-8000-0000000000aa'
 const OTHER_PROJECT = '00000000-0000-7000-8000-0000000000bb'
 
@@ -231,6 +316,20 @@ describe('PermissionGuard', () => {
 
   it('refuse en 403 un gestionnaire sans marqueur', async () => {
     await expect(run(proto.helper, 'admin')).rejects.toThrow(ForbiddenException)
+  })
+
+  it("refuse encore en 403 un principal invité hors d'une route @GuestAllowed", async () => {
+    const guestCall = (handler: () => unknown): Promise<boolean> =>
+      Promise.resolve(
+        guard.canActivate(
+          contextOf({ handler, principal: { ...callerOf('nobody'), guest: true } }),
+        ),
+      )
+
+    await expect(guestCall(proto.session)).rejects.toThrow(ForbiddenException)
+    await expect(guestCall(proto.open)).rejects.toThrow(ForbiddenException)
+    await expect(guestCall(proto.instancePermission)).rejects.toThrow(ForbiddenException)
+    await expect(guestCall(proto.guestOpen)).resolves.toBe(true)
   })
 
   it('refuse en 403 une clé inconnue du catalogue : le marqueur est invalide', async () => {

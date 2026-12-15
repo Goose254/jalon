@@ -9,6 +9,8 @@ export type SessionData = {
   ip: string | null
   userAgent: string | null
   method: SignInMethod
+  /** Vrai pour la session d'un invité : durées plus courtes, et la garde vérifie que le compte est bien un invité. */
+  guest?: boolean
 }
 
 /** Session lue : ses données et son identifiant, qui ne quitte jamais le serveur ni le cookie. */
@@ -22,4 +24,5 @@ export type CreateSessionInput = {
   ip: string | null
   userAgent: string | null
   method: SignInMethod
+  guest?: boolean
 }

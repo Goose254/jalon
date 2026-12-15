@@ -8,6 +8,7 @@ import {
   isInSubtree,
   lockSpaceTree,
   recomputeRestrictors,
+  revokeHiddenGuestShares,
   visibleTo,
 } from './page-sql.repo.js'
 import type { PagePlacement, RestrictionKind } from './page.types.js'
@@ -144,6 +145,7 @@ export class PageMoveRepo {
             ) SELECT "id" FROM sub)`
       }
       await recomputeRestrictors(tx, pageId)
+      await revokeHiddenGuestShares(tx, pageId)
 
       return { kind: 'moved', released }
     })

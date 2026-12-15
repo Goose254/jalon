@@ -3,6 +3,7 @@ import type admin from '@/i18n/locales/fr/admin.json'
 import type auth from '@/i18n/locales/fr/auth.json'
 import type common from '@/i18n/locales/fr/common.json'
 import type gitlab from '@/i18n/locales/fr/gitlab.json'
+import type guests from '@/i18n/locales/fr/guests.json'
 import type integrations from '@/i18n/locales/fr/integrations.json'
 import type overview from '@/i18n/locales/fr/overview.json'
 import type planning from '@/i18n/locales/fr/planning.json'
@@ -34,6 +35,7 @@ declare module 'i18next' {
       integrations: typeof integrations
       settings: typeof settings
       overview: typeof overview
+      guests: typeof guests
     }
   }
 }

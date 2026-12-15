@@ -119,6 +119,17 @@ const CONFLICTS = {
   wip_limit_reached: "La limite d'en-cours de cette colonne est atteinte.",
   connection_limit:
     "Le nombre maximal d'assistants connectés est atteint : en révoquer un d'abord.",
+  guests_disabled:
+    "Les invités ne sont pas acceptés ici : l'interrupteur de l'instance ou du projet est éteint.",
+  guest_email_refused: 'Cette adresse ne peut pas être invitée.',
+  guest_limit: "Le nombre maximal d'invités est atteint.",
+  guest_share_limit: 'Cet invité a déjà le nombre maximal de partages.',
+  guest_unknown: "Cet invité n'est pas rattaché ici : l'administration de l'instance l'y rattache.",
+  guest_inactive: 'Cet invité est désactivé.',
+  page_restricted: 'Une page à la lecture restreinte ne se partage pas avec un invité.',
+  page_not_shareable: 'Seule une page avec du contenu se partage, en lecture seule.',
+  guest_comment_fixed: "Le commentaire d'un invité reste visible des invités.",
+  no_guest_share: "Ce ticket n'est partagé avec aucun invité.",
 } as const
 
 export type ConflictReason = keyof typeof CONFLICTS

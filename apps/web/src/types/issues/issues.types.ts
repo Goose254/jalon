@@ -12,7 +12,7 @@ import type {
 // -- Imports internes --
 import type { ActorKind } from '@/types/shared/actor.types'
 
-/** Référence à un compte ; `kind` vaut `service_account` pour une application */
+/** Référence à un compte ; `kind` vaut `service_account` pour une application, `guest` pour un invité */
 export type UserRef = {
   id: string
   displayName: string

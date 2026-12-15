@@ -594,6 +594,12 @@
             "label": "See everyone's time",
             "description": "See who logged which time: other people's entries, the \"Time\" report by person and its CSV export."
           }
+        },
+        "guests": {
+          "manage": {
+            "label": "Manage guests",
+            "description": "Allow guests on the project or space, invite outside people, share tickets and pages with them, and make comments visible to them."
+          }
         }
       },
       "instance": {

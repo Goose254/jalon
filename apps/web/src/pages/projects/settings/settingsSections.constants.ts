@@ -43,4 +43,10 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     labelKey: 'settingsNav.webhooks',
     permission: 'project.webhooks.manage',
   },
+  {
+    value: PROJECT_SETTINGS.guests,
+    labelKey: 'settingsNav.guests',
+    permission: 'project.guests.manage',
+    guestsOnly: true,
+  },
 ]

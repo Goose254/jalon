@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { RouteAuditService } from '../../../src/security/route-audit.service.js'
 import {
   DoublyMarkedFixtureController,
+  GuestDuplicateFixtureController,
+  GuestOnPermissionFixtureController,
   MarkedFixtureController,
   McpOpenFixtureController,
   McpPathWithoutMarkFixtureController,
@@ -24,6 +26,7 @@ describe('audit des routes au démarrage', () => {
       manifest.map((entry) => `${entry.method} ${entry.path} ${entry.marker?.kind}`).sort(),
     ).toEqual([
       'GET /api/fixture/authenticated authenticated',
+      'GET /api/fixture/guest authenticated',
       'GET /api/fixture/internal internal',
       'GET /api/fixture/public public',
       'POST /api/fixture/authenticated-write authenticated',
@@ -64,6 +67,16 @@ describe('audit des routes au démarrage', () => {
       'ouverte sur le serveur MCP',
       McpOpenFixtureController,
       'POST /api/mcp (McpOpenFixtureController.open)',
+    ],
+    [
+      'ouverte aux invités sous une permission',
+      GuestOnPermissionFixtureController,
+      'GET /api/guest-permission (GuestOnPermissionFixtureController.leak)',
+    ],
+    [
+      "dont l'identifiant d'ouverture aux invités est déjà pris",
+      GuestDuplicateFixtureController,
+      'GET /api/guest-twice (GuestDuplicateFixtureController.again)',
     ],
     [
       'avec un marqueur inconnu',

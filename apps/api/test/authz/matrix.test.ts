@@ -1,10 +1,12 @@
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { GUEST_SURFACE } from './matrix.guests.js'
 import { MATRIX } from './matrix.js'
 import type { Expectation } from './matrix.js'
 import { PERSONAS, seedWorld } from './world.js'
 import type { Persona, World } from './world.js'
+import { GUEST_ONLY_REASON } from '../../src/security/guest-only.exception.js'
 import { RouteAuditService } from '../../src/security/route-audit.service.js'
 import type { RouteManifestEntry } from '../../src/security/route-audit.service.js'
 import { createAccountsApp } from '../support/accounts.js'
@@ -35,12 +37,28 @@ const paramValue = (name: string, world: World, method: string, path: string): s
       return 'a'.repeat(64)
     case 'token':
       return 'b'.repeat(43)
+    case 'shareId':
+      // Sur la surface invitée, le partage de l'invité du monde ; ailleurs, un partage inconnu.
+      return path.startsWith('/api/guest/tickets')
+        ? world.guestShares.ticket
+        : path.startsWith('/api/guest/pages')
+          ? world.guestShares.page
+          : UNKNOWN_ID
     default:
       return UNKNOWN_ID
   }
 }
 
 const keyOf = (entry: RouteManifestEntry): string => `${entry.method} ${entry.path}`
+
+/**
+ * Les routes où la garde refuse l'invité avec le motif `guest_only` : toutes les routes de session hors de sa surface.
+ * Les seules exceptions sont les routes ouvertes (`@Public`) et internes (`@Internal`) : la garde n'y lit aucune
+ * session et l'invité y reçoit la réponse de l'anonyme ; un test le vérifie route par route.
+ */
+const guestRefusedByGuard = (entry: RouteManifestEntry): boolean =>
+  (entry.marker?.kind === 'authenticated' || entry.marker?.kind === 'permission') &&
+  entry.guestSurface === null
 
 describe('matrice des droits', () => {
   let context: AccountsContext
@@ -71,7 +89,11 @@ describe('matrice des droits', () => {
     }
   }
 
-  const send = async (entry: RouteManifestEntry, persona: Persona): Promise<number> => {
+  /** Le statut et le motif de refus (`reason`) de la réponse, quand le corps en porte un. */
+  const send = async (
+    entry: RouteManifestEntry,
+    persona: Persona,
+  ): Promise<{ status: number; reason: unknown }> => {
     const path = entry.path.replace(/:([A-Za-z]+)/g, (_match, name: string) =>
       paramValue(name, world, entry.method, entry.path),
     )
@@ -82,8 +104,15 @@ describe('matrice des droits', () => {
     const cookie = await world.cookieOf(persona)
     await resetRateLimits()
     const response = await (cookie === undefined ? test : test.set('Cookie', cookie)).send({})
+    const body: unknown = response.body
 
-    return response.status
+    return {
+      status: response.status,
+      reason:
+        typeof body === 'object' && body !== null
+          ? (body as { reason?: unknown }).reason
+          : undefined,
+    }
   }
 
   it('chaque route du manifeste a sa ligne, et la matrice ne contient aucune autre route', () => {
@@ -92,6 +121,33 @@ describe('matrice des droits', () => {
 
     expect(declared).toEqual(real)
     expect(new Set(real).size).toBe(real.length)
+  })
+
+  it("les seules routes de session ouvertes à l'invité sont exactement celles marquées @GuestAllowed", () => {
+    const marked = manifest
+      .filter((entry) => entry.guestSurface !== null)
+      .map(keyOf)
+      .sort()
+
+    expect(Object.keys(GUEST_SURFACE).sort()).toEqual(marked)
+    for (const [route, row] of Object.entries(MATRIX)) {
+      if (row.kind === 'authenticated' || row.kind === 'permission') {
+        expect(row.expect.guest, route).toBe(GUEST_SURFACE[route] ?? 403)
+      }
+    }
+  })
+
+  it("hors de sa surface, l'invité n'atteint que les routes ouvertes et internes, où sa session n'est pas lue", () => {
+    const reached = manifest
+      .filter((entry) => entry.guestSurface === null && !guestRefusedByGuard(entry))
+      .map((entry) => entry.marker?.kind)
+
+    expect(new Set(reached)).toEqual(new Set(['public', 'internal']))
+    expect(reached.length).toBe(
+      manifest.filter(
+        (entry) => entry.marker?.kind === 'public' || entry.marker?.kind === 'internal',
+      ).length,
+    )
   })
 
   it('chaque ligne couvre tous les profils, avec des statuts HTTP', () => {
@@ -143,11 +199,20 @@ describe('matrice des droits', () => {
       const entry = manifest.find((candidate) => keyOf(candidate) === route)
       expect(entry, route).toBeDefined()
       const actual = {} as Expectation
+      let guestReason: unknown
       for (const persona of PERSONAS) {
-        actual[persona] = await send(entry as RouteManifestEntry, persona)
+        const answer = await send(entry as RouteManifestEntry, persona)
+        actual[persona] = answer.status
+        if (persona === 'guest') {
+          guestReason = answer.reason
+        }
       }
 
       expect(actual).toEqual(MATRIX[route]?.expect)
+      // Hors de sa surface, l'invité est refusé par la garde elle-même : un 4xx venu du traitement ne suffit pas.
+      if (guestRefusedByGuard(entry as RouteManifestEntry)) {
+        expect(guestReason, route).toBe(GUEST_ONLY_REASON)
+      }
     },
   )
 })

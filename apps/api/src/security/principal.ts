@@ -25,6 +25,8 @@ export type Principal = {
   isInstanceAdmin: boolean
   tokenId?: string
   connection?: PrincipalConnection
+  /** Vrai pour un compte invité : il n'atteint que les routes marquées `@GuestAllowed`. */
+  guest?: boolean
 }
 
 export type PrincipalRequest = Request & { principal?: Principal }

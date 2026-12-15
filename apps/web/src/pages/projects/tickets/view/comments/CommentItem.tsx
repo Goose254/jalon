@@ -7,28 +7,37 @@ import { Box } from '@mantine/core'
 // -- Imports internes --
 import { DefaultButton } from '@/components/ui/atoms/buttons/DefaultButton'
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
+import { InlineAlert } from '@/components/ui/atoms/feedback/InlineAlert'
+import { StatusBadge } from '@/components/ui/atoms/feedback/StatusBadge'
 import { RichTextView } from '@/components/ui/organisms/editor/RichTextView'
 import { ConfirmDialog } from '@/components/ui/organisms/overlays/ConfirmDialog'
 import { PersonLabel } from '@/pages/projects/tickets/shared/PersonLabel'
 import { DocumentEditor } from '@/pages/projects/tickets/view/DocumentEditor'
 import classes from '@/pages/projects/tickets/view/View.module.css'
+import { CommentGuestToggle } from '@/pages/projects/tickets/view/comments/CommentGuestToggle'
 import type { CommentItemProps } from '@/pages/projects/tickets/view/view.types'
 import { useAuthStore } from '@/store/useAuthStore'
 import type { AuthState } from '@/types/auth/auth.types'
+import type { EditedComment } from '@/types/issues/related.types'
 import { formatRelative } from '@/utils/date.utils'
 
-/** Un commentaire : auteur, date, texte rendu ; modifier (le sien) et supprimer (le sien, ou avec la modération). */
+/**
+ * Un commentaire : auteur, date, texte rendu ; modifier (le sien) et supprimer (le sien, ou avec la modération). Un
+ * commentaire d'invité porte « Invité », un commentaire montré aux invités « Visible par les invités ».
+ */
 export const CommentItem = ({
   comment,
   context,
   mutations,
   onRemoveError,
 }: CommentItemProps): ReactElement => {
-  const { t } = useTranslation('tickets')
+  const { t } = useTranslation(['tickets', 'guests'])
   const userId: string = useAuthStore((state: AuthState): string => state.user?.id ?? '')
   const { project, access, people } = context
   const [editing, setEditing] = useState<boolean>(false)
   const [confirming, setConfirming] = useState<boolean>(false)
+  const [resetNotice, setResetNotice] = useState<boolean>(false)
+  const [visibilityFailed, setVisibilityFailed] = useState<boolean>(false)
   const own: boolean = comment.author?.id === userId
   const { editComment, removeComment } = mutations
 
@@ -38,21 +47,37 @@ export const CommentItem = ({
         <PersonLabel
           person={comment.author}
           emptyText={
-            comment.origin === undefined
-              ? t('comments.unknownAuthor')
-              : t('comments.ruleAuthor', { name: comment.origin.rule.name })
+            comment.byGuest
+              ? t('guests:comments.removedGuest')
+              : comment.origin === undefined
+                ? t('comments.unknownAuthor')
+                : t('comments.ruleAuthor', { name: comment.origin.rule.name })
           }
         />
+        {comment.byGuest && (
+          <StatusBadge tone="outline">{t('guests:comments.guestBadge')}</StatusBadge>
+        )}
+        {!comment.byGuest && comment.guestVisible && (
+          <StatusBadge tone="warn">{t('guests:comments.visibleBadge')}</StatusBadge>
+        )}
         <span className={classes['commentDate']}>
           {formatRelative(comment.createdAt)}
           {comment.editedAt !== null && ` (${t('comments.edited')})`}
         </span>
         <Box className={classes['grow']} />
+        {!editing && !comment.byGuest && (
+          <CommentGuestToggle
+            comment={comment}
+            context={context}
+            onFailure={setVisibilityFailed}
+          />
+        )}
         {!editing && own && access.comment && (
           <SecondaryButton
             size="sm"
             onClick={(): void => {
               editComment.reset()
+              setResetNotice(false)
               setEditing(true)
             }}
           >
@@ -71,6 +96,7 @@ export const CommentItem = ({
           </DefaultButton>
         )}
       </Box>
+      {visibilityFailed && <InlineAlert tone="danger">{t('guests:comments.failed')}</InlineAlert>}
       {editing ? (
         <DocumentEditor
           initial={comment.body}
@@ -88,7 +114,12 @@ export const CommentItem = ({
             if (document !== null) {
               editComment.mutate(
                 { commentId: comment.id, body: document },
-                { onSuccess: (): void => setEditing(false) },
+                {
+                  onSuccess: (edited: EditedComment): void => {
+                    setResetNotice(edited.guestVisibilityReset)
+                    setEditing(false)
+                  },
+                },
               )
             }
           }}
@@ -99,6 +130,7 @@ export const CommentItem = ({
           members={people}
         />
       )}
+      {resetNotice && <InlineAlert tone="info">{t('guests:comments.visibilityReset')}</InlineAlert>}
       <ConfirmDialog
         opened={confirming}
         tone="danger"

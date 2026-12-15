@@ -47,6 +47,11 @@ export const ROUTES = {
   accountPreferences: '/compte/preferences',
   assistantConsent: '/assistant/autoriser',
   ticketShort: '/t/:key',
+  adminGuests: '/administration/invites',
+  guestHome: '/espace-invite',
+  guestTicket: '/espace-invite/tickets/:shareId',
+  guestPage: '/espace-invite/pages/:shareId',
+  guestAccount: '/espace-invite/compte',
 } as const
 
 /** Segments des onglets de la page d'un projet. */
@@ -76,6 +81,7 @@ export const PROJECT_SETTINGS = {
   automation: 'automatisation',
   gitlab: 'gitlab',
   webhooks: 'webhooks',
+  guests: 'invites',
 } as const
 
 /** Sections de l'espace « Mon compte », sous `/compte`. */
@@ -90,6 +96,7 @@ export const ACCOUNT_SECTIONS = {
 export const SPACE_SETTINGS = {
   general: 'general',
   members: 'membres',
+  guests: 'invites',
 } as const
 
 /** Adresses d'avant la zone des paramètres : elles redirigent vers la section qui les remplace. */
@@ -141,6 +148,14 @@ export const projectDocumentsPath = (projectId: string, pageId?: string): string
   pageId === undefined
     ? projectPath(projectId, PROJECT_TABS.documents)
     : `${projectPath(projectId, PROJECT_TABS.documents)}/${encodeURIComponent(pageId)}`
+
+/** Chemin d'un ticket partagé, dans l'espace invité. */
+export const guestTicketPath = (shareId: string): string =>
+  `${ROUTES.guestHome}/tickets/${encodeURIComponent(shareId)}`
+
+/** Chemin d'une page partagée, dans l'espace invité. */
+export const guestPagePath = (shareId: string): string =>
+  `${ROUTES.guestHome}/pages/${encodeURIComponent(shareId)}`
 
 /** Chemin du détail d'un compte de service. */
 export const serviceAccountPath = (accountId: string): string =>

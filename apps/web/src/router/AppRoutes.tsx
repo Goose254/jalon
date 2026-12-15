@@ -7,6 +7,8 @@ import { LazyConsentPage } from '@/pages/assistants/LazyAssistantScreens'
 import { InvitationPage } from '@/pages/auth/InvitationPage'
 import { SignInPage } from '@/pages/auth/SignInPage'
 import { LazyProjectGitlabTab } from '@/pages/gitlab/LazyGitlabScreens'
+import { ProjectGuestsTab } from '@/pages/guests/ProjectGuestsTab'
+import { SpaceGuestsTab } from '@/pages/guests/SpaceGuestsTab'
 import { LazyHomePage } from '@/pages/home/LazyHomePage'
 import { LazyProjectWebhooksTab } from '@/pages/integrations/LazyIntegrationScreens'
 import { ProjectPage } from '@/pages/projects/ProjectPage'
@@ -61,11 +63,13 @@ import { RedirectIfSignedIn } from '@/router/guards/RedirectIfSignedIn'
 import { RequireInstance } from '@/router/guards/RequireInstance'
 import { RequirePermission } from '@/router/guards/RequirePermission'
 import { RequireSession } from '@/router/guards/RequireSession'
+import { GUEST_ROUTE } from '@/router/guestRoutes'
 import type { AdminRoute } from '@/router/types'
 
 export const AppRoutes = (): ReactElement => {
   return (
     <Routes>
+      {GUEST_ROUTE}
       <Route element={<RequireInstance />}>
         <Route
           path={ROUTES.setup}
@@ -175,6 +179,10 @@ export const AppRoutes = (): ReactElement => {
                   path={PROJECT_SETTINGS.webhooks}
                   element={<LazyProjectWebhooksTab />}
                 />
+                <Route
+                  path={PROJECT_SETTINGS.guests}
+                  element={<ProjectGuestsTab />}
+                />
               </Route>
               {Object.entries(LEGACY_PROJECT_TABS).map(
                 ([legacy, section]: [string, string]): ReactElement => (
@@ -250,6 +258,10 @@ export const AppRoutes = (): ReactElement => {
                 <Route
                   path={SPACE_SETTINGS.members}
                   element={<LazySpaceMembersTab />}
+                />
+                <Route
+                  path={SPACE_SETTINGS.guests}
+                  element={<SpaceGuestsTab />}
                 />
               </Route>
             </Route>

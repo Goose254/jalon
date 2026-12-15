@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { containsNul } from '@jalon/shared'
 import { BadRequestException } from '@nestjs/common'
 import type { Request } from 'express'
 import type { ZodType } from 'zod'
@@ -29,8 +30,8 @@ export const originOf = (
 
 /** Corps de requête conforme au schéma, sinon une 400 sans écho de la valeur reçue. */
 export const parseBody = <T>(schema: ZodType<T>, body: unknown): T => {
-  const result = schema.safeParse(body)
-  if (!result.success) {
+  const result = containsNul(body) ? null : schema.safeParse(body)
+  if (result === null || !result.success) {
     throw new BadRequestException('Requête invalide.')
   }
 

@@ -79,6 +79,20 @@ const parsePayload = async (response: Response): Promise<unknown> => {
   return response.json()
 }
 
+/** Vrai pour le refus d'une session d'invité hors de sa surface : l'espace des membres n'est pas le sien. */
+const isGuestOnly = (status: number, payload: unknown): boolean =>
+  status === 403 &&
+  typeof payload === 'object' &&
+  payload !== null &&
+  (payload as { reason?: unknown }).reason === 'guest_only'
+
+// Un invité qui atteint l'espace des membres est mené au sien.
+const redirectToGuestSpace = (): void => {
+  if (!window.location.pathname.startsWith(ROUTES.guestHome)) {
+    window.location.assign(ROUTES.guestHome)
+  }
+}
+
 // Un 401 hors de la page de connexion renvoie vers celle-ci : la session a expiré ou n'existe pas. La page quittée est
 // retenue pour la personne qui l'occupait, et reprise une fois reconnectée.
 const redirectToSignIn = (): void => {
@@ -117,6 +131,9 @@ class ApiClient {
     if (!response.ok) {
       if (response.status === 401 && redirectOnAuthError) {
         redirectToSignIn()
+      }
+      if (isGuestOnly(response.status, payload)) {
+        redirectToGuestSpace()
       }
 
       throw new ApiClientError(response.status, messageForStatus(response.status), payload)

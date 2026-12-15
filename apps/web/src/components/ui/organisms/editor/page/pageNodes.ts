@@ -102,8 +102,16 @@ export const createCalloutNode = (base: Node): Node =>
     }): DOMOutputSpec => ['div', mergeAttributes({ class: 'callout' }, HTMLAttributes), 0],
   })
 
-/** Image d'une pièce jointe de la page : la source est la route d'image, jamais une adresse saisie. */
-export const createImageNode = (base: Node, pageId: string): Node =>
+/**
+ * Image d'une pièce jointe de la page : la source est la route d'image, jamais une adresse saisie. `imageUrl` remplace
+ * la route des membres (l'espace invité sert les images par la sienne).
+ */
+export const createImageNode = (
+  base: Node,
+  pageId: string,
+  imageUrl: (attachmentId: string) => string = (attachmentId: string): string =>
+    pageImageUrl(pageId, attachmentId),
+): Node =>
   base.extend({
     parseHTML: (): {
       tag: string
@@ -128,7 +136,7 @@ export const createImageNode = (base: Node, pageId: string): Node =>
       return [
         'img',
         {
-          src: pageImageUrl(pageId, attachmentId),
+          src: imageUrl(attachmentId),
           'data-attachment-id': attachmentId,
           alt: String(node.attrs['alt'] ?? ''),
           loading: 'lazy',

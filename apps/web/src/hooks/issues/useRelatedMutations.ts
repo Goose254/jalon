@@ -1,9 +1,12 @@
 // -- Imports bibliothèques --
-import type { Document } from '@jalon/editor'
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 
 // -- Imports internes --
-import type { EditCommentVariables, RelatedMutations } from '@/hooks/issues/types'
+import type {
+  AddCommentVariables,
+  EditCommentVariables,
+  RelatedMutations,
+} from '@/hooks/issues/types'
 import { ISSUE_KEYS } from '@/services/issues/issueKeys'
 import {
   addComment,
@@ -13,7 +16,12 @@ import {
   deleteLink,
   editComment,
 } from '@/services/issues/related.service'
-import type { Comment, CreateLinkInput, IssueLink } from '@/types/issues/related.types'
+import type {
+  Comment,
+  CreateLinkInput,
+  EditedComment,
+  IssueLink,
+} from '@/types/issues/related.types'
 
 /**
  * Commentaires, liens et pièces jointes d'un ticket : aucune mise à jour optimiste, le cache du ticket
@@ -25,12 +33,13 @@ export const useRelatedMutations = (projectId: string, number: number): RelatedM
     client.invalidateQueries({ queryKey: ISSUE_KEYS.project(projectId) })
 
   return {
-    addComment: useMutation<Comment, Error, Document>({
-      mutationFn: (body: Document): Promise<Comment> => addComment(projectId, number, body),
+    addComment: useMutation<Comment, Error, AddCommentVariables>({
+      mutationFn: ({ body, guestVisible }: AddCommentVariables): Promise<Comment> =>
+        addComment(projectId, number, body, guestVisible),
       onSettled: settle,
     }),
-    editComment: useMutation<Comment, Error, EditCommentVariables>({
-      mutationFn: ({ commentId, body }: EditCommentVariables): Promise<Comment> =>
+    editComment: useMutation<EditedComment, Error, EditCommentVariables>({
+      mutationFn: ({ commentId, body }: EditCommentVariables): Promise<EditedComment> =>
         editComment(projectId, number, commentId, body),
       onSettled: settle,
     }),

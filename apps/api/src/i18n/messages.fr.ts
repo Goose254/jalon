@@ -93,6 +93,44 @@ export const fr = {
       subject: 'Résumé de vos notifications {instance}',
       intro: "Voici ce qui s'est passé sur {instance} depuis votre dernier résumé :",
     },
+    guestAttached: {
+      subject: '{instance} : un nouvel accès invité',
+      body: [
+        "L'équipe de {instance} peut désormais partager avec vous des éléments de « {scope} ».",
+        '',
+        'Vous recevrez un courriel à chaque élément partagé. Pour vous connecter : {link}',
+        '',
+        'Ce lien ne donne accès à rien par lui-même : il ouvre la page de connexion.',
+      ],
+    },
+    guestShared: {
+      subject: '{instance} : un élément a été partagé avec vous',
+      body: [
+        'Un élément a été partagé avec vous sur {instance} : {item}',
+        '',
+        'Connectez-vous pour le consulter : {link}',
+        '',
+        'Ce lien ne donne accès à rien par lui-même : il ouvre la page de connexion.',
+      ],
+    },
+    guestComment: {
+      subject: 'Nouveau commentaire sur {key}',
+      body: ['Un nouveau commentaire est visible sur le ticket {key} : {title}', '', '{text}'],
+    },
+    guestStatus: {
+      subject: 'Changement de statut de {key}',
+      body: ['Le ticket {key} est passé au statut « {status} » : {title}'],
+    },
+    guestFooter: [
+      'Connectez-vous pour le consulter : {link}',
+      '',
+      'Pour ne plus recevoir ces courriels, décochez « Recevoir les courriels » dans votre compte invité.',
+    ],
+  },
+  guest: {
+    pageReference: 'page interne',
+    memberReference: "un membre de l'équipe",
+    ticketReference: 'un autre ticket',
   },
   digest: {
     line: '{date} : {actor}{action} {target}',

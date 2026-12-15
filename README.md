@@ -44,6 +44,7 @@ The current version is `1.0.0`, the first release. Everything listed below is bu
 - An account area ("Mon compte"): profile with an avatar (initials, 16 built-in pictures or an own picture, cleaned of its metadata by the server), security (password, factors, passkeys, sessions, connected assistants, sensitive changes confirmed by the password or by a fresh sign-in at the provider), notifications, and preferences (language, time zone, date format, theme, start page, text size and density) ([guide](docs/account.md)).
 - Administration: users, invitations and access requests, roles, groups and grants per instance, project and space, all projects and spaces, restricted pages left without a reader, integrations, service accounts, instance settings and an append-only audit log.
 - A first-run screen that sets up the instance and its first administrator in the browser.
+- Guest access, off by default: named outside accounts that read, and on tickets comment on, only the tickets and pages shared with them, in a separate minimal space ([model](docs/security/guest-access.md)).
 
 **Integrations**
 
@@ -59,7 +60,7 @@ Light and dark themes, a side menu that collapses and resizes on a desktop and b
 
 ## Security
 
-Jalon is closed by default. Every API route declares how it is protected (a permission, a signed-in session, or an explicit public or internal marker) and the API refuses to start when one does not; the few routes reachable without a session are listed with their controls in the [exposure register](docs/security/exposure-register.md), and a test fails when the register and the code disagree. Permissions are checked on the server and the visibility filters live in the data access layer, so a project, space or page you cannot read answers as if it did not exist.
+Jalon is closed by default. Every API route declares how it is protected (a permission, a signed-in session, or an explicit public or internal marker) and the API refuses to start when one does not; the few routes reachable without a session are listed with their controls in the [exposure register](docs/security/exposure-register.md), and a test fails when the register and the code disagree. A guest account is refused on every route except the few listed in the [guest surface register](docs/security/guest-surface.md), checked the same way. Permissions are checked on the server and the visibility filters live in the data access layer, so a project, space or page you cannot read answers as if it did not exist.
 
 More: what Jalon calls out to and the address policy ([outbound calls](docs/security/outbound.md)), which instance keys amount to administration ([administration keys](docs/security/administration.md)), and how to report a vulnerability ([`SECURITY.md`](SECURITY.md)).
 
@@ -142,6 +143,8 @@ On a fresh database the API prints a first-run address (`Première configuration
 | [`docs/security/outbound.md`](docs/security/outbound.md)                     | Everything Jalon calls out to, and the address policy                                          |
 | [`docs/security/administration.md`](docs/security/administration.md)         | Which instance keys amount to administration, and which can be delegated                       |
 | [`docs/security/restricted-pages.md`](docs/security/restricted-pages.md)     | Restricted pages, pages left without a reader, archived spaces                                 |
+| [`docs/security/guest-access.md`](docs/security/guest-access.md)             | Guest access: what a guest can and cannot see, the guard rule, switching it off                |
+| [`docs/security/guest-surface.md`](docs/security/guest-surface.md)           | Every route a guest may call (in French, read by a test)                                       |
 
 ## Licence
 

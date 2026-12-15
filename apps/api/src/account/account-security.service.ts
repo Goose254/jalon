@@ -215,7 +215,7 @@ export class AccountSecurityService {
     ip: string | null,
     options: { keep?: boolean } = {},
   ): Promise<{ user: UserRecord; means: ReauthMeans }> {
-    const user = await this.users.findById(principal.userId)
+    const user = await this.users.findSignInById(principal.userId)
     if (user === null) {
       throw new UnauthorizedException()
     }
@@ -248,7 +248,7 @@ export class AccountSecurityService {
     current: string,
     ip: string | null,
   ): Promise<UserRecord> {
-    const user = await this.users.findById(principal.userId)
+    const user = await this.users.findSignInById(principal.userId)
     if (user === null) {
       throw new UnauthorizedException()
     }

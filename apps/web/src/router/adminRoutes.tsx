@@ -3,6 +3,7 @@ import { AdminAuditPage } from '@/pages/admin/AdminAuditPage'
 import { AdminUsersPage } from '@/pages/admin/AdminUsersPage'
 import { AdminGrantsPage } from '@/pages/admin/grants/AdminGrantsPage'
 import { AdminGroupsPage } from '@/pages/admin/groups/AdminGroupsPage'
+import { AdminGuestsPage } from '@/pages/admin/guests/AdminGuestsPage'
 import { AdminProjectsPage } from '@/pages/admin/projects/AdminProjectsPage'
 import { AdminRolesPage } from '@/pages/admin/roles/AdminRolesPage'
 import { LazyAdminSettingsPage } from '@/pages/admin/settings/LazySettingsScreens'
@@ -19,6 +20,7 @@ import type { AdminRoute } from '@/router/types'
 export const ADMIN_ROUTES: readonly AdminRoute[] = [
   { path: ROUTES.adminUsers, permission: 'instance.users.manage', element: <AdminUsersPage /> },
   { path: ROUTES.adminAudit, permission: 'instance.audit.read', element: <AdminAuditPage /> },
+  { path: ROUTES.adminGuests, permission: 'instance.users.manage', element: <AdminGuestsPage /> },
   { path: ROUTES.adminRoles, permission: 'instance.roles.manage', element: <AdminRolesPage /> },
   {
     path: ROUTES.adminGroups,

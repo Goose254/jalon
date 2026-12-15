@@ -50,7 +50,9 @@ Les migrations Prisma se créent avec `pnpm --filter @jalon/api db:migrate` (bas
 - **Fermé par défaut.** Toute route de l'API porte exactement un marqueur : `@RequirePermission(clé)`,
   `@Authenticated()`, `@Public('EXP-xx')` ou `@Internal()`. Une route sans marqueur est refusée ; chaque `@Public`
   figure au registre `docs/security/exposure-register.md`. L'API refuse de démarrer quand une route n'en porte pas
-  (`apps/api/src/security/route-audit.service.ts`) et une garde globale refuse à l'exécution.
+  (`apps/api/src/security/route-audit.service.ts`) et une garde globale refuse à l'exécution. Une session d'invité est
+  refusée partout sauf sur les routes qui portent en plus `@GuestAllowed('GST-nn')`, listées au registre
+  `docs/security/guest-surface.md`.
 - **Accès à la base par les dépôts seulement.** Le client Prisma n'est importé que depuis `apps/api/src/database/` et
   les fichiers `*.repo.ts` ; toute méthode de dépôt sur des données à portée prend l'identité de l'appelant et applique
   elle-même le filtre de visibilité.

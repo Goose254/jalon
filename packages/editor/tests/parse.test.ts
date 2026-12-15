@@ -298,3 +298,15 @@ describe('documentSchema', () => {
     expect(!parsed.success && parsed.error.issues[0]?.message).toBe('unknown_node')
   })
 })
+
+describe('caractère nul dans un document', () => {
+  it("refuse un texte qui porte un caractère nul, que PostgreSQL n'enregistre pas", () => {
+    const document = {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'avant\u0000après' }] }],
+    }
+
+    expect(documentSchema.safeParse(document).success).toBe(false)
+    expect(parseDocument(document).ok).toBe(false)
+  })
+})

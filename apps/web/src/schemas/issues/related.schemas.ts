@@ -7,7 +7,13 @@ import { z } from 'zod'
 import { changeOriginSchema } from '@/schemas/shared/changeOrigin.schemas'
 import { userRefSchema } from '@/schemas/shared/userRef.schemas'
 import type { UserRef } from '@/types/issues/issues.types'
-import type { Attachment, Comment, CommentPage, IssueLink } from '@/types/issues/related.types'
+import type {
+  Attachment,
+  Comment,
+  CommentPage,
+  EditedComment,
+  IssueLink,
+} from '@/types/issues/related.types'
 
 const commentSchema = z.object({
   id: z.string(),
@@ -16,6 +22,8 @@ const commentSchema = z.object({
   body: documentSchema,
   createdAt: z.string(),
   editedAt: z.string().nullable(),
+  guestVisible: z.boolean().default(false),
+  byGuest: z.boolean().default(false),
 })
 
 const attachmentSchema = z.object({
@@ -60,6 +68,12 @@ const linkSchema = z.object({
 
 /** Lit un commentaire. */
 export const parseComment = (payload: unknown): Comment => commentSchema.parse(payload) as Comment
+
+/** Lit la réponse à une modification de commentaire. */
+export const parseEditedComment = (payload: unknown): EditedComment =>
+  commentSchema
+    .extend({ guestVisibilityReset: z.boolean().default(false) })
+    .parse(payload) as EditedComment
 
 /** Lit GET /comments. */
 export const parseCommentPage = (payload: unknown): CommentPage =>

@@ -10,4 +10,10 @@ export const SPACE_SETTINGS_SECTIONS: readonly SpaceSettingsSection[] = [
     permission: 'space.settings.manage',
   },
   { value: SPACE_SETTINGS.members, labelKey: 'settings.nav.members' },
+  {
+    value: SPACE_SETTINGS.guests,
+    labelKey: 'settings.nav.guests',
+    permission: 'project.guests.manage',
+    guestsOnly: true,
+  },
 ]

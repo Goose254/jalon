@@ -7,7 +7,7 @@ import { ApplicationConfig, DiscoveryService, MetadataScanner } from '@nestjs/co
 // -- Imports internes --
 import { isMcpClass, isMcpPath } from './mcp-route.js'
 import { isOAuthClass, isOAuthPath } from './oauth-route.js'
-import { isRouteMarker, readRawMarkers } from './route-markers.js'
+import { guestSurfaceOf, isRouteMarker, readRawMarkers } from './route-markers.js'
 import type { RouteMarker } from './route-markers.js'
 import { isV1Class, isV1Path } from './v1-route.js'
 
@@ -22,7 +22,9 @@ export type RouteManifestEntry = {
   v1: boolean
   /** Vrai pour la route du serveur MCP (contrôleur marqué `McpController`). */
   mcp: boolean
-  /** Raison d'une anomalie propre à l'API publique : le chemin et la marque divergent, ou la route est ouverte. */
+  /** Identifiant d'ouverture aux invités (`@GuestAllowed`), ou `null` : la route leur est fermée. */
+  guestSurface: string | null
+  /** Raison d'une anomalie de marque : chemin et marque divergents, route spéciale ouverte, ouverture aux invités mal posée. */
   v1Fault?: string
 }
 
@@ -87,6 +89,24 @@ const v1Fault = (path: string, v1: boolean, marker: RouteMarker | null): string 
 }
 
 /**
+ * Une ouverture aux invités ne se pose que sur une route `@Authenticated()` hors de l'API publique, du serveur MCP et du
+ * serveur d'autorisation : un invité n'y atteint jamais une route que garde une permission.
+ */
+const guestFault = (
+  guestSurface: string | null,
+  marker: RouteMarker | null,
+  special: boolean,
+): string | undefined => {
+  if (guestSurface === null) {
+    return undefined
+  }
+
+  return marker?.kind !== 'authenticated' || special
+    ? 'une route ouverte aux invités est @Authenticated(), hors API publique, MCP et OAuth'
+    : undefined
+}
+
+/**
  * Parcourt tous les gestionnaires de route au démarrage et refuse de démarrer si l'un n'a pas
  * exactement un marqueur valide. Expose aussi le manifeste des routes aux tests.
  */
@@ -102,7 +122,7 @@ export class RouteAuditService implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.entries = this.scan()
+    this.entries = this.withDuplicateSurfaces(this.scan())
     const faulty = this.entries.filter(
       (entry) => entry.marker === null || entry.v1Fault !== undefined,
     )
@@ -121,6 +141,22 @@ export class RouteAuditService implements OnModuleInit {
   /** Routes découvertes au démarrage, préfixe global compris. */
   manifest(): readonly RouteManifestEntry[] {
     return this.entries
+  }
+
+  /** Un identifiant d'ouverture aux invités désigne une seule route : un doublon est une anomalie sur chacune. */
+  private withDuplicateSurfaces(entries: RouteManifestEntry[]): RouteManifestEntry[] {
+    const counts = new Map<string, number>()
+    for (const entry of entries) {
+      if (entry.guestSurface !== null) {
+        counts.set(entry.guestSurface, (counts.get(entry.guestSurface) ?? 0) + 1)
+      }
+    }
+
+    return entries.map((entry) =>
+      entry.guestSurface !== null && (counts.get(entry.guestSurface) ?? 0) > 1
+        ? { ...entry, v1Fault: entry.v1Fault ?? `identifiant ${entry.guestSurface} en double` }
+        : entry,
+    )
   }
 
   private scan(): RouteManifestEntry[] {
@@ -149,13 +185,15 @@ export class RouteAuditService implements OnModuleInit {
         const v1 = isV1Class(wrapper.metatype as object)
         const mcp = isMcpClass(wrapper.metatype as object)
         const oauth = isOAuthClass(wrapper.metatype as object)
+        const guestSurface = guestSurfaceOf(handler)
         for (const controllerPath of controllerPaths) {
           for (const handlerPath of asList(Reflect.getMetadata(PATH_METADATA, handler))) {
             const path = this.withPrefix(joinPath(controllerPath, handlerPath), requestMethod)
             const fault =
               v1Fault(path, v1, marker) ??
               mcpFault(path, mcp, marker) ??
-              oauthFault(path, oauth, marker)
+              oauthFault(path, oauth, marker) ??
+              guestFault(guestSurface, marker, v1 || mcp || oauth)
             entries.push({
               method: RequestMethod[requestMethod] ?? String(requestMethod),
               path,
@@ -164,6 +202,7 @@ export class RouteAuditService implements OnModuleInit {
               markerCount: raw.length,
               v1,
               mcp,
+              guestSurface,
               ...(fault === undefined ? {} : { v1Fault: fault }),
             })
           }

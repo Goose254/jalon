@@ -73,6 +73,12 @@ export const ADMIN_NAV: readonly NavEntry[] = [
     permission: 'instance.service_accounts.manage',
   },
   {
+    labelKey: 'shell.nav.guests',
+    icon: 'users',
+    to: ROUTES.adminGuests,
+    permission: 'instance.users.manage',
+  },
+  {
     labelKey: 'shell.nav.settings',
     icon: 'monitor',
     to: ROUTES.adminSettings,
@@ -95,6 +101,7 @@ export const CRUMB_KEYS: Record<string, readonly string[]> = {
   [ROUTES.adminSpaces]: ['shell.crumbs.administration', 'shell.crumbs.allSpaces'],
   [ROUTES.adminPageOrphans]: ['shell.crumbs.administration', 'shell.crumbs.pageOrphans'],
   [ROUTES.adminSettings]: ['shell.crumbs.administration', 'shell.crumbs.settings'],
+  [ROUTES.adminGuests]: ['shell.crumbs.administration', 'shell.crumbs.guests'],
   [ROUTES.spaces]: ['shell.crumbs.documents'],
   [ROUTES.projects]: ['shell.crumbs.projects'],
   [ROUTES.myTickets]: ['shell.crumbs.mine'],

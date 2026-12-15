@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { containsNul } from '@jalon/shared'
 import {
   applyDecorators,
   BadRequestException,
@@ -32,8 +33,8 @@ const parse = (schema: ZodType | undefined, value: unknown): unknown => {
   if (schema === undefined) {
     throw new BadRequestException()
   }
-  const result = schema.safeParse(value)
-  if (!result.success) {
+  const result = containsNul(value) ? null : schema.safeParse(value)
+  if (result === null || !result.success) {
     throw new BadRequestException()
   }
 

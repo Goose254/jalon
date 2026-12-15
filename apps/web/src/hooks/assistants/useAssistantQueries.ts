@@ -19,10 +19,11 @@ import {
 import type { ConnectedAssistant, MyAssistants } from '@/types/assistants/assistants.types'
 
 /** Assistants connectés au compte de la personne connectée, et l'état du réglage de l'instance. */
-export const useMyAssistants = (): UseQueryResult<MyAssistants, Error> =>
+export const useMyAssistants = (enabled: boolean = true): UseQueryResult<MyAssistants, Error> =>
   useQuery<MyAssistants, Error>({
     queryKey: ASSISTANT_KEYS.mine,
     queryFn: fetchMyAssistants,
+    enabled,
   })
 
 /** Assistants connectés d'un compte, pour l'administration. */

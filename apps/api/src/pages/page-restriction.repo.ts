@@ -2,7 +2,7 @@
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
-import { lockSpaceTree, recomputeRestrictors } from './page-sql.repo.js'
+import { lockSpaceTree, recomputeRestrictors, revokeHiddenGuestShares } from './page-sql.repo.js'
 import type {
   PageRestrictions,
   PrincipalRef,
@@ -12,7 +12,8 @@ import type {
 import { PrismaService } from '../database/prisma.service.js'
 
 export type SetRestrictionResult =
-  | { kind: 'set' }
+  /** `revokedGuestShares` : les partages d'invité que la restriction de lecture a révoqués. */
+  | { kind: 'set'; revokedGuestShares: string[] }
   | { kind: 'not_found' }
   | { kind: 'unknown_principal' }
   /** Aucun compte actif ne figure sur la liste, directement ou par un groupe. */
@@ -149,7 +150,7 @@ export class PageRestrictionRepo {
       })
       await recomputeRestrictors(tx, pageId)
 
-      return { kind: 'set' }
+      return { kind: 'set', revokedGuestShares: await revokeHiddenGuestShares(tx, pageId) }
     })
   }
 

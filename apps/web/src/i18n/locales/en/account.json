@@ -204,6 +204,12 @@
       "title": "Sign out other sessions and assistants?",
       "lead": "Your other devices will be signed out of Jalon, and every assistant connected to your account will lose access immediately: you will have to authorise them again. This session stays open.",
       "confirm": "Sign out everywhere"
+    },
+    "revokeOthersOnly": "Sign out other sessions",
+    "revokeOthersOnlyDialog": {
+      "title": "Sign out other sessions?",
+      "lead": "Your other devices will be signed out. This session stays open.",
+      "confirm": "Sign out"
     }
   },
   "notifications": {

@@ -24,6 +24,7 @@ import { MailService } from '../mail/mail.service.js'
 import { invitationMail, resetMail } from '../mail/mail.templates.js'
 import { ConnectionService } from '../oauth/connection.service.js'
 import { SessionService } from '../session/session.service.js'
+import { GuestSwitchService } from '../settings/guest-switch.service.js'
 import { SetupStateService } from '../settings/setup-state.service.js'
 
 const REFUSALS = {
@@ -63,6 +64,7 @@ export class InvitationService {
     private readonly setup: SetupStateService,
     private readonly connections: ConnectionService,
     private readonly languages: LanguageService,
+    private readonly guestSwitch: GuestSwitchService,
   ) {}
 
   /** Crée le compte invité (ou réutilise celui qui l'est déjà), envoie le courriel et renvoie le lien. */
@@ -78,6 +80,7 @@ export class InvitationService {
       email,
       displayName: input.displayName?.trim() || email.split('@')[0] || email,
       language: await this.languages.instance(),
+      kind: input.kind ?? 'person',
       grantsAdmin: input.grantsAdmin ?? false,
       invitedById: input.invitedById ?? null,
       tokenHash: hashToken(token),
@@ -96,7 +99,12 @@ export class InvitationService {
       action: 'invitation.create',
       targetType: 'invitation',
       targetId: created.id,
-      data: { userId: created.userId, grantsAdmin: input.grantsAdmin ?? false, mailSent },
+      data: {
+        userId: created.userId,
+        grantsAdmin: input.grantsAdmin ?? false,
+        kind: input.kind ?? 'person',
+        mailSent,
+      },
     })
 
     return { id: created.id, userId: created.userId, link, expiresAt, mailSent }
@@ -155,7 +163,9 @@ export class InvitationService {
     const hash = hashToken(token)
     const row = await this.invitations.findByTokenHash(hash)
 
-    return row !== null && safeEqual(row.tokenHash, hash) && isOpen(row, now) ? toOpen(row) : null
+    return row !== null && safeEqual(row.tokenHash, hash) && (await this.usable(row, now))
+      ? toOpen(row)
+      : null
   }
 
   /** L'invitation d'un compte invité ouverte pour cette adresse, même sans le jeton ; `null` s'il n'y en a pas. */
@@ -169,7 +179,12 @@ export class InvitationService {
   async findOpenById(id: string, now: Date = new Date()): Promise<OpenInvitation | null> {
     const row = await this.invitations.findById(id)
 
-    return row !== null && isOpen(row, now) ? toOpen(row) : null
+    return row !== null && (await this.usable(row, now)) ? toOpen(row) : null
+  }
+
+  /** Ouverte, et pour un invité, seulement tant que l'instance accepte des invités. */
+  private async usable(row: InvitationRow, now: Date): Promise<boolean> {
+    return isOpen(row, now) && (row.purpose !== 'guest' || (await this.guestSwitch.enabled()))
   }
 
   /**
@@ -261,7 +276,7 @@ export class InvitationService {
   }
 }
 
-/** Une invitation vise un compte invité, une réinitialisation un compte actif. */
+/** Une invitation (d'une personne ou d'un invité) vise un compte encore invité, une réinitialisation un compte actif. */
 const isOpen = (row: InvitationRow, now: Date): boolean =>
   row.acceptedAt === null &&
   row.revokedAt === null &&

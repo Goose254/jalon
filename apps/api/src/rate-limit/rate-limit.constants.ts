@@ -42,3 +42,7 @@ export const API_WINDOW_MS = 60 * 1000
 
 /** API publique : authentifications refusées par fenêtre et par adresse ; au-delà, même un jeton valable est refusé. */
 export const API_AUTH_FAILURES_PER_ADDRESS = 30
+
+/** Requêtes d'un invité sur sa surface : par fenêtre et par compte. */
+export const GUEST_REQUESTS_PER_ACCOUNT = 120
+export const GUEST_REQUESTS_WINDOW_MS = 60 * 1000

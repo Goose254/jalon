@@ -32,7 +32,7 @@ type Selected = {
   id: string
   userId: string
   email: string
-  purpose: 'invite' | 'reset'
+  purpose: 'invite' | 'reset' | 'guest'
   grantsAdmin: boolean
   tokenHash: string
   expiresAt: Date
@@ -55,19 +55,25 @@ export class InvitationRepo {
   ) {}
 
   /**
-   * Pose une invitation : crée le compte invité (ou réutilise celui qui l'est déjà), révoque les
-   * invitations ouvertes précédentes puis enregistre la nouvelle. Un compte actif ou désactivé n'est pas touché.
+   * Pose une invitation : crée le compte invité (ou réutilise celui qui l'est déjà, du même genre), révoque les
+   * invitations ouvertes précédentes puis enregistre la nouvelle. Un compte actif ou désactivé, ou d'un autre genre,
+   * n'est pas touché : une personne ne devient pas invitée, ni l'inverse.
    */
   createFor(input: NewInvitation): Promise<CreatedInvitation> {
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.user.findUnique({ where: { email: input.email } })
-      if (existing !== null && existing.status !== 'invited') {
+      if (existing !== null && (existing.status !== 'invited' || existing.kind !== input.kind)) {
         return { kind: 'user_exists' }
       }
       const user =
         existing ??
         (await tx.user.create({
-          data: { email: input.email, displayName: input.displayName, language: input.language },
+          data: {
+            email: input.email,
+            displayName: input.displayName,
+            language: input.language,
+            kind: input.kind,
+          },
         }))
       await tx.invitation.updateMany({
         where: { userId: user.id, acceptedAt: null, revokedAt: null },
@@ -78,8 +84,8 @@ export class InvitationRepo {
           userId: user.id,
           email: input.email,
           tokenHash: input.tokenHash,
-          purpose: 'invite',
-          grantsAdmin: input.grantsAdmin,
+          purpose: input.kind === 'guest' ? 'guest' : 'invite',
+          grantsAdmin: input.kind === 'person' && input.grantsAdmin,
           invitedById: input.invitedById,
           expiresAt: input.expiresAt,
         },
@@ -96,7 +102,7 @@ export class InvitationRepo {
   createReset(input: NewReset): Promise<CreatedReset> {
     return this.prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({ where: { email: input.email } })
-      if (user === null) {
+      if (user === null || user.kind === 'service_account') {
         return { kind: 'user_unknown' }
       }
       if (user.status !== 'active') {
@@ -179,6 +185,10 @@ export class InvitationRepo {
   ): Promise<boolean> {
     return this.prisma
       .$transaction(async (tx) => {
+        // Un compte invité ne se rattache jamais à une identité du fournisseur.
+        if (identity !== undefined && purpose === 'guest') {
+          throw new AcceptanceAbortedError()
+        }
         const consumed = await tx.invitation.updateMany({
           where: { id: invitationId, acceptedAt: null, revokedAt: null, expiresAt: { gt: now } },
           data: { acceptedAt: now },

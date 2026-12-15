@@ -10,6 +10,9 @@ const body = documentSchema.refine((document) => !isEmptyDocument(document))
 
 export const commentBody = z.strictObject({ body })
 
+/** Création depuis l'interface : le corps, et le choix explicite de le rendre visible des invités du ticket. */
+export const createCommentBody = z.strictObject({ body, guestVisible: z.boolean().optional() })
+
 export const commentsQuery = z.object({
   cursor: z.string().min(1).max(200).optional(),
   limit: z.coerce.number().int().min(1).max(ISSUE_PAGE_MAX).default(ISSUE_PAGE_DEFAULT),

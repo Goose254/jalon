@@ -176,6 +176,68 @@ export const emailChangeNoticeMail = (
     { footer: true },
   )
 
+/**
+ * Courriel à un invité : jamais le pied des préférences des membres, mais le lien de connexion et la façon de couper
+ * ces courriels depuis son compte invité. Le lien ouvre la page de connexion, il ne donne accès à rien par lui-même.
+ */
+const toGuest = (
+  to: string,
+  text: MailText,
+  values: Readonly<Record<string, string>>,
+  link: string,
+  context: MailContext,
+): MailContent =>
+  compose(to, text, values, context, {
+    footer: false,
+    extra: ['', ...context.messages.mail.guestFooter.map((line) => fill(line, { link }))],
+  })
+
+/** Courriel d'un partage à un invité : le nom de l'élément et le lien de connexion. */
+export const guestSharedMail = (
+  to: string,
+  item: string,
+  link: string,
+  context: MailContext,
+): MailContent =>
+  compose(
+    to,
+    context.messages.mail.guestShared,
+    { instance: context.instanceName, item, link },
+    context,
+    { footer: false },
+  )
+
+/** Courriel d'un invité rattaché à un projet ou un espace : le nom de la portée et le lien de connexion. */
+export const guestAttachedMail = (
+  to: string,
+  scope: string,
+  link: string,
+  context: MailContext,
+): MailContent =>
+  compose(
+    to,
+    context.messages.mail.guestAttached,
+    { instance: context.instanceName, scope, link },
+    context,
+    { footer: false },
+  )
+
+/** Courriel d'un commentaire que l'invité peut lire : la clé, le titre et le texte du commentaire tel qu'il le voit. */
+export const guestCommentMail = (
+  to: string,
+  values: { key: string; title: string; text: string },
+  link: string,
+  context: MailContext,
+): MailContent => toGuest(to, context.messages.mail.guestComment, values, link, context)
+
+/** Courriel d'un changement de statut d'un ticket partagé : la clé, le titre et le nom du nouveau statut. */
+export const guestStatusMail = (
+  to: string,
+  values: { key: string; title: string; status: string },
+  link: string,
+  context: MailContext,
+): MailContent => toGuest(to, context.messages.mail.guestStatus, values, link, context)
+
 /** Un événement d'un résumé : une ligne de texte et, quand il existe, le lien qui l'ouvre. */
 export type DigestLine = { text: string; link: string }
 

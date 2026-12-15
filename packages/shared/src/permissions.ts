@@ -43,6 +43,7 @@ export const PERMISSIONS = {
   'project.templates.manage': ['project'],
   'project.automation.manage': ['project'],
   'project.time.report': ['project'],
+  'project.guests.manage': ['project', 'space'],
   'instance.users.manage': ['instance'],
   'instance.roles.manage': ['instance'],
   'instance.groups.manage': ['instance'],

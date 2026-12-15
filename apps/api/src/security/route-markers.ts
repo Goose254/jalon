@@ -8,6 +8,12 @@ export const ROUTE_MARKERS_KEY = 'jalon:route-markers'
 /** Forme d'un identifiant du registre d'exposition (docs/security/exposure-register.md). */
 const EXPOSURE_ID_PATTERN = /^EXP-\d{2,}$/
 
+/** Clé de métadonnée portant l'identifiant d'ouverture aux invités d'un gestionnaire de route. */
+export const GUEST_ALLOWED_KEY = 'jalon:guest-allowed'
+
+/** Forme d'un identifiant du registre de la surface invitée (docs/security/guest-surface.md). */
+export const GUEST_SURFACE_ID_PATTERN = /^GST-\d{2,}$/
+
 /** Forme de l'indication de la ressource : `params.<nom>` désigne un paramètre du chemin de la route. */
 const PROJECT_SOURCE_PATTERN = /^params\.[A-Za-z][A-Za-z0-9]*$/
 
@@ -141,3 +147,30 @@ export const Public = (exposureId: string): MethodDecorator =>
 
 /** Route réservée à l'hôte local (sonde du conteneur). */
 export const Internal = (): MethodDecorator => addMarker({ kind: 'internal' })
+
+/**
+ * Ouvre la route aux comptes invités, en plus de son marqueur ordinaire ; l'identifiant renvoie à une ligne du registre
+ * de la surface invitée. Sans lui, un invité est refusé avant tout autre contrôle, quelle que soit la route.
+ */
+export const GuestAllowed =
+  (surfaceId: string): MethodDecorator =>
+  (_target, _property, descriptor) => {
+    const handler: unknown = descriptor.value
+    if (typeof handler !== 'function') {
+      throw new TypeError('Un marqueur de route se pose sur une méthode.')
+    }
+    if (!GUEST_SURFACE_ID_PATTERN.test(surfaceId)) {
+      throw new TypeError(`Identifiant de surface invitée invalide : ${surfaceId}`)
+    }
+    if (Reflect.getMetadata(GUEST_ALLOWED_KEY, handler) !== undefined) {
+      throw new TypeError('Une route porte au plus une ouverture aux invités.')
+    }
+    Reflect.defineMetadata(GUEST_ALLOWED_KEY, surfaceId, handler)
+  }
+
+/** L'identifiant d'ouverture aux invités du gestionnaire, ou `null` : la route leur est fermée. */
+export const guestSurfaceOf = (handler: object): string | null => {
+  const raw: unknown = Reflect.getMetadata(GUEST_ALLOWED_KEY, handler)
+
+  return typeof raw === 'string' && GUEST_SURFACE_ID_PATTERN.test(raw) ? raw : null
+}

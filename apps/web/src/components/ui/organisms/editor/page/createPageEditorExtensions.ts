@@ -70,7 +70,7 @@ export const createPageEditorExtensions = (
     createMentionNode(mentionOptions),
     createIssueRefNode(mentionOptions),
     createPageRefNode(options, bridge),
-    createImageNode(sharedNode('image'), options.pageId),
+    createImageNode(sharedNode('image'), options.pageId, options.imageUrl),
     createCalloutNode(sharedNode('callout')),
     ...createTableNodes(sharedNode),
     tableEditingExtension,

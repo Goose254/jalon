@@ -42,4 +42,17 @@ describe('visibleSettingsSections', () => {
     expect(values(projectWith(['project.read', 'project.settings.manage']))).toContain('gitlab')
     expect(values(projectWith(['project.read', 'project.fields.manage']))).not.toContain('gitlab')
   })
+
+  it("ne montre la section des invités qu'avec la clé et l'accès invité de l'instance allumé", () => {
+    const holder: Project = projectWith(['project.read', 'project.guests.manage'])
+
+    expect(values(holder)).toEqual(['membres'])
+    expect(visibleSettingsSections(holder, true).map((section) => section.value)).toEqual([
+      'membres',
+      'invites',
+    ])
+    expect(
+      visibleSettingsSections(projectWith(['project.read']), true).map((section) => section.value),
+    ).toEqual(['membres'])
+  })
 })

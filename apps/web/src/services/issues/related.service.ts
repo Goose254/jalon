@@ -5,6 +5,7 @@ import {
   parseAttachments,
   parseComment,
   parseCommentPage,
+  parseEditedComment,
   parseLink,
   parseLinks,
 } from '@/schemas/issues/related.schemas'
@@ -15,6 +16,7 @@ import type {
   Comment,
   CommentPage,
   CreateLinkInput,
+  EditedComment,
   IssueLink,
 } from '@/types/issues/related.types'
 import type { ReferenceItem } from '@/types/spaces/spaces.types'
@@ -41,20 +43,27 @@ export const fetchComments = async (
     }),
   )
 
+/** `guestVisible` rend le commentaire lisible par les invités du ticket ; absent, il reste interne. */
 export const addComment = async (
   projectId: string,
   number: number,
   body: Document,
+  guestVisible: boolean = false,
 ): Promise<Comment> =>
-  parseComment(await apiClient.post<unknown>(`${base(projectId, number)}/comments`, { body }))
+  parseComment(
+    await apiClient.post<unknown>(`${base(projectId, number)}/comments`, {
+      body,
+      ...(guestVisible ? { guestVisible } : {}),
+    }),
+  )
 
 export const editComment = async (
   projectId: string,
   number: number,
   commentId: string,
   body: Document,
-): Promise<Comment> =>
-  parseComment(
+): Promise<EditedComment> =>
+  parseEditedComment(
     await apiClient.patch<unknown>(
       `${base(projectId, number)}/comments/${encodeURIComponent(commentId)}`,
       { body },

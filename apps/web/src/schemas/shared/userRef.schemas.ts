@@ -8,6 +8,6 @@ import { avatarSchema } from '@/schemas/shared/avatar.schemas'
 export const userRefSchema = z.object({
   id: z.string(),
   displayName: z.string(),
-  kind: z.enum(['person', 'service_account']).optional(),
+  kind: z.enum(['person', 'service_account', 'guest']).optional(),
   avatar: avatarSchema.optional(),
 })

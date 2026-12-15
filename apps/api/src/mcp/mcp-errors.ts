@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { containsNul } from '@jalon/shared'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { BadRequestException, HttpException, Logger } from '@nestjs/common'
 import type { z } from 'zod'
@@ -27,6 +28,9 @@ export const problemsOf = (error: z.ZodError): string[] =>
 
 /** Juge une saisie contre un schéma de l'API publique ; un refus devient une `InputProblem`. */
 export const judge = <S extends z.ZodType>(schema: S, value: unknown): z.infer<S> => {
+  if (containsNul(value)) {
+    throw new InputProblem(['the input contains a null character'])
+  }
   const result = schema.safeParse(value)
   if (!result.success) {
     throw new InputProblem(problemsOf(result.error))

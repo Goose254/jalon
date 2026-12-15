@@ -4,6 +4,7 @@ import { PageWriteRepo } from '../../src/pages/page-write.repo.js'
 import { ProjectRepo } from '../../src/projects/project.repo.js'
 import type { ProjectRecord } from '../../src/projects/project.repo.js'
 import { SessionService } from '../../src/session/session.service.js'
+import { SettingsService } from '../../src/settings/settings.service.js'
 import { SpaceRepo } from '../../src/spaces/space.repo.js'
 import type { AccountsContext } from '../support/accounts.js'
 import { grantRole, grantSpaceRole } from '../support/authz.js'
@@ -30,6 +31,7 @@ export const PERSONAS = [
   'spaceMember',
   'spaceAdmin',
   'spaceCreator',
+  'guest',
 ] as const
 
 export type Persona = (typeof PERSONAS)[number]
@@ -44,6 +46,8 @@ export type World = {
   /** Une page sans restriction de l'espace S, et une autre que la matrice archive puis restaure. */
   pageS: { id: string }
   pageToArchive: { id: string }
+  /** Les partages vivants de l'invité du monde : le ticket du projet A (niveau commentaire) et la page de l'espace S. */
+  guestShares: { ticket: string; page: string }
   userIds: Record<Exclude<Persona, 'anonymous'>, string>
   /** Cookie d'une session neuve du profil ; `undefined` pour l'anonyme. Chaque appel ouvre une session. */
   cookieOf: (persona: Persona) => Promise<string | undefined>
@@ -61,6 +65,7 @@ const WORKFLOW_ROLE = 'matrix-workflow'
 
 const purge = async (context: AccountsContext): Promise<void> => {
   const { prisma } = context
+  await context.app.get(SettingsService).apply([{ key: 'guests.enabled', value: null }], null)
   await prisma.user.deleteMany({ where: { email: { endsWith: EMAIL_SUFFIX } } })
   await prisma.group.deleteMany({ where: { name: GROUP_NAME } })
   await prisma.space.deleteMany({ where: { key: { in: SPACE_KEYS } } })
@@ -91,6 +96,7 @@ export const seedWorld = async (context: AccountsContext): Promise<World> => {
       data: {
         email: `${persona}${EMAIL_SUFFIX}`,
         displayName: persona,
+        kind: persona === 'guest' ? 'guest' : 'person',
         status: persona === 'deactivated' ? 'deactivated' : 'active',
       },
     })
@@ -188,6 +194,33 @@ export const seedWorld = async (context: AccountsContext): Promise<World> => {
     pageIds.push(page.id)
   }
 
+  // L'invité du monde : instance, projet A et espace S ouverts aux invités, un partage du ticket et un de la page.
+  await context.app.get(SettingsService).apply([{ key: 'guests.enabled', value: true }], null)
+  await prisma.project.update({ where: { id: projectA.id }, data: { guestsEnabled: true } })
+  await prisma.space.update({ where: { id: space.id }, data: { guestsEnabled: true } })
+  await prisma.guestScope.createMany({
+    data: [
+      { guestId: userIds.guest, projectId: projectA.id },
+      { guestId: userIds.guest, spaceId: space.id },
+    ],
+  })
+  const ticketShare = await prisma.guestShare.create({
+    data: {
+      guestId: userIds.guest,
+      issueId: created.issue.id,
+      projectId: projectA.id,
+      level: 'comment',
+    },
+  })
+  const pageShare = await prisma.guestShare.create({
+    data: {
+      guestId: userIds.guest,
+      pageId: pageIds[0] as string,
+      spaceId: space.id,
+      level: 'read',
+    },
+  })
+
   const sessions = context.app.get(SessionService)
 
   return {
@@ -197,6 +230,7 @@ export const seedWorld = async (context: AccountsContext): Promise<World> => {
     spaceS: { id: space.id, key: space.key },
     pageS: { id: pageIds[0] as string },
     pageToArchive: { id: pageIds[1] as string },
+    guestShares: { ticket: ticketShare.id, page: pageShare.id },
     userIds,
     cookieOf: async (persona) => {
       if (persona === 'anonymous') {
@@ -207,6 +241,7 @@ export const seedWorld = async (context: AccountsContext): Promise<World> => {
         ip: null,
         userAgent: null,
         method: 'local',
+        ...(persona === 'guest' ? { guest: true } : {}),
       })
 
       return `jalon_sid=${id}`

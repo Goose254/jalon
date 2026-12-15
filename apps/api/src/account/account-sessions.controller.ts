@@ -20,7 +20,7 @@ import type { Env } from '../config/env.js'
 import { ConnectionService } from '../oauth/connection.service.js'
 import { CurrentPrincipal } from '../security/principal.js'
 import type { Principal } from '../security/principal.js'
-import { Authenticated } from '../security/route-markers.js'
+import { Authenticated, GuestAllowed } from '../security/route-markers.js'
 import { SessionService, sessionRefOf } from '../session/session.service.js'
 import { toSessionView } from '../session/session.view.js'
 import type { SessionView } from '../session/session.view.js'
@@ -39,6 +39,7 @@ export class AccountSessionsController {
   ) {}
 
   @Authenticated()
+  @GuestAllowed('GST-07')
   @Get()
   async list(@CurrentPrincipal() principal: Principal): Promise<{ sessions: SessionView[] }> {
     const current = sessionRefOf(principal.sessionId)
@@ -52,6 +53,7 @@ export class AccountSessionsController {
   }
 
   @Authenticated()
+  @GuestAllowed('GST-08')
   @Post('revoke-others')
   @HttpCode(200)
   async revokeOthers(
@@ -73,6 +75,7 @@ export class AccountSessionsController {
   }
 
   @Authenticated()
+  @GuestAllowed('GST-09')
   @Delete(':ref')
   @HttpCode(204)
   async revoke(

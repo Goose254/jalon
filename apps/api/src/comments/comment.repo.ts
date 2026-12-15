@@ -1,5 +1,6 @@
 // -- Imports bibliothèques --
 import type { Document } from '@jalon/editor'
+import { COMMENT_GUEST_VISIBILITY_FIELD } from '@jalon/shared'
 import { Injectable } from '@nestjs/common'
 
 // -- Imports internes --
@@ -19,12 +20,42 @@ import { OutboxWriter } from '../outbox/outbox-writer.repo.js'
 import { indexComments } from '../search/search-index.repo.js'
 import { addWatchers } from '../watchers/watcher.repo.js'
 
+/**
+ * Verrouille la ligne du commentaire pour la transaction : une modification du texte et un changement de visibilité
+ * arrivés ensemble se suivent, et la visibilité se décide toujours sur le texte en place.
+ */
+const lockComment = async (tx: Prisma.TransactionClient, id: string): Promise<void> => {
+  await tx.$queryRaw`SELECT 1 FROM "issue_comment" WHERE "id" = ${id}::uuid FOR UPDATE`
+}
+
+/** Ligne d'historique du ticket : un commentaire rendu visible des invités, ou redevenu interne (geste ou modification). */
+const recordVisibility = async (
+  tx: Prisma.TransactionClient,
+  issueId: string,
+  actorId: string,
+  commentId: string,
+  visible: boolean,
+  cause: 'set' | 'edited',
+): Promise<void> => {
+  await tx.issueChange.create({
+    data: {
+      issueId,
+      actorId,
+      field: COMMENT_GUEST_VISIBILITY_FIELD,
+      before: !visible,
+      after: { commentId, visible, cause },
+    },
+  })
+}
+
 const SELECT = {
   id: true,
   body: true,
   origin: true,
   createdAt: true,
   editedAt: true,
+  guestVisible: true,
+  byGuest: true,
   author: { select: USER_REF_SELECT },
 } as const
 
@@ -34,6 +65,8 @@ type Row = {
   origin: unknown
   createdAt: Date
   editedAt: Date | null
+  guestVisible: boolean
+  byGuest: boolean
   author: UserRefRow | null
 }
 
@@ -84,13 +117,16 @@ export class CommentRepo {
   async find(issueId: string, id: string): Promise<CommentRecord | null> {
     const row = await this.prisma.issueComment.findFirst({
       where: { id, issueId },
-      select: { id: true, authorId: true, body: true },
+      select: { id: true, authorId: true, body: true, guestVisible: true, byGuest: true },
     })
 
-    return row === null ? null : { id: row.id, authorId: row.authorId, body: row.body as Document }
+    return row === null ? null : { ...row, body: row.body as Document }
   }
 
-  /** `authorId` est nul pour un commentaire d'une règle d'automatisation, que `origin` nomme. */
+  /**
+   * `authorId` est nul pour un commentaire d'une règle d'automatisation, que `origin` nomme. Un invité n'observe
+   * jamais un ticket : son commentaire (`byGuest`, toujours visible des invités) ne l'ajoute pas aux observateurs.
+   */
   async create(
     issueId: string,
     authorId: string | null,
@@ -99,18 +135,23 @@ export class CommentRepo {
     notifications: NotificationPlan = EMPTY_PLAN,
     event?: (comment: CommentView) => DomainEvent,
     origin?: ChangeOrigin,
+    guest: { visible?: boolean; byGuest?: boolean } = {},
   ): Promise<CommentView> {
+    const byGuest = guest.byGuest === true
+
     return this.outbox.transaction(async (tx) => {
       const row = await tx.issueComment.create({
         data: {
           issueId,
           authorId,
           body: body as Prisma.InputJsonObject,
+          byGuest,
+          guestVisible: byGuest || guest.visible === true,
           ...(origin === undefined ? {} : { origin: origin as Prisma.InputJsonObject }),
         },
         select: SELECT,
       })
-      await addWatchers(tx, issueId, [authorId, ...mentioned])
+      await addWatchers(tx, issueId, byGuest ? mentioned : [authorId, ...mentioned])
       await indexComments(tx, issueId)
       await insertNotifications(tx, issueId, authorId, notifications)
       const created = toView(row)
@@ -122,7 +163,11 @@ export class CommentRepo {
     })
   }
 
-  /** Remplace le corps et date la modification ; `null` quand le commentaire n'existe plus. */
+  /**
+   * Remplace le corps et date la modification ; `null` quand le commentaire n'existe plus. Un commentaire de l'équipe
+   * visible des invités redevient interne dans la même transaction, avec sa ligne d'historique : les invités ne
+   * lisent jamais un texte que personne n'a rendu visible. `reset` le dit.
+   */
   async update(
     issueId: string,
     id: string,
@@ -130,18 +175,59 @@ export class CommentRepo {
     mentioned: readonly string[],
     actorId: string,
     notifications: NotificationPlan = EMPTY_PLAN,
-  ): Promise<CommentView | null> {
+  ): Promise<{ view: CommentView; reset: boolean } | null> {
     return this.prisma.$transaction(async (tx) => {
-      const changed = await tx.issueComment.updateMany({
+      await lockComment(tx, id)
+      const current = await tx.issueComment.findFirst({
         where: { id, issueId },
-        data: { body: body as Prisma.InputJsonObject, editedAt: new Date() },
+        select: { guestVisible: true, byGuest: true },
       })
-      if (changed.count === 0) {
+      if (current === null) {
         return null
+      }
+      const reset = current.guestVisible && !current.byGuest
+      await tx.issueComment.update({
+        where: { id },
+        data: {
+          body: body as Prisma.InputJsonObject,
+          editedAt: new Date(),
+          ...(reset ? { guestVisible: false } : {}),
+        },
+      })
+      if (reset) {
+        await recordVisibility(tx, issueId, actorId, id, false, 'edited')
       }
       await addWatchers(tx, issueId, mentioned)
       await indexComments(tx, issueId)
       await insertNotifications(tx, issueId, actorId, notifications)
+      const view = toView(
+        await tx.issueComment.findUniqueOrThrow({ where: { id }, select: SELECT }),
+      )
+
+      return { view, reset }
+    })
+  }
+
+  /** Rend le commentaire d'un membre visible ou non des invités ; `null` quand il n'existe plus ou est d'un invité. */
+  async setGuestVisible(
+    issueId: string,
+    id: string,
+    visible: boolean,
+    actorId: string,
+  ): Promise<CommentView | null> {
+    return this.prisma.$transaction(async (tx) => {
+      await lockComment(tx, id)
+      const current = await tx.issueComment.findFirst({
+        where: { id, issueId, byGuest: false },
+        select: { guestVisible: true },
+      })
+      if (current === null) {
+        return null
+      }
+      if (current.guestVisible !== visible) {
+        await tx.issueComment.update({ where: { id }, data: { guestVisible: visible } })
+        await recordVisibility(tx, issueId, actorId, id, visible, 'set')
+      }
 
       return toView(await tx.issueComment.findUniqueOrThrow({ where: { id }, select: SELECT }))
     })

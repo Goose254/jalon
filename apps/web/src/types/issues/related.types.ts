@@ -15,7 +15,14 @@ export type Comment = {
   createdAt: string
   /** Date de la dernière modification ; nulle si le commentaire n'a jamais changé */
   editedAt: string | null
+  /** Vrai quand les invités du ticket lisent ce commentaire */
+  guestVisible: boolean
+  /** Vrai pour le commentaire d'un invité, même quand son compte a été supprimé */
+  byGuest: boolean
 }
+
+/** Réponse à une modification : `guestVisibilityReset` dit que les invités ne lisent plus le commentaire */
+export type EditedComment = Comment & { guestVisibilityReset: boolean }
 
 /** Page de commentaires */
 export type CommentPage = {

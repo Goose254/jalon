@@ -65,6 +65,26 @@ export const test = base.extend({
         body: JSON.stringify(EMPTY_PROJECT_OVERVIEW),
       }),
     )
+    // Les fiches de ticket et les pages demandent leurs partages avec des invités : sans scénario, aucun partage et
+    // aucun droit de les gérer.
+    await context.route(
+      /\/api\/(projects\/[^/]+\/issues\/\d+|pages\/[^/]+)\/guest-shares$/,
+      (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ liveCount: 0, canManage: false, shares: [], candidates: [] }),
+        }),
+    )
+    // La zone des paramètres lit les invités du projet ou de l'espace pour qui détient la clé : par défaut, l'accès
+    // invité de l'instance est éteint et la section reste cachée.
+    await context.route(/\/api\/(projects|spaces)\/[^/]+\/guests$/, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ instanceEnabled: false, enabled: false, guests: [] }),
+      }),
+    )
     await context.routeWebSocket(
       (url: URL): boolean => BACKEND_PATH.test(url.pathname),
       async (socket) => {

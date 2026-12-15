@@ -19,7 +19,7 @@ const auditPageSchema = z.object({
           id: z.string(),
           displayName: z.string(),
           email: z.string(),
-          kind: z.enum(['person', 'service_account']).optional(),
+          kind: z.enum(['person', 'service_account', 'guest']).optional(),
         })
         .nullable(),
     }),

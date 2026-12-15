@@ -9,10 +9,12 @@ datasource db {
   provider = "postgresql"
 }
 
-/// Un compte est une personne ou un compte de service ; un compte de service ne se connecte jamais.
+/// Un compte est une personne, un compte de service ou un invité. Un compte de service ne se connecte jamais ; un invité
+/// se connecte mais ne lit que ce qu'on lui partage, et ne devient jamais membre de rien.
 enum AccountKind {
   person
   service_account
+  guest
 
   @@map("account_kind")
 }
@@ -34,6 +36,7 @@ enum ExternalProvider {
 enum InvitationPurpose {
   invite
   reset
+  guest
 
   @@map("invitation_purpose")
 }
@@ -150,6 +153,8 @@ model User {
   digestSentAt      DateTime?   @map("digest_sent_at") @db.Timestamptz(3)
   /// Disposition des blocs de l'accueil (`homeLayoutSchema` de `@jalon/shared`) ; nul : la disposition d'origine.
   homeLayout        Json?       @map("home_layout")
+  /// Invité seulement : faux quand il ne veut plus recevoir de courriel.
+  guestMail         Boolean     @default(true) @map("guest_mail")
 
   passwordCredential    PasswordCredential?
   avatarImage           UserAvatarImage?
@@ -193,6 +198,10 @@ model User {
   recentViews           RecentView[]
   homeVisit             HomeVisit?
   workLogs              WorkLog[]
+  guestScopes           GuestScope[]             @relation("GuestScopeGuest")
+  guestScopesInvited    GuestScope[]             @relation("GuestScopeInviter")
+  guestShares           GuestShare[]             @relation("GuestShareGuest")
+  guestSharesCreated    GuestShare[]             @relation("GuestShareCreator")
 
   @@map("user")
 }
@@ -410,6 +419,8 @@ model Project {
   entryTab            String    @default("board") @map("entry_tab")
   /// Vrai quand le projet suit le temps passé sur ses tickets ; faux, le temps saisi reste en base sans être montré.
   timeTrackingEnabled Boolean   @default(false) @map("time_tracking_enabled")
+  /// Vrai quand le projet accepte des invités ; sans l'interrupteur de l'instance, il ne donne rien.
+  guestsEnabled       Boolean   @default(false) @map("guests_enabled")
   createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -431,6 +442,8 @@ model Project {
   webhooks          Webhook[]
   issueTemplates    IssueTemplate[]
   automationRules   AutomationRule[]
+  guestScopes       GuestScope[]
+  guestShares       GuestShare[]
 
   @@index([leadId])
   @@map("project")
@@ -609,6 +622,7 @@ model Issue {
   redirects         IssueRedirect[]
   automationMarkers AutomationMarker[]
   workLogs          WorkLog[]
+  guestShares       GuestShare[]
 
   @@unique([projectId, number])
   @@index([projectId, statusId])
@@ -848,14 +862,18 @@ model WorkLog {
 }
 
 model IssueComment {
-  id        String    @id @default(uuid(7)) @db.Uuid
-  issueId   String    @map("issue_id") @db.Uuid
-  authorId  String?   @map("author_id") @db.Uuid
-  body      Json
+  id           String    @id @default(uuid(7)) @db.Uuid
+  issueId      String    @map("issue_id") @db.Uuid
+  authorId     String?   @map("author_id") @db.Uuid
+  body         Json
   /// Règle d'automatisation qui a écrit le commentaire, sans auteur ; nulle pour le commentaire d'une personne.
-  origin    Json?
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  editedAt  DateTime? @map("edited_at") @db.Timestamptz(3)
+  origin       Json?
+  /// Vrai quand un invité qui partage le ticket le lit : un commentaire de l'équipe est interne tant qu'on ne l'ouvre pas.
+  guestVisible Boolean   @default(false) @map("guest_visible")
+  /// Vrai quand un invité l'a écrit ; reste vrai si son compte disparaît.
+  byGuest      Boolean   @default(false) @map("by_guest")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  editedAt     DateTime? @map("edited_at") @db.Timestamptz(3)
 
   issue  Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
   author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
@@ -1111,19 +1129,23 @@ enum PageRestrictionKind {
 /// Un espace documentaire. Celui d'un projet (`project_id` renseigné) porte la clé du projet et suit ses accords ;
 /// un espace autonome a les siens (portée `space`). La clé est unique sur les deux sortes, qui partagent un espace de noms.
 model Space {
-  id          String    @id @default(uuid(7)) @db.Uuid
-  key         String    @unique
-  name        String
-  description String    @default("")
-  projectId   String?   @unique @map("project_id") @db.Uuid
-  createdById String?   @map("created_by_id") @db.Uuid
-  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id            String    @id @default(uuid(7)) @db.Uuid
+  key           String    @unique
+  name          String
+  description   String    @default("")
+  projectId     String?   @unique @map("project_id") @db.Uuid
+  createdById   String?   @map("created_by_id") @db.Uuid
+  archivedAt    DateTime? @map("archived_at") @db.Timestamptz(3)
+  /// Espace autonome seulement : vrai quand il accepte des invités. L'espace d'un projet suit l'interrupteur du projet.
+  guestsEnabled Boolean   @default(false) @map("guests_enabled")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  createdBy User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  pages     Page[]
+  project     Project?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy   User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  pages       Page[]
+  guestScopes GuestScope[]
+  guestShares GuestShare[]
 
   @@map("space")
 }
@@ -1185,6 +1207,7 @@ model Page {
   favourites    PageFavourite[]
   relationsA    PageRelation[]     @relation("PageRelationA")
   relationsB    PageRelation[]     @relation("PageRelationB")
+  guestShares   GuestShare[]
 
   @@index([spaceId, parentId, rank])
   @@index([parentId])
@@ -1971,4 +1994,67 @@ model UserAvatarImage {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_avatar_image")
+}
+
+enum GuestShareLevel {
+  read
+  comment
+
+  @@map("guest_share_level")
+}
+
+/// Un invité connu d'un projet ou d'un espace autonome : celui qui y a été invité, à qui ses éléments peuvent être
+/// partagés. Ce n'est pas une appartenance : la ligne ne donne aucun droit, seuls les partages ouvrent quelque chose.
+model GuestScope {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  guestId     String   @map("guest_id") @db.Uuid
+  projectId   String?  @map("project_id") @db.Uuid
+  spaceId     String?  @map("space_id") @db.Uuid
+  invitedById String?  @map("invited_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  guest     User     @relation("GuestScopeGuest", fields: [guestId], references: [id], onDelete: Cascade)
+  invitedBy User?    @relation("GuestScopeInviter", fields: [invitedById], references: [id], onDelete: SetNull)
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  space     Space?   @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([guestId, projectId])
+  @@unique([guestId, spaceId])
+  @@index([projectId])
+  @@index([spaceId])
+  @@map("guest_scope")
+}
+
+/// Un élément partagé avec un invité : un ticket ou une page, jamais les deux. La portée (projet du ticket, espace de la
+/// page) est celle du moment du partage : un élément déplacé ailleurs ne la suit pas, et le partage ne donne plus rien.
+/// Toute lecture vérifie aussi l'échéance, la révocation, les interrupteurs et l'état de l'élément.
+model GuestShare {
+  id               String          @id @default(uuid(7)) @db.Uuid
+  guestId          String          @map("guest_id") @db.Uuid
+  issueId          String?         @map("issue_id") @db.Uuid
+  pageId           String?         @map("page_id") @db.Uuid
+  projectId        String?         @map("project_id") @db.Uuid
+  spaceId          String?         @map("space_id") @db.Uuid
+  level            GuestShareLevel
+  createdById      String?         @map("created_by_id") @db.Uuid
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt        DateTime?       @map("expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime?       @map("revoked_at") @db.Timestamptz(3)
+  /// Posée à la première lecture après l'échéance : l'expiration n'est auditée qu'une fois.
+  expiryRecordedAt DateTime?       @map("expiry_recorded_at") @db.Timestamptz(3)
+
+  guest     User     @relation("GuestShareGuest", fields: [guestId], references: [id], onDelete: Cascade)
+  createdBy User?    @relation("GuestShareCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  issue     Issue?   @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  page      Page?    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  space     Space?   @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([guestId, issueId])
+  @@unique([guestId, pageId])
+  @@index([issueId])
+  @@index([pageId])
+  @@index([projectId])
+  @@index([spaceId])
+  @@map("guest_share")
 }

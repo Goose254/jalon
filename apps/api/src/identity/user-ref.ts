@@ -3,13 +3,14 @@ import { avatarColorSchema, avatarPresetSchema } from '@jalon/shared'
 import type { AvatarRef } from '@jalon/shared'
 
 /**
- * Un compte tel que les vues le citent : l'auteur, l'acteur, le responsable. `kind` distingue une application d'une
- * personne ; `avatar` est tout ce qu'il faut pour le dessiner (initiales et couleur, image intégrée, image déposée).
+ * Un compte tel que les vues le citent : l'auteur, l'acteur, le responsable. `kind` distingue une application, une
+ * personne et un invité (qui ne paraît que comme auteur de ses commentaires) ; `avatar` est tout ce qu'il faut pour
+ * le dessiner (initiales et couleur, image intégrée, image déposée).
  */
 export type UserRef = {
   id: string
   displayName: string
-  kind: 'person' | 'service_account'
+  kind: 'person' | 'service_account' | 'guest'
   avatar: AvatarRef
 }
 
@@ -36,7 +37,7 @@ export type AvatarColumns = {
 export type UserRefRow = {
   id: string
   displayName: string
-  kind: 'person' | 'service_account'
+  kind: 'person' | 'service_account' | 'guest'
 } & AvatarColumns
 
 /** L'avatar d'un compte. Une valeur que la liste fermée ne connaît plus (une image intégrée retirée) retombe sur les initiales. */
@@ -57,7 +58,7 @@ export const toUserRef = (row: UserRefRow): UserRef => ({
   id: row.id,
   displayName: row.displayName,
   kind: row.kind,
-  avatar: row.kind === 'service_account' ? { kind: 'initials' } : avatarOf(row),
+  avatar: row.kind === 'person' ? avatarOf(row) : { kind: 'initials' },
 })
 
 /** Pour une relation facultative : `null` reste `null`. */

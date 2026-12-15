@@ -158,7 +158,8 @@
       "open": "Ouvrir la navigation",
       "collapse": "Replier la navigation",
       "expand": "Déplier la navigation",
-      "resize": "Largeur de la navigation"
+      "resize": "Largeur de la navigation",
+      "guests": "Invités"
     },
     "topbar": {
       "search": "Rechercher un ticket ou une page (touche /)",
@@ -205,7 +206,8 @@
       "spaceGeneral": "Général",
       "spaceMembers": "Membres",
       "serviceAccounts": "Comptes de service",
-      "serviceAccountDetail": "Détail"
+      "serviceAccountDetail": "Détail",
+      "guests": "Invités"
     },
     "userMenu": {
       "profile": "Mon profil",
@@ -337,5 +339,12 @@
     "gigabyte": "{{value}} Go",
     "kibibyte": "{{value}} Kio",
     "mebibyte": "{{value}} Mio"
+  },
+  "guestShell": {
+    "nav": "Navigation de l'espace invité",
+    "items": "Partagé avec vous",
+    "account": "Mon compte",
+    "signOut": "Se déconnecter",
+    "badge": "Invité"
   }
 }

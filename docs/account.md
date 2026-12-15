@@ -30,6 +30,10 @@ A successful round trip sets a marker on that session, stored in Valkey next to 
 
 Password changes, authenticator replacement or removal, and passkey removal end the other sessions or the assistant connections as before, whichever means proved the presence.
 
+## Guest accounts
+
+A guest (an outside person invited to read shared tickets and pages, see [guest access](security/guest-access.md)) does not have this area. Their own space (`/espace-invite/compte`) offers their language, the choice to receive mail, the password, the authenticator application (replace only), recovery codes and open sessions; no profile, avatar (initials only), email change (the administrator deletes the guest and invites the new address), passkey management, notification centre or assistants. A person account cannot become a guest or the reverse: a guest who joins the team is invited again as a person, once the guest account is deleted (which frees the address) or with another address.
+
 ## Notifications
 
 For each event the person chooses whether it appears in the application, whether it is mailed, or both: assigned to me, mentioned in a ticket comment, comment on a ticket I watch, status change of a ticket I watch, mentioned in a page comment, and a ticket pointed out to me by a project automation rule (see [`automation.md`](automation.md)). The defaults are the behaviour from before preferences existed: in the application for everything, by mail for assignments and mentions only.

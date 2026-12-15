@@ -5,6 +5,7 @@ import { CONTENT_MATRIX } from './matrix.content.js'
 import { DOCUMENT_ROWS } from './matrix.documents.js'
 import { FIELD_ROWS } from './matrix.fields.js'
 import { GITLAB_ROWS } from './matrix.gitlab.js'
+import { GUEST_ROWS, withGuest } from './matrix.guests.js'
 import { OAUTH_ROWS } from './matrix.oauth.js'
 import { OVERVIEW_ROWS } from './matrix.overview.js'
 import { PLANNING_ROWS } from './matrix.planning.js'
@@ -158,8 +159,11 @@ const DIRECTORY_USERS: readonly Persona[] = [
   'customManagerA',
 ]
 
-export const MATRIX: Record<string, Row> = {
+export const MATRIX: Record<string, Row> = withGuest({
   ...CONTENT_MATRIX,
+
+  // Accès invité : lignes dans matrix.guests.ts, qui pose aussi la réponse de l'invité sur toutes les routes.
+  ...GUEST_ROWS,
 
   'GET /healthz': internal(200),
 
@@ -335,4 +339,4 @@ export const MATRIX: Record<string, Row> = {
   // L'annuaire est réservé aux profils qui détiennent une clé qui en a besoin.
   'GET /api/directory/users': restricted(DIRECTORY_USERS, 200),
   'GET /api/directory/groups': restricted(DIRECTORY_USERS, 200),
-}
+})

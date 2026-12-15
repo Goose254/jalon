@@ -9,6 +9,7 @@ import { Icon } from '@/components/ui/atoms/icons/Icon'
 import { LoadingState } from '@/components/ui/molecules/feedback/LoadingState'
 import { useFieldsQuery, useWorkflowQuery } from '@/hooks/issues/useProjectDefinitions'
 import { useProjectPeople } from '@/hooks/issues/useProjectPeople'
+import { GuestShareBar } from '@/pages/guests/GuestShareBar'
 import { ProjectFailure } from '@/pages/projects/shared/ProjectFailure'
 import { TicketError } from '@/pages/projects/tickets/shared/TicketError'
 import { issueAccess } from '@/pages/projects/tickets/shared/access.utils'
@@ -84,6 +85,7 @@ export const TicketView = ({ project, issue }: TicketViewProps): ReactElement =>
       {editing.stale && <StaleBanner onDismiss={editing.dismissStale} />}
       {editing.error !== null && <TicketError error={editing.error} />}
       <TicketHeader context={context} />
+      <GuestShareBar target={{ kind: 'ticket', projectId: project.id, number: issue.number }} />
       <Box className={classes['layout']}>
         <Box className={classes['main']}>
           <DescriptionSection context={context} />

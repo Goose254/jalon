@@ -13,7 +13,7 @@ import type { Env } from '../config/env.js'
 import type { TotpEnrollment } from '../credentials/totp.service.js'
 import { CurrentPrincipal } from '../security/principal.js'
 import type { Principal } from '../security/principal.js'
-import { Authenticated } from '../security/route-markers.js'
+import { Authenticated, GuestAllowed } from '../security/route-markers.js'
 
 const currentBody = withReauth({})
 const passwordBody = withReauth({ newPassword: z.string().max(1000) })
@@ -28,12 +28,14 @@ export class AccountSecurityController {
   ) {}
 
   @Authenticated()
+  @GuestAllowed('GST-02')
   @Get('security')
   summary(@CurrentPrincipal() principal: Principal): Promise<SecuritySummary> {
     return this.security.summary(principal)
   }
 
   @Authenticated()
+  @GuestAllowed('GST-03')
   @Post('password')
   @HttpCode(204)
   async changePassword(
@@ -51,6 +53,7 @@ export class AccountSecurityController {
   }
 
   @Authenticated()
+  @GuestAllowed('GST-04')
   @Post('totp/start')
   @HttpCode(200)
   startTotp(
@@ -66,6 +69,7 @@ export class AccountSecurityController {
   }
 
   @Authenticated()
+  @GuestAllowed('GST-05')
   @Post('totp/confirm')
   @HttpCode(204)
   async confirmTotp(
@@ -98,6 +102,7 @@ export class AccountSecurityController {
   }
 
   @Authenticated()
+  @GuestAllowed('GST-06')
   @Post('recovery-codes/regenerate')
   @HttpCode(200)
   async regenerate(

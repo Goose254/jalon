@@ -443,7 +443,8 @@
     "nav": {
       "label": "Paramètres de l'espace",
       "general": "Général",
-      "members": "Membres"
+      "members": "Membres",
+      "guests": "Invités"
     },
     "knowledgeBase": {
       "title": "Base de connaissances d'un projet",

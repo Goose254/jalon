@@ -12,12 +12,15 @@ export type UserRecord = {
   isInstanceAdmin: boolean
 }
 
-/** Identité d'affichage d'un compte, personne ou compte de service (l'adresse de ce dernier est vide). */
+/** Un compte qui se connecte : une personne, ou un invité qui n'atteint que la surface qui lui est ouverte. */
+export type SignInAccount = UserRecord & { kind: 'person' | 'guest' }
+
+/** Identité d'affichage d'un compte (l'adresse d'un compte de service ou d'un invité est vide). */
 export type AccountIdentity = {
   id: string
   displayName: string
   email: string
-  kind: 'person' | 'service_account'
+  kind: 'person' | 'service_account' | 'guest'
 }
 
 export type SignInProvider = 'local' | 'gitlab'
@@ -25,7 +28,7 @@ export type SignInProvider = 'local' | 'gitlab'
 /** Invitation ou lien de réinitialisation encore ouvert pour un compte. */
 export type OpenLink = {
   id: string
-  purpose: 'invite' | 'reset'
+  purpose: 'invite' | 'reset' | 'guest'
   expiresAt: Date
 }
 

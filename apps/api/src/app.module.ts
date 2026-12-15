@@ -24,6 +24,7 @@ import { DomainEventsModule } from './domain-events/domain-events.module.js'
 import { FieldsModule } from './fields/fields.module.js'
 import { FiltersModule } from './filters/filters.module.js'
 import { GitlabModule } from './gitlab/gitlab.module.js'
+import { GuestsModule } from './guests/guests.module.js'
 import { HealthModule } from './health/health.module.js'
 import { HomeModule } from './home/home.module.js'
 import { IdentityModule } from './identity/identity.module.js'
@@ -116,6 +117,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     CalendarModule,
     PlanningModule,
     CommentsModule,
+    GuestsModule,
     AttachmentsModule,
     LinksModule,
     WatchersModule,

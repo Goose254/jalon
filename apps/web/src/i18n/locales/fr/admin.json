@@ -594,6 +594,12 @@
             "label": "Voir le temps de chacun",
             "description": "Voir qui a saisi quel temps : les saisies des autres, le rapport « Temps » par personne et son export CSV."
           }
+        },
+        "guests": {
+          "manage": {
+            "label": "Gérer les invités",
+            "description": "Autoriser les invités sur le projet ou l'espace, inviter des personnes extérieures, leur partager des tickets et des pages, et rendre des commentaires visibles pour elles."
+          }
         }
       },
       "instance": {

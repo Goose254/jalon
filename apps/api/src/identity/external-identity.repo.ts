@@ -27,15 +27,17 @@ export class ExternalIdentityRepo {
     const row = await this.prisma.externalIdentity.findUnique({
       where: { provider_subject: { provider, subject } },
       select: {
-        user: { select: { id: true, email: true, displayName: true, status: true } },
+        user: { select: { id: true, email: true, displayName: true, status: true, kind: true } },
       },
     })
-    if (row === null) {
+    // Seule une personne se connecte par le fournisseur : une identité rattachée à un autre compte ne compte pas.
+    if (row === null || row.user.kind !== 'person') {
       return null
     }
-    const admins = await this.authz.instanceAdminIdsAmong([row.user.id])
+    const { kind: _kind, ...user } = row.user
+    const admins = await this.authz.instanceAdminIdsAmong([user.id])
 
-    return { ...row.user, isInstanceAdmin: admins.has(row.user.id) }
+    return { ...user, isInstanceAdmin: admins.has(user.id) }
   }
 
   /** L'identité du compte chez ce fournisseur, ou `null` quand il n'en a pas. */

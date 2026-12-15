@@ -10,12 +10,14 @@ import { SpaceAccessRepo } from '../../src/authz/space-access.repo.js'
 import { APP_CONFIG } from '../../src/config/config.module.js'
 import type { Env } from '../../src/config/env.js'
 import { UserService } from '../../src/identity/user.service.js'
-import type { UserRecord } from '../../src/identity/user.types.js'
+import type { SignInAccount } from '../../src/identity/user.types.js'
 import { McpBearerAuthenticator } from '../../src/oauth/mcp-bearer.authenticator.js'
 import { ProjectRefService } from '../../src/projects/project-ref.service.js'
+import { RateLimitService } from '../../src/rate-limit/rate-limit.service.js'
 import { ApiTokenAuthenticator } from '../../src/service-accounts/tokens/api-token-authenticator.service.js'
 import { SessionService } from '../../src/session/session.service.js'
 import type { Session } from '../../src/session/session.types.js'
+import { GuestSwitchService } from '../../src/settings/guest-switch.service.js'
 
 export const TEST_CONFIG: Env = {
   NODE_ENV: 'test',
@@ -61,20 +63,25 @@ export const INSTANCE_ADMIN_GRANT: GrantRow = {
 
 /** Sessions et comptes en mémoire, pour exercer les gardes sans Valkey ni base. */
 export class SecurityDoubles {
-  readonly users = new Map<string, UserRecord>()
+  readonly users = new Map<string, SignInAccount>()
   readonly sessions = new Map<string, Session>()
   readonly grants = new Map<string, GrantRow[]>()
   /** Fait échouer toute lecture des accords, comme une panne de la base. */
   failGrants = false
   /** Fait échouer toute lecture de session, comme une panne de Valkey. */
   failSessions = false
+  /** Interrupteur des invités de l'instance. */
+  guestsEnabled = true
+  /** Requêtes d'invité encore admises par la limite de débit. */
+  guestBudget = Number.POSITIVE_INFINITY
 
-  addUser(user: Partial<UserRecord> & { id: string }): UserRecord {
-    const record: UserRecord = {
+  addUser(user: Partial<SignInAccount> & { id: string }): SignInAccount {
+    const record: SignInAccount = {
       email: `${user.id}@example.test`,
       displayName: 'Test',
       status: 'active',
       isInstanceAdmin: false,
+      kind: 'person',
       ...user,
     }
     this.users.set(record.id, record)
@@ -87,7 +94,11 @@ export class SecurityDoubles {
   }
 
   /** Ouvre une session pour le compte et renvoie son identifiant. */
-  addSession(userId: string, id: string = 'a'.repeat(43)): string {
+  addSession(
+    userId: string,
+    id: string = 'a'.repeat(43),
+    options: Pick<Session, 'guest' | 'method'> = { method: 'local' },
+  ): string {
     const now = Date.now()
     this.sessions.set(id, {
       id,
@@ -96,7 +107,7 @@ export class SecurityDoubles {
       lastSeenAt: now,
       ip: null,
       userAgent: null,
-      method: 'local',
+      ...options,
     })
 
     return id
@@ -119,7 +130,7 @@ export class SecurityDoubles {
   /** Le vrai évaluateur, branché sur les comptes et accords en mémoire et sur un cache sans Valkey. */
   asAuthzService(): AuthzService {
     const repo = {
-      userStatus: (id: string): Promise<UserRecord['status'] | null> =>
+      userStatus: (id: string): Promise<SignInAccount['status'] | null> =>
         Promise.resolve(this.users.get(id)?.status ?? null),
       grantsOf: (id: string): Promise<GrantRow[]> =>
         this.failGrants
@@ -143,9 +154,28 @@ export class SecurityDoubles {
 
   asUserService(): UserService {
     return {
-      findById: (id: string): Promise<UserRecord | null> =>
+      findById: (id: string): Promise<SignInAccount | null> => {
+        const user = this.users.get(id)
+
+        return Promise.resolve(user?.kind === 'person' ? user : null)
+      },
+      findSignInById: (id: string): Promise<SignInAccount | null> =>
         Promise.resolve(this.users.get(id) ?? null),
     } as unknown as UserService
+  }
+
+  asGuestSwitch(): GuestSwitchService {
+    return { enabled: () => Promise.resolve(this.guestsEnabled) } as unknown as GuestSwitchService
+  }
+
+  asRateLimits(): RateLimitService {
+    return {
+      allow: (): Promise<boolean> => {
+        this.guestBudget -= 1
+
+        return Promise.resolve(this.guestBudget >= 0)
+      },
+    } as unknown as RateLimitService
   }
 }
 
@@ -158,6 +188,8 @@ export const doublesModule = (doubles: SecurityDoubles): Type => {
       { provide: SessionService, useValue: doubles.asSessionService() },
       { provide: UserService, useValue: doubles.asUserService() },
       { provide: AuthzService, useValue: doubles.asAuthzService() },
+      { provide: GuestSwitchService, useValue: doubles.asGuestSwitch() },
+      { provide: RateLimitService, useValue: doubles.asRateLimits() },
       // L'API publique n'est pas exercée ici : un jeton y est toujours refusé et aucune référence de projet n'existe.
       {
         provide: ApiTokenAuthenticator,
@@ -177,6 +209,8 @@ export const doublesModule = (doubles: SecurityDoubles): Type => {
       SessionService,
       UserService,
       AuthzService,
+      GuestSwitchService,
+      RateLimitService,
       ApiTokenAuthenticator,
       McpBearerAuthenticator,
       ProjectRefService,

@@ -3,7 +3,12 @@ import { Injectable } from '@nestjs/common'
 import { z } from 'zod'
 
 // -- Imports internes --
-import { SESSION_ABSOLUTE_MS, SESSION_IDLE_MS } from './session.constants.js'
+import {
+  GUEST_SESSION_ABSOLUTE_MS,
+  GUEST_SESSION_IDLE_MS,
+  SESSION_ABSOLUTE_MS,
+  SESSION_IDLE_MS,
+} from './session.constants.js'
 import type { CreateSessionInput, Session, SessionData, SessionSummary } from './session.types.js'
 import { generateToken, hashToken } from '../crypto/token.js'
 import { announceRevocation } from '../valkey/revocation.js'
@@ -22,6 +27,7 @@ const sessionDataSchema = z.object({
   ip: z.string().nullable(),
   userAgent: z.string().nullable(),
   method: z.enum(['local', 'gitlab']),
+  guest: z.boolean().optional(),
 })
 
 /** Indique si la valeur a la forme d'un identifiant de session. */
@@ -188,10 +194,15 @@ export class SessionService {
   }
 }
 
-/** TTL en secondes : le plus proche de l'échéance d'inactivité et de l'échéance absolue ; <= 0 si expirée. */
+/**
+ * TTL en secondes : le plus proche de l'échéance d'inactivité et de l'échéance absolue ; <= 0 si expirée. La session
+ * d'un invité a ses propres durées, plus courtes.
+ */
 const ttlSeconds = (data: SessionData, now: number): number => {
-  const idleLeft = data.lastSeenAt + SESSION_IDLE_MS - now
-  const absoluteLeft = data.createdAt + SESSION_ABSOLUTE_MS - now
+  const idle = data.guest === true ? GUEST_SESSION_IDLE_MS : SESSION_IDLE_MS
+  const absolute = data.guest === true ? GUEST_SESSION_ABSOLUTE_MS : SESSION_ABSOLUTE_MS
+  const idleLeft = data.lastSeenAt + idle - now
+  const absoluteLeft = data.createdAt + absolute - now
 
   return Math.ceil(Math.min(idleLeft, absoluteLeft) / 1000)
 }

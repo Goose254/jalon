@@ -17,6 +17,7 @@ import { usePageCollab } from '@/hooks/spaces/usePageCollab'
 import { useRestorePage } from '@/hooks/spaces/usePageMutations'
 import { usePageQuery } from '@/hooks/spaces/usePageQueries'
 import { useSession } from '@/hooks/useSession'
+import { GuestShareBar } from '@/pages/guests/GuestShareBar'
 import classes from '@/pages/spaces/page/Page.module.css'
 import { PageActions } from '@/pages/spaces/page/PageActions'
 import { PageBanners } from '@/pages/spaces/page/PageBanners'
@@ -154,6 +155,7 @@ export const PagePanel = ({ space, page, pagePath, rootPath }: PagePanelProps): 
         onRestore={(): void => restore.mutate(page.id)}
         restoring={restore.isPending}
       />
+      {page.archivedAt === null && <GuestShareBar target={{ kind: 'page', pageId: page.id }} />}
       <Box className={classes['docBody']}>
         <Box
           className={classes['docMain']}

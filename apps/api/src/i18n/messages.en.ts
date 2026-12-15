@@ -95,6 +95,44 @@ export const en: Messages = {
       subject: 'Summary of your {instance} notifications',
       intro: 'Here is what happened on {instance} since your last summary:',
     },
+    guestAttached: {
+      subject: '{instance}: a new guest access',
+      body: [
+        'The team of {instance} can now share items of "{scope}" with you.',
+        '',
+        'You will receive an email for each shared item. To sign in: {link}',
+        '',
+        'This link grants no access by itself: it opens the sign-in page.',
+      ],
+    },
+    guestShared: {
+      subject: '{instance}: an item was shared with you',
+      body: [
+        'An item was shared with you on {instance}: {item}',
+        '',
+        'Sign in to read it: {link}',
+        '',
+        'This link grants no access by itself: it opens the sign-in page.',
+      ],
+    },
+    guestComment: {
+      subject: 'New comment on {key}',
+      body: ['A new comment is visible on the ticket {key}: {title}', '', '{text}'],
+    },
+    guestStatus: {
+      subject: 'Status change of {key}',
+      body: ['The ticket {key} moved to the status "{status}": {title}'],
+    },
+    guestFooter: [
+      'Sign in to read it: {link}',
+      '',
+      'To stop receiving these emails, untick "Receive emails" in your guest account.',
+    ],
+  },
+  guest: {
+    pageReference: 'internal page',
+    memberReference: 'a team member',
+    ticketReference: 'another ticket',
   },
   digest: {
     line: '{date}: {actor}{action} {target}',

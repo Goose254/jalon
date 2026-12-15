@@ -443,7 +443,8 @@
     "nav": {
       "label": "Space settings",
       "general": "General",
-      "members": "Members"
+      "members": "Members",
+      "guests": "Guests"
     },
     "knowledgeBase": {
       "title": "Project knowledge base",

@@ -63,6 +63,7 @@ export const settingSchemas = {
   'oidc.clientId': z.string().trim().min(1).max(500).refine(noControl),
   'oidc.buttonLabel': z.string().trim().min(1).max(40).refine(noControl),
   'oidc.accessRequests': z.boolean(),
+  'guests.enabled': z.boolean(),
 } as const
 
 /** Réglages qui se chiffrent au repos et ne sont jamais renvoyés. */
@@ -87,6 +88,7 @@ export const SETTING_DEFAULTS = {
   'instance.language': DEFAULT_LANGUAGE,
   'oidc.buttonLabel': 'GitLab',
   'oidc.accessRequests': true,
+  'guests.enabled': false,
 } as const satisfies Partial<SettingValues>
 
 export const isPlainSettingKey = (key: string): key is PlainSettingKey =>

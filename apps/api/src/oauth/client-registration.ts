@@ -1,4 +1,5 @@
 // -- Imports bibliothèques --
+import { containsNul } from '@jalon/shared'
 import { z } from 'zod'
 
 // -- Imports internes --
@@ -51,6 +52,9 @@ const refused = (error: OAuthErrorCode, description: string): RegistrationOutcom
 export const judgeRegistration = (body: unknown, policy: RedirectPolicy): RegistrationOutcome => {
   if (JSON.stringify(body ?? null).length > MAX_REGISTRATION_BYTES) {
     return refused('invalid_client_metadata', 'The registration request is too large.')
+  }
+  if (containsNul(body)) {
+    return refused('invalid_client_metadata', 'The registration request contains a null character.')
   }
   const parsed = registrationSchema.safeParse(body)
   if (!parsed.success) {

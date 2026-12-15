@@ -1,0 +1,89 @@
+/* ==== Coque de l'espace invité ==== */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  color: var(--jl-text);
+  background: var(--jl-bg);
+}
+
+/* Une seule barre : la marque, les deux entrées de l'espace, le nom et la déconnexion. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s3) var(--jl-s5);
+  align-items: center;
+  min-height: var(--jl-topbar-h);
+  padding: var(--jl-s2) var(--jl-s7);
+  border-bottom: 1px solid var(--jl-border);
+}
+
+.nav {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--jl-s2);
+  align-items: center;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  height: var(--jl-nav-item-h);
+  padding: 0 var(--jl-s3);
+  font-size: var(--jl-fs-body);
+  color: var(--jl-muted);
+  text-decoration: none;
+  border-radius: var(--jl-radius);
+  transition:
+    color var(--jl-dur-fast) var(--jl-ease),
+    background var(--jl-dur-fast) var(--jl-ease);
+}
+
+.link:hover {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+.link[aria-current='page'] {
+  color: var(--jl-text);
+  background: var(--jl-hover);
+}
+
+.who {
+  display: flex;
+  gap: var(--jl-s3);
+  align-items: center;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--jl-fs-label);
+  color: var(--jl-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 60rem;
+  padding: var(--jl-s7) var(--jl-s7) var(--jl-page-pad-bottom);
+  margin: 0 auto;
+}
+
+@media (width <= 40rem) {
+  .bar {
+    padding: var(--jl-s2) var(--jl-s4);
+  }
+
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .main {
+    padding: var(--jl-s5) var(--jl-s4) var(--jl-s7);
+  }
+}

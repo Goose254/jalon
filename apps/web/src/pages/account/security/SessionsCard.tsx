@@ -20,6 +20,7 @@ import { useMyAssistants } from '@/hooks/assistants/useAssistantQueries'
 import { CardState } from '@/pages/account/security/CardState'
 import classes from '@/pages/account/security/Security.module.css'
 import { deviceIcon } from '@/pages/account/security/security.utils'
+import type { SessionsCardProps } from '@/pages/account/security/types'
 import { useDeviceName } from '@/pages/account/security/useDeviceName'
 import { revokeOtherSessions } from '@/services/account/sessions.service'
 import type { AccountSession, RevokedSessions } from '@/types/account/sessions.types'
@@ -27,13 +28,17 @@ import { formatRelative } from '@/utils/date.utils'
 
 /**
  * Sessions ouvertes : l'appareil, l'adresse, la dernière activité ; fermer une session, ou toutes les autres, ce qui
- * déconnecte aussi les assistants du compte, après confirmation.
+ * déconnecte aussi les assistants du compte, après confirmation. Avec `withAssistants` à faux (un invité n'en a
+ * pas), les assistants ne sont ni lus ni comptés.
  */
-export const SessionsCard = (): ReactElement => {
+export const SessionsCard = ({ withAssistants = true }: SessionsCardProps): ReactElement => {
   const { t } = useTranslation('account')
   const deviceName = useDeviceName()
   const query = useSessionsQuery()
-  const assistants = useMyAssistants()
+  const assistants = useMyAssistants(withAssistants)
+  const othersDialog: 'revokeOthersDialog' | 'revokeOthersOnlyDialog' = withAssistants
+    ? 'revokeOthersDialog'
+    : 'revokeOthersOnlyDialog'
   const revoke = useRevokeSession()
   const revokeOthers = useAccountMutation(revokeOtherSessions)
   const [confirming, setConfirming] = useState<boolean>(false)
@@ -125,15 +130,16 @@ export const SessionsCard = (): ReactElement => {
             setConfirmingOthers(true)
           }}
         >
-          {t('sessions.revokeOthers')}
+          {withAssistants ? t('sessions.revokeOthers') : t('sessions.revokeOthersOnly')}
         </DangerButton>
       }
     >
       {closed !== null && (
         <Box className={classes['notice']}>
           <InlineAlert tone="ok">
-            {t('sessions.revoked', { count: closed.revoked })}{' '}
-            {t('sessions.assistantsRevoked', { count: closed.revokedAssistants })}
+            {t('sessions.revoked', { count: closed.revoked })}
+            {withAssistants &&
+              ` ${t('sessions.assistantsRevoked', { count: closed.revokedAssistants })}`}
           </InlineAlert>
         </Box>
       )}
@@ -177,21 +183,23 @@ export const SessionsCard = (): ReactElement => {
       <ConfirmDialog
         opened={confirmingOthers}
         tone="danger"
-        title={t('sessions.revokeOthersDialog.title')}
-        confirmLabel={t('sessions.revokeOthersDialog.confirm')}
+        title={t(`sessions.${othersDialog}.title`)}
+        confirmLabel={t(`sessions.${othersDialog}.confirm`)}
         loading={revokeOthers.isPending}
         onConfirm={(): void => {
           revokeOthers.mutate(undefined, {
             onSuccess: (result: RevokedSessions): void => setClosed(result),
             onSettled: (): void => {
               setConfirmingOthers(false)
-              void assistants.refetch()
+              if (withAssistants) {
+                void assistants.refetch()
+              }
             },
           })
         }}
         onCancel={(): void => setConfirmingOthers(false)}
       >
-        <p className={classes['dialogLead']}>{t('sessions.revokeOthersDialog.lead')}</p>
+        <p className={classes['dialogLead']}>{t(`sessions.${othersDialog}.lead`)}</p>
       </ConfirmDialog>
     </Card>
   )

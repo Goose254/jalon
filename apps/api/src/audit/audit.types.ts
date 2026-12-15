@@ -43,7 +43,7 @@ export type AuditEventView = Omit<AuditRow, 'actorId'> & {
     id: string
     displayName: string
     email: string
-    kind: 'person' | 'service_account'
+    kind: 'person' | 'service_account' | 'guest'
   } | null
 }
 

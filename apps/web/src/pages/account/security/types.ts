@@ -22,6 +22,18 @@ export type SummaryCardProps = {
   summary: SecuritySummary
 }
 
+/** Propriétés de la carte de l'application d'authentification */
+export type TotpCardProps = SummaryCardProps & {
+  /** Faux quand le compte ne peut pas retirer son application (invité) : seul le remplacement reste */
+  removable?: boolean
+}
+
+/** Propriétés de la carte des sessions */
+export type SessionsCardProps = {
+  /** Faux pour un compte sans assistants (invité) : ils ne sont pas demandés au serveur */
+  withAssistants?: boolean
+}
+
 /** Propriétés d'une boîte de dialogue qui se ferme d'elle-même */
 export type DialogProps = {
   /** Appelé quand la boîte se ferme sans rien avoir changé */
