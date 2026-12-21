@@ -15,6 +15,12 @@ describe('parseSavedQuery', () => {
     })
     expect(parseSavedQuery({ priority: ['urgent'] })).toEqual({})
   })
+
+  it('garde la date de dernière modification', () => {
+    expect(parseSavedQuery({ updatedBefore: '2026-11-26' })).toEqual({
+      updatedBefore: '2026-11-26',
+    })
+  })
 })
 
 describe('parseSavedFilters', () => {

@@ -94,6 +94,15 @@ describe('buildChips : planification', () => {
     expect(chips[2]?.remove).toEqual({ version: ['none'] })
   })
 
+  it('porte la date de dernière modification et la retire seule', () => {
+    const chips = buildChips({ updatedBefore: '2026-11-26' }, LOOKUP, text)
+
+    expect(chips).toHaveLength(1)
+    expect(chips[0]?.text.startsWith('list.chips.updatedBefore|')).toBe(true)
+    expect(chips[0]?.remove).toEqual({ updatedBefore: undefined })
+    expect(moreFiltersCount({ updatedBefore: '2026-11-26' })).toBe(1)
+  })
+
   it('garde une pastille pour les tickets sans estimation, comme pour les estimés', () => {
     expect(buildChips({ hasPoints: false }, LOOKUP, text)[0]?.text).toBe('list.chips.notEstimated')
     expect(buildChips({ hasPoints: true }, LOOKUP, text)[0]?.text).toBe('list.chips.estimated')

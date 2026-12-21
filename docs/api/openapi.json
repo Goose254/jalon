@@ -2958,7 +2958,7 @@
         "operationId": "listTickets",
         "tags": ["Tickets"],
         "summary": "List tickets",
-        "description": "Tickets of every project the token can read, most recently updated first. Filters combine with AND. Archived tickets are left out unless `archived` asks for them.",
+        "description": "Tickets of every project the token can read, most recently updated first unless `sort` and `order` say otherwise. Filters combine with AND. Archived tickets are left out unless `archived` asks for them.",
         "parameters": [
           {
             "name": "project",
@@ -2984,9 +2984,9 @@
             "name": "status",
             "in": "query",
             "required": false,
-            "description": "Status ids.",
+            "description": "Status ids or names (case-insensitive); a ticket matches any of them.",
             "schema": {
-              "description": "Status ids.",
+              "description": "Status ids or names (case-insensitive); a ticket matches any of them.",
               "anyOf": [
                 {
                   "type": "string"
@@ -3081,6 +3081,28 @@
             }
           },
           {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Status categories: todo, in_progress, done. A ticket matches any of them.",
+            "schema": {
+              "description": "Status categories: todo, in_progress, done. A ticket matches any of them.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": ["todo", "in_progress", "done"]
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["todo", "in_progress", "done"]
+                  }
+                }
+              ]
+            }
+          },
+          {
             "name": "updatedSince",
             "in": "query",
             "required": false,
@@ -3090,6 +3112,64 @@
               "type": "string",
               "format": "date-time",
               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          },
+          {
+            "name": "updatedBefore",
+            "in": "query",
+            "required": false,
+            "description": "Only tickets last updated strictly before this instant.",
+            "schema": {
+              "description": "Only tickets last updated strictly before this instant.",
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          },
+          {
+            "name": "dueBefore",
+            "in": "query",
+            "required": false,
+            "description": "Only tickets due on or before this date.",
+            "schema": {
+              "description": "Only tickets due on or before this date.",
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          },
+          {
+            "name": "dueAfter",
+            "in": "query",
+            "required": false,
+            "description": "Only tickets due on or after this date.",
+            "schema": {
+              "description": "Only tickets due on or after this date.",
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "Sort key; `updated` by default. A cursor only works with the sort it came from.",
+            "schema": {
+              "description": "Sort key; `updated` by default. A cursor only works with the sort it came from.",
+              "type": "string",
+              "enum": ["updated", "created", "priority", "dueDate", "number"]
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Sort direction; `desc` by default.",
+            "schema": {
+              "description": "Sort direction; `desc` by default.",
+              "type": "string",
+              "enum": ["asc", "desc"]
             }
           },
           {

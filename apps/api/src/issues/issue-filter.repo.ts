@@ -101,8 +101,15 @@ export const filterWhere = (
   userId: string,
 ): Prisma.IssueWhereInput[] => {
   const where: Prisma.IssueWhereInput[] = []
-  if (filter.status !== undefined) {
-    where.push({ statusId: { in: filter.status } })
+  if (filter.status !== undefined || filter.statusName !== undefined) {
+    where.push({
+      OR: [
+        ...(filter.status === undefined ? [] : [{ statusId: { in: filter.status } }]),
+        ...(filter.statusName ?? []).map((name) => ({
+          status: { name: { equals: name, mode: 'insensitive' as const } },
+        })),
+      ],
+    })
   }
   if (filter.type !== undefined) {
     where.push({ typeId: { in: filter.type } })
@@ -139,6 +146,9 @@ export const filterWhere = (
   }
   if (filter.updatedAfter !== undefined) {
     where.push({ updatedAt: { gt: new Date(filter.updatedAfter) } })
+  }
+  if (filter.updatedBefore !== undefined) {
+    where.push({ updatedAt: { lt: new Date(filter.updatedBefore) } })
   }
   if (filter.watching === true) {
     where.push({ watchers: { some: { userId } } })

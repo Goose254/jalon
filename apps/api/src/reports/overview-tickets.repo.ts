@@ -3,13 +3,19 @@ import type { IssueStatusCategory } from '@jalon/shared'
 
 // -- Imports internes --
 import type { Day } from './engine/days.js'
-import type { OverviewDue, OverviewWorkload } from './overview.types.js'
+import type { OverviewDue, OverviewStalled, OverviewWorkload } from './overview.types.js'
 import type { Prisma } from '../database/generated/client.js'
 import { toUserRef } from '../identity/user-ref.js'
 import { fromDay } from '../planning/shared/planning-date.js'
 
 /** Tickets à échéance listés au plus. */
 export const OVERVIEW_DUE_MAX = 5
+
+/** Jours sans changement au-delà desquels un ticket en cours est dit stagnant. */
+export const OVERVIEW_STALLED_DAYS = 14
+
+/** Tickets stagnants listés au plus. */
+export const OVERVIEW_STALLED_MAX = 5
 
 /** Responsables listés au plus dans la charge ; les suivants sont additionnés. */
 export const OVERVIEW_ASSIGNEES_MAX = 8
@@ -24,6 +30,18 @@ type DueRow = {
   category: IssueStatusCategory
   overdue_n: number
   soon_n: number
+}
+
+type StalledRow = {
+  id: string
+  number: number
+  title: string
+  updated_at: Date
+  status_id: string
+  status_name: string
+  category: IssueStatusCategory
+  assignee_name: string | null
+  total: number
 }
 
 type WorkloadRow = {
@@ -77,6 +95,44 @@ export const readDue = async (
         status: { id: row.status_id, name: row.status_name, category: row.category },
       }
     }),
+  }
+}
+
+/**
+ * Les tickets en cours non archivés dont le dernier changement précède `before` à 00:00 UTC : le compte pris sur
+ * toutes les lignes et les plus anciens d'abord, en une requête. La comparaison ne dépend pas du fuseau de la session.
+ */
+export const readStalled = async (
+  db: Prisma.TransactionClient,
+  projectId: string,
+  projectKey: string,
+  before: Day,
+): Promise<OverviewStalled> => {
+  const rows = await db.$queryRaw<StalledRow[]>`
+    SELECT i."id", i."number", i."title", i."updated_at",
+      s."id" AS status_id, s."name" AS status_name, s."category",
+      u."display_name" AS assignee_name,
+      (COUNT(*) OVER ())::int AS total
+    FROM "issue" i JOIN "issue_status" s ON s."id" = i."status_id"
+      LEFT JOIN "user" u ON u."id" = i."assignee_id"
+    WHERE i."project_id" = ${projectId}::uuid AND i."archived_at" IS NULL AND s."category" = 'in_progress'
+      AND i."updated_at" < ((${before}::date)::timestamp AT TIME ZONE 'UTC')
+    ORDER BY i."updated_at", i."number"
+    LIMIT ${OVERVIEW_STALLED_MAX}`
+
+  return {
+    days: OVERVIEW_STALLED_DAYS,
+    before,
+    count: rows[0]?.total ?? 0,
+    issues: rows.map((row) => ({
+      id: row.id,
+      key: `${projectKey}-${row.number}`,
+      number: row.number,
+      title: row.title,
+      updatedAt: row.updated_at.toISOString(),
+      status: { id: row.status_id, name: row.status_name, category: row.category },
+      assignee: row.assignee_name,
+    })),
   }
 }
 

@@ -6,6 +6,7 @@ import {
   isLongDescription,
   overdueTicketsPath,
   sprintTimeLeft,
+  stalledTicketsPath,
   statusTicketsPath,
   ticketsListPath,
 } from '@/pages/projects/overview/projectOverview.utils'
@@ -27,6 +28,12 @@ describe('adresses de la liste des tickets', () => {
   it("proches : d'aujourd'hui à dans sept jours", () => {
     expect(dueSoonTicketsPath('p1', '2026-12-28')).toBe(
       `${LIST}?category=todo&category=in_progress&dueAfter=2026-12-28&dueBefore=2027-01-04&sort=dueDate&order=asc&subtasks=true`,
+    )
+  })
+
+  it('sans changement : en cours, dernière modification avant le jour du serveur, du plus ancien au plus récent', () => {
+    expect(stalledTicketsPath('p1', '2026-11-26')).toBe(
+      `${LIST}?category=in_progress&updatedBefore=2026-11-26&sort=updated&order=asc&subtasks=true`,
     )
   })
 

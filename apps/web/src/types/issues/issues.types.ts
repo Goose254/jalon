@@ -163,6 +163,8 @@ export type IssueFilters = {
   dueBefore?: string
   /** Échéance au moins égale à cette date (`AAAA-MM-JJ`) */
   dueAfter?: string
+  /** Dernière modification avant ce jour (`AAAA-MM-JJ`), à 00:00 UTC */
+  updatedBefore?: string
   /** Sprints du projet, ou `none` pour un ticket sans sprint */
   sprint?: string[]
   /** Versions du projet, ou `none` pour un ticket sans version */

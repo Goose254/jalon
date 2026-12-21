@@ -105,7 +105,7 @@ describe('serveur MCP : la même opération par /api/v1 et par MCP rend la même
     ).toEqual(withoutMcpFields(read.body as Json))
 
     const list = await v1(context, 'get', '/tickets?label=a', token)
-    const mcpList = await call(client, 'jalon_list_tickets', { label: 'a' })
+    const mcpList = await call(client, 'jalon_list_tickets', { label: 'a', view: 'full' })
     expect(
       (mcpList.structuredContent as Json)['items'].map((item: Json) => withoutMcpFields(item)),
     ).toEqual((list.body.items as Json[]).map((item) => withoutMcpFields(item)))

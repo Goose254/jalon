@@ -53,6 +53,36 @@ export const ticketView = (
   }
 }
 
+/**
+ * Un ticket réduit à ce qu'une liste montre : clé, titre, noms plutôt qu'objets, échéance et dernière mise à jour.
+ * Chaque champ de `fields` s'y superpose avec sa valeur complète de la forme de l'API (`url` : l'adresse du ticket).
+ */
+export const compactTicketView = (
+  context: ToolContext,
+  ticket: TicketDto,
+  fields: readonly string[] = [],
+): Record<string, unknown> => {
+  const full: Record<string, unknown> = {
+    ...ticket,
+    url: ticketUrl(context.kit.origin, ticket.key),
+  }
+
+  return {
+    key: ticket.key,
+    title: ticket.title,
+    type: ticket.type.name,
+    status: ticket.status.name,
+    category: ticket.status.category,
+    priority: ticket.priority,
+    assignee: ticket.assignee?.displayName ?? null,
+    parent: ticket.parent?.key ?? null,
+    dueDate: ticket.dueDate,
+    updatedAt: ticket.updatedAt,
+    ...(ticket.archivedAt === null ? {} : { archived: true }),
+    ...Object.fromEntries(fields.map((field) => [field, full[field]])),
+  }
+}
+
 /** Le texte lisible d'un corps : le Markdown entre repères, et la mention de la coupe quand il y en a une. */
 export const bodyText = (context: ToolContext, body: Body | null): string =>
   body === null

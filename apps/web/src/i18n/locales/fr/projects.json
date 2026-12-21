@@ -154,6 +154,15 @@
         "on": "Échéance le {{date}}",
         "empty": "Aucune échéance passée ni proche. Posez une échéance sur un ticket pour la suivre ici."
       },
+      "stalled": {
+        "title": "Sans changement",
+        "figure_one": "{{count}} ticket en cours sans changement depuis {{days}} jours",
+        "figure_other": "{{count}} tickets en cours sans changement depuis {{days}} jours",
+        "list": "Voir la liste",
+        "oldest": "Les plus anciens sans changement",
+        "since": "Dernier changement le {{date}}",
+        "empty": "Aucun ticket en cours ne stagne."
+      },
       "version": {
         "title": "Prochaine version",
         "date": "Livraison prévue le {{date}}",

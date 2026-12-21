@@ -50,6 +50,8 @@ const instant = z.union([z.iso.datetime({ offset: true }), z.iso.date()])
 export const issueFilterSchema = z
   .object({
     status: list(z.uuid()),
+    /** Noms de statut, sans égard à la casse : joints à `status` par un OU. */
+    statusName: list(text(100)),
     type: list(z.uuid()),
     priority: list(z.enum(ISSUE_PRIORITIES)),
     assignee: list(z.union([z.uuid(), z.literal('none'), z.literal('me')])),
@@ -64,6 +66,7 @@ export const issueFilterSchema = z
     /** Échéance au moins égale à cette date. */
     dueAfter: z.iso.date(),
     updatedAfter: instant,
+    updatedBefore: instant,
     watching: z.boolean(),
     /** Un sprint du projet, ou `none` pour un ticket sans sprint. */
     sprint: list(z.union([z.uuid(), z.literal('none')])),
@@ -97,6 +100,7 @@ export type IssueFilter = z.infer<typeof issueFilterSchema>
 /** Paramètres de la requête qui sont des listes : une valeur seule vaut une liste d'un élément. */
 const LIST_PARAMS = [
   'status',
+  'statusName',
   'type',
   'priority',
   'assignee',

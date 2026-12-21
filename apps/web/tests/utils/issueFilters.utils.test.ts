@@ -44,6 +44,17 @@ describe('filtersFromSearch', () => {
   })
 })
 
+describe('dernière modification avant', () => {
+  it('lit la date, la relaie à la requête et la garde dans l adresse ; écarte une date invalide', () => {
+    expect(parse('updatedBefore=2026-11-26')).toEqual({ updatedBefore: '2026-11-26' })
+    expect(parse('updatedBefore=hier')).toEqual({})
+    expect(requestParams({ updatedBefore: '2026-11-26' })).toEqual({ updatedBefore: '2026-11-26' })
+    expect(writeFilters(new URLSearchParams(''), { updatedBefore: '2026-11-26' }).toString()).toBe(
+      'updatedBefore=2026-11-26',
+    )
+  })
+})
+
 describe('filtres de planification', () => {
   it('lit la version, le sprint, l estimation et les tris par rang et par points', () => {
     expect(

@@ -45,6 +45,22 @@ const overviewSchema = z.object({
       }),
     ),
   }),
+  stalled: z.object({
+    days: z.number(),
+    before: z.string(),
+    count: z.number(),
+    issues: z.array(
+      z.object({
+        id: z.string(),
+        key: z.string(),
+        number: z.number(),
+        title: z.string(),
+        updatedAt: z.string(),
+        status: z.object({ id: z.string(), name: z.string(), category }),
+        assignee: z.string().nullable(),
+      }),
+    ),
+  }),
   version: z
     .object({
       id: z.string(),

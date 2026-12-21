@@ -4,6 +4,7 @@ import { z } from 'zod'
 // -- Imports internes --
 import { defineTool } from '../tool.types.js'
 import { READ_ONLY, UNTRUSTED_NOTE, ticketKey, line } from './shared.js'
+import { listTickets } from './ticket-list.tool.js'
 import { bodyText, commentView, ticketView } from './views.js'
 import { pagingQuery } from '../../api-v1/core/pagination.js'
 import { v1SearchQuery } from '../../api-v1/search/search.controller.js'
@@ -11,7 +12,6 @@ import { toSearchHit } from '../../api-v1/search/search.dto.js'
 import { toComment } from '../../api-v1/tickets/comment.dto.js'
 import { toLink } from '../../api-v1/tickets/link.dto.js'
 import { toTicket, toTransition } from '../../api-v1/tickets/ticket.dto.js'
-import { ticketListQuery, toInternalQuery } from '../../api-v1/tickets/ticket.schemas.js'
 import { parseListQuery } from '../../issues/issue-list-query.js'
 import { pageUrl, ticketUrl } from '../mcp-result.js'
 
@@ -52,38 +52,6 @@ const search = defineTool({
         UNTRUSTED_NOTE,
       ].join('\n'),
       data: { items, nextCursor: null },
-    }
-  },
-})
-
-const listTickets = defineTool({
-  name: 'jalon_list_tickets',
-  title: 'List tickets',
-  description:
-    'Tickets of the projects the token can read, most recently updated first. Filters combine with AND. Archived tickets are left out unless `archived` is `only` or `all`. Descriptions are not included: read a ticket with jalon_get_ticket.',
-  input: ticketListQuery,
-  annotations: READ_ONLY,
-  run: async (context, query) => {
-    const { principal, kit } = context
-    const projectIds = await kit.projectIds(query.project)
-    if (projectIds?.length === 0) {
-      return { text: '0 ticket(s).', data: { items: [], nextCursor: null } }
-    }
-    const page = await kit.issues.listAcross(
-      principal,
-      await parseListQuery(toInternalQuery(query, projectIds), principal.userId, kit.values, null),
-    )
-    const items = page.issues.map((issue) => ticketView(context, toTicket(issue)))
-
-    return {
-      text: [
-        `${String(items.length)} ticket(s)${page.nextCursor === null ? '' : `, more with cursor ${page.nextCursor}`}:`,
-        ...page.issues.map(
-          (i) => `- ${i.key} [${i.status.name}] (${i.type.name}, ${i.priority}) ${i.title}`,
-        ),
-        UNTRUSTED_NOTE,
-      ].join('\n'),
-      data: { items, nextCursor: page.nextCursor },
     }
   },
 })

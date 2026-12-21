@@ -11,6 +11,7 @@ import { useProjectOverviewQuery } from '@/hooks/overview/useProjectOverviewQuer
 import { DueTile } from '@/pages/projects/overview/DueTile'
 import classes from '@/pages/projects/overview/Overview.module.css'
 import { SprintTile } from '@/pages/projects/overview/SprintTile'
+import { StalledTile } from '@/pages/projects/overview/StalledTile'
 import { StatusTile } from '@/pages/projects/overview/StatusTile'
 import { VersionTile } from '@/pages/projects/overview/VersionTile'
 import { WorkloadTile } from '@/pages/projects/overview/WorkloadTile'
@@ -71,9 +72,13 @@ export const OverviewDashboard = ({
           <DueTile {...tile} />
         </Box>
         <Box className={classes['tile']}>
+          <StalledTile {...tile} />
+        </Box>
+        <Box className={classes['tile']}>
           <VersionTile {...tile} />
         </Box>
-        <Box className={sprints ? classes['tile'] : `${classes['tile']} ${classes['wide']}`}>
+        {/* Avec la tuile du sprint, la charge ouvre une rangée : large, elle ne reste pas seule dans une colonne. */}
+        <Box className={sprints ? `${classes['tile']} ${classes['wide']}` : classes['tile']}>
           <WorkloadTile {...tile} />
         </Box>
       </Box>

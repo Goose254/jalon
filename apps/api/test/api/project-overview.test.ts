@@ -72,6 +72,12 @@ describe("tableau de bord de l'aperçu d'un projet", () => {
     ])
     expect(body.categories).toEqual({ todo: 1, in_progress: 1, done: 1 })
     expect(body.due).toEqual({ overdue: 0, soon: 0, issues: [] })
+    expect(body.stalled).toEqual({
+      days: 14,
+      before: addDays(body.today, -14),
+      count: 0,
+      issues: [],
+    })
     expect(body.workload).toEqual({ assignees: [], unassigned: 2, others: 0 })
   })
 
@@ -104,6 +110,57 @@ describe("tableau de bord de l'aperçu d'un projet", () => {
     ])
     expect(body.due.issues[0]?.key).toBe(`POV-${tickets[0]?.number}`)
     expect(body.due.issues[0]?.dueDate).toBe(addDays(today, -3))
+  })
+
+  it('tickets stagnants : en cours sans changement avant le seuil, bornés à cinq, comptés en entier', async () => {
+    world = await seedTicketWorld(context, SUFFIX, 'POV')
+    const { today } = await read()
+    const before = addDays(today, -14)
+    // Les instants de `updated_at` sont posés en SQL : Prisma les réécrit à chaque modification.
+    const age = (id: string, instant: string) =>
+      context.prisma
+        .$executeRaw`UPDATE "issue" SET "updated_at" = ${instant}::timestamptz WHERE "id" = ${id}::uuid`
+    const make = async (
+      title: string,
+      status: keyof TicketWorld['statuses'],
+      instant: string,
+      extra = {},
+    ) => {
+      const created = await ticket(context, world, { title })
+      await update(created.id, { statusId: world.statuses[status], ...extra })
+      await age(created.id, instant)
+
+      return created
+    }
+    const old = `${addDays(today, -30)}T10:00:00.000Z`
+    const cases = [
+      await make('Plus récent', 'En cours', `${addDays(before, -1)}T23:59:59.000Z`),
+      await make('Le plus ancien', 'Examiner', old, { assigneeId: world.member.id }),
+      await make('Pile au seuil', 'En cours', `${before}T00:00:00.000Z`),
+      await make('Récent', 'En cours', `${addDays(today, -2)}T10:00:00.000Z`),
+      await make('À faire', 'À faire', old),
+      await make('Terminé', 'Terminé', old),
+      await make('Archivé', 'En cours', old, { archivedAt: new Date() }),
+    ]
+    for (let index = 0; index < 5; index += 1) {
+      await make(`Ancien ${index}`, 'En cours', `${addDays(today, -20 - index)}T10:00:00.000Z`)
+    }
+
+    const body = await read()
+
+    expect(body.stalled.before).toBe(before)
+    expect(body.stalled.count).toBe(7)
+    expect(body.stalled.issues).toHaveLength(5)
+    expect(body.stalled.issues[0]).toMatchObject({
+      title: 'Le plus ancien',
+      key: `POV-${cases[1]?.number}`,
+      updatedAt: old,
+      status: { name: 'Examiner', category: 'in_progress' },
+      assignee: 'member',
+    })
+    expect(body.stalled.issues[1]?.assignee).toBeNull()
+    expect(body.stalled.issues.map((issue) => issue.title)).not.toContain('Pile au seuil')
+    expect(body.stalled.issues.map((issue) => issue.title)).not.toContain('Archivé')
   })
 
   it('sprint actif : dates, jours restants, tickets et points terminés ; version la plus proche à livrer', async () => {
@@ -281,7 +338,7 @@ describe("tableau de bord de l'aperçu d'un projet", () => {
 
     expect(body.statuses.reduce((sum, status) => sum + status.count, 0)).toBe(300)
     expect(body.due.issues.length).toBeLessThanOrEqual(5)
-    expect(counting.count()).toBe(5)
+    expect(counting.count()).toBe(6)
     expect(elapsed).toBeLessThan(2000)
   })
 })

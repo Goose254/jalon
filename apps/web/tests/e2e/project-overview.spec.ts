@@ -73,6 +73,12 @@ test.describe("tableau de bord de l'aperçu", () => {
     ).toBeVisible()
     await expect(due.getByRole('listitem')).toHaveCount(5)
     await expect(due.getByRole('listitem').first()).toContainText('En retard depuis le')
+    const stalled = tile(page, 'Sans changement')
+    await expect(
+      stalled.getByRole('link', { name: '3 tickets en cours sans changement depuis 14 jours' }),
+    ).toBeVisible()
+    await expect(stalled.getByRole('listitem')).toHaveCount(3)
+    await expect(stalled.getByRole('listitem').first()).toContainText('Dernier changement le')
     const version = tile(page, 'Prochaine version')
     await expect(version.getByRole('link', { name: 'Ouvrir la version 2.0' })).toBeVisible()
     await expect(version.getByText('11 tickets terminés sur 18')).toBeVisible()
@@ -113,6 +119,9 @@ test.describe("tableau de bord de l'aperçu", () => {
     ).toBeVisible()
     await expect(
       tile(page, 'Charge par responsable').getByText(/Aucun ticket non terminé/),
+    ).toBeVisible()
+    await expect(
+      tile(page, 'Sans changement').getByText('Aucun ticket en cours ne stagne.'),
     ).toBeVisible()
     await expect(tile(page, 'Échéances').getByRole('link')).toHaveCount(0)
     await tile(page, 'Charge par responsable').scrollIntoViewIfNeeded()
@@ -174,6 +183,14 @@ test.describe("tableau de bord de l'aperçu", () => {
       .click()
     await expect(page).toHaveURL(
       `${tickets}?category=todo&category=in_progress&dueAfter=2026-12-10&dueBefore=2026-12-17&sort=dueDate&order=asc&subtasks=true`,
+    )
+    await page.goBack()
+
+    await tile(page, 'Sans changement')
+      .getByRole('link', { name: '3 tickets en cours sans changement depuis 14 jours' })
+      .click()
+    await expect(page).toHaveURL(
+      `${tickets}?category=in_progress&updatedBefore=2026-11-26&sort=updated&order=asc&subtasks=true`,
     )
     await page.goBack()
 

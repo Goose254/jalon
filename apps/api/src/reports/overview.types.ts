@@ -58,6 +58,29 @@ export type OverviewDue = {
   issues: OverviewDueIssue[]
 }
 
+/** Un ticket en cours sans changement depuis le seuil. */
+export type OverviewStalledIssue = {
+  id: string
+  key: string
+  number: number
+  title: string
+  /** Instant du dernier changement, ISO 8601. */
+  updatedAt: string
+  status: { id: string; name: string; category: IssueStatusCategory }
+  /** Nom d'affichage du responsable ; nul sans responsable. */
+  assignee: string | null
+}
+
+export type OverviewStalled = {
+  /** Jours sans changement qui font stagner un ticket en cours. */
+  days: number
+  /** Les tickets dont le dernier changement précède ce jour, à 00:00 UTC. */
+  before: Day
+  count: number
+  /** Les plus anciens sans changement d'abord. */
+  issues: OverviewStalledIssue[]
+}
+
 export type OverviewWorkload = {
   /** Les comptes les plus chargés en tickets non terminés, du plus chargé au moins chargé. */
   assignees: { assignee: UserRef; count: number }[]
@@ -75,6 +98,7 @@ export type ProjectOverview = {
   /** Le sprint actif ; nul sans sprint actif ou quand le projet ne planifie pas par sprints. */
   sprint: OverviewSprint | null
   due: OverviewDue
+  stalled: OverviewStalled
   version: OverviewVersion | null
   workload: OverviewWorkload
 }

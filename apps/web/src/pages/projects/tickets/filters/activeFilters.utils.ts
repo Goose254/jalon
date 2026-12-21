@@ -138,7 +138,7 @@ export const buildChips = (
       remove: { parent: undefined },
     })
   }
-  for (const name of ['dueAfter', 'dueBefore'] as const) {
+  for (const name of ['dueAfter', 'dueBefore', 'updatedBefore'] as const) {
     const date: string | undefined = filters[name]
     if (date !== undefined) {
       chips.push({
@@ -220,6 +220,7 @@ export const moreFiltersCount = (filters: IssueFilters, hidden: readonly string[
     'parent',
     'dueBefore',
     'dueAfter',
+    'updatedBefore',
     'watching',
     'project',
     'sprint',

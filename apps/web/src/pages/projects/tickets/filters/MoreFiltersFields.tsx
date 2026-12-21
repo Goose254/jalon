@@ -169,6 +169,14 @@ export const MoreFiltersFields = ({ scope, onClose }: MoreFiltersFieldsProps): R
           }
         />
       </Box>
+      <TextField
+        type="date"
+        label={t('list.panel.updatedBefore')}
+        value={filters.updatedBefore ?? ''}
+        onChange={(event: ChangeEvent<HTMLInputElement>): void =>
+          patch({ updatedBefore: event.currentTarget.value })
+        }
+      />
       <SelectField
         label={t('list.subtasks.filter')}
         options={[

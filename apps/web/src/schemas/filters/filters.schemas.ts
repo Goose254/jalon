@@ -27,6 +27,7 @@ const queryShape = z.object({
   parent: z.string(),
   dueBefore: z.string(),
   dueAfter: z.string(),
+  updatedBefore: z.string(),
   watching: z.boolean(),
   archived: z.enum(['only', 'all']),
   doneBefore: z.string(),

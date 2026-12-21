@@ -154,6 +154,15 @@
         "on": "Due on {{date}}",
         "empty": "No past or upcoming due dates. Set a due date on a ticket to track it here."
       },
+      "stalled": {
+        "title": "No change",
+        "figure_one": "{{count}} in-progress ticket with no change for {{days}} days",
+        "figure_other": "{{count}} in-progress tickets with no change for {{days}} days",
+        "list": "See the list",
+        "oldest": "Longest without change",
+        "since": "Last changed on {{date}}",
+        "empty": "No in-progress ticket is stalled."
+      },
       "version": {
         "title": "Next version",
         "date": "Release planned for {{date}}",

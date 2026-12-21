@@ -22,6 +22,7 @@ const EMPTY: ProjectOverview = {
   categories: { todo: 0, in_progress: 0, done: 0 },
   sprint: null,
   due: { overdue: 0, soon: 0, issues: [] },
+  stalled: { days: 14, before: '2026-11-26', count: 0, issues: [] },
   version: null,
   workload: { assignees: [], unassigned: 0, others: 0 },
 }

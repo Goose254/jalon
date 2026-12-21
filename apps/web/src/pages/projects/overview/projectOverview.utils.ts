@@ -51,6 +51,15 @@ export const dueSoonTicketsPath = (projectId: string, today: string): string =>
     ['order', 'asc'],
   ])
 
+/** Les tickets en cours sans changement avant `before` (date du serveur), les plus anciens d'abord. */
+export const stalledTicketsPath = (projectId: string, before: string): string =>
+  ticketsListPath(projectId, [
+    ['category', 'in_progress'],
+    ['updatedBefore', before],
+    ['sort', 'updated'],
+    ['order', 'asc'],
+  ])
+
 /** Les tickets non terminés d'un responsable, ou sans responsable avec `none`. */
 export const assigneeTicketsPath = (projectId: string, assignee: string): string =>
   ticketsListPath(projectId, [['assignee', assignee], ...UNRESOLVED])

@@ -5,7 +5,12 @@ import { Injectable, NotFoundException } from '@nestjs/common'
 // -- Imports internes --
 import { addDays, daysBetween } from './engine/days.js'
 import type { Day } from './engine/days.js'
-import { readDue, readWorkload } from './overview-tickets.repo.js'
+import {
+  OVERVIEW_STALLED_DAYS,
+  readDue,
+  readStalled,
+  readWorkload,
+} from './overview-tickets.repo.js'
 import type { OverviewStatus, OverviewTotals, ProjectOverview } from './overview.types.js'
 import { PrismaService } from '../database/prisma.service.js'
 import { fromDay } from '../planning/shared/planning-date.js'
@@ -31,7 +36,7 @@ type TotalsRow = {
 /**
  * Le tableau de bord d'un projet, en un nombre fixe de requêtes d'agrégat quel que soit le nombre de tickets : les
  * statuts et leurs tickets, le sprint actif et la prochaine version (puis leurs totaux en une requête), les
- * échéances et la charge par responsable. Les tickets archivés ne comptent nulle part.
+ * échéances, les tickets stagnants et la charge par responsable. Les tickets archivés ne comptent nulle part.
  */
 @Injectable()
 export class ProjectOverviewRepo {
@@ -45,7 +50,7 @@ export class ProjectOverviewRepo {
     if (project === null) {
       throw new NotFoundException()
     }
-    const [statuses, sprint, version, due, workload] = await Promise.all([
+    const [statuses, sprint, version, due, stalled, workload] = await Promise.all([
       this.statuses(projectId),
       project.sprintsEnabled
         ? this.prisma.sprint.findFirst({
@@ -60,6 +65,7 @@ export class ProjectOverviewRepo {
         select: { id: true, name: true, releaseDate: true },
       }),
       readDue(this.prisma, projectId, project.key, today, addDays(today, OVERVIEW_SOON_DAYS)),
+      readStalled(this.prisma, projectId, project.key, addDays(today, -OVERVIEW_STALLED_DAYS)),
       readWorkload(this.prisma, projectId),
     ])
     const totals = await this.totals(projectId, sprint?.id ?? null, version?.id ?? null)
@@ -86,6 +92,7 @@ export class ProjectOverviewRepo {
               totals: totals.sprint,
             },
       due,
+      stalled,
       version:
         version === null
           ? null

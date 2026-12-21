@@ -33,7 +33,7 @@ const list = {
   id: 'listTickets',
   summary: 'List tickets',
   description:
-    'Tickets of every project the token can read, most recently updated first. Filters combine with AND. Archived tickets are left out unless `archived` asks for them.',
+    'Tickets of every project the token can read, most recently updated first unless `sort` and `order` say otherwise. Filters combine with AND. Archived tickets are left out unless `archived` asks for them.',
   tag: TAG,
   query: ticketListQuery,
   response: ticketPageSchema,
