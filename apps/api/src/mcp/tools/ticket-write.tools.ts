@@ -16,6 +16,7 @@ import {
   without,
 } from './shared.js'
 import { createFields, resolveReferences, updateFields } from './ticket-fields.js'
+import { fillFromTemplate } from './ticket-template.js'
 import { commentView, ticketView } from './views.js'
 import { toComment } from '../../api-v1/tickets/comment.dto.js'
 import { toLink } from '../../api-v1/tickets/link.dto.js'
@@ -31,16 +32,28 @@ const createTicket = defineTool({
   name: 'jalon_create_ticket',
   title: 'Create a ticket',
   description:
-    'Creates a ticket in a project. The reporter is the service account. Search first (jalon_search) so as not to duplicate a ticket. Returns the ticket with its web address.',
-  input: z.strictObject({ project: projectRef, ...createFields, idempotencyKey }),
+    'Creates a ticket in a project. The reporter is the service account. Search first (jalon_search) so as not to duplicate a ticket. Give `type` or `template`: a template (see jalon_list_templates) supplies the type and whatever among description, priority and labels the call leaves out, and puts its title prefix before the title. Returns the ticket with its web address.',
+  input: z.strictObject({
+    project: projectRef,
+    ...createFields,
+    type: createFields.type.optional(),
+    template: z
+      .string()
+      .min(1)
+      .max(100)
+      .optional()
+      .describe('Ticket template name or id (see jalon_list_templates).'),
+    idempotencyKey,
+  }),
   annotations: CREATES,
   run: async (context, args) => {
     const { principal, kit } = context
     const projectId = await kit.project(principal, args.project, 'issue.create')
     const references = await resolveReferences(context, projectId, args)
+    const filled = await fillFromTemplate(kit, projectId, args, references.typeId)
     const description =
       args.description === undefined
-        ? undefined
+        ? filled.description
         : await kit.markdown.ticketDocument(principal, 'description', args.description)
     const body = judge(
       createIssueBody,
@@ -48,6 +61,7 @@ const createTicket = defineTool({
         ...without(
           args,
           'project',
+          'template',
           'type',
           'parent',
           'fixVersion',
@@ -55,6 +69,7 @@ const createTicket = defineTool({
           'idempotencyKey',
         ),
         ...references,
+        ...defined(filled),
         description,
       }),
     )

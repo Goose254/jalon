@@ -76,7 +76,7 @@ export const updateFields = {
 export const matches = (reference: string, item: { id: string; name: string }): boolean =>
   item.id === reference || item.name.toLowerCase() === reference.toLowerCase()
 
-const named = (
+export const named = (
   field: string,
   reference: string,
   items: readonly { id: string; name: string }[],

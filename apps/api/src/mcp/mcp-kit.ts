@@ -18,6 +18,7 @@ import type { Env } from '../config/env.js'
 import { CustomValuesService } from '../fields/custom-values.service.js'
 import { UserService } from '../identity/user.service.js'
 import { IssueBulkService } from '../issue-actions/bulk/issue-bulk.service.js'
+import { IssueTemplateService } from '../issue-templates/issue-template.service.js'
 import { IssueKeyService } from '../issues/issue-key.service.js'
 import { IssueTransitionService } from '../issues/issue-transition.service.js'
 import { IssueUpdateService } from '../issues/issue-update.service.js'
@@ -33,6 +34,7 @@ import { ProjectService } from '../projects/project.service.js'
 import { SearchService } from '../search/search.service.js'
 import type { Principal } from '../security/principal.js'
 import { SpaceService } from '../spaces/space.service.js'
+import { WorkLogService } from '../time-tracking/work-log.service.js'
 import { WorkflowService } from '../workflow/workflow.service.js'
 
 @Injectable()
@@ -62,6 +64,8 @@ export class McpKit {
     readonly pageMoves: PageMoveService,
     readonly pageComments: PageCommentService,
     readonly exports: PageExportService,
+    readonly templates: IssueTemplateService,
+    readonly time: WorkLogService,
   ) {}
 
   /** Origine de l'instance : base des adresses que les outils rendent. */

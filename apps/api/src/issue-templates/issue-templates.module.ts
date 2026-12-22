@@ -9,5 +9,6 @@ import { IssueTemplatesController } from './issue-templates.controller.js'
 @Module({
   providers: [IssueTemplateRepo, IssueTemplateService],
   controllers: [IssueTemplatesController],
+  exports: [IssueTemplateService],
 })
 export class IssueTemplatesModule {}

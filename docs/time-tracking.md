@@ -26,7 +26,7 @@ Without `issue.time.manage`, setting the estimate follows the right to edit the 
 
 Changing someone else's entry with `issue.time.manage` is recorded in the audit log (`time.update`, `time.delete`).
 
-Service accounts cannot log time in this version, and time tracking is not part of the public API `/api/v1` nor of the MCP server. No webhook event and no notification are sent for time; automation rules do not see it.
+Service accounts cannot log time in this version, and time tracking is not part of the public API `/api/v1`; the [MCP server](mcp.md) reads the time of a ticket and lets a person's assistant add entries. No webhook event and no notification are sent for time; automation rules do not see it.
 
 ## On a ticket
 
@@ -50,6 +50,15 @@ Durations are typed as text. Accepted:
 | `90m`, `90min`, `90`                 | 1 h 30 (a bare number is minutes) |
 
 There is no day unit: `2j` or `1d` is refused, type hours instead. Durations are shown as `45 min`, `2 h` or `1 h 05`.
+
+## With an assistant or an agent
+
+The [MCP server](mcp.md) has two tools, under the permissions, the privacy rule and the limits of this page.
+
+- `jalon_get_ticket_time` (`ticket`): estimate, logged and remaining minutes of the ticket, its sub-tasks and both together, and the entries the caller may see (`scope` is `own` or `all`). It needs `project.read`.
+- `jalon_log_time` (`ticket`, `minutes`, optional `workedOn`, `note` and `idempotencyKey`): one entry in the name of the person who approved the connection, for today in their time zone without `workedOn`. It needs `issue.time.log` and a person's connection.
+
+A person's read-and-write connection carries `issue.time.log`. A service account reads the time of a ticket but cannot log any: `jalon_log_time` answers `403` to a service account token, whatever its role. Editing or deleting an entry, the estimate and the report are not offered.
 
 ## Limits
 

@@ -13,5 +13,6 @@ import { WorkLogsController } from './work-logs.controller.js'
 @Module({
   providers: [WorkLogRepo, WorkLogService, TimeReportRepo, TimeReportService],
   controllers: [WorkLogsController, TimeReportController],
+  exports: [WorkLogService],
 })
 export class TimeTrackingModule {}

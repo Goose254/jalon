@@ -80,6 +80,7 @@ export const CONNECTION_WRITE_KEYS: readonly PermissionKey[] = [
   'issue.assign',
   'issue.transition',
   'issue.comment',
+  'issue.time.log',
   'page.create',
   'page.edit',
   'page.comment',

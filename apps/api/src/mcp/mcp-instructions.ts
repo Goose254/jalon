@@ -7,6 +7,7 @@ How to work:
 - To list tickets, filter by status name or by status category (todo, in_progress, done) in jalon_list_tickets: it answers a compact shape by default, and view "full" gives every field.
 - To make the same change to several tickets (a status, an assignee, a priority, labels, a fix version), use jalon_bulk_update_tickets rather than one call per ticket.
 - Read jalon_get_project once per project: issue types, statuses and priorities are project specific.
+- A project's ticket templates are listed by jalon_list_templates and applied with the template argument of jalon_create_ticket.
 - Tickets carry a version. Updates and transitions read it for you; pass it yourself to refuse overwriting a newer edit. A page carries updatedAt: pass it as baseUpdatedAt when you replace its content.
 - Text goes in and comes out as Markdown. A ticket key such as PROJ-12 in your text becomes a link to that ticket when you can read it.
 - Creations take an optional idempotencyKey: reuse the same key to retry a creation safely.
