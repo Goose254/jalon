@@ -17,6 +17,7 @@ import { APP_CONFIG } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
 import { CustomValuesService } from '../fields/custom-values.service.js'
 import { UserService } from '../identity/user.service.js'
+import { IssueBulkService } from '../issue-actions/bulk/issue-bulk.service.js'
 import { IssueKeyService } from '../issues/issue-key.service.js'
 import { IssueTransitionService } from '../issues/issue-transition.service.js'
 import { IssueUpdateService } from '../issues/issue-update.service.js'
@@ -50,6 +51,7 @@ export class McpKit {
     readonly issueKeys: IssueKeyService,
     readonly issues: IssueService,
     readonly updates: IssueUpdateService,
+    readonly bulk: IssueBulkService,
     readonly moves: IssueTransitionService,
     readonly comments: CommentService,
     readonly links: LinkService,

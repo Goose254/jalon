@@ -19,3 +19,6 @@ export const MCP_MAX_ARGUMENT_ELEMENTS = 2_000
 
 /** Motif d'un refus par un outil quand le délai est dépassé : l'écriture a pu aboutir, à relire avant de recommencer. */
 export const MCP_TIMEOUT_REASON = 'timeout'
+
+/** Tickets au plus par appel de `jalon_bulk_update_tickets` : l'action en lot en accepte plus, l'appel doit tenir dans son délai. */
+export const MCP_BULK_MAX = 50

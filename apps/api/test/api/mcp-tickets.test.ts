@@ -69,6 +69,7 @@ describe('serveur MCP : tickets', () => {
       'jalon_transition_ticket',
       'jalon_add_comment',
       'jalon_link_tickets',
+      'jalon_bulk_update_tickets',
       'jalon_get_page_tree',
       'jalon_get_page',
       'jalon_create_page',

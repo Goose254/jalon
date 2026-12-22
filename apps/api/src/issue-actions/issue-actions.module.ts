@@ -43,6 +43,7 @@ import { WatchersModule } from '../watchers/watchers.module.js'
     ArchiveDoneService,
     IssueExportService,
   ],
+  exports: [IssueBulkService],
   controllers: [BulkController, CloneController, MoveController, ExportController],
 })
 export class IssueActionsModule {}

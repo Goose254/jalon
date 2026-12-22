@@ -73,7 +73,7 @@ export const updateFields = {
   epicColor: update.epicColor.describe(`${epicColorHelp} null for none.`),
 }
 
-const matches = (reference: string, item: { id: string; name: string }): boolean =>
+export const matches = (reference: string, item: { id: string; name: string }): boolean =>
   item.id === reference || item.name.toLowerCase() === reference.toLowerCase()
 
 const named = (

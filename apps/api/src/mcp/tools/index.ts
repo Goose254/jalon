@@ -2,6 +2,7 @@
 import { discoveryTools } from './discovery.tools.js'
 import { pageReadTools } from './page-read.tools.js'
 import { pageWriteTools } from './page-write.tools.js'
+import { ticketBulkTools } from './ticket-bulk.tool.js'
 import { ticketReadTools } from './ticket-read.tools.js'
 import { ticketWriteTools } from './ticket-write.tools.js'
 import type { McpTool } from '../tool.types.js'
@@ -11,6 +12,7 @@ export const MCP_TOOLS: readonly McpTool[] = [
   ...discoveryTools,
   ...ticketReadTools,
   ...ticketWriteTools,
+  ...ticketBulkTools,
   ...pageReadTools,
   ...pageWriteTools,
 ]
