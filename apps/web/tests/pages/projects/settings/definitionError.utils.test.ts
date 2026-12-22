@@ -17,6 +17,9 @@ describe('definitionErrorKey', () => {
     'epic_has_children',
     'field_in_use',
     'option_in_use',
+    'recurrence_limit',
+    'recurrence_invalid',
+    'project_archived',
   ])('reconnaît le motif %s', (reason: string) => {
     expect(definitionErrorKey(failure(409, { reason }))).toBe(reason)
   })
@@ -24,6 +27,7 @@ describe('definitionErrorKey', () => {
   it('distingue droit retiré, élément disparu et échec générique', () => {
     expect(definitionErrorKey(failure(403))).toBe('forbidden')
     expect(definitionErrorKey(failure(404))).toBe('notFound')
+    expect(definitionErrorKey(failure(429))).toBe('tooMany')
     expect(definitionErrorKey(failure(500))).toBe('generic')
     expect(definitionErrorKey(failure(409, { reason: 'inconnu' }))).toBe('generic')
     expect(definitionErrorKey(new Error('réseau'))).toBe('generic')

@@ -6,15 +6,11 @@ import { Navigate, Route, Routes } from 'react-router'
 import { LazyConsentPage } from '@/pages/assistants/LazyAssistantScreens'
 import { InvitationPage } from '@/pages/auth/InvitationPage'
 import { SignInPage } from '@/pages/auth/SignInPage'
-import { LazyProjectGitlabTab } from '@/pages/gitlab/LazyGitlabScreens'
-import { ProjectGuestsTab } from '@/pages/guests/ProjectGuestsTab'
 import { SpaceGuestsTab } from '@/pages/guests/SpaceGuestsTab'
 import { LazyHomePage } from '@/pages/home/LazyHomePage'
-import { LazyProjectWebhooksTab } from '@/pages/integrations/LazyIntegrationScreens'
 import { ProjectPage } from '@/pages/projects/ProjectPage'
 import { ProjectsPage } from '@/pages/projects/ProjectsPage'
 import { ProjectEpicsTab } from '@/pages/projects/epics/ProjectEpicsTab'
-import { ProjectMembersTab } from '@/pages/projects/members/ProjectMembersTab'
 import { ProjectOverviewTab } from '@/pages/projects/overview/ProjectOverviewTab'
 import {
   LazyBacklogTab,
@@ -24,14 +20,6 @@ import {
 import { ProjectEntry } from '@/pages/projects/project/ProjectEntry'
 import { LazyReportsTab } from '@/pages/projects/reports/LazyReportsTab'
 import { ProjectRoadmapTab } from '@/pages/projects/roadmap/ProjectRoadmapTab'
-import { ProjectSettingsArea } from '@/pages/projects/settings/ProjectSettingsArea'
-import { ProjectSettingsIndex } from '@/pages/projects/settings/ProjectSettingsIndex'
-import { ProjectSettingsTab } from '@/pages/projects/settings/ProjectSettingsTab'
-import { ProjectAutomationTab } from '@/pages/projects/settings/automation/ProjectAutomationTab'
-import { ProjectFieldsTab } from '@/pages/projects/settings/fields/ProjectFieldsTab'
-import { ProjectMailTab } from '@/pages/projects/settings/mail/ProjectMailTab'
-import { ProjectTemplatesTab } from '@/pages/projects/settings/templates/ProjectTemplatesTab'
-import { ProjectWorkflowTab } from '@/pages/projects/settings/workflow/ProjectWorkflowTab'
 import { ProjectTicketsTab } from '@/pages/projects/tickets/ProjectTicketsTab'
 import { ShortLinkPage } from '@/pages/projects/tickets/ShortLinkPage'
 import { TicketPage } from '@/pages/projects/tickets/view/TicketPage'
@@ -52,19 +40,14 @@ import {
 import { MyTicketsPage } from '@/pages/tickets/MyTicketsPage'
 import { ACCOUNT_ROUTE } from '@/router/accountRoutes'
 import { ADMIN_ROUTES } from '@/router/adminRoutes'
-import {
-  LEGACY_PROJECT_TABS,
-  PROJECT_SETTINGS,
-  PROJECT_TABS,
-  ROUTES,
-  SPACE_SETTINGS,
-} from '@/router/constants'
+import { LEGACY_PROJECT_TABS, PROJECT_TABS, ROUTES, SPACE_SETTINGS } from '@/router/constants'
 import { HomeRedirect } from '@/router/guards/HomeRedirect'
 import { RedirectIfSignedIn } from '@/router/guards/RedirectIfSignedIn'
 import { RequireInstance } from '@/router/guards/RequireInstance'
 import { RequirePermission } from '@/router/guards/RequirePermission'
 import { RequireSession } from '@/router/guards/RequireSession'
 import { GUEST_ROUTE } from '@/router/guestRoutes'
+import { PROJECT_SETTINGS_ROUTE } from '@/router/projectSettingsRoutes'
 import type { AdminRoute } from '@/router/types'
 
 export const AppRoutes = (): ReactElement => {
@@ -140,55 +123,7 @@ export const AppRoutes = (): ReactElement => {
                 path={PROJECT_TABS.reports}
                 element={<LazyReportsTab />}
               />
-              <Route
-                path={PROJECT_TABS.settings}
-                element={<ProjectSettingsArea />}
-              >
-                <Route
-                  index
-                  element={<ProjectSettingsIndex />}
-                />
-                <Route
-                  path={PROJECT_SETTINGS.general}
-                  element={<ProjectSettingsTab />}
-                />
-                <Route
-                  path={PROJECT_SETTINGS.members}
-                  element={<ProjectMembersTab />}
-                />
-                <Route
-                  path={PROJECT_SETTINGS.workflow}
-                  element={<ProjectWorkflowTab />}
-                />
-                <Route
-                  path={PROJECT_SETTINGS.fields}
-                  element={<ProjectFieldsTab />}
-                />
-                <Route
-                  path={PROJECT_SETTINGS.templates}
-                  element={<ProjectTemplatesTab />}
-                />
-                <Route
-                  path={PROJECT_SETTINGS.automation}
-                  element={<ProjectAutomationTab />}
-                />
-                <Route
-                  path={PROJECT_SETTINGS.mail}
-                  element={<ProjectMailTab />}
-                />
-                <Route
-                  path={PROJECT_SETTINGS.gitlab}
-                  element={<LazyProjectGitlabTab />}
-                />
-                <Route
-                  path={PROJECT_SETTINGS.webhooks}
-                  element={<LazyProjectWebhooksTab />}
-                />
-                <Route
-                  path={PROJECT_SETTINGS.guests}
-                  element={<ProjectGuestsTab />}
-                />
-              </Route>
+              {PROJECT_SETTINGS_ROUTE}
               {Object.entries(LEGACY_PROJECT_TABS).map(
                 ([legacy, section]: [string, string]): ReactElement => (
                   <Route

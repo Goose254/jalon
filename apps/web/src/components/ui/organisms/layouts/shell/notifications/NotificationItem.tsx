@@ -29,6 +29,12 @@ export const NotificationItem = ({ notification, onOpen }: NotificationItemProps
         ? t('shell.notifications.kind.assigned_automation', { rule, key: issue.key })
         : t('shell.notifications.kind.automation', { rule, key: issue.key })
     }
+    if (source?.system === 'recurrence') {
+      return t('shell.notifications.kind.assigned_recurrence', {
+        recurrence: source.recurrence.name,
+        key: issue.key,
+      })
+    }
     if (actor === null && kind === 'status_changed') {
       return gitlab === undefined
         ? t('shell.notifications.kind.status_changed_system', { key: issue.key })

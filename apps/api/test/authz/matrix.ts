@@ -10,6 +10,7 @@ import { INBOUND_MAIL_ROWS } from './matrix.inbound-mail.js'
 import { OAUTH_ROWS } from './matrix.oauth.js'
 import { OVERVIEW_ROWS } from './matrix.overview.js'
 import { PLANNING_ROWS } from './matrix.planning.js'
+import { RECURRENCE_ROWS } from './matrix.recurrence.js'
 import { SEARCH_ROWS } from './matrix.search.js'
 import { SERVICE_ACCOUNT_ROWS } from './matrix.service-accounts.js'
 import { SETTINGS_ROWS } from './matrix.settings.js'
@@ -295,6 +296,9 @@ export const MATRIX: Record<string, Row> = withGuest({
 
   // Règles d'automatisation : lignes dans matrix.automation.ts.
   ...AUTOMATION_ROWS,
+
+  // Tickets récurrents : lignes dans matrix.recurrence.ts.
+  ...RECURRENCE_ROWS,
 
   // Courriel entrant : lignes dans matrix.inbound-mail.ts.
   ...INBOUND_MAIL_ROWS,

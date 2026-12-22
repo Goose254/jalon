@@ -232,6 +232,7 @@
       "kind": {
         "assigned": "{{actor}} vous a assigné le ticket {{key}}",
         "assigned_automation": "La règle « {{rule}} » vous a assigné le ticket {{key}}",
+        "assigned_recurrence": "La récurrence « {{recurrence}} » vous a assigné le ticket {{key}}",
         "mentioned": "{{actor}} vous a mentionné dans {{key}}",
         "comment": "{{actor}} a commenté {{key}}",
         "status_changed": "{{actor}} a changé le statut de {{key}}",

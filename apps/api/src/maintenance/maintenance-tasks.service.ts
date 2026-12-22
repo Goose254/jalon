@@ -13,8 +13,11 @@ import { NotificationDigestService } from '../notifications/notification-digest.
 import { READ_RETENTION_DAYS } from '../notifications/notification.service.js'
 import { IDLE_CLIENT_TTL_MS, UNUSED_CLIENT_TTL_MS } from '../oauth/oauth.constants.js'
 import { ARCHIVE_RETENTION_DAYS } from '../pages/page-archive.service.js'
+import { RecurrenceRunner } from '../recurrences/recurrence-runner.service.js'
 
 const MINUTE_MS = 60 * 1000
+/** À chaque tour du planificateur : juste sous la minute, pour qu'un tour sur deux ne tombe pas avant l'échéance. */
+const EVERY_TURN_MS = MINUTE_MS - 10_000
 const HOUR_MS = 60 * MINUTE_MS
 const HALF_HOUR_MS = HOUR_MS / 2
 const DAY_MS = 24 * HOUR_MS
@@ -55,6 +58,7 @@ export class MaintenanceTasks {
     private readonly autoArchive: IssueAutoArchiveService,
     private readonly automation: AutomationSchedule,
     private readonly inboundMail: InboundMailService,
+    private readonly recurrences: RecurrenceRunner,
   ) {
     this.jobs = [
       {
@@ -73,10 +77,19 @@ export class MaintenanceTasks {
         run: (now) => this.automation.prune(now),
       },
       {
-        // À chaque tour du planificateur (une minute) : la relève suit elle-même l'intervalle réglé dans
-        // l'administration. Une période juste sous la minute évite qu'un tour sur deux tombe avant l'échéance.
+        name: 'recurrence.run',
+        everyMs: EVERY_TURN_MS,
+        run: (now) => this.recurrences.run(now),
+      },
+      {
+        name: 'recurrence.prune-runs',
+        everyMs: DAY_MS,
+        run: () => drain(() => this.recurrences.prune(BATCH_SIZE)),
+      },
+      {
+        // La relève suit elle-même l'intervalle réglé dans l'administration.
         name: 'mail.inbound',
-        everyMs: MINUTE_MS - 10_000,
+        everyMs: EVERY_TURN_MS,
         run: (now) => this.inboundMail.run(now),
       },
       {

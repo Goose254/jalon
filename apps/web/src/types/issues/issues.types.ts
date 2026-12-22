@@ -229,10 +229,13 @@ export type Transition = {
 }
 
 /**
- * Origine d'un changement ou d'un commentaire : une règle d'automatisation (sans auteur), ou un courriel reçu de son
- * auteur
+ * Origine d'un changement ou d'un commentaire : une règle d'automatisation ou une récurrence (sans auteur), ou un
+ * courriel reçu de son auteur
  */
-export type ChangeOrigin = { kind: 'rule'; rule: { id: string; name: string } } | { kind: 'mail' }
+export type ChangeOrigin =
+  | { kind: 'rule'; rule: { id: string; name: string } }
+  | { kind: 'recurrence'; recurrence: { id: string; name: string } }
+  | { kind: 'mail' }
 
 /** Changement d'un champ dans l'historique */
 export type HistoryChange = {
@@ -242,7 +245,7 @@ export type HistoryChange = {
   before: unknown
   after: unknown
   actor: UserRef | null
-  /** Présente pour un changement fait par une règle d'automatisation */
+  /** Présente pour un changement fait par une règle ou une récurrence, ou reçu par courriel */
   origin?: ChangeOrigin
   createdAt: string
 }

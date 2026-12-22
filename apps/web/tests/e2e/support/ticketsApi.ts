@@ -51,8 +51,10 @@ type MockChange = {
   before: unknown
   after: unknown
   actor: Person | null
-  /** Règle d'automatisation à l'origine du changement */
-  origin?: { kind: 'rule'; rule: { id: string; name: string } }
+  /** Règle d'automatisation ou récurrence à l'origine du changement */
+  origin?:
+    | { kind: 'rule'; rule: { id: string; name: string } }
+    | { kind: 'recurrence'; recurrence: { id: string; name: string } }
   createdAt: string
 }
 
@@ -65,6 +67,8 @@ export type TicketsApiState = {
   attachments: Record<number, MockAttachment[]>
   links: Record<number, MockLink[]>
   history: Record<number, MockChange[]>
+  /** Tickets créés par une récurrence, par numéro : leur ligne de création n'a pas d'auteur */
+  recurring: Record<number, { id: string; name: string }>
   /** Corps JSON reçus, par `MÉTHODE /chemin` */
   sent: Record<string, unknown[]>
   /** Le prochain PATCH échoue en `stale` : un autre auteur a changé le titre entre-temps */
@@ -114,6 +118,7 @@ export const installTicketsApi = async (
     attachments: {},
     links: {},
     history: {},
+    recurring: {},
     sent: {},
     staleNext: false,
     hiddenKeys: [],
@@ -322,7 +327,9 @@ export const installTicketsApi = async (
               field: 'created',
               before: null,
               after: {},
-              actor: PEOPLE.ada,
+              ...(state.recurring[n] === undefined
+                ? { actor: PEOPLE.ada }
+                : { actor: null, origin: { kind: 'recurrence', recurrence: state.recurring[n] } }),
               createdAt: target.createdAt,
             },
             ...(state.history[n] ?? []),

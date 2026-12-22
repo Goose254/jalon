@@ -22,6 +22,11 @@ export type NotificationSource =
       system: 'automation'
       rule: { id: string; name: string }
     }
+  | {
+      /** Récurrence du projet qui a créé le ticket assigné */
+      system: 'recurrence'
+      recurrence: { id: string; name: string }
+    }
 
 /** Notification de la personne connectée, avec le ticket dont elle parle */
 export type AppNotification = {
@@ -35,7 +40,7 @@ export type AppNotification = {
   }
   /** Auteur de l'événement ; nul quand son compte n'existe plus */
   actor: UserRef | null
-  /** Présente pour un changement fait par GitLab ou par une règle d'automatisation */
+  /** Présente pour un changement fait par GitLab, une règle d'automatisation ou une récurrence */
   source?: NotificationSource
   createdAt: string
   read: boolean

@@ -86,7 +86,7 @@ export type IssueView = {
 }
 
 export type NewIssue = {
-  /** Présente pour un ticket reçu par courriel : la ligne de création la porte. */
+  /** Présente pour un ticket reçu par courriel ou créé par une récurrence : la ligne de création la porte. */
   origin?: RecordedOrigin
   typeId: string
   title: string
@@ -103,7 +103,8 @@ export type NewIssue = {
   labels: string[]
   /** Valeurs rangées des champs personnalisés et leurs lignes d'historique. */
   custom?: CustomWrite
-  reporterId: string
+  /** Nul pour le ticket d'une récurrence, que personne n'a demandé. */
+  reporterId: string | null
 }
 
 /** Champs scalaires d'un ticket que `PATCH` peut changer ; absent veut dire inchangé. */
@@ -128,8 +129,11 @@ export type ChangeOrigin = { kind: 'rule'; rule: { id: string; name: string } }
 /** Un ticket créé ou un commentaire écrit par courriel, par la personne qui l'a envoyé. */
 export type MailOrigin = { kind: 'mail' }
 
+/** La récurrence qui a créé un ticket, nommée comme elle l'était alors. */
+export type RecurrenceOrigin = { kind: 'recurrence'; recurrence: { id: string; name: string } }
+
 /** L'origine d'une ligne d'historique ou d'un commentaire, telle qu'elle s'écrit et se relit. */
-export type RecordedOrigin = ChangeOrigin | MailOrigin
+export type RecordedOrigin = ChangeOrigin | MailOrigin | RecurrenceOrigin
 
 /** Une ligne d'historique à écrire : le champ, sa valeur avant et sa valeur après. */
 export type ChangeRow = { field: string; before: JsonValue; after: JsonValue }
@@ -141,7 +145,7 @@ export type IssueChangeView = {
   before: JsonValue
   after: JsonValue
   actor: UserRef | null
-  /** Présente pour un changement fait par une règle d'automatisation ou reçu par courriel. */
+  /** Présente pour un changement fait par une règle ou une récurrence, ou reçu par courriel. */
   origin?: RecordedOrigin
   createdAt: Date
 }

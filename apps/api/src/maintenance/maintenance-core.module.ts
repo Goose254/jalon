@@ -12,6 +12,7 @@ import { InboundMailCoreModule } from '../inbound-mail/inbound-mail-core.module.
 import { IssueArchiveRepo } from '../issues/issue-archive.repo.js'
 import { IssueAutoArchiveService } from '../issues/issue-auto-archive.service.js'
 import { NotificationsModule } from '../notifications/notifications.module.js'
+import { RecurrenceCoreModule } from '../recurrences/recurrence-core.module.js'
 
 /** Les tâches et leur exécution, sans boucle : ce que la ligne de commande charge. */
 @Module({
@@ -20,6 +21,7 @@ import { NotificationsModule } from '../notifications/notifications.module.js'
     NotificationsModule,
     AutomationCoreModule,
     InboundMailCoreModule,
+    RecurrenceCoreModule,
   ],
   providers: [
     MaintenancePurgeRepo,

@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
+import { OutboxDispatcher } from '../../src/outbox/outbox-dispatcher.service.js'
 import { createAccountsApp } from '../support/accounts.js'
 import type { AccountsContext } from '../support/accounts.js'
 import { automationKit } from '../support/automation.js'
@@ -10,6 +11,7 @@ import { flushTestValkey } from '../support/valkey-test.js'
 
 const SUFFIX = '@automation-runs.example.test'
 const KEYS = ['ARR']
+const BACKLOG_TIMEOUT_MS = 120_000
 
 describe("règles d'automatisation : déclencheurs, conditions et actions", () => {
   let context: AccountsContext
@@ -17,7 +19,10 @@ describe("règles d'automatisation : déclencheurs, conditions et actions", () =
 
   beforeAll(async () => {
     context = await createAccountsApp()
-  })
+    // Les événements laissés par les suites précédentes passent ici, hors du délai d'un test.
+    const outbox = context.app.get(OutboxDispatcher)
+    while ((await outbox.drain(1_000)) > 0);
+  }, BACKLOG_TIMEOUT_MS)
 
   afterAll(async () => {
     await context.app.close()

@@ -15,11 +15,20 @@ const REASONS: readonly DefinitionErrorKey[] = [
   'template_limit',
   'automation_limit',
   'automation_invalid',
+  'recurrence_limit',
+  'recurrence_invalid',
+  'project_archived',
 ]
+
+const BY_STATUS: Readonly<Record<number, DefinitionErrorKey>> = {
+  403: 'forbidden',
+  404: 'notFound',
+  429: 'tooMany',
+}
 
 /**
  * Clé du texte d'un refus : motif nommé d'un 409, droit retiré en cours de route (403), élément disparu
- * (404), sinon échec générique.
+ * (404), limite de débit (429), sinon échec générique.
  */
 export const definitionErrorKey = (error: Error): DefinitionErrorKey => {
   const reason: string | undefined = reasonOf(error)
@@ -29,7 +38,6 @@ export const definitionErrorKey = (error: Error): DefinitionErrorKey => {
   if (named !== undefined) {
     return named
   }
-  const status: number | undefined = statusOf(error)
 
-  return status === 403 ? 'forbidden' : status === 404 ? 'notFound' : 'generic'
+  return BY_STATUS[statusOf(error) ?? 0] ?? 'generic'
 }

@@ -14,6 +14,7 @@ import {
   assertShape,
   assertSprint,
   assertType,
+  initialStatus,
 } from './issue-structure.repo.js'
 import { followParent, inheritedPlacement } from './issue-subtask.repo.js'
 import type { Placement } from './issue-subtask.repo.js'
@@ -22,6 +23,7 @@ import type {
   ChangeRow,
   CreateResult,
   IssueFields,
+  IssueView,
   JsonObject,
   NewIssue,
   WriteResult,
@@ -39,6 +41,9 @@ import { addWatchers } from '../watchers/watcher.repo.js'
 import { lockProject, nextIssueNumber } from '../workflow/project-counter.repo.js'
 import { wipBlocks } from '../workflow/wip-limit.repo.js'
 
+/** Écriture d'un appelant dans la transaction qui crée le ticket : une erreur annule le ticket avec elle. */
+export type CreationStep = (tx: Prisma.TransactionClient, issue: IssueView) => Promise<void>
+
 /**
  * Écritures des tickets. Chacune se fait dans une transaction qui écrit aussi l'historique ; une écriture qui porte
  * une version périmée ne touche rien.
@@ -53,23 +58,14 @@ export class IssueWriteRepo {
     input: NewIssue,
     notifications: NotificationPlan = EMPTY_PLAN,
     event?: IssueEventBuilder,
+    step?: CreationStep,
   ): Promise<CreateResult> {
     try {
       return await this.outbox.transaction(async (tx): Promise<CreateResult> => {
         const number = await nextIssueNumber(tx, projectId)
         const type = await assertType(tx, projectId, input.typeId)
         const placement = await inheritedPlacement(tx, projectId, type.isSubtask, input)
-        const status =
-          (await tx.issueStatus.findFirst({
-            where: { projectId, category: 'todo' },
-            orderBy: { position: 'asc' },
-            select: { id: true, name: true },
-          })) ??
-          (await tx.issueStatus.findFirstOrThrow({
-            where: { projectId },
-            orderBy: { position: 'asc' },
-            select: { id: true, name: true },
-          }))
+        const status = await initialStatus(tx, projectId)
         const custom = input.custom ?? { stored: {}, rows: [] }
         await assertFieldsActive(tx, projectId, Object.keys(custom.stored))
         const sprint =
@@ -138,6 +134,7 @@ export class IssueWriteRepo {
         if (event !== undefined) {
           await this.outbox.write(tx, event(issue))
         }
+        await step?.(tx, issue)
 
         return { kind: 'created', issue }
       })

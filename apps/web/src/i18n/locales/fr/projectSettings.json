@@ -25,7 +25,11 @@
     "template_limit": "Le nombre maximal de modèles du projet est atteint : supprimez-en un avant d'en ajouter.",
     "automation_limit": "Le projet a atteint le maximum de règles d'automatisation : supprimez-en une avant d'en ajouter.",
     "automation_invalid": "La règle désigne un statut, un type ou une personne qui n'est pas disponible dans ce projet : vérifiez ses champs.",
+    "recurrence_limit": "Le projet a atteint le maximum de tickets récurrents : supprimez-en un avant d'en ajouter.",
+    "recurrence_invalid": "La récurrence désigne un type, une personne ou un fuseau qui n'est pas disponible dans ce projet, ou un type au champ obligatoire : vérifiez ses champs.",
+    "project_archived": "Le projet est archivé : aucun ticket n'y est créé.",
     "forbidden": "Vous n'avez plus le droit de modifier ces réglages.",
+    "tooMany": "Trop de créations à la demande dans l'heure : réessayez plus tard.",
     "notFound": "Cet élément n'existe plus. La liste vient d'être rechargée.",
     "generic": "L'action a échoué. Veuillez réessayer."
   },
@@ -536,6 +540,198 @@
           "reporter": "prévenir le rapporteur"
         }
       }
+    }
+  },
+  "recurrences": {
+    "title": "Tickets récurrents",
+    "description": "Des tickets créés seuls, à dates régulières : une sauvegarde à vérifier, une revue mensuelle, une astreinte.",
+    "add": "Ajouter une récurrence",
+    "full": "Le projet a {{count}} récurrences, le maximum : supprimez-en une avant d'en ajouter.",
+    "empty": {
+      "title": "Aucun ticket récurrent",
+      "text": "Décrivez une fois le ticket et son calendrier : Jalon le crée à l'heure dite, sans auteur, au nom de la récurrence."
+    },
+    "toFix": "À corriger",
+    "paused": "En pause",
+    "ended": "Terminée",
+    "pausedText": "Mise en pause le {{when}} après {{count}} échecs de suite. Corrigez-la, puis rallumez-la.",
+    "switch": "Active",
+    "edit": "Modifier la récurrence {{name}}",
+    "menu": "Autres actions pour {{name}}",
+    "duplicate": "Dupliquer",
+    "copySuffix": " (copie)",
+    "runs": "Journal",
+    "runNow": "Créer maintenant",
+    "createdNow": "Ticket créé à la demande :",
+    "table": {
+      "caption": "Tickets récurrents du projet",
+      "recurrence": "Récurrence",
+      "next": "Prochaine",
+      "last": "Dernière occurrence",
+      "enabled": "État",
+      "actions": "Actions"
+    },
+    "next": {
+      "off": "Éteinte"
+    },
+    "last": {
+      "never": "Jamais"
+    },
+    "outcomes": {
+      "created": "Créé",
+      "skipped": "Sauté",
+      "missed": "Manqué",
+      "failed": "Échec"
+    },
+    "problems": {
+      "type_missing": "Le type de ticket choisi n'existe plus.",
+      "type_subtask": "Une sous-tâche demande un parent : choisissez un autre type.",
+      "required_field_missing": "Ce type a un champ personnalisé obligatoire, qu'une récurrence ne remplit pas.",
+      "member_unavailable": "La personne choisie n'est plus disponible dans ce projet.",
+      "no_lead": "Le projet n'a pas de responsable, ou son compte n'est plus disponible.",
+      "time_zone_invalid": "Le fuseau horaire choisi n'existe plus."
+    },
+    "reasons": {
+      "type_missing": "Type de ticket disparu",
+      "type_subtask": "Le type est devenu une sous-tâche",
+      "required_field_missing": "Champ personnalisé obligatoire sans valeur",
+      "member_unavailable": "Personne indisponible",
+      "no_lead": "Aucun responsable de projet",
+      "time_zone_invalid": "Fuseau horaire inconnu",
+      "previous_open": "Le ticket précédent n'est pas terminé",
+      "rejected": "Création refusée par le projet",
+      "error": "Erreur inattendue"
+    },
+    "manual": "À la demande",
+    "sentence": {
+      "at": "{{when}} à {{hour}} h ({{timeZone}})",
+      "until": "{{sentence}}, jusqu'au {{date}}",
+      "times_one": "{{sentence}}, une fois",
+      "times_other": "{{sentence}}, {{count}} fois",
+      "daily": "Tous les jours",
+      "dailyEvery": "Tous les {{every}} jours",
+      "working": "Tous les jours ouvrés",
+      "workingEvery": "Tous les {{every}} jours ouvrés",
+      "weekly": "Tous les {{days}}",
+      "weeklyEvery": "Toutes les {{every}} semaines, {{days}}",
+      "monthly": "Le {{day}} de chaque mois",
+      "monthlyEvery": "Tous les {{every}} mois, le {{day}}",
+      "monthlyLast": "Le dernier jour du mois",
+      "monthlyLastEvery": "Tous les {{every}} mois, le dernier jour",
+      "and": " et ",
+      "first": "1er"
+    },
+    "weekdays": {
+      "1": "lundi",
+      "2": "mardi",
+      "3": "mercredi",
+      "4": "jeudi",
+      "5": "vendredi",
+      "6": "samedi",
+      "7": "dimanche"
+    },
+    "weekdaysEvery": {
+      "1": "lundis",
+      "2": "mardis",
+      "3": "mercredis",
+      "4": "jeudis",
+      "5": "vendredis",
+      "6": "samedis",
+      "7": "dimanches"
+    },
+    "dialog": {
+      "addTitle": "Ajouter une récurrence",
+      "editTitle": "Modifier la récurrence",
+      "duplicateTitle": "Dupliquer la récurrence",
+      "name": "Nom",
+      "nameHint": "Affiché dans la liste et dans l'historique des tickets créés.",
+      "template": "Partir d'un modèle",
+      "templateNone": "Aucun modèle",
+      "templateHint": "Recopie le contenu du modèle dans ce formulaire ; un changement ultérieur du modèle ne suit pas.",
+      "ticket": "Ticket à créer",
+      "type": "Type",
+      "ticketTitle": "Titre",
+      "titleHint": "Variables remplacées par la date de l'occurrence : {date}, {semaine}, {mois}, {annee}.",
+      "ticketDescription": "Description",
+      "descriptionPlaceholder": "Ce qu'il y a à faire, à chaque fois.",
+      "priority": "Priorité",
+      "assignee": "Assigner à",
+      "assigneeNobody": "Personne",
+      "assigneeLead": "Responsable du projet",
+      "assigneeUser": "Un membre",
+      "person": "Membre",
+      "dueDays": "Échéance, en jours après la création",
+      "dueDaysHint": "Laissez vide pour un ticket sans échéance.",
+      "schedule": "Calendrier",
+      "frequency": "Fréquence",
+      "daily": "Par jour",
+      "weekly": "Par semaine",
+      "monthly": "Par mois",
+      "everyDays": "Tous les ... jours",
+      "everyWeeks": "Toutes les ... semaines",
+      "everyMonths": "Tous les ... mois",
+      "workingDays": "Jours ouvrés seulement",
+      "workingDaysHint": "Du lundi au vendredi ; les jours fériés ne sont pas connus.",
+      "weekdays": "Jours de la semaine",
+      "day": "Jour du mois",
+      "dayLast": "Dernier jour du mois",
+      "dayHint": "Dans un mois plus court, le ticket est créé le dernier jour du mois.",
+      "hour": "Heure",
+      "timeZone": "Fuseau horaire",
+      "startDate": "À partir du",
+      "end": "Fin",
+      "endNever": "Jamais",
+      "endDate": "À une date",
+      "endCount": "Après un nombre de fois",
+      "endDateField": "Jusqu'au",
+      "endCountField": "Nombre d'occurrences",
+      "waitForPrevious": "Ne pas créer tant que le précédent n'est pas terminé",
+      "waitForPreviousHint": "L'occurrence est sautée, et le journal le dit."
+    },
+    "preview": {
+      "label": "Aperçu",
+      "dates": "Prochaines créations, à votre heure",
+      "none": "Aucune création à venir avec ce calendrier.",
+      "incomplete": "Complétez le calendrier pour voir les prochaines dates.",
+      "title": "Titre du prochain ticket : {{title}}"
+    },
+    "validation": {
+      "name": "Donnez un nom à la récurrence.",
+      "title": "Donnez un titre au ticket.",
+      "type": "Choisissez un type de ticket.",
+      "person": "Choisissez un membre.",
+      "description": "La description contient un élément refusé.",
+      "dueDays": "Un nombre entier de 0 à {{max}}.",
+      "every": "Un nombre entier de 1 à {{max}}.",
+      "weekdays": "Choisissez au moins un jour.",
+      "startDate": "Choisissez une date.",
+      "endDate": "Choisissez une date à partir du premier jour.",
+      "count": "Un nombre entier de 1 à {{max}}.",
+      "timeZone": "Choisissez un fuseau horaire."
+    },
+    "runsDialog": {
+      "title": "Journal de {{name}}",
+      "text": "Les 50 dernières occurrences. « Manqué » : l'heure est passée pendant un arrêt, et une occurrence plus récente a pris sa place.",
+      "empty": "Rien n'a encore eu lieu.",
+      "caption": "Occurrences de la récurrence",
+      "when": "Prévue le",
+      "outcome": "Résultat",
+      "ticket": "Ticket",
+      "none": "Aucun",
+      "close": "Fermer"
+    },
+    "deleteDialog": {
+      "title": "Supprimer {{name}} ?",
+      "text": "Plus aucun ticket ne sera créé, et le journal de la récurrence est supprimé. Les tickets déjà créés restent."
+    },
+    "weekdaysOn": {
+      "1": "le lundi",
+      "2": "le mardi",
+      "3": "le mercredi",
+      "4": "le jeudi",
+      "5": "le vendredi",
+      "6": "le samedi",
+      "7": "le dimanche"
     }
   },
   "mail": {

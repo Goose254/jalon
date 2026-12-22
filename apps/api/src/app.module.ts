@@ -53,6 +53,7 @@ import { PlanningModule } from './planning/planning.module.js'
 import { ProjectRefsModule } from './projects/project-refs.module.js'
 import { ProjectsModule } from './projects/projects.module.js'
 import { RateLimitModule } from './rate-limit/rate-limit.module.js'
+import { RecurrencesModule } from './recurrences/recurrences.module.js'
 import { ReferencesModule } from './references/references.module.js'
 import { ReportsModule } from './reports/reports.module.js'
 import { SearchModule } from './search/search.module.js'
@@ -113,6 +114,7 @@ import { WorkflowModule } from './workflow/workflow.module.js'
     FieldsModule,
     IssueTemplatesModule,
     AutomationModule,
+    RecurrencesModule,
     InboundMailModule,
     IssuesModule,
     IssueActionsModule,

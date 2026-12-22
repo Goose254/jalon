@@ -66,6 +66,16 @@ export const creationRow = (
   after: { title: input.title, type, status, priority: input.priority },
 })
 
+const namedOf = (value: unknown): { id: string; name: string } | undefined =>
+  typeof value === 'object' &&
+  value !== null &&
+  'id' in value &&
+  'name' in value &&
+  typeof value.id === 'string' &&
+  typeof value.name === 'string'
+    ? { id: value.id, name: value.name }
+    : undefined
+
 /** Relit l'origine enregistrée d'une ligne ; une valeur illisible est ignorée. */
 export const readChangeOrigin = (stored: unknown): RecordedOrigin | undefined => {
   if (typeof stored !== 'object' || stored === null) {
@@ -74,17 +84,12 @@ export const readChangeOrigin = (stored: unknown): RecordedOrigin | undefined =>
   if ('kind' in stored && stored.kind === 'mail') {
     return { kind: 'mail' }
   }
-  if (!('rule' in stored)) {
-    return undefined
-  }
-  const rule: unknown = stored.rule
+  if ('kind' in stored && stored.kind === 'recurrence') {
+    const recurrence = 'recurrence' in stored ? namedOf(stored.recurrence) : undefined
 
-  return typeof rule === 'object' &&
-    rule !== null &&
-    'id' in rule &&
-    'name' in rule &&
-    typeof rule.id === 'string' &&
-    typeof rule.name === 'string'
-    ? { kind: 'rule', rule: { id: rule.id, name: rule.name } }
-    : undefined
+    return recurrence === undefined ? undefined : { kind: 'recurrence', recurrence }
+  }
+  const rule = 'rule' in stored ? namedOf(stored.rule) : undefined
+
+  return rule === undefined ? undefined : { kind: 'rule', rule }
 }

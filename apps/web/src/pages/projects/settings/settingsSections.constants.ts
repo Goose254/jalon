@@ -34,6 +34,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     permission: 'project.automation.manage',
   },
   {
+    value: PROJECT_SETTINGS.recurrences,
+    labelKey: 'settingsNav.recurrences',
+    permission: 'project.recurrence.manage',
+  },
+  {
     value: PROJECT_SETTINGS.mail,
     labelKey: 'settingsNav.mail',
     permission: 'project.mail.manage',

@@ -589,6 +589,12 @@
             "description": "Create, edit, enable and delete the rules that act on the project's tickets by themselves, and read their run log."
           }
         },
+        "recurrence": {
+          "manage": {
+            "label": "Manage recurring tickets",
+            "description": "Create, edit, enable and delete the recurring tickets of the project, create one right away and read their run log."
+          }
+        },
         "time": {
           "report": {
             "label": "See everyone's time",

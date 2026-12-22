@@ -27,6 +27,7 @@ export type SettingsSection = {
     | 'settingsNav.templates'
     | 'settingsNav.mail'
     | 'settingsNav.automation'
+    | 'settingsNav.recurrences'
     | 'settingsNav.gitlab'
     | 'settingsNav.webhooks'
     | 'settingsNav.guests'

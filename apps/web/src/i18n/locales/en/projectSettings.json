@@ -25,7 +25,11 @@
     "template_limit": "The project's maximum number of templates has been reached: delete one before adding more.",
     "automation_limit": "The project has reached the maximum number of automation rules: delete one before adding more.",
     "automation_invalid": "The rule refers to a status, type or person that is not available in this project: check its fields.",
+    "recurrence_limit": "The project has reached the maximum number of recurring tickets: delete one before adding another.",
+    "recurrence_invalid": "The recurrence names a type, a person or a time zone that is not available in this project, or a type with a required field: check its fields.",
+    "project_archived": "The project is archived: no ticket is created in it.",
     "forbidden": "You are no longer allowed to edit these settings.",
+    "tooMany": "Too many creations on demand within the hour: try again later.",
     "notFound": "This item no longer exists. The list has just been reloaded.",
     "generic": "The action failed. Please try again."
   },
@@ -536,6 +540,198 @@
           "reporter": "notify the reporter"
         }
       }
+    }
+  },
+  "recurrences": {
+    "title": "Recurring tickets",
+    "description": "Tickets created on their own at regular dates: a backup to check, a monthly review, an on-call shift.",
+    "add": "Add a recurrence",
+    "full": "The project has {{count}} recurrences, the maximum: delete one before adding another.",
+    "empty": {
+      "title": "No recurring ticket",
+      "text": "Describe the ticket and its schedule once: Jalon creates it on time, without an author, in the name of the recurrence."
+    },
+    "toFix": "To fix",
+    "paused": "Paused",
+    "ended": "Ended",
+    "pausedText": "Paused on {{when}} after {{count}} failures in a row. Fix it, then switch it back on.",
+    "switch": "Enabled",
+    "edit": "Edit the recurrence {{name}}",
+    "menu": "More actions for {{name}}",
+    "duplicate": "Duplicate",
+    "copySuffix": " (copy)",
+    "runs": "Run log",
+    "runNow": "Create now",
+    "createdNow": "Ticket created on demand:",
+    "table": {
+      "caption": "Recurring tickets of the project",
+      "recurrence": "Recurrence",
+      "next": "Next",
+      "last": "Last occurrence",
+      "enabled": "State",
+      "actions": "Actions"
+    },
+    "next": {
+      "off": "Off"
+    },
+    "last": {
+      "never": "Never"
+    },
+    "outcomes": {
+      "created": "Created",
+      "skipped": "Skipped",
+      "missed": "Missed",
+      "failed": "Failed"
+    },
+    "problems": {
+      "type_missing": "The chosen ticket type no longer exists.",
+      "type_subtask": "A sub-task needs a parent: choose another type.",
+      "required_field_missing": "This type has a required custom field, which a recurrence does not fill in.",
+      "member_unavailable": "The chosen person is no longer available in this project.",
+      "no_lead": "The project has no lead, or their account is no longer available.",
+      "time_zone_invalid": "The chosen time zone no longer exists."
+    },
+    "reasons": {
+      "type_missing": "Ticket type gone",
+      "type_subtask": "The type has become a sub-task",
+      "required_field_missing": "Required custom field without a value",
+      "member_unavailable": "Person unavailable",
+      "no_lead": "No project lead",
+      "time_zone_invalid": "Unknown time zone",
+      "previous_open": "The previous ticket is not done",
+      "rejected": "Creation refused by the project",
+      "error": "Unexpected error"
+    },
+    "manual": "On demand",
+    "sentence": {
+      "at": "{{when}} at {{hour}}:00 ({{timeZone}})",
+      "until": "{{sentence}}, until {{date}}",
+      "times_one": "{{sentence}}, once",
+      "times_other": "{{sentence}}, {{count}} times",
+      "daily": "Every day",
+      "dailyEvery": "Every {{every}} days",
+      "working": "Every working day",
+      "workingEvery": "Every {{every}} working days",
+      "weekly": "Every {{days}}",
+      "weeklyEvery": "Every {{every}} weeks on {{days}}",
+      "monthly": "On day {{day}} of every month",
+      "monthlyEvery": "Every {{every}} months on day {{day}}",
+      "monthlyLast": "On the last day of the month",
+      "monthlyLastEvery": "Every {{every}} months on the last day",
+      "and": " and ",
+      "first": "1"
+    },
+    "weekdays": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "weekdaysEvery": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "dialog": {
+      "addTitle": "Add a recurrence",
+      "editTitle": "Edit the recurrence",
+      "duplicateTitle": "Duplicate the recurrence",
+      "name": "Name",
+      "nameHint": "Shown in the list and in the history of the tickets created.",
+      "template": "Start from a template",
+      "templateNone": "No template",
+      "templateHint": "Copies the template's content into this form; later changes to the template do not follow.",
+      "ticket": "Ticket to create",
+      "type": "Type",
+      "ticketTitle": "Title",
+      "titleHint": "Variables replaced with the date of the occurrence: {date}, {week}, {month}, {year}.",
+      "ticketDescription": "Description",
+      "descriptionPlaceholder": "What has to be done each time.",
+      "priority": "Priority",
+      "assignee": "Assign to",
+      "assigneeNobody": "Nobody",
+      "assigneeLead": "Project lead",
+      "assigneeUser": "A member",
+      "person": "Member",
+      "dueDays": "Due date, in days after creation",
+      "dueDaysHint": "Leave empty for a ticket without a due date.",
+      "schedule": "Schedule",
+      "frequency": "Frequency",
+      "daily": "By day",
+      "weekly": "By week",
+      "monthly": "By month",
+      "everyDays": "Every ... days",
+      "everyWeeks": "Every ... weeks",
+      "everyMonths": "Every ... months",
+      "workingDays": "Working days only",
+      "workingDaysHint": "Monday to Friday; public holidays are not known.",
+      "weekdays": "Days of the week",
+      "day": "Day of the month",
+      "dayLast": "Last day of the month",
+      "dayHint": "In a shorter month, the ticket is created on the last day of the month.",
+      "hour": "Hour",
+      "timeZone": "Time zone",
+      "startDate": "Starting on",
+      "end": "End",
+      "endNever": "Never",
+      "endDate": "On a date",
+      "endCount": "After a number of times",
+      "endDateField": "Until",
+      "endCountField": "Number of occurrences",
+      "waitForPrevious": "Do not create while the previous one is not done",
+      "waitForPreviousHint": "The occurrence is skipped, and the run log says so."
+    },
+    "preview": {
+      "label": "Preview",
+      "dates": "Next creations, in your time",
+      "none": "No creation ahead with this schedule.",
+      "incomplete": "Complete the schedule to see the next dates.",
+      "title": "Title of the next ticket: {{title}}"
+    },
+    "validation": {
+      "name": "Give the recurrence a name.",
+      "title": "Give the ticket a title.",
+      "type": "Choose a ticket type.",
+      "person": "Choose a member.",
+      "description": "The description contains something that is refused.",
+      "dueDays": "A whole number from 0 to {{max}}.",
+      "every": "A whole number from 1 to {{max}}.",
+      "weekdays": "Choose at least one day.",
+      "startDate": "Choose a date.",
+      "endDate": "Choose a date on or after the first day.",
+      "count": "A whole number from 1 to {{max}}.",
+      "timeZone": "Choose a time zone."
+    },
+    "runsDialog": {
+      "title": "Run log of {{name}}",
+      "text": "The last 50 occurrences. \"Missed\": the time passed during an outage, and a more recent occurrence took its place.",
+      "empty": "Nothing has happened yet.",
+      "caption": "Occurrences of the recurrence",
+      "when": "Planned for",
+      "outcome": "Outcome",
+      "ticket": "Ticket",
+      "none": "None",
+      "close": "Close"
+    },
+    "deleteDialog": {
+      "title": "Delete {{name}}?",
+      "text": "No more tickets will be created, and the run log of the recurrence is deleted. Tickets already created stay."
+    },
+    "weekdaysOn": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
     }
   },
   "mail": {

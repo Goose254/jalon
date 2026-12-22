@@ -1,0 +1,99 @@
+/* ==== Liste des récurrences ==== */
+
+/*
+ * La cellule de la récurrence se replie dans une largeur bornée : sur un téléphone, la première colonne reste en place
+ * pendant que le tableau défile, elle ne doit pas couvrir les autres.
+ */
+.cell {
+  display: block;
+  width: max-content;
+  max-width: min(12rem, 55vw);
+  white-space: normal;
+}
+
+/* Le menu et la navigation latérale laissent au tableau assez de place à partir de cette largeur. */
+@media (min-width: 90em) {
+  .cell {
+    max-width: 22rem;
+  }
+}
+
+.sentence {
+  display: block;
+  margin-top: var(--jl-s1);
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Le libellé et son résultat, côte à côte tant que la largeur le permet. */
+.last {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s1) var(--jl-s2);
+  align-items: baseline;
+  margin-top: var(--jl-s2);
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.outcome {
+  display: grid;
+  gap: var(--jl-s1);
+  justify-items: start;
+  white-space: normal;
+}
+
+.when {
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-muted);
+}
+
+.error {
+  display: block;
+  margin: 0;
+  font-size: var(--jl-fs-caption);
+  color: var(--jl-danger-text);
+}
+
+/* ==== Formulaire ==== */
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--jl-s3);
+  align-items: start;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jl-s2) var(--jl-s4);
+}
+
+.preview {
+  padding: var(--jl-s3) var(--jl-s4);
+  overflow-wrap: anywhere;
+  background: var(--jl-raised);
+  border: 1px solid var(--jl-border);
+  border-radius: var(--jl-radius);
+}
+
+.previewLabel {
+  display: block;
+  margin-top: var(--jl-s2);
+  margin-bottom: var(--jl-s1);
+  font-size: var(--jl-fs-caption);
+  font-weight: 600;
+  color: var(--jl-muted);
+}
+
+.previewLabel:first-child {
+  margin-top: 0;
+}
+
+.dates {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}

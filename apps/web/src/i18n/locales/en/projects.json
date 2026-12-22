@@ -282,6 +282,7 @@
     "fields": "Fields",
     "templates": "Ticket templates",
     "automation": "Automation",
+    "recurrences": "Recurring tickets",
     "gitlab": "GitLab",
     "webhooks": "Webhooks",
     "guests": "Guests",

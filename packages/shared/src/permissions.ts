@@ -42,6 +42,7 @@ export const PERMISSIONS = {
   'project.webhooks.manage': ['project'],
   'project.templates.manage': ['project'],
   'project.automation.manage': ['project'],
+  'project.recurrence.manage': ['project'],
   'project.mail.manage': ['project'],
   'project.time.report': ['project'],
   'project.guests.manage': ['project', 'space'],

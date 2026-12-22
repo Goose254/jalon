@@ -398,6 +398,8 @@ The API process runs one scheduler that carries out the cleanups below. It start
 | `issues.auto-archive`         | 24 h   | Tickets finished for longer than the delay their project chose (7, 14, 30 or 90 days; see below), 200 per transaction and 5 transactions per project      |
 | `automation.scheduled`        | 1 h    | The automation rules triggered by time ("sans changement depuis", "échéance"), 50 tickets per rule and 500 per run (see [`automation.md`](automation.md)) |
 | `automation.prune-runs`       | 24 h   | Automation run log entries older than 30 days, and beyond the 200 most recent of each rule                                                                |
+| `recurrence.run`              | 1 min  | Creates the tickets of due recurrences, 100 recurrences and 5 minutes per run (see [`recurring-tickets.md`](recurring-tickets.md))                        |
+| `recurrence.prune-runs`       | 24 h   | Recurrence log entries beyond the 50 most recent of each recurrence                                                                                       |
 | `mail.inbound`                | 1 min  | Reads the incoming email mailbox when it is on and its interval has passed, 20 messages per run (see [`inbound-mail.md`](inbound-mail.md))                |
 | `mail.inbound-prune`          | 24 h   | Incoming email log entries and message fingerprints older than 30 days                                                                                    |
 | `notifications.prune-read`    | 24 h   | Notifications read more than 90 days ago                                                                                                                  |

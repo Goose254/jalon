@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TIME_ESTIMATE_FIELD, TIME_LOG_FIELD } from '@jalon/shared'
 import { Box } from '@mantine/core'
+import type { TFunction } from 'i18next'
 
 // -- Imports internes --
 import { SecondaryButton } from '@/components/ui/atoms/buttons/SecondaryButton'
@@ -30,6 +31,14 @@ const statusNameOf = (change: HistoryChange): string => {
     ? after.name
     : ''
 }
+
+/** Ce qui a changé le ticket quand ce n'est pas une personne : la règle ou la récurrence, nommée. */
+const automaticActor = (t: TFunction<'tickets'>, { origin }: HistoryChange): string =>
+  origin?.kind === 'rule'
+    ? t('history.ruleActor', { name: origin.rule.name })
+    : origin?.kind === 'recurrence'
+      ? t('history.recurrenceActor', { name: origin.recurrence.name })
+      : t('history.unknownActor')
 
 /** Historique : qui a changé quoi, du plus ancien au plus récent, avant et après pour les champs simples. */
 export const HistorySection = ({ context }: TicketSectionProps): ReactElement => {
@@ -83,11 +92,7 @@ export const HistorySection = ({ context }: TicketSectionProps): ReactElement =>
                   <span>
                     <strong>
                       {change.actor === null ? (
-                        change.origin?.kind === 'rule' ? (
-                          t('history.ruleActor', { name: change.origin.rule.name })
-                        ) : (
-                          t('history.unknownActor')
-                        )
+                        automaticActor(t, change)
                       ) : (
                         <ActorName
                           id={change.actor.id}

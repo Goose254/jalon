@@ -17,7 +17,8 @@ export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
 
 /**
  * Ce qui a causé une notification quand ce n'est pas une personne : la demande de fusion GitLab qui a déplacé un
- * ticket vers `toStatus` (titre et dépôt, sans adresse), ou la règle d'automatisation qui signale le ticket.
+ * ticket vers `toStatus` (titre et dépôt, sans adresse), la règle d'automatisation qui signale le ticket, ou la
+ * récurrence qui l'a créé.
  */
 export type NotificationSource =
   | {
@@ -26,6 +27,7 @@ export type NotificationSource =
       mergeRequest: { iid: number; title: string; repository: string }
     }
   | { system: 'automation'; rule: { id: string; name: string } }
+  | { system: 'recurrence'; recurrence: { id: string; name: string } }
 
 /** Quand un courriel part : tout de suite, dans le résumé quotidien, ou pas du tout. */
 export type EmailDelivery = 'now' | 'digest' | 'none'
@@ -50,7 +52,7 @@ export type NotificationView = {
   kind: NotificationKind
   issue: { key: string; title: string; projectId: string; number: number }
   actor: UserRef | null
-  /** Présente pour un changement de statut automatique ou une règle ; absente des notifications d'une personne. */
+  /** Présente pour un changement de statut automatique, une règle ou une récurrence ; absente des notifications d'une personne. */
   source?: NotificationSource
   createdAt: Date
   read: boolean

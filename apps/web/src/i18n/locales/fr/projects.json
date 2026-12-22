@@ -282,6 +282,7 @@
     "fields": "Champs",
     "templates": "Modèles de ticket",
     "automation": "Automatisation",
+    "recurrences": "Tickets récurrents",
     "gitlab": "GitLab",
     "webhooks": "Webhooks",
     "guests": "Invités",

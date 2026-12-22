@@ -64,6 +64,22 @@ export const assertShape = async (
   }
 }
 
+/** Le statut d'un ticket qui naît : le premier de la catégorie à faire, sinon le premier du projet. */
+export const initialStatus = async (
+  tx: Prisma.TransactionClient,
+  projectId: string,
+): Promise<{ id: string; name: string }> =>
+  (await tx.issueStatus.findFirst({
+    where: { projectId, category: 'todo' },
+    orderBy: { position: 'asc' },
+    select: { id: true, name: true },
+  })) ??
+  (await tx.issueStatus.findFirstOrThrow({
+    where: { projectId },
+    orderBy: { position: 'asc' },
+    select: { id: true, name: true },
+  }))
+
 /** Vérifie que `typeId` est un type du projet. */
 export const assertType = async (
   tx: Prisma.TransactionClient,

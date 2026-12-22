@@ -395,6 +395,7 @@
     "loadMore": "Charger la suite",
     "unknownActor": "Un compte supprimé",
     "ruleActor": "Automatisation : {{name}}",
+    "recurrenceActor": "Récurrence : {{name}}",
     "created": "a créé le ticket",
     "description": "a modifié la description",
     "other": "a modifié {{field}}",

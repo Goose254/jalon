@@ -589,6 +589,12 @@
             "description": "Créer, modifier, activer et supprimer les règles qui agissent seules sur les tickets du projet, et lire leur journal d'exécutions."
           }
         },
+        "recurrence": {
+          "manage": {
+            "label": "Gérer les tickets récurrents",
+            "description": "Créer, modifier, activer et supprimer les tickets récurrents du projet, en créer un tout de suite et lire leur journal."
+          }
+        },
         "time": {
           "report": {
             "label": "Voir le temps de chacun",

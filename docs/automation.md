@@ -7,6 +7,8 @@ version.
 
 Rules are chosen from a fixed catalogue: there is no expression language, no scripting and no outgoing call. The
 rules that follow GitLab merge requests are separate and stay in the GitLab section (see [`gitlab.md`](gitlab.md)).
+Tickets created at regular dates are separate too (see [`recurring-tickets.md`](recurring-tickets.md)); a rule on "Un
+ticket est créé" runs on them like on any other.
 
 ## What a rule is made of
 

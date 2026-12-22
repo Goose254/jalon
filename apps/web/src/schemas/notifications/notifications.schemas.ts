@@ -18,6 +18,10 @@ const sourceSchema = z.discriminatedUnion('system', [
     system: z.literal('automation'),
     rule: z.object({ id: z.string(), name: z.string() }),
   }),
+  z.object({
+    system: z.literal('recurrence'),
+    recurrence: z.object({ id: z.string(), name: z.string() }),
+  }),
 ])
 
 const notificationSchema = z.object({

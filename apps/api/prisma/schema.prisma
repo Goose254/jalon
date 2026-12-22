@@ -442,6 +442,7 @@ model Project {
   webhooks          Webhook[]
   issueTemplates    IssueTemplate[]
   automationRules   AutomationRule[]
+  recurrences       TicketRecurrence[]
   guestScopes       GuestScope[]
   guestShares       GuestShare[]
   mailInbox         ProjectMailInbox?
@@ -500,7 +501,7 @@ model IssueType {
   position  Int      @default(0)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  project   Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project   Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
   issues    Issue[]
   templates IssueTemplate[]
   mailInbox ProjectMailInbox[]
@@ -624,6 +625,7 @@ model Issue {
   pageRelations     PageRelation[]
   redirects         IssueRedirect[]
   automationMarkers AutomationMarker[]
+  recurrences       TicketRecurrence[]
   workLogs          WorkLog[]
   guestShares       GuestShare[]
 
@@ -768,6 +770,71 @@ model AutomationMarker {
   @@id([ruleId, issueId])
   @@index([issueId])
   @@map("automation_marker")
+}
+
+/// Récurrence d'un projet : ce qu'elle crée (validé comme une création de ticket) et son calendrier (`recurrence.ts` du
+/// catalogue partagé). Le type et le responsable n'ont pas de clé étrangère : leur disparition laisse la récurrence, à
+/// corriger. `next_run_at` est la prochaine occurrence à traiter, nulle quand le calendrier est terminé.
+model TicketRecurrence {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  projectId       String        @map("project_id") @db.Uuid
+  name            String
+  enabled         Boolean       @default(true)
+  typeId          String        @map("type_id") @db.Uuid
+  /// Titre du ticket, avec ses variables telles qu'elles sont saisies.
+  title           String
+  /// Document riche validé comme une description de ticket.
+  description     Json?
+  priority        IssuePriority @default(medium)
+  labels          String[]      @default([])
+  /// `nobody`, `lead` ou `user`, ce dernier avec `assignee_id`.
+  assigneeTarget  String        @default("nobody") @map("assignee_target")
+  assigneeId      String?       @map("assignee_id") @db.Uuid
+  dueDays         Int?          @map("due_days")
+  schedule        Json
+  waitForPrevious Boolean       @default(false) @map("wait_for_previous")
+  nextRunAt       DateTime?     @map("next_run_at") @db.Timestamptz(3)
+  /// Occurrences échues, avec ou sans ticket : une fin par nombre s'y compare.
+  occurrences     Int           @default(0)
+  /// Échecs de suite ; `paused_at` dit quand leur nombre a mis la récurrence en pause.
+  failures        Int           @default(0)
+  pausedAt        DateTime?     @map("paused_at") @db.Timestamptz(3)
+  /// Le ticket de la dernière occurrence qui en a créé un.
+  lastIssueId     String?       @map("last_issue_id") @db.Uuid
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project   Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  lastIssue Issue?                @relation(fields: [lastIssueId], references: [id], onDelete: SetNull)
+  runs      TicketRecurrenceRun[]
+
+  @@index([projectId, createdAt])
+  @@index([enabled, nextRunAt])
+  @@index([lastIssueId])
+  @@map("ticket_recurrence")
+}
+
+/// Une occurrence d'une récurrence et ce qu'elle a donné, écrite dans la transaction de son ticket : l'unicité de
+/// (récurrence, occurrence) interdit un second ticket. Le ticket n'a pas de clé étrangère : le journal garde sa clé.
+model TicketRecurrenceRun {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  recurrenceId String    @map("recurrence_id") @db.Uuid
+  /// Instant prévu par le calendrier ; nul pour une création demandée à la main.
+  occurrence   DateTime? @db.Timestamptz(3)
+  /// `created`, `skipped`, `missed` ou `failed`.
+  outcome      String
+  /// Motif court d'une occurrence sans ticket, du catalogue partagé.
+  reason       String?
+  issueId      String?   @map("issue_id") @db.Uuid
+  issueKey     String?   @map("issue_key")
+  issueNumber  Int?      @map("issue_number")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  recurrence TicketRecurrence @relation(fields: [recurrenceId], references: [id], onDelete: Cascade)
+
+  @@unique([recurrenceId, occurrence])
+  @@index([recurrenceId, createdAt])
+  @@map("ticket_recurrence_run")
 }
 
 /// Un changement d'un champ d'un ticket, écrit dans la transaction du changement : c'est l'historique du ticket.

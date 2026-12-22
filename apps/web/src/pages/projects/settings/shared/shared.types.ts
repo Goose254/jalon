@@ -15,7 +15,11 @@ export type DefinitionErrorKey =
   | 'template_limit'
   | 'automation_limit'
   | 'automation_invalid'
+  | 'recurrence_limit'
+  | 'recurrence_invalid'
+  | 'project_archived'
   | 'forbidden'
+  | 'tooMany'
   | 'notFound'
   | 'generic'
 

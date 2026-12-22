@@ -395,6 +395,7 @@
     "loadMore": "Load more",
     "unknownActor": "A deleted account",
     "ruleActor": "Automation: {{name}}",
+    "recurrenceActor": "Recurrence: {{name}}",
     "created": "created the ticket",
     "description": "edited the description",
     "other": "changed {{field}}",

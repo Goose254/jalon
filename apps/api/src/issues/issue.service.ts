@@ -8,9 +8,10 @@ import { IssueRedirectRepo } from './issue-redirect.repo.js'
 import { IssueRefsService } from './issue-refs.service.js'
 import { IssueRemoveRepo } from './issue-remove.repo.js'
 import { IssueWriteRepo } from './issue-write.repo.js'
+import type { CreationStep } from './issue-write.repo.js'
 import { IssueRepo } from './issue.repo.js'
 import type { CreateIssueBody } from './issue.schemas.js'
-import type { IssueView, ListQuery, MailOrigin } from './issue.types.js'
+import type { IssueView, ListQuery, MailOrigin, RecurrenceOrigin } from './issue.types.js'
 import { AttachmentStorage } from '../attachments/attachment-storage.js'
 import type { AuthzCaller } from '../authz/authz.service.js'
 import { AuthzService } from '../authz/authz.service.js'
@@ -18,6 +19,7 @@ import { conflict } from '../authz/conflict.js'
 import { toIssueEventData } from '../domain-events/issue-event-data.js'
 import { CustomValuesService } from '../fields/custom-values.service.js'
 import { NotificationService } from '../notifications/notification.service.js'
+import type { NotificationPlan } from '../notifications/notification.types.js'
 
 export type IssuePage = { issues: IssueView[]; nextCursor: string | null }
 
@@ -119,11 +121,40 @@ export class IssueService {
         throw new ForbiddenException()
       }
     }
+
+    return this.write(projectId, body, caller.userId, origin)
+  }
+
+  /**
+   * Crée le ticket d'une récurrence : la même validation, sans auteur ni permission à vérifier. L'événement ne porte pas
+   * d'origine, si bien que les règles d'automatisation y répondent comme à toute création. `step` s'écrit avec le ticket.
+   */
+  createForRecurrence(
+    projectId: string,
+    body: CreateIssueBody,
+    origin: RecurrenceOrigin,
+    step: CreationStep,
+  ): Promise<IssueView> {
+    return this.write(projectId, body, null, origin, step)
+  }
+
+  private async write(
+    projectId: string,
+    body: CreateIssueBody,
+    actorId: string | null,
+    origin?: MailOrigin | RecurrenceOrigin,
+    step?: CreationStep,
+  ): Promise<IssueView> {
+    const assigneeId = body.assigneeId ?? null
     if (assigneeId !== null) {
       await this.refs.assignee(projectId, assigneeId)
     }
     const custom = await this.values.forCreate(projectId, body.typeId, body.custom)
-    const plan = await this.notifications.forAssignment(projectId, caller.userId, assigneeId)
+    const assignment = await this.notifications.forAssignment(projectId, actorId, assigneeId)
+    const plan: NotificationPlan =
+      origin?.kind === 'recurrence'
+        ? { ...assignment, source: { system: 'recurrence', recurrence: origin.recurrence } }
+        : assignment
     const result = await this.writes.create(
       projectId,
       {
@@ -141,16 +172,17 @@ export class IssueService {
         ...(body.fixVersionId === undefined ? {} : { fixVersionId: body.fixVersionId }),
         labels: body.labels ?? [],
         custom,
-        reporterId: caller.userId,
+        reporterId: actorId,
         ...(origin === undefined ? {} : { origin }),
       },
       plan,
       (issue) => ({
         name: 'issue.created',
         projectId,
-        actor: { kind: 'user', id: caller.userId },
+        actor: actorId === null ? null : { kind: 'user', id: actorId },
         issue: toIssueEventData(issue),
       }),
+      step,
     )
     if (result.kind === 'rejected') {
       throw rejection(result.reason)

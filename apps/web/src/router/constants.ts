@@ -79,6 +79,7 @@ export const PROJECT_SETTINGS = {
   fields: 'champs',
   templates: 'modeles',
   automation: 'automatisation',
+  recurrences: 'recurrences',
   mail: 'courriel',
   gitlab: 'gitlab',
   webhooks: 'webhooks',

@@ -75,6 +75,22 @@ describe('NotificationItem', () => {
     expect(screen.queryByText(/compte supprimé/)).toBeNull()
   })
 
+  it('nomme la récurrence qui a créé le ticket assigné', () => {
+    const source = { system: 'recurrence' as const, recurrence: { id: 'r1', name: 'Sauvegarde' } }
+    renderWithProviders(
+      <ul>
+        <NotificationItem
+          notification={notification({ kind: 'assigned', source })}
+          onOpen={vi.fn()}
+        />
+      </ul>,
+    )
+
+    expect(
+      screen.getByText('La récurrence « Sauvegarde » vous a assigné le ticket ALP-2'),
+    ).toBeInTheDocument()
+  })
+
   it("nomme l'auteur quand il existe, et garde « compte supprimé » pour les autres natures", () => {
     renderWithProviders(
       <ul>

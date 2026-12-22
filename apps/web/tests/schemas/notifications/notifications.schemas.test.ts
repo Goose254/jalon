@@ -84,6 +84,11 @@ describe('notifications', () => {
           kind: 'automation',
           source: { system: 'automation', rule: { id: 'r1', name: 'Prévenir' } },
         },
+        {
+          ...base,
+          id: 'n4',
+          source: { system: 'recurrence', recurrence: { id: 'r2', name: 'Sauvegarde' } },
+        },
       ],
       nextCursor: null,
     })
@@ -93,6 +98,10 @@ describe('notifications', () => {
     expect(page.notifications[2]?.source).toEqual({
       system: 'automation',
       rule: { id: 'r1', name: 'Prévenir' },
+    })
+    expect(page.notifications[3]?.source).toEqual({
+      system: 'recurrence',
+      recurrence: { id: 'r2', name: 'Sauvegarde' },
     })
   })
 
