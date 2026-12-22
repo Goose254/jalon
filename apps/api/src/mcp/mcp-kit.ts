@@ -30,6 +30,7 @@ import { PageContentService } from '../pages/page-content.service.js'
 import { PageMoveService } from '../pages/page-move.service.js'
 import { PageService } from '../pages/page.service.js'
 import { VersionService } from '../planning/versions/version.service.js'
+import { ProjectPeopleService } from '../projects/project-people.service.js'
 import { ProjectService } from '../projects/project.service.js'
 import { SearchService } from '../search/search.service.js'
 import type { Principal } from '../security/principal.js'
@@ -47,6 +48,7 @@ export class McpKit {
     readonly idempotency: IdempotencyService,
     readonly users: UserService,
     readonly projects: ProjectService,
+    readonly people: ProjectPeopleService,
     readonly workflow: WorkflowService,
     readonly versions: VersionService,
     readonly values: CustomValuesService,

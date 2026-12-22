@@ -59,6 +59,7 @@ describe('serveur MCP : tickets', () => {
       'jalon_list_projects',
       'jalon_get_project',
       'jalon_list_spaces',
+      'jalon_list_people',
       'jalon_search',
       'jalon_list_tickets',
       'jalon_get_ticket',

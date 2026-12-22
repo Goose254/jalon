@@ -21,6 +21,6 @@ import { ProjectsController } from './projects.controller.js'
     ProjectPeopleService,
   ],
   controllers: [ProjectsController, ProjectMembersController],
-  exports: [ProjectRepo, ProjectRefService, ProjectService],
+  exports: [ProjectPeopleService, ProjectRepo, ProjectRefService, ProjectService],
 })
 export class ProjectsModule {}
